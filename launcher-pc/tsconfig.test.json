@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "es2019",
+    "outDir": ".tmp-test-dist",
+    "rootDir": "."
+  },
+  "include": ["patcher/src/**/*", "patcher/test/**/*", "server-directory/src/**/*", "server-directory/test/**/*"]
+}

@@ -1,0 +1,56 @@
+# Artefatos binários, pacotes, instaladores e assinaturas
+*.apk
+*.aab
+*.apks
+*.exe
+*.msi
+*.nupkg
+*.keystore
+*.jks
+*.p12
+dist/
+release-artifacts/
+
+# Assets proprietários do cliente (nunca versionar)
+Data/
+Client/
+client-crossplatform/Client/
+client-crossplatform/android/app/src/main/assets/Data/
+client-crossplatform/android/app/src/main/assets/config.ini
+
+# Android / Gradle / CMake / NDK locais
+client-crossplatform/android/local.properties
+client-crossplatform/android/.gradle/
+client-crossplatform/android/build/
+client-crossplatform/android/app/build/
+client-crossplatform/android/app/.cxx/
+client-crossplatform/android/.idea/
+client-crossplatform/android/.tmp/
+client-crossplatform/android/captures/
+*.iml
+
+# C++ / Visual Studio / testes locais
+client-crossplatform/test/client-network/build/
+client-crossplatform/.vs/
+client-crossplatform/x64/
+client-crossplatform/Debug/
+client-crossplatform/Release/
+*.obj
+*.pdb
+*.ilk
+*.suo
+*.user
+
+# Node / TypeScript / Electron Launcher
+launcher-pc/node_modules/
+launcher-pc/out/
+launcher-pc/.tmp-test-dist/
+launcher-pc/.webpack/
+launcher-pc/dist/
+
+# Arquivos de sistema operacional e editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

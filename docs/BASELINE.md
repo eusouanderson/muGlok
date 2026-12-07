@@ -1,0 +1,82 @@
+# Baseline Técnico do Projeto MuGlok (Fase 0)
+
+Data da auditoria: `2026-12-07`. Nenhum código-fonte dos repositórios foi modificado e nenhum build foi declarado concluído sem execução real.
+
+---
+
+## 1. Estado Real dos Repositórios Clonados
+
+| Pasta local | Repositório origem | Branch / HEAD | Upstream verificado | Status Git | Licença encontrada |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `client-crossplatform/` | `https://github.com/eusouanderson/Mu-Online-CrossPlataform.git` | `main` (`401674e`) | `bhrama-br/Mu-Online-CrossPlataform` `main` (`401674e6d293e194c2783e9265b3208a858dd761`) — **sincronizado (0 commits atrás)** | Limpo, sem `.gitmodules` | **Nenhum arquivo `LICENSE*` encontrado no repo** |
+| `launcher-pc/` | `https://github.com/eusouanderson/mu-launcher.git` | `master` (`2443639`) | `Profesor08/mu-launcher` `master` (`2443639498e469c22495f361547b3ed0aa9efda1`) — **sincronizado (0 commits atrás)** | Limpo, sem `.gitmodules` | `MIT` declarada em `package.json` |
+
+---
+
+## 2. Inventário Verificado: `client-crossplatform/`
+
+Base: cliente C++ MU Online (RoxGaming 5.2) com port Android em andamento.
+
+### O que existe no checkout
+- **Build Windows:** `Main.sln` (Visual Studio 17 `17.10.35122.118`, configurações `Debug|x86` -> `NewDebug|Win32` e `Release|x86` -> `Global Release|Win32`), `Main.vcxproj` (`PlatformToolset v143`, `TargetMachine MachineX86`, `WindowsTargetPlatformVersion 10.0`), `Main.vcxproj.filters`, `Main.vcxproj.user`.
+- **Build Android:** `android/build.gradle` (AGP `8.13.2`), `android/gradle/wrapper/gradle-wrapper.properties` (Gradle `9.0-milestone-1`), `android/app/build.gradle` (`com.roxgaming.mu`, `compileSdk 34`, `minSdk 24`, `targetSdk 34`, CMake `3.22.1`, ABIs `arm64-v8a` e `armeabi-v7a`), `android/app/src/main/AndroidManifest.xml` (`NativeActivity`, `INTERNET`, `glEsVersion 0x00020000`, `landscape`), `android/app/src/main/cpp/CMakeLists.txt` (617 linhas), `android/app/src/main/cpp/android_bootstrap.cpp` (~230 KB), `android/run_adb_debug.sh`.
+- **Código-fonte e camada multiplataforma:**
+  - `source/` (fontes legados + engine + `OpenGL3/`, `GameShop/`, `Math/`, `Time/`, `Utilities/`, `ExternalObject/`)
+  - `source/Platform/` (camada de portabilidade Android: EGL window, OpenGLES backend, Win32/Winsock compat, poll socket IO, asset path, bootstrap de config/crypto/connect/game server, text renderer com `stb_truetype`, audio stubs, touch/mouse input).
+- **Dependências vendorizadas:** `Dependencies/` (`include/`, `lib/`, `jpeg-9e-src/`, `lua-5.1.5-src/`).
+- **Documentação interna do repo:** `README.md`, `ANDROID_PORT_README.md`, `MOBILE_PORT_ASSESSMENT.md`, `AGENTS.md`, `CLAUDE.md`, `android/README.md`.
+- **Artefatos de ambiente do autor versionados no repo:** `android/local.properties` (`/Users/bramante/Library/Android/sdk`), `android/.gradle/`, `android/app/.cxx/`, `android/.idea/`, `android/.tmp/` (inclui screenshots e `.ini` de teste), `.DS_Store`.
+
+### O que NÃO existe (ou está ausente)
+- **`MainOLD/`:** **ausente** no checkout (listado em `.gitignore` como `MainOld`). Não há pasta `MainOLD/` disponível para comparação neste clone.
+- **`Data/` (assets do cliente):** **ausente** tanto na raiz quanto em `android/app/src/main/assets/Data/` e em `../../../Client/Data`. Apenas `android/app/src/main/assets/client_runtime.ini` e `README.txt` estão presentes.
+- **Testes automatizados:** adicionados `5` testes C++ no domínio de rede (`client-crossplatform/test/client-network/PacketAndProtectTests.cpp`, branch `feat/phase3-network-tests` @ `4ccf124`, `5/5` passando via `g++ 14.2.0` no WSL). `TestEventMap.cpp/.h` em `source/` faz parte do código do jogo/eventos, não de suíte de testes.
+- **Auditoria de protocolo:** detalhamento byte-a-byte e checklist de desbloqueio em [PROTOCOL_GATE_OPENMU.md](./PROTOCOL_GATE_OPENMU.md).
+- **Segurança/config no monorepo:** `android/app/src/main/assets/client_runtime.ini` originalmente trazia IP/credenciais de debug do autor upstream (sanitizado para `127.0.0.1` e credenciais vazias antes do push inicial para `muGlok.git`).
+
+---
+
+## 3. Inventário Verificado: `launcher-pc/`
+
+Base: launcher open source Electron Forge com React + MobX + TypeScript.
+
+### O que existe no checkout
+- **Configuração e build:** `package.json` (`electron ^14.0.0`, `@electron-forge/cli 6.0.0-beta.50`, `maker-squirrel`, `maker-zip`, `maker-deb`, `maker-rpm`, `plugin-webpack`, `typescript ^3.7.0`, `tslint ^6.1.1`), `forge.config.js`, `webpack.main.config.js`, `webpack.renderer.config.js`, `webpack.rules.js`, `webpack.plugins.js`, `tsconfig.json`, `tslint.json`, `yarn.lock`, `.github/workflows/make.yml`.
+- **Main process (`src/main/`):** `main.ts`, `config.ts`, `index.d.ts`, `app/Window.ts`, `app/GameClient.ts`, `app/utils.ts`.
+- **Renderer (`src/renderer/`):** `renderer.tsx`, `store.ts`, `components/` (App, botões, `config-panel/`, `form/`, `icons/`, `modal/`, `progress-bar/`, `Sparks`), `utils/` (`math.ts`, `sound.ts`, `updater.ts`), `assets/` (imagens, fontes, som, vídeo).
+
+### O que NÃO existe / limitações confirmadas
+- **Patcher real ausente (resolvido na branch `feat/phase4-patcher-domain`):** `src/renderer/utils/updater.ts` foi migrado do mock `fakeUpdate` para IPC real (`run-patch` / `patch-progress`) conectado ao domínio `patcher/`.
+- **Acoplamento forte com Windows (desacoplado na branch `feat/phase4-patcher-domain`):** `src/main/config.ts` substituiu o caminho fixo `E:\Games\Mu\main.exe` por `resolveLauncherRuntimeConfig()` (`MUGLOK_*` env / `launcher.config.json` / fallback local); opções de cliente no Registro (`winreg`) continuam acopladas ao Windows.
+- **Segurança Electron endurecida (na branch `feat/phase4-patcher-domain`):** `src/main/preload.ts` expõe `window.muLauncher` via `contextBridge`; `Window.ts` usa `contextIsolation: true` e `nodeIntegration: false`; `0` imports de `"electron"` permanecem em `src/renderer/`.
+- **Testes automatizados:** `19` testes reais (`13` em `patcher/test/` + `6` em `server-directory/test/`) executados via `npm test` (`tsc -p tsconfig.test.json` + ambos os runners).
+
+---
+
+## 4. Matriz de Prontidão de Builds (Fase 0 / Ambiente Fase B)
+
+| Alvo de build | Executado? | Resultado / Bloqueio atual |
+| :--- | :--- | :--- |
+| **Cliente C++ Windows (`Main.sln`)** | Não | **Bloqueado:** sem Visual Studio / MSBuild (`v143` x86) instalado no host Windows e sem pasta `Data/`. |
+| **Cliente C++ Android (`assembleDebug`)** | Não | **Bloqueado:** Android SDK sem `ndk/` e sem `cmake/` (`3.22.1`), `local.properties` apontando para macOS e ausência de `Data/` (a menos que `-PmuAutoSyncClientData=false` seja usado após instalar NDK/CMake). |
+| **Launcher PC (`launcher-pc`)** | **Sim (Windows)** | **Sucesso (`exit 0`)** em `C:\dev\mu-launcher` (`feat/phase4-patcher-domain` @ `cd7893f`): `test` (`19/19`), `lint`, `package` e `make` concluídos. Compilado e empacotado — **ainda não executado em GUI**. |
+| **Servidor (OpenMU / outro)** | Não | **Bloqueado:** decisão de protocolo pendente (Fase 3) e ausência de `.NET SDK` instalado no Windows. |
+
+---
+
+## 5. Evidências Reais de Build e Testes: `launcher-pc` (`feat/phase4-patcher-domain`)
+
+- **Ambiente:** Windows 10 (`NT 10.0.19045.0`) via `powershell.exe -NonInteractive -NoProfile` a partir do WSL, no checkout Windows dedicado `C:\dev\mu-launcher` (`HEAD cd7893f`, sincronizado via `git bundle` da branch `feat/phase4-patcher-domain`).
+- **Ferramentas:** `git version 2.52.0.windows.1`, `node v20.11.1`, `npm 10.2.4`, TypeScript `3.9.10`.
+- **Comandos executados e resultados (após última edição `cd7893f`):**
+  1. `npm test` (`tsc -p tsconfig.test.json && node .tmp-test-dist/patcher/test/run-tests.js && node .tmp-test-dist/server-directory/test/run-tests.js`) → **exit code `0`** (`13/13` em `patcher/test/` + `6/6` em `server-directory/test/` = `19/19` passando, sem internet).
+  2. `npm run lint` (`tslint -p tsconfig.json`) → **exit code `0`**.
+  3. `$env:NODE_INSTALLER = "npm"; $env:NODE_OPTIONS = "--openssl-legacy-provider"; npm run package` → **exit code `0`** (`preload.js` gerado com `12.927` bytes; `LEAKED_TEST_FILES: 0`).
+  4. Limpando `C:\dev\mu-launcher\out` e pré-criando `out\make\squirrel.windows\x64` + `$env:NODE_INSTALLER = "npm"; $env:NODE_OPTIONS = "--openssl-legacy-provider"; npm run make` → **exit code `0`** (nota: rodar `npm run make` diretamente sobre `out\` já populado causou falha intermitente no `Squirrel.exe`, resolvida ao limpar `out\` antes).
+- **Artefatos reais produzidos:**
+  - `C:\dev\mu-launcher\out\mu-launcher-win32-x64\mu-launcher.exe` (`137.068.544` bytes)
+  - `C:\dev\mu-launcher\out\mu-launcher-win32-x64\resources\app\.webpack\renderer\main_window\preload.js` (`12.927` bytes)
+  - `C:\dev\mu-launcher\out\make\squirrel.windows\x64\mu-launcher-1.0.0 Setup.exe` (`86.577.152` bytes)
+  - `C:\dev\mu-launcher\out\make\squirrel.windows\x64\mu_launcher-1.0.0-full.nupkg` (`85.937.364` bytes)
+  - `C:\dev\mu-launcher\out\make\squirrel.windows\x64\RELEASES` (`81` bytes)
+- **Status de validação:** compilado, testado (`19/19`), lintado e empacotado (`package` + `make` Squirrel `win32/x64` com `preload.js` e sem vazar arquivos `test/`); execução visual da interface Electron e abertura manual do `.exe` ainda não testadas.

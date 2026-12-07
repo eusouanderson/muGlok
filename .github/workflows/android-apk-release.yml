@@ -1,0 +1,160 @@
+name: Android APK Build & Release
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      build_variant:
+        description: "Variante do APK a compilar (debug ou both)"
+        required: false
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - both
+
+permissions:
+  contents: write
+
+jobs:
+  client-network-tests:
+    name: C++ Client Network Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile and run client-network tests
+        run: |
+          set -euo pipefail
+          cd client-crossplatform
+          mkdir -p test/client-network/build
+          g++ -std=c++17 -Wall -Wextra -Isource \
+            test/client-network/PacketAndProtectTests.cpp \
+            source/PacketManager.cpp \
+            source/Protect.cpp \
+            source/CCRC32.cpp \
+            -o test/client-network/build/network_tests
+          ./test/client-network/build/network_tests
+
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    needs: [client-network-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK components (API 34, CMake 3.22.1, NDK 27)
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "sdkmanager não encontrado em $SDKMANAGER" >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "build-tools;35.0.0" \
+            "cmake;3.22.1" \
+            "ndk;27.0.12077973"
+
+      - name: Prepare Gradle environment
+        run: |
+          set -euo pipefail
+          rm -f client-crossplatform/android/local.properties
+          chmod +x client-crossplatform/android/gradlew
+
+      - name: Build Debug APK (without proprietary Data)
+        run: |
+          set -euo pipefail
+          cd client-crossplatform/android
+          ./gradlew --no-daemon assembleDebug -PmuAutoSyncClientData=false
+
+      - name: Build Release APK (optional unsigned)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_variant == 'both' }}
+        run: |
+          set -euo pipefail
+          cd client-crossplatform/android
+          ./gradlew --no-daemon assembleRelease -PmuAutoSyncClientData=false
+
+      - name: Package and verify APK artifacts
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          BUILD_VARIANT: ${{ inputs.build_variant || 'debug' }}
+        run: |
+          set -euo pipefail
+          RAW_VER="${EVENT_TAG:-${REF_NAME:-main}}"
+          SAFE_VER="$(printf '%s' "$RAW_VER" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/^-//;s/-$//')"
+          [ -n "$SAFE_VER" ] || SAFE_VER="main"
+
+          mkdir -p release-artifacts
+          DEBUG_APK="client-crossplatform/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$DEBUG_APK"
+
+          OUT_DEBUG="release-artifacts/MuGlok-android-${SAFE_VER}-debug.apk"
+          cp "$DEBUG_APK" "$OUT_DEBUG"
+          (cd release-artifacts && sha256sum "$(basename "$OUT_DEBUG")" > "$(basename "$OUT_DEBUG").sha256")
+
+          echo "=== Validating APK contents ($OUT_DEBUG) ==="
+          unzip -l "$OUT_DEBUG" | grep -E 'AndroidManifest\.xml|lib/arm64-v8a/libmu_android_bootstrap\.so|lib/armeabi-v7a/libmu_android_bootstrap\.so|assets/client_runtime\.ini'
+          unzip -l "$OUT_DEBUG" | grep -q 'AndroidManifest.xml'
+          unzip -l "$OUT_DEBUG" | grep -q 'lib/arm64-v8a/libmu_android_bootstrap.so'
+          unzip -l "$OUT_DEBUG" | grep -q 'lib/armeabi-v7a/libmu_android_bootstrap.so'
+
+          if [ "$BUILD_VARIANT" = "both" ]; then
+            REL_SIGNED="client-crossplatform/android/app/build/outputs/apk/release/app-release.apk"
+            REL_UNSIGNED="client-crossplatform/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+            if [ -f "$REL_SIGNED" ]; then
+              OUT_REL="release-artifacts/MuGlok-android-${SAFE_VER}-release.apk"
+              cp "$REL_SIGNED" "$OUT_REL"
+              (cd release-artifacts && sha256sum "$(basename "$OUT_REL")" > "$(basename "$OUT_REL").sha256")
+            elif [ -f "$REL_UNSIGNED" ]; then
+              OUT_REL="release-artifacts/MuGlok-android-${SAFE_VER}-release-unsigned.apk"
+              cp "$REL_UNSIGNED" "$OUT_REL"
+              (cd release-artifacts && sha256sum "$(basename "$OUT_REL")" > "$(basename "$OUT_REL").sha256")
+            fi
+          fi
+
+          ls -lh release-artifacts
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: muglok-android-apk
+          path: release-artifacts/*
+          retention-days: 30
+
+      - name: Attach APK to GitHub Release
+        if: ${{ github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="${EVENT_TAG:-$REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber
+          else
+            gh release create "$TAG" release-artifacts/* \
+              --title "MuGlok $TAG" \
+              --notes "Build Android APK gerado automaticamente via GitHub Actions (sem assets proprietarios Data/)."
+          fi

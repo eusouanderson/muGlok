@@ -1,0 +1,21 @@
+{
+  "defaultServerId": "muglok-local",
+  "servers": [
+    {
+      "id": "muglok-local",
+      "name": "MuGlok Local Test",
+      "region": "BR-Local",
+      "connectHost": "127.0.0.1",
+      "connectPort": 44405,
+      "description": "Independent local test server"
+    }
+  ],
+  "news": [
+    {
+      "id": "news-1",
+      "title": "MuGlok Launcher Phase 4 Ready",
+      "summary": "Server directory, status probe, and SHA-256 patcher active.",
+      "publishedAt": "2026-12-07"
+    }
+  ]
+}

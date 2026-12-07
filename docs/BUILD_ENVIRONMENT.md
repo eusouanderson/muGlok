@@ -1,0 +1,68 @@
+# Ambiente de Build e Descoberta (Fase A — Híbrido WSL + Windows)
+
+Auditoria executada em `2026-12-07` no workspace `/home/bob/MuGlok` (`\\wsl.localhost\Debian\home\bob\MuGlok`) sem instalar ferramentas nem alterar `PATH` global.
+
+---
+
+## 1. Sistema Operacional e Hardware
+
+| Camada | Valor observado |
+| :--- | :--- |
+| **WSL2 Distro** | Debian GNU/Linux 13 (`trixie`), kernel `6.6.87.2-microsoft-standard-WSL2` (`x86_64`) |
+| **Recursos WSL2** | 4 vCPUs, `3.8 GiB` RAM (`2.0 GiB` swap), `923G` livres em `/` |
+| **Windows Host** | Microsoft Windows 10 (`NT 10.0.19045.0`) |
+| **Hardware Host** | Intel Core i7-9700 @ `3.00 GHz`, `15.93 GB` RAM |
+| **Interop WSL → Windows** | `powershell.exe` `5.1.19041.5912`, `cmd.exe`, `/mnt/c` e `wslpath` ativos (`pwsh.exe` ausente) |
+
+---
+
+## 2. Inventário de Ferramentas Instaladas (WSL vs. Windows)
+
+| Ferramenta | WSL (Linux) | Windows (Host) | Observação |
+| :--- | :--- | :--- | :--- |
+| **Git** | `/home/bob/bin/git` (`2.47.3`) | `C:\Program Files\Git\cmd\git.exe` (`2.52.0.windows.1`) | Manter 1 único ambiente Git por checkout. |
+| **Node.js / npm** | `node v26.13.0`, `npm 12.2.2` (`/home/bob/.local/bin/`) | `node v20.11.1`, `npm 10.2.4` (`C:\Users\Administrador\AppData\Local\node-v20\`) | Windows `node v20.11.1` é mais próximo ao `launcher-pc` (Node 16 / Electron 14); `yarn` não verificado como instalado. |
+| **C/C++ (Linux)** | `gcc` / `g++ 14.2.0`, `GNU Make 4.4.1` | — | Usado para testes unitários isolados de rede (`client-crossplatform/test/client-network/`); não atende `Main.sln` (Win32) nem Android NDK. |
+| **Visual Studio / MSBuild / `cl.exe`** | Ausente | **Ausente** (`vswhere.exe`, `cl.exe`, `C:\Program Files\Microsoft Visual Studio`, `C:\msys64`, `C:\mingw64`, `LLVM` não encontrados) | **Bloqueia** build do cliente C++ Windows (`Main.sln`, toolset `v143`, `Win32`). |
+| **CMake / Ninja** | Ausentes | **Ausentes** (`C:\Program Files\CMake` e `Sdk\cmake` inexistentes) | **Bloqueia** build nativo Android (`CMake 3.22.1` exigido em `android/app/build.gradle`). |
+| **Java / JDK** | Ausentes | Oracle Java `26.0.2` (`javapath`) + **Android Studio JBR `OpenJDK 21.0.10`** (`C:\Program Files\Android\Android Studio\jbr\bin\java.exe`) | Preferir o JBR `21.0.10` via `JAVA_HOME` local; Java 26 global tende a ser novo demais para Gradle/AGP `8.13.2`. |
+| **Android Studio / SDK** | Ausentes | `C:\Program Files\Android\Android Studio` + SDK `C:\Users\Administrador\AppData\Local\Android\Sdk` (`platforms`: `android-34`, `android-36.1`; `build-tools`: `34.0.0`, `36.0.0`; `platform-tools` / `adb.exe` `1.0.41` / `37.0.0`; `emulator/`) | **Faltam `ndk/`, `cmake/` e `cmdline-tools/`** dentro do SDK (re-confirmado em `2026-12-07`). `ANDROID_HOME` e `ANDROID_SDK_ROOT` não estão definidos no ambiente. `0` dispositivos em `adb devices`. |
+| **`.NET`** | Ausente | `C:\Program Files\dotnet\dotnet.exe` presente, mas **`dotnet --list-sdks` vazio** | Sem SDK instalado para compilar backend .NET (ex.: OpenMU) no Windows hoje. |
+| **Python / curl** | `Python 3.13.5`, `curl` | — | Úteis para scripts auxiliares no WSL. |
+| **Docker / winget** | `docker` ausente | `docker` e `winget` ausentes | — |
+
+---
+
+## 3. Confronto: Requisitos dos Repositórios × Ambiente Atual
+
+| Componente | Requisitos observados no código | Status atual | Ação necessária |
+| :--- | :--- | :--- | :--- |
+| **`client-crossplatform` (Windows)** | `Main.sln` (Visual Studio 17 `17.10`), `Main.vcxproj` (`PlatformToolset v143`, `Win32`/x86, Windows SDK 10.0, libs em `Dependencies/lib`, e `Global Debug` referencia `C:\Libraries\boost_1_75_0` / `DXSDK`) + pasta `Data/` fora do repo. | **Bloqueado** | Instalar Visual Studio 2022 (ou Build Tools) com workload C++ (`v143` + SDK x86) no Windows e confirmar bibliotecas de `Global Debug`/`Global Release` + assets `Data/` licenciados. |
+| **`client-crossplatform` (Android)** | AGP `8.13.2`, Gradle `9.0-milestone-1`, `compileSdk 34`, `minSdk 24`, `targetSdk 34`, `CMake 3.22.1`, NDK (`native_app_glue` + C++17 para `arm64-v8a` e `armeabi-v7a`), além de `Data/` ou `../../../Client/Data`. `android/local.properties` atualmente contém path macOS (`/Users/bramante/Library/Android/sdk`). | **Bloqueado** | Instalar NDK + CMake `3.22.1` via Android Studio SDK Manager no Windows, ajustar `local.properties` localmente (sem commitar path pessoal) usando JBR 21, e fornecer `Data/` ou `-PmuAutoSyncClientData=false` para teste de compilação. |
+| **`launcher-pc` (Windows)** | Electron `^14.0.0`, Electron Forge `6.0.0-beta.50` (`maker-squirrel`), TypeScript `^3.7.0`, `winreg`, `yarn.lock`. CI usa Node `16.x` + `yarn`. | **Validado na Fase B (Windows)** | Compilado e empacotado em checkout Windows dedicado (`C:\dev\mu-launcher`) com `node v20.11.1`, `npm 10.2.4`, `--legacy-peer-deps`, `NODE_INSTALLER=npm` e `NODE_OPTIONS=--openssl-legacy-provider`. |
+| **Servidor (ex.: OpenMU)** | Avaliação pendente na Fase 3; requer `.NET SDK` compatível se OpenMU for escolhido. | **Bloqueado** | Instalar `.NET SDK` compatível somente após decidir o servidor na Fase 3. |
+
+---
+
+## 4. Armadilhas Comprovadas neste Ambiente
+
+1. **PowerShell interop travando em stdin:** chamadas `powershell.exe` a partir do WSL sem `-NonInteractive -NoProfile` e `< /dev/null` podem aguardar entrada indefinidamente. Usar sempre:
+   ```bash
+   powershell.exe -NonInteractive -NoProfile -Command '...' < /dev/null
+   ```
+2. **`cmd.exe` / `npm.cmd` rejeita caminho UNC (`\\wsl.localhost\...`):** comprovado na execução de `npm --version` com CWD em `\\wsl.localhost\Debian\home\bob\MuGlok` (`CMD.EXE` padronizou para a pasta do Windows). Builds Windows de `launcher-pc` e `client-crossplatform` devem rodar em diretório com letra de unidade no Windows (ex.: `C:\dev\MuGlok\...`).
+3. **Conflito de Java no Windows:** `java` no `PATH` é `26.0.2`, enquanto o JBR embutido do Android Studio é `OpenJDK 21.0.10`. Ao rodar Gradle no Windows, definir `JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'` na sessão.
+4. **Arquivos locais macOS comitados no cliente:** `android/local.properties` traz `sdk.dir=/Users/bramante/Library/Android/sdk` e `android/.cxx/`, `android/.gradle/`, `android/.idea/` e `android/.tmp/` estão presentes no clone. Não misturar caches nem sobrescrever arquivos sem branch/backup.
+5. **Electron Forge 6 (`launcher-pc`) com `yarn.lock` no Node 20 sem `yarn` instalado:**
+   - `@electron-forge/cli@6.0.0-beta.50` detecta `yarn.lock` e falha com `spawn yarn ENOENT` a menos que `NODE_INSTALLER=npm` seja definido na sessão.
+   - Webpack `4.46.0` no Node `v20.11.1` requer `NODE_OPTIONS=--openssl-legacy-provider`.
+   - `npm install` requer `--legacy-peer-deps` devido às peer dependencies antigas do ecossistema Electron 14 / React 16.
+
+---
+
+## 5. Recomendação de Onde Compilar Cada Componente
+
+- **Edição, auditoria Git, scripts e documentação:** WSL (`/home/bob/MuGlok`) com `git 2.47.3` (`/home/bob/MuGlok/launcher-pc` permanece como fonte principal no WSL).
+- **`launcher-pc` (Windows):** Windows (`node v20.11.1` + `npm 10.2.4`) no checkout Windows dedicado `C:\dev\mu-launcher` (sincronizado via Git, sem operar Git simultaneamente nos dois ambientes), com `NODE_INSTALLER=npm` e `NODE_OPTIONS=--openssl-legacy-provider`. Jamais rodar `npm.cmd` dentro de `\\wsl.localhost\...`.
+- **`client-crossplatform` (Windows):** Windows com Visual Studio 2022 (`v143`, `Win32`), em caminho Windows local.
+- **`client-crossplatform` (Android):** Windows com Android Studio / Gradle wrapper + JBR `21.0.10` + SDK (`android-34`), após instalar NDK e CMake `3.22.1`, em checkout Windows local para evitar I/O lento via 9P/UNC e conflito com `local.properties`.
