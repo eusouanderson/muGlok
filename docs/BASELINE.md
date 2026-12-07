@@ -4,12 +4,14 @@ Data da auditoria: `2026-12-07`. Nenhum código-fonte dos repositórios foi modi
 
 ---
 
-## 1. Estado Real dos Repositórios Clonados
+## 1. Estado Real do Monorepo e Origens
 
-| Pasta local | Repositório origem | Branch / HEAD | Upstream verificado | Status Git | Licença encontrada |
+- **Monorepo unificado:** consolidado em `https://github.com/eusouanderson/muGlok.git` (branch `main`, commit inicial `af35d9f`), removendo `.git` aninhados (com backups completos em `.bundle` preservados em scratch), removendo caches upstream macOS/locais (~606 MB em `client-crossplatform/android/`) e sanitizando `client_runtime.ini` para `127.0.0.1` com credenciais vazias.
+
+| Pasta local | Repositório origem (histórico preservado) | Branch / HEAD original | Upstream original | Status Git pré-monorepo | Licença encontrada |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `client-crossplatform/` | `https://github.com/eusouanderson/Mu-Online-CrossPlataform.git` | `main` (`401674e`) | `bhrama-br/Mu-Online-CrossPlataform` `main` (`401674e6d293e194c2783e9265b3208a858dd761`) — **sincronizado (0 commits atrás)** | Limpo, sem `.gitmodules` | **Nenhum arquivo `LICENSE*` encontrado no repo** |
-| `launcher-pc/` | `https://github.com/eusouanderson/mu-launcher.git` | `master` (`2443639`) | `Profesor08/mu-launcher` `master` (`2443639498e469c22495f361547b3ed0aa9efda1`) — **sincronizado (0 commits atrás)** | Limpo, sem `.gitmodules` | `MIT` declarada em `package.json` |
+| `client-crossplatform/` | `https://github.com/eusouanderson/Mu-Online-CrossPlataform.git` | `feat/phase3-network-tests` (`4ccf124`) | `bhrama-br/Mu-Online-CrossPlataform` `main` (`401674e6d293e194c2783e9265b3208a858dd761`) | Limpo, integrado ao monorepo `muGlok` | **Nenhum arquivo `LICENSE*` encontrado no repo** |
+| `launcher-pc/` | `https://github.com/eusouanderson/mu-launcher.git` | `feat/phase4-patcher-domain` (`cd7893f`) | `Profesor08/mu-launcher` `master` (`2443639498e469c22495f361547b3ed0aa9efda1`) | Limpo, integrado ao monorepo `muGlok` (build Windows mantido em `C:\dev\mu-launcher`) | `MIT` declarada em `package.json` |
 
 ---
 
@@ -58,7 +60,7 @@ Base: launcher open source Electron Forge com React + MobX + TypeScript.
 | Alvo de build | Executado? | Resultado / Bloqueio atual |
 | :--- | :--- | :--- |
 | **Cliente C++ Windows (`Main.sln`)** | Não | **Bloqueado:** sem Visual Studio / MSBuild (`v143` x86) instalado no host Windows e sem pasta `Data/`. |
-| **Cliente C++ Android (`assembleDebug`)** | Não | **Bloqueado:** Android SDK sem `ndk/` e sem `cmake/` (`3.22.1`), `local.properties` apontando para macOS e ausência de `Data/` (a menos que `-PmuAutoSyncClientData=false` seja usado após instalar NDK/CMake). |
+| **Cliente C++ Android (`assembleDebug`)** | Tentativa no CI | **Nenhum APK gerado ainda.** Pipeline `.github/workflows/android-apk-release.yml` criado e enviado para `muGlok.git` (`release: published`, tags `v*`, `workflow_dispatch`), porém disparo via `gh workflow run` falhou com `HTTP 422: Actions has been disabled for this user.` (conta `eusouanderson`, mesmo com `enabled: true` no repositório). Localmente no Windows, `C:\Users\Administrador\AppData\Local\Android\Sdk` segue sem `ndk/`, `cmake/3.22.1` e `cmdline-tools/` (e sem `Data/`). |
 | **Launcher PC (`launcher-pc`)** | **Sim (Windows)** | **Sucesso (`exit 0`)** em `C:\dev\mu-launcher` (`feat/phase4-patcher-domain` @ `cd7893f`): `test` (`19/19`), `lint`, `package` e `make` concluídos. Compilado e empacotado — **ainda não executado em GUI**. |
 | **Servidor (OpenMU / outro)** | Não | **Bloqueado:** decisão de protocolo pendente (Fase 3) e ausência de `.NET SDK` instalado no Windows. |
 
