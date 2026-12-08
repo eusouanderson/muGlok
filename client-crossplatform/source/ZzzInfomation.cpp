@@ -258,15 +258,36 @@ void OpenSkillScript(char *FileName)
 	FILE *fp = fopen(FileName,"rb");
 	if(fp != NULL)
 	{
-		int Size = sizeof(SKILL_ATTRIBUTE);
-		// �б�
-		BYTE *Buffer = new BYTE [Size*MAX_SKILLS];
-		fread(Buffer,Size*MAX_SKILLS,1,fp);
-		// crc üũ
-		DWORD dwCheckSum;
-		fread(&dwCheckSum,sizeof ( DWORD),1,fp);
+		const int Size = sizeof(SKILL_ATTRIBUTE);
+		fseek(fp, 0, SEEK_END);
+		const long file_size = ftell(fp);
+		rewind(fp);
+
+		const DWORD payload_size = (file_size > static_cast<long>(sizeof(DWORD)))
+			? static_cast<DWORD>(file_size - static_cast<long>(sizeof(DWORD)))
+			: 0;
+		const int file_skill_count = (Size > 0 && payload_size >= static_cast<DWORD>(Size) && (payload_size % static_cast<DWORD>(Size)) == 0)
+			? static_cast<int>(payload_size / static_cast<DWORD>(Size))
+			: 0;
+
+		if (file_skill_count <= 0)
+		{
+			fclose(fp);
+			char Text[256];
+			sprintf(Text,"%s - File corrupted.",FileName);
+			g_ErrorReport.Write( Text);
+			MessageBox(g_hWnd,Text,NULL,MB_OK);
+			SendMessage(g_hWnd,WM_DESTROY,0,0);
+			return;
+		}
+
+		BYTE *Buffer = new BYTE [payload_size];
+		const size_t read_payload = fread(Buffer, 1, payload_size, fp);
+		DWORD dwCheckSum = 0;
+		const size_t read_crc = fread(&dwCheckSum, sizeof(DWORD), 1, fp);
 		fclose(fp);
-		if ( dwCheckSum != GenerateCheckSum2( Buffer, Size*MAX_SKILLS, 0x5A18))
+
+		if ( read_payload != payload_size || read_crc != 1 || dwCheckSum != GenerateCheckSum2( Buffer, payload_size, 0x5A18))
 		{
 			char Text[256];
     		sprintf(Text,"%s - File corrupted.",FileName);
@@ -276,10 +297,10 @@ void OpenSkillScript(char *FileName)
 		}
 		else
 		{
+			const int load_count = (file_skill_count < MAX_SKILLS) ? file_skill_count : MAX_SKILLS;
 			BYTE *pSeek = Buffer;
-			for(int i=0;i<MAX_SKILLS;i++)
+			for(int i=0;i<load_count;i++)
 			{
-
 				BuxConvert(pSeek,Size);
 				memcpy(&SkillAttribute[i],pSeek,Size);
 
