@@ -159,6 +159,13 @@ bool Lua::Generic_Call(const char* func, const char* sig, ...)
 
 	va_start(VA_LIST, sig);
 	lua_getglobal(this->m_luaState, func);
+	if (!lua_isfunction(this->m_luaState, -1))
+	{
+		lua_pop(this->m_luaState, 1);
+		va_end(VA_LIST);
+		this->m_critical.unlock();
+		return false;
+	}
 
 	char buffer[256];
 

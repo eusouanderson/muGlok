@@ -250,13 +250,7 @@ bool LoadBitmap(const char* szFileName, GLuint uiTextureIndex, GLuint uiFilter, 
 	{	
 		if(false == Bitmaps.LoadImage(uiTextureIndex, szFullPath, uiFilter, uiWrapMode))
 		{
-			char szErrorMsg[256] = {0, };
-			sprintf(szErrorMsg, "LoadBitmap Failed: %s", szFullPath);
-#ifdef FOR_WORK
-			PopUpErrorCheckMsgBox(szErrorMsg, true);
-#else // FOR_WORK
-			PopUpErrorCheckMsgBox(szErrorMsg, true);
-#endif // FOR_WORK
+			g_ErrorReport.Write("LoadBitmap Failed (non-fatal): %s\r\n", szFullPath);
 			return false;
 		}
 		return true;
