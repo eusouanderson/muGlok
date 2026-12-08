@@ -696,6 +696,8 @@ void BeginOpengl(int x,int y,int Width,int Height )
 	OpenglWindowY = y;
 	OpenglWindowWidth = Width;
 	OpenglWindowHeight = Height;
+	const float aspect = (Height > 0) ? (static_cast<float>(Width) / static_cast<float>(Height)) : 1.0f;
+	gluPerspective2(CameraFOV, aspect, CameraViewNear, CameraViewFar * 1.4f);
 	platform::GetRenderBackend().PushPerspectiveScene(
 		x,
 		y,

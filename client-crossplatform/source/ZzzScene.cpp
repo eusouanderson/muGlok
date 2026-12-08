@@ -1374,12 +1374,14 @@ bool NewRenderLogInScene(HDC hDC)
     Width = FrameBeginOpengl();
 	platform::GetRenderBackend().SetClearColor(0.f, 0.f, 0.f, 1.f);
 
+	const float loginViewFar = 330.f * CCameraMove::GetInstancePtr()->GetCurrentCameraDistanceLevel();
+	CameraViewFar = (loginViewFar > 3500.f) ? loginViewFar : 3500.f;
+
 	BeginOpengl(0, 0, GetWindowsX, GetWindowsY);
 	CreateFrustrum((float)Width/(float)640, pos);
 
 	if (!CUIMng::Instance().m_CreditWin.IsShow())
 	{
-		CameraViewFar = 330.f * CCameraMove::GetInstancePtr()->GetCurrentCameraDistanceLevel();
 #ifndef PJH_NEW_SERVER_SELECT_MAP
 		BeginOpengl();
 #endif //PJH_NEW_SERVER_SELECT_MAP
@@ -2518,7 +2520,7 @@ void MainScene(HDC hDC)
 
 		g_PhysicsManager.Render();
 
-		//#if defined(_DEBUG) || defined(LDS_FOR_DEVELOPMENT_TESTMODE) || defined(LDS_UNFIXED_FIXEDFRAME_FORDEBUG)
+#if defined(_DEBUG)
 		BeginBitmap();
 		unicode::t_char szDebugText[128];
 		unicode::_sprintf(szDebugText, "FPS : %.1f Connected: %d", FPS, g_bGameServerConnected);
@@ -2531,7 +2533,7 @@ void MainScene(HDC hDC)
 		g_pRenderText->RenderText(120, 36, szMousePos);
 		g_pRenderText->SetFont(g_hFont);
 		EndBitmap();
-		//#endif // defined(_DEBUG) || defined(LDS_FOR_DEVELOPMENT_TESTMODE) || defined(LDS_UNFIXED_FIXEDFRAME_FORDEBUG)
+#endif // defined(_DEBUG)
 
 		if (Success)
 		{

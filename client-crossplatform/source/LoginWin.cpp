@@ -19,6 +19,34 @@
 #include "ProtocolSend.h"
 #include "ServerListManager.h"
 #include "Widescreen.h"
+#include "Platform/RenderColorCompat.h"
+
+namespace
+{
+	bool HasCustomLoginTextures()
+	{
+		static int cached = -1;
+		if (cached < 0)
+		{
+			const char* paths[] = {
+				"Data\\Custom\\NewInterface\\login_back.ozj",
+				"Data\\Custom\\NewInterface\\login_back.jpg"
+			};
+			cached = 0;
+			for (const char* path : paths)
+			{
+				FILE* fp = fopen(path, "rb");
+				if (fp != NULL)
+				{
+					fclose(fp);
+					cached = 1;
+					break;
+				}
+			}
+		}
+		return cached == 1;
+	}
+}
 
 #define	LIW_ACCOUNT		0
 #define	LIW_PASSWORD	1
@@ -170,16 +198,37 @@ void CLoginWin::RenderControls()
 		this->FirstLoad = 0;
 	}
 
-	RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 100, int(CWin::GetYPos() / g_fScreenRate_y) + 30, 200, 137, 0, 0, 0.6492025, 0.894812, 1, 1, 0.0);
+	const bool useCustomLogin = HasCustomLoginTextures();
+	if (useCustomLogin)
+	{
+		RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 100, int(CWin::GetYPos() / g_fScreenRate_y) + 30, 200, 137, 0, 0, 0.6492025, 0.894812, 1, 1, 0.0);
 
-	GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 101) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
+		GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 101) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
 
-	GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 142) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
+		GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 142) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
+	}
+	else
+	{
+		BITMAP_t* pBg = &Bitmaps[BITMAP_LOG_IN + 7];
+		const float uBg = (pBg->Width > 0.0f && pBg->output_width > 0.0f) ? (pBg->output_width / pBg->Width) : 1.0f;
+		const float vBg = (pBg->Height > 0.0f && pBg->output_height > 0.0f) ? (pBg->output_height / pBg->Height) : 1.0f;
+		RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 164.5f, int(CWin::GetYPos() / g_fScreenRate_y), 329.f, 245.f, 0.f, 0.f, uBg, vBg, 1, 1, 0.0);
+
+		EnableAlphaTest();
+		glColor4f(0.f, 0.f, 0.f, 0.65f);
+		RenderColor((GetWindowsX / 2) - 40, int((CWin::GetYPos() + 101) / g_fScreenRate_y), 114.f, 21.f);
+		RenderColor((GetWindowsX / 2) - 40, int((CWin::GetYPos() + 142) / g_fScreenRate_y), 114.f, 21.f);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+	}
 
 	m_pIDInputBox->Render();
 	m_pPassInputBox->Render();
 
 	int buttonPosY = int((CWin::GetYPos() + 186) / g_fScreenRate_y);
+	BITMAP_t* pBtn = &Bitmaps[BITMAP_LOG_IN + 8];
+	const float stdBtnU = (pBtn->Width > 0.0f && pBtn->output_width > 0.0f) ? (pBtn->output_width / pBtn->Width) : 1.0f;
+	const float stdBtnV = (pBtn->Height > 0.0f && pBtn->output_height > 0.0f) ? ((pBtn->output_height / 3.0f) / pBtn->Height) : (1.0f / 3.0f);
 
 	if (CheckMouseIn((GetWindowsX / 2) - 70, buttonPosY, 60, 18))
 	{
@@ -193,11 +242,17 @@ void CLoginWin::RenderControls()
 
 			RequestLogin();
 		}
-		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
+		if (useCustomLogin)
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
+		else
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.f, stdBtnV, stdBtnU, stdBtnV, 1, 1, 1.0);
 	}
 	else 
 	{
-		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
+		if (useCustomLogin)
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
+		else
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.f, 0.f, stdBtnU, stdBtnV, 1, 1, 1.0);
 	}
 
 	if (CheckMouseIn((GetWindowsX / 2) + 12, buttonPosY, 60, 18))
@@ -212,10 +267,16 @@ void CLoginWin::RenderControls()
 
 			CancelLogin();
 		}
-		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
+		if (useCustomLogin)
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
+		else
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.f, stdBtnV, stdBtnU, stdBtnV, 1, 1, 1.0);
 	}
 	else {
-		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
+		if (useCustomLogin)
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
+		else
+			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.f, 0.f, stdBtnU, stdBtnV, 1, 1, 1.0);
 	}
 
 	g_pRenderText->SetFont(g_hFixFont);

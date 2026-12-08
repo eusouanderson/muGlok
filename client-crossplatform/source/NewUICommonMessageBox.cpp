@@ -28,6 +28,33 @@
 
 using namespace SEASON3B;
 
+namespace
+{
+	bool HasCustomMsgBoxButtonTextures()
+	{
+		static int cached = -1;
+		if (cached < 0)
+		{
+			const char* paths[] = {
+				"Data\\Custom\\NewInterface\\btn_menu_v2.ozj",
+				"Data\\Custom\\NewInterface\\btn_menu_v2.jpg"
+			};
+			cached = 0;
+			for (const char* path : paths)
+			{
+				FILE* fp = fopen(path, "rb");
+				if (fp != NULL)
+				{
+					fclose(fp);
+					cached = 1;
+					break;
+				}
+			}
+		}
+		return cached == 1;
+	}
+}
+
 extern int DoBreakUpGuildAction_New( POPUP_RESULT Result );
 extern float g_fScreenRate_x;
 extern float g_fScreenRate_y;
@@ -186,38 +213,42 @@ void SEASON3B::CNewUIMessageBoxButton::Render()
 	}
 
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
-	if (m_dwTexType == 931324)
+	const bool useCustomAtlas = HasCustomMsgBoxButtonTextures();
+	if (useCustomAtlas && m_dwTexType == 931324)
 	{
 		GWidescreen.RenderImages(m_dwTexType, m_x, m_y, m_width, m_height, 0.0, m_EventState * 54.f, 294.5f, 53.5f);
 	}
-	else if (m_dwTexType == 931325 || m_dwTexType == 31324 || m_dwTexType == 31322) //-- boton cerrar
+	else if (useCustomAtlas && (m_dwTexType == 931325 || m_dwTexType == 31324 || m_dwTexType == 31322)) //-- boton cerrar
 	{
 		GWidescreen.RenderImages(931325, m_x, m_y, 54, 23, 0.0, m_EventState * 54.f, 122.f, 53.5f);
 	}
-	else if (m_dwTexType == 931327 || m_dwTexType == 931326) //-- boton cerrar
+	else if (useCustomAtlas && (m_dwTexType == 931327 || m_dwTexType == 931326)) //-- boton cerrar
 	{
 		GWidescreen.RenderImages(m_dwTexType, m_x, m_y, 54, 23, 0.0, m_EventState * 54.f, 122.f, 53.5f);
 	}
-	else if (m_dwTexType == 941101) //-- boton cerrar
+	else if (useCustomAtlas && m_dwTexType == 941101) //-- boton cerrar
 	{
 		GWidescreen.RenderImages(m_dwTexType, m_x, m_y, 120, 27, 0.0, m_EventState * 54.f, 200.f, 53.5f);
 	}
-	else if (m_dwTexType == 941102) //-- boton cerrar
+	else if (useCustomAtlas && m_dwTexType == 941102) //-- boton cerrar
 	{
 		GWidescreen.RenderImages(m_dwTexType, m_x, m_y, 88, 27, 0.0, m_EventState * 54.f, 122.f, 53.5f);
 	}
-	else if (m_dwTexType == 31320)
+	else if (useCustomAtlas && m_dwTexType == 31320)
 	{
 		GWidescreen.RenderImages(931327, m_x, m_y, 54, 23, 0.0, m_EventState * 54.f, 122.f, 53.5f);
 	}
-	else if (m_dwTexType == 31321) //-- boton cerrar
+	else if (useCustomAtlas && m_dwTexType == 31321) //-- boton cerrar
 	{
 		GWidescreen.RenderImages(931326, m_x, m_y, 54, 23, 0.0, m_EventState * 54.f, 122.f, 53.5f);
 	}
 	else
 	{
 		BITMAP_t* pImage = &Bitmaps[m_dwTexType];
-		RenderBitmap(m_dwTexType, m_x, m_y, m_width, m_height, (0.5f / (float)pImage->Width), ((m_EventState * m_fButtonHeight + 0.5f) / (float)pImage->Height), (m_fButtonWidth - 0.5f) / (float)pImage->Width - (0.5f / (float)pImage->Width), (m_fButtonHeight - 0.5f) / (float)pImage->Height - (0.5f / (float)pImage->Height));
+		if (pImage->Width > 0.0f && pImage->Height > 0.0f)
+		{
+			RenderBitmap(m_dwTexType, m_x, m_y, m_width, m_height, (0.5f / (float)pImage->Width), ((m_EventState * m_fButtonHeight + 0.5f) / (float)pImage->Height), (m_fButtonWidth - 0.5f) / (float)pImage->Width - (0.5f / (float)pImage->Width), (m_fButtonHeight - 0.5f) / (float)pImage->Height - (0.5f / (float)pImage->Height));
+		}
 	}
 #else //KJH_ADD_INGAMESHOP_UI_SYSTEM
 	float fv = 0.f;

@@ -2031,14 +2031,23 @@ void CreateFrustrum2D(vec3_t Position)
             case 0:
 				if(SceneFlag == LOG_IN_SCENE)
 				{
+					float fDist = 8.0f;
+#ifdef PJH_NEW_SERVER_SELECT_MAP
+					const float camDist = CCameraMove::GetInstancePtr()->GetCurrentCameraDistanceLevel();
+					fDist = (camDist > 8.0f) ? camDist : 8.0f;
+#endif //PJH_NEW_SERVER_SELECT_MAP
+					Width = (float)GetScreenWidths() / 640.f * fDist * 0.404998f;
+					CameraViewFar = 2000.f * fDist * 0.404998f;
 				}
 				else if(SceneFlag == CHARACTER_SCENE)
 				{
 					Width = (float)GetScreenWidths()/640.f * 9.1f * 0.404998f;
+					CameraViewFar = 2000.f * 9.1f * 0.404998f;
 				}
 				else if(g_Direction.m_CKanturu.IsMayaScene() )
 				{
 					Width = (float)GetScreenWidths()/640.f * 10.0f * 0.115f;
+					CameraViewFar = 2000.f * 10.0f * 0.115f;
 				}
 				else
 				{
@@ -2050,40 +2059,18 @@ void CreateFrustrum2D(vec3_t Position)
 					{
 						Width = (float)GetScreenWidths() / 500.f;
 					}
+					CameraViewFar = 2400.f;
 				}
 
-				if(SceneFlag == LOG_IN_SCENE)
-				{
-				}
-				else if(SceneFlag == CHARACTER_SCENE)
-				{
-					CameraViewFar = 2000.f * 9.1f * 0.404998f;
-				}
-				else if(gMapManager.WorldActive == WD_39KANTURU_3RD)
+				if(gMapManager.WorldActive == WD_39KANTURU_3RD)
 				{
 					CameraViewFar = 2000.f * 10.0f * 0.115f;
 				}
-				else
-				{
-	                CameraViewFar    = 2400.f;
-				}
 
-				if(SceneFlag == LOG_IN_SCENE)
-				{
-					Width = -2.014084447E38;
-	                CameraViewFar    = 2400.f * 17.0f*13.0f;
-					CameraViewNear   = -2.70652875E38;
-					CameraViewTarget = 2400.f * 17.0f*0.5f;
-					WidthFar  = 5000.f*Width;
-					WidthNear = 300.f*Width;
-				}
-				else
-				{
-					CameraViewNear   = CameraViewFar*0.19f;//0.22
-					CameraViewTarget = CameraViewFar*0.47f;//0.47
-					WidthFar  = 1190.f*Width; // 1140.f
-					WidthNear = 540.f*Width; // 540.f
-				}
+				CameraViewNear   = CameraViewFar*0.19f;//0.22
+				CameraViewTarget = CameraViewFar*0.47f;//0.47
+				WidthFar  = 1190.f*Width; // 1140.f
+				WidthNear = 540.f*Width; // 540.f
                 break;
             case 1:
                 Width = (float)GetScreenWidths()/640.f+0.1f;// * 0.1f;

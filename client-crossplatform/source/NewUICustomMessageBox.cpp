@@ -31,6 +31,33 @@ int PosXNew = 35;
 
 using namespace SEASON3B;
 
+namespace
+{
+	bool HasCustomMenuButtonTexture()
+	{
+		static int cached = -1;
+		if (cached < 0)
+		{
+			const char* paths[] = {
+				"Data\\Custom\\NewInterface\\btn_menu_v2.ozj",
+				"Data\\Custom\\NewInterface\\btn_menu_v2.jpg"
+			};
+			cached = 0;
+			for (const char* path : paths)
+			{
+				FILE* fp = fopen(path, "rb");
+				if (fp != NULL)
+				{
+					fclose(fp);
+					cached = 1;
+					break;
+				}
+			}
+		}
+		return cached == 1;
+	}
+}
+
 SEASON3B::CNewUITextInputMsgBox::CNewUITextInputMsgBox()
 {
 	m_pInputBox = NULL;
@@ -2264,7 +2291,7 @@ bool SEASON3B::CSystemMenuMsgBox::Render()
 {
 	EnableAlphaTest();
 	glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-	//RenderFrame();
+	RenderFrame();
 	RenderButtons();
 	DisableAlphaBlend();
 	return true;
@@ -2316,30 +2343,38 @@ void SEASON3B::CSystemMenuMsgBox::SetButtonInfo()
 	float x, y, width, height;
 
 	float msgboxhalfwidth = (GetSize().cx / 2.f);
-	float btnhalfwidth = MSGBOX_BTN_EMPTY_WIDTH / 2.f;
-
-	width = MSGBOX_BTN_EMPTY_WIDTH + 25;
-	height = MSGBOX_BTN_EMPTY_HEIGHT - 5;
-	btnhalfwidth = width / 2.f;
+	DWORD btnTex = 931324;
+	if (HasCustomMenuButtonTexture())
+	{
+		width = MSGBOX_BTN_EMPTY_WIDTH + 25;
+		height = MSGBOX_BTN_EMPTY_HEIGHT - 5;
+	}
+	else
+	{
+		btnTex = CNewUIMessageBoxMng::IMAGE_MSGBOX_BTN_EMPTY;
+		width = MSGBOX_BTN_EMPTY_WIDTH;
+		height = MSGBOX_BTN_EMPTY_HEIGHT;
+	}
+	float btnhalfwidth = width / 2.f;
 	x = GetPos().x + msgboxhalfwidth - btnhalfwidth;
 	y = GetPos().y + 23;
-	m_BtnGameOver.SetInfo(931324, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
+	m_BtnGameOver.SetInfo(btnTex, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
 	m_BtnGameOver.SetText(GlobalText[381]);
 
 	y += 30.f;
-	m_BtnChooseServer.SetInfo(931324, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
+	m_BtnChooseServer.SetInfo(btnTex, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
 	m_BtnChooseServer.SetText(GlobalText[382]);
 
 	y += 30.f;
-	m_BtnChooseCharacter.SetInfo(931324, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
+	m_BtnChooseCharacter.SetInfo(btnTex, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
 	m_BtnChooseCharacter.SetText(GlobalText[383]);
 
 	y += 30.f;
-	m_BtnOption.SetInfo(931324, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
+	m_BtnOption.SetInfo(btnTex, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
 	m_BtnOption.SetText(GlobalText[385]);
 
 	y += 30.f;
-	m_BtnCancel.SetInfo(931324, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
+	m_BtnCancel.SetInfo(btnTex, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_EMPTY);
 	m_BtnCancel.SetText(GlobalText[384]);
 }
 

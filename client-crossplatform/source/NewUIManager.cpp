@@ -179,8 +179,16 @@ bool SEASON3B::CNewUIManager::UpdateKeyEvent()
 		}
 
 		HWND hWnd = GetFocus();
+		if (hWnd != NULL && hWnd != g_hWnd && !IsWindowVisible(hWnd))
+		{
+			SetFocus(g_hWnd);
+			hWnd = g_hWnd;
+		}
+		const bool allowKeyEvent = (hWnd == hRelatedWnd) ||
+			(hRelatedWnd == g_hWnd && GetForegroundWindow() == g_hWnd &&
+			(hWnd == NULL || !IsChild(g_hWnd, hWnd)));
 
-		if((*vi)->IsEnabled() && hWnd == hRelatedWnd)
+		if((*vi)->IsEnabled() && allowKeyEvent)
 		{
 			if(false == (*vi)->UpdateKeyEvent())
 			{
@@ -310,7 +318,7 @@ bool SEASON3B::CNewUIManager::CompareKeyEventOrder(INewUIBase* pObj1,INewUIBase*
 int SEASON3B::CNewUIManager::GetShowUICnt()
 {
 	int m_nShowUICnt=0;
-	// ÀÏºÎ Æ¯Á¤ ÀÎÅÍÆäÀÌ½º°¡ ¸î°³ ¿­·ÁÀÖ´ÂÁö
+	// ì¼ë¶€ íŠ¹ì • ì¸í„°í˜ì´ìŠ¤ê°€ ëª‡ê°œ ì—´ë ¤ìˆëŠ”ì§€
 	for(int i=INTERFACE_PARTY; i<INTERFACE_CHARACTER+1; ++i)
 	{
 		if(IsInterfaceVisible(i))
