@@ -17,3 +17,9 @@ description: Guardrails obrigatórios para o projeto independente MU Online mult
   - `mu-wsl-windows-build` — ambiente híbrido WSL + Windows, `wslpath`, PowerShell/MSBuild/CMake/Electron/Gradle e entregas de build.
   - `mu-clean-architecture-oop-types` — arquitetura limpa, POO, SOLID, tipagem centralizada por domínio e checklist de revisão.
   - `mu-domain-organization-testing` — organização por domínios funcionais, `test/` local por domínio, suítes MU e gate de migração.
+  - `project-memory-orchestrator` — memória persistente do projeto, backlog, decisões, progresso e handoff entre sessões.
+- **Memória persistente do projeto (`project-memory-orchestrator`):**
+  - Para tarefas de desenvolvimento, usar a Skill `project-memory-orchestrator`.
+  - Ler e manter atualizados os arquivos em `PROJECT_MEMORY/` (`PROJECT.md`, `STATUS.md`, `BACKLOG.md`, `DECISIONS.md`, `CHANGELOG.md`, `SESSION_HANDOFF.md`).
+  - Antes de encerrar qualquer sessão ou etapa importante, atualizar status, backlog e handoff.
+  - Não declarar tarefas concluídas sem validação real.

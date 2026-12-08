@@ -60,7 +60,7 @@ Base: launcher open source Electron Forge com React + MobX + TypeScript.
 | Alvo de build | Executado? | Resultado / Bloqueio atual |
 | :--- | :--- | :--- |
 | **Cliente C++ Windows (`Main.sln`)** | Não | **Bloqueado:** sem Visual Studio / MSBuild (`v143` x86) instalado no host Windows e sem pasta `Data/`. |
-| **Cliente C++ Android (`assembleDebug`)** | Tentativa no CI | **Nenhum APK gerado ainda.** Pipeline `.github/workflows/android-apk-release.yml` criado e enviado para `muGlok.git` (`release: published`, tags `v*`, `workflow_dispatch`), porém disparo via `gh workflow run` falhou com `HTTP 422: Actions has been disabled for this user.` (conta `eusouanderson`, mesmo com `enabled: true` no repositório). Localmente no Windows, `C:\Users\Administrador\AppData\Local\Android\Sdk` segue sem `ndk/`, `cmake/3.22.1` e `cmdline-tools/` (e sem `Data/`). |
+| **Cliente C++ Android (`assembleDebug`)** | **Sim (Windows)** | **APK `arm64-v8a` compilado (`exit 0`, sem `Data/`) e verificado.** Gerado em `C:\dev\mu-glok` (`4.605.091` bytes, SHA-256 `1a7ddde6e86136c4eaecfa91e0569f9d211ca083f94aa0600365c98c3d495ce9`, `apksigner verify` OK) com `-PmuAutoSyncClientData=false -Pandroid.injected.build.abi=arm64-v8a`. Publicado na GitHub Release `v0.1.0-alpha.1` via `gh` CLI porque o GitHub Actions segue desabilitado na conta `eusouanderson` (`HTTP 422`). **Ainda não executado em aparelho/emulador real; ABI `armeabi-v7a` e assets `Data/` pendentes.** |
 | **Launcher PC (`launcher-pc`)** | **Sim (Windows)** | **Sucesso (`exit 0`)** em `C:\dev\mu-launcher` (`feat/phase4-patcher-domain` @ `cd7893f`): `test` (`19/19`), `lint`, `package` e `make` concluídos. Compilado e empacotado — **ainda não executado em GUI**. |
 | **Servidor (OpenMU / outro)** | Não | **Bloqueado:** decisão de protocolo pendente (Fase 3) e ausência de `.NET SDK` instalado no Windows. |
 
@@ -82,3 +82,17 @@ Base: launcher open source Electron Forge com React + MobX + TypeScript.
   - `C:\dev\mu-launcher\out\make\squirrel.windows\x64\mu_launcher-1.0.0-full.nupkg` (`85.937.364` bytes)
   - `C:\dev\mu-launcher\out\make\squirrel.windows\x64\RELEASES` (`81` bytes)
 - **Status de validação:** compilado, testado (`19/19`), lintado e empacotado (`package` + `make` Squirrel `win32/x64` com `preload.js` e sem vazar arquivos `test/`); execução visual da interface Electron e abertura manual do `.exe` ainda não testadas.
+
+---
+
+## 6. Evidências Reais de Build: Cliente Android (`v0.1.0-alpha.1`)
+
+- **Ambiente Windows:** `C:\dev\mu-glok\client-crossplatform\android`, OpenJDK `21.0.10` (`Android Studio\jbr`), `cmake/3.22.1`, `ndk/27.0.12077973`, `build-tools/35.0.0`, `platforms/android-34`.
+- **Comando executado:**
+  `.\gradlew.bat --no-daemon --console=plain --max-workers=1 assembleDebug "-PmuAutoSyncClientData=false" "-Pandroid.injected.build.abi=arm64-v8a"` (com `CMAKE_BUILD_PARALLEL_LEVEL=2`) → **exit code `0`** (`BUILD SUCCESSFUL in 12s`, reaproveitando `libmu_android_bootstrap.so` já linkada).
+- **Artefato gerado e copiado para `dist/release/` (gitignored):**
+  - `MuGlok-android-v0.1.0-alpha.1-arm64-v8a-debug.apk` (`4.605.091` bytes)
+  - SHA-256: `1a7ddde6e86136c4eaecfa91e0569f9d211ca083f94aa0600365c98c3d495ce9` (`sha256sum -c`: `OK`)
+  - Conteúdo verificado via `zipfile`: `7` entradas — `AndroidManifest.xml` (`3.056` bytes), `classes.dex` (`1.068` bytes), `lib/arm64-v8a/libmu_android_bootstrap.so` (`14.031.840` bytes stripped), `assets/client_runtime.ini` (`284` bytes com `127.0.0.1` e credenciais vazias); `0` arquivos em `assets/Data/`.
+  - Assinatura verificada via `apksigner.bat verify --print-certs`: `CN=Android Debug`, SHA-256 `205d3acca33019500ac64ecab113e6bfb6bb1554cc3e3e1d78a4e2ffd0f4e9f5`.
+- **Limitação explícita:** build de debug `arm64-v8a` sem assets proprietários `Data/` e **ainda não testado em aparelho/emulador Android real**.
