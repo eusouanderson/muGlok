@@ -13,7 +13,7 @@
 - Contas e personagens compartilhados entre PC e Android no mesmo servidor.
 - Paridade de protocolo e criptografia (`SimpleModulus`, `BuxConvert`, `0xF4`, `0xF1 0x01`, `Configs.xtm`).
 - Organização por domínios funcionais com testes co-localizados e arquitetura limpa/POO/SOLID pragmático.
-- Isolamento estrito entre WSL (`/home/bob/MuGlok`, Git/edição/testes Linux) e checkouts Windows dedicados (`C:\dev\mu-launcher`, `C:\dev\mu-glok`).
+- Isolamento estrito entre WSL (`/home/bob/MuGlok`, Git/edição/testes Linux) e checkouts/SDK/caches Windows no disco dedicado **`I:\MuGlok-Dev\`** (`/mnt/i/MuGlok-Dev`: `mu-launcher`, `mu-glok`, `Android\Sdk`, `caches\gradle`, `caches\npm`).
 - Nunca versionar `.apk`, `.exe`, keystores, segredos, credenciais ou assets proprietários `Data/`.
 
 ## Stack e Versões Verificadas
@@ -21,7 +21,8 @@
 - **Windows 10 (`NT 10.0.19045.0`):**
   - `node v20.11.1` / `npm 10.2.4` / `git 2.52.0.windows.1`
   - Android Studio JBR `OpenJDK 21.0.10` (`C:\Program Files\Android\Android Studio\jbr`)
-  - Android SDK (`C:\Users\Administrador\AppData\Local\Android\Sdk`): `platforms/android-34`, `android-36.1`, `build-tools/34.0.0`, `35.0.0`, `36.0.0`, `cmdline-tools/latest`, `cmake/3.22.1`, `ndk/27.0.12077973`
+  - Android SDK (`I:\MuGlok-Dev\Android\Sdk`, com junction NTFS em `C:\Users\Administrador\AppData\Local\Android\Sdk`): `platforms/android-34`, `android-36.1`, `build-tools/34.0.0`, `35.0.0`, `36.0.0`, `cmdline-tools/latest`, `cmake/3.22.1`, `ndk/27.0.12077973`
+  - Caches Windows: `I:\MuGlok-Dev\caches\gradle` (junction em `C:\Users\Administrador\.gradle`) e `I:\MuGlok-Dev\caches\npm`
   - `client-crossplatform/android/`: AGP `8.13.2`, Gradle `9.0-milestone-1`, `compileSdk 34`, `minSdk 24`, `targetSdk 34`, ABIs `arm64-v8a` e `armeabi-v7a`
   - `launcher-pc/`: Electron `^14.0.0`, Electron Forge `6.0.0-beta.50`, TypeScript `3.9.10`, Webpack `4.46.0`
 - **Ausentes localmente (bloqueios conhecidos):** Visual Studio 2022 (`v143` Win32), `.NET SDK` no Windows (`dotnet --list-sdks` vazio no host Windows, mas `.NET 10.0.404 SDK` ativo no WSL), pasta `Data/` do cliente, `MainOLD/`, dispositivo/emulador ADB conectado.
@@ -37,18 +38,21 @@
     source/Protect.cpp source/CCRC32.cpp \
     -o test/client-network/build/network_tests && ./test/client-network/build/network_tests
   ```
-- **Launcher PC (Windows PowerShell em `C:\dev\mu-launcher`):**
+- **Launcher PC (Windows PowerShell em `I:\MuGlok-Dev\mu-launcher`):**
   ```powershell
+  $env:npm_config_cache = "I:\MuGlok-Dev\caches\npm"
   npm test
   npm run lint
   $env:NODE_INSTALLER = "npm"; $env:NODE_OPTIONS = "--openssl-legacy-provider"; npm run package
   ```
-- **Build APK Android sem `Data/` (Windows PowerShell em `C:\dev\mu-glok\client-crossplatform\android`):**
+- **Build APK Android sem `Data/` (Windows PowerShell em `I:\MuGlok-Dev\mu-glok\client-crossplatform\android`):**
   ```powershell
   $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-  $env:ANDROID_HOME = "C:\Users\Administrador\AppData\Local\Android\Sdk"
+  $env:ANDROID_HOME = "I:\MuGlok-Dev\Android\Sdk"
   $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
-  .\gradlew.bat --no-daemon assembleDebug -PmuAutoSyncClientData=false
+  $env:GRADLE_USER_HOME = "I:\MuGlok-Dev\caches\gradle"
+  $env:CMAKE_BUILD_PARALLEL_LEVEL = "2"
+  .\gradlew.bat --no-daemon --console=plain --max-workers=1 assembleDebug "-PmuAutoSyncClientData=false" "-Pandroid.injected.build.abi=arm64-v8a"
   ```
 
 ## Links e Referências

@@ -28,3 +28,15 @@
   - `g++ -std=c++17 -Wall -Wextra` (`PacketAndProtectTests.cpp`): `Total: 8, Passed: 8, Failed: 0` (zero warnings).
   - `OpenMuE2EProbe` contra OpenMU `-demo`: `ConnectServer` (`44405`→`45901`), `Welcome` (`"10404"`), `Login 0xC3` cifrado com `CSimpleModulus::Encrypt` (`LoginResult.Okay`), `CharacterList` (`144B` = `8 + 4*34`) → `E2E_OPENMU_PROBE: ALL PASSED` (`exit 0`).
 - **Pendências:** Alinhar perfil `Xor32Key`/chaves/versão no cliente (`TASK-009`), testar APK com `Data/` em aparelho real (`TASK-007`) e validar GUI de `mu-launcher.exe` (`TASK-008`).
+
+## 2026-12-07 — Migração de Ambiente Windows para `I:\MuGlok-Dev\` (`DEC-004`)
+- **Tarefas:** Manutenção de ambiente (`DEC-004` Aceita)
+- **Mudanças:**
+  - Migrados `C:\dev\mu-glok`, `C:\dev\mu-launcher`, `C:\dev\_bundles`, `Android\Sdk` (`4,16 GB`) e `.gradle` (`1,66 GB`) para `I:\MuGlok-Dev\` via `robocopy`, mantendo junctions NTFS de compatibilidade em `C:\Users\Administrador\AppData\Local\Android\Sdk` e `C:\Users\Administrador\.gradle`.
+  - Atualizado `I:\MuGlok-Dev\mu-glok\client-crossplatform\android\local.properties` para `I:\MuGlok-Dev\Android\Sdk` e criado `I:\MuGlok-Dev\caches\npm`.
+  - Persistida política de armazenamento `I:\MuGlok-Dev\` em `AGENTS.md`, `.agents/skills/mu-wsl-windows-build/` (`SKILL.md` e `references/comandos-build.md`), `README.md`, `docs/` e `PROJECT_MEMORY/`.
+- **Validação:**
+  - `robocopy`: `FALHA: 0` em todas as cópias; `C:\` passou de `9,24 GB` para `16,34 GB` livres; `I:\` com `458,39 GB` livres.
+  - `Get-Item` nas junctions: apontando corretamente para `I:\MuGlok-Dev\Android\Sdk` e `I:\MuGlok-Dev\caches\gradle`; `cmake.exe` e NDK toolchain acessíveis.
+  - `I:\MuGlok-Dev\mu-launcher` (`npm test` com `npm_config_cache=I:\MuGlok-Dev\caches\npm`): `13/13` + `6/6` = `19/19` passando (`exit 0`); artefatos `mu-launcher.exe` e `app-debug.apk` preservados.
+- **Pendências:** `TASK-009` (`Xor32Key` / perfil OpenMU no cliente), `TASK-007` (device + `Data/`) e `TASK-008` (GUI `mu-launcher.exe`).

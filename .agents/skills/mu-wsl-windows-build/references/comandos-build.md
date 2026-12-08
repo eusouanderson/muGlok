@@ -75,11 +75,15 @@ Ajustar gerador, arquitetura, opções e diretórios conforme o `CMakeLists.txt`
 
 Preferir Node/npm instalados no Windows para gerar artefatos Windows:
 ```powershell
+Set-Location 'I:\MuGlok-Dev\mu-launcher'
+$env:npm_config_cache = 'I:\MuGlok-Dev\caches\npm'
 node --version
 npm --version
-Set-Location 'C:\caminho\para\mu-launcher'
-npm ci
-npm run
+npm test
+npm run lint
+$env:NODE_INSTALLER = 'npm'
+$env:NODE_OPTIONS = '--openssl-legacy-provider'
+npm run package
 ```
 Inspecionar os scripts reais no `package.json` antes de executar (ex.: `npm run make`). Não alterar lockfile nem instalar dependências sem necessidade; não presumir que build Linux empacota corretamente instalador Windows no Electron Forge.
 
@@ -89,10 +93,15 @@ Inspecionar os scripts reais no `package.json` antes de executar (ex.: `npm run 
 
 Antes de rodar, inspecionar `gradlew`, `build.gradle`, `settings.gradle`, `gradle.properties`, `AndroidManifest.xml`, `CMakeLists.txt`, ABI e instruções do repo. Escolher um único ambiente por tentativa e registrar versões.
 
-**Windows PowerShell:**
+**Windows PowerShell (`I:\MuGlok-Dev\mu-glok`, modo leve para evitar sobrecarga):**
 ```powershell
-Set-Location 'C:\caminho\para\Mu-Online-CrossPlataform\android'
-.\gradlew.bat assembleDebug
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:ANDROID_HOME = 'I:\MuGlok-Dev\Android\Sdk'
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+$env:GRADLE_USER_HOME = 'I:\MuGlok-Dev\caches\gradle'
+$env:CMAKE_BUILD_PARALLEL_LEVEL = '2'
+Set-Location 'I:\MuGlok-Dev\mu-glok\client-crossplatform\android'
+.\gradlew.bat --no-daemon --console=plain --max-workers=1 assembleDebug "-PmuAutoSyncClientData=false" "-Pandroid.injected.build.abi=arm64-v8a"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 

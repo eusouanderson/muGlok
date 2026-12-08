@@ -9,7 +9,7 @@ Atualizado em `2026-12-07` após build e validação do APK Android (`arm64-v8a`
 | Fase | Status | Evidências e pendências |
 | :--- | :--- | :--- |
 | **Ambiente Fase A — Descoberta** | **Concluída** | Hardware, WSL2, Windows, Node, Git, Android Studio/SDK e ausência de VS/`.NET SDK` documentados em [BUILD_ENVIRONMENT.md](./BUILD_ENVIRONMENT.md). |
-| **Ambiente Fase B — Builds de referência** | **Parcial (`launcher-pc` + APK `arm64-v8a` validados)** | **`launcher-pc` concluído no Windows** (`C:\dev\mu-launcher`, `lint`/`package`/`make` com exit `0`, gerando `mu-launcher.exe` e `mu-launcher-1.0.0 Setup.exe`). **Android SDK Windows completado** (`cmdline-tools/latest`, `cmake/3.22.1`, `ndk/27.0.12077973`, `build-tools/35.0.0`) e APK `arm64-v8a` gerado com sucesso (`exit 0`, usando `CMAKE_BUILD_PARALLEL_LEVEL=2`, `--max-workers=1`). Cliente Windows PC ainda aguarda Visual Studio 2022 (`v143` x86). |
+| **Ambiente Fase B — Builds de referência** | **Parcial (`launcher-pc` + APK `arm64-v8a` validados em `I:\MuGlok-Dev\`)** | **`launcher-pc` concluído e re-validado no disco `I:\`** (`I:\MuGlok-Dev\mu-launcher`, `npm test` `19/19` `exit 0`, `mu-launcher.exe` preservado). **Android SDK, `.gradle` e `mu-glok` migrados para `I:\MuGlok-Dev\`** (`C:\` subiu de `9,24 GB` para `16,34 GB` livres; `I:\` tem `458,39 GB` livres). Cliente Windows PC ainda aguarda Visual Studio 2022 (`v143` x86). |
 | **Ambiente Fase C — Automação** | **Não iniciada** | Criar `tools/build-*.ps1` / wrappers WSL somente após todos os builds manuais da Fase B funcionarem. |
 
 ---
@@ -37,4 +37,4 @@ Atualizado em `2026-12-07` após build e validação do APK Android (`arm64-v8a`
 2. **Fechar Fase 1 (Android) quando houver dispositivo + `Data/`:**
    - Testar o APK em aparelho/emulador real com `Data/` licenciado e decidir se incluiremos `armeabi-v7a` em modo leve (`CMAKE_BUILD_PARALLEL_LEVEL=2`) ou após reabilitação do GitHub Actions na conta `eusouanderson`.
 3. **Opcional em paralelo (Fase 4 / Fase 6):**
-   - Testar visualmente `C:\dev\mu-launcher\out\mu-launcher-win32-x64\mu-launcher.exe` na GUI Windows e iniciar a **Fase 6** (serviço comum HTTPS de configuração/patch/notícias).
+   - Testar visualmente `I:\MuGlok-Dev\mu-launcher\out\mu-launcher-win32-x64\mu-launcher.exe` na GUI Windows e iniciar a **Fase 6** (serviço comum HTTPS de configuração/patch/notícias).

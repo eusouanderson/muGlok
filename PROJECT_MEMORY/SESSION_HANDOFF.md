@@ -1,26 +1,25 @@
 # Handoff de Sessão — MuGlok
 
 ## Estado
-`TASK-005` (Fase 3 Marco 1) concluída e validada: OpenMU local compilado com `.NET 10` no WSL, stub `CSimpleModulus` substituído por `SimpleModulusPortable.cpp` (`8/8` testes C++) e gate TCP real E2E (`OpenMuE2EProbe`) aprovado contra OpenMU (`ConnectServer` `44405`→`45901`, `Login 0xC3` `Okay`, `CharacterList` `144B`).
+Workspace Windows completo (`mu-glok`, `mu-launcher`, `_bundles`, `Android\Sdk` e `.gradle`) migrado de `C:\` para **`I:\MuGlok-Dev\`** (`DEC-004`), liberando `7,10 GB` em `C:\` (`16,34 GB` livres) com `458,39 GB` livres em `I:\`, e política persistida em `AGENTS.md` e `mu-wsl-windows-build`.
 
 ## Concluído
-- `TASK-001`, `TASK-002` (`launcher-pc` validado), `TASK-003` (monorepo `muGlok.git`), `TASK-004` (Release `v0.1.0-alpha.1` publicada com APK `arm64-v8a`).
-- `TASK-005`: `.NET 10.0.404 SDK` instalado em `/home/bob/.dotnet`; `server-openmu` (`e9662579f`, gitignored) compilado; `SimpleModulusPortable.cpp` criado e conectado ao Android CMake; `PacketAndProtectTests.cpp` expandido para `8/8`; `OpenMuE2EProbe.cpp` validado contra OpenMU `-demo`.
+- `TASK-001` a `TASK-005` concluídas (`launcher-pc` `19/19`, APK `v0.1.0-alpha.1` publicado, `OpenMU` `.NET 10` no WSL + `SimpleModulusPortable` `8/8` + `OpenMuE2EProbe` aprovado).
+- `DEC-004`: migração via `robocopy` (`FALHA: 0`) para `I:\MuGlok-Dev\`, junctions NTFS configuradas em `C:\Users\Administrador\AppData\Local\Android\Sdk` e `C:\Users\Administrador\.gradle`, `local.properties` atualizado e `npm test` (`19/19`) validado direto em `I:\MuGlok-Dev\mu-launcher`.
 
 ## Em andamento
-- Nenhuma tarefa em execução; servidor OpenMU transitório encerrado (`0` processos em background).
+- Nenhuma tarefa em execução no momento.
 
 ## Próximos passos
-1. Autorizar e executar `TASK-009`: implementar perfil configurável `Xor32Key` (`0xAB...` OpenMU vs `0xE7...` RoxGaming), `Version`/`Serial` (`10404`/`k1Pk2jcET48mxL3b`) e `Enc1.dat`/`Dec2.dat` no cliente PC/Android, além de estender E2E até `EnterGame`/movimento/persistência.
-2. Gerar nova Release Android quando `Xor32Key` e `SimpleModulusPortable` estiverem integrados ao fluxo de jogo (mantendo `CMAKE_BUILD_PARALLEL_LEVEL=2` e `--max-workers=1` no Windows).
-3. Testar APK em aparelho/emulador real assim que assets `Data/` licenciados estiverem disponíveis (`TASK-007`).
+1. Executar `TASK-009`: implementar perfil configurável `Xor32Key` (`0xAB...` OpenMU vs `0xE7...` RoxGaming), `Version`/`Serial` (`10404`/`k1Pk2jcET48mxL3b`) e `Enc1.dat`/`Dec2.dat` no cliente PC/Android + E2E até `EnterGame`/movimento/persistência.
+2. Quando houver aparelho/emulador + `Data/` licenciado, executar `TASK-007` (teste real do APK em runtime).
+3. Opcional: validar visualmente `I:\MuGlok-Dev\mu-launcher\out\mu-launcher-win32-x64\mu-launcher.exe` (`TASK-008`).
 
 ## Testes
-- `client-network` offline (`PacketAndProtectTests.cpp`, WSL): `8/8` passando (`exit 0`, `-Wall -Wextra` sem warnings).
-- `OpenMuE2EProbe` contra OpenMU `-demo` (WSL `127.0.0.1`): `E2E_OPENMU_PROBE: ALL PASSED` (`exit 0`).
-- `launcher-pc` (Windows): `19/19` passando (`exit 0`).
-- `APK arm64-v8a` (`v0.1.0-alpha.1`, Windows): `apksigner verify` `exit 0`, `sha256sum -c` `OK` (sem `Data/`, não executado em dispositivo).
+- `I:\MuGlok-Dev\mu-launcher` (`npm test` no disco `I:\`): `19/19` passando (`exit 0`).
+- `client-network` offline (`PacketAndProtectTests.cpp`, WSL): `8/8` passando (`exit 0`).
+- `OpenMuE2EProbe` vs OpenMU `-demo` (WSL `127.0.0.1`): `E2E_OPENMU_PROBE: ALL PASSED` (`exit 0`).
 
 ## Alertas
-- `Xor32Key` do RoxGaming 5.2 (`0xE7...`) difere do padrão OpenMU (`0xAB...`); `GameServerBootstrap.cpp` e `StreamPacketEngine.h` precisam do perfil OpenMU antes de testar o app Android completo contra o OpenMU.
-- Sempre limitar paralelismo no Windows (`CMAKE_BUILD_PARALLEL_LEVEL=2`, `--max-workers=1`) e no `.NET` (`-m:2 /p:BuildInParallel=false`) para proteger o PC.
+- **Nunca** voltar a criar checkouts Windows, SDKs ou caches em `C:\`; usar sempre `I:\MuGlok-Dev\` (`/mnt/i/MuGlok-Dev`).
+- Em rebuilds NDK de `I:\MuGlok-Dev\mu-glok`, limpar `app\.cxx` se necessário e manter `CMAKE_BUILD_PARALLEL_LEVEL=2` e `--max-workers=1`.

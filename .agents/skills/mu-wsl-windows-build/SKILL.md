@@ -28,9 +28,17 @@ O agente tem autorização para:
 2. **Sem mistura acidental de toolchains:** CMake, compiladores, SDK, NDK, Node/npm e Gradle têm versões distintas entre WSL e Windows. Registrar o ambiente ativo e **nunca** compartilhar o mesmo diretório `build/` ou cache de CMake entre Linux e Windows.
 3. **Build Windows nativo:** preferir Visual Studio/MSBuild ou CMake + toolchain Windows para projetos com `.sln`, `.vcxproj` ou dependências Windows. Para Electron Forge Windows, preferir Node/npm Windows.
 4. **Build Android estável:** escolher **um** único ambiente por tentativa (Windows ou WSL) conforme SDK/NDK/ADB disponíveis; nunca misturar paths Windows (`C:\...`) e Linux (`/home/...`) sem conversão explícita via `wslpath`.
-5. **Cuidado com `/mnt/c` e cópias:** builds C++/Gradle em `/mnt/c` podem ser mais lentos e sofrer com permissões/case sensitivity. Se necessário, manter source no WSL e build/checkout Windows separado (ex.: `C:\dev\MU-Multiplatform`), documentando qual é a fonte principal e como sincronizar.
-6. **PowerShell seguro:** usar quoting seguro, checar `$LASTEXITCODE`, nunca apagar/mover diretórios nem rodar scripts remotos desconhecidos sem confirmação.
-7. **Assets:** não copiar, baixar nem commitar arquivos `Data/` automaticamente; confirmar localização, integridade e licença.
+5. **Cuidado com `/mnt/c` e cópias:** builds C++/Gradle em `/mnt/c` podem ser mais lentos e sofrer com permissões/case sensitivity. Manter o código-fonte principal no WSL (`/home/bob/MuGlok`) e checkouts/builds/caches Windows em **`I:\MuGlok-Dev\`** (`/mnt/i/MuGlok-Dev`), documentando a sincronização.
+6. **Política de Disco e Armazenamento no Windows (`I:\MuGlok-Dev\`):**
+   - O disco `C:\` possui espaço reduzido (`~111 GB`); **nunca** criar checkouts Windows (`C:\dev`), SDKs, caches Gradle/npm/NuGet ou artefatos de build diretamente em `C:\` ou `%USERPROFILE%`.
+   - Usar **`I:\MuGlok-Dev\`** (`465 GB` NTFS fixo, `/mnt/i/MuGlok-Dev` no WSL) para:
+     - Checkouts/builds Windows: `I:\MuGlok-Dev\mu-glok` e `I:\MuGlok-Dev\mu-launcher`
+     - Bundles de sincronização: `I:\MuGlok-Dev\_bundles`
+     - Android SDK/NDK/CMake: `I:\MuGlok-Dev\Android\Sdk` (`ANDROID_HOME` e `ANDROID_SDK_ROOT`, mantendo junction NTFS de compatibilidade em `C:\Users\Administrador\AppData\Local\Android\Sdk`)
+     - Caches Gradle e npm: `I:\MuGlok-Dev\caches\gradle` (`GRADLE_USER_HOME`, com junction em `C:\Users\Administrador\.gradle`) e `I:\MuGlok-Dev\caches\npm` (`npm_config_cache`).
+   - Em builds NDK/C++ no Windows (host i7-9700 / `15,93 GB` RAM), sempre limitar paralelismo para evitar travamento/desligamento do PC: `$env:CMAKE_BUILD_PARALLEL_LEVEL = "2"` e `--max-workers=1`.
+7. **PowerShell seguro:** usar quoting seguro, checar `$LASTEXITCODE`, nunca apagar/mover diretórios nem rodar scripts remotos desconhecidos sem confirmação.
+8. **Assets:** não copiar, baixar nem commitar arquivos `Data/` automaticamente; confirmar localização, integridade e licença.
 
 ## Git e sincronização WSL/Windows
 

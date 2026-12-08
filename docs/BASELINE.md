@@ -11,7 +11,7 @@ Data da auditoria: `2026-12-07`. Nenhum código-fonte dos repositórios foi modi
 | Pasta local | Repositório origem (histórico preservado) | Branch / HEAD original | Upstream original | Status Git pré-monorepo | Licença encontrada |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `client-crossplatform/` | `https://github.com/eusouanderson/Mu-Online-CrossPlataform.git` | `feat/phase3-network-tests` (`4ccf124`) | `bhrama-br/Mu-Online-CrossPlataform` `main` (`401674e6d293e194c2783e9265b3208a858dd761`) | Limpo, integrado ao monorepo `muGlok` | **Nenhum arquivo `LICENSE*` encontrado no repo** |
-| `launcher-pc/` | `https://github.com/eusouanderson/mu-launcher.git` | `feat/phase4-patcher-domain` (`cd7893f`) | `Profesor08/mu-launcher` `master` (`2443639498e469c22495f361547b3ed0aa9efda1`) | Limpo, integrado ao monorepo `muGlok` (build Windows mantido em `C:\dev\mu-launcher`) | `MIT` declarada em `package.json` |
+| `launcher-pc/` | `https://github.com/eusouanderson/mu-launcher.git` | `feat/phase4-patcher-domain` (`cd7893f`) | `Profesor08/mu-launcher` `master` (`2443639498e469c22495f361547b3ed0aa9efda1`) | Limpo, integrado ao monorepo `muGlok` (checkout Windows migrado para `I:\MuGlok-Dev\mu-launcher`) | `MIT` declarada em `package.json` |
 
 ---
 
@@ -60,8 +60,8 @@ Base: launcher open source Electron Forge com React + MobX + TypeScript.
 | Alvo de build | Executado? | Resultado / Bloqueio atual |
 | :--- | :--- | :--- |
 | **Cliente C++ Windows (`Main.sln`)** | Não | **Bloqueado:** sem Visual Studio / MSBuild (`v143` x86) instalado no host Windows e sem pasta `Data/`. |
-| **Cliente C++ Android (`assembleDebug`)** | **Sim (Windows)** | **APK `arm64-v8a` compilado (`exit 0`, sem `Data/`) e verificado.** Gerado em `C:\dev\mu-glok` (`4.605.091` bytes, SHA-256 `1a7ddde6e86136c4eaecfa91e0569f9d211ca083f94aa0600365c98c3d495ce9`, `apksigner verify` OK) com `-PmuAutoSyncClientData=false -Pandroid.injected.build.abi=arm64-v8a`. Publicado na GitHub Release `v0.1.0-alpha.1` via `gh` CLI porque o GitHub Actions segue desabilitado na conta `eusouanderson` (`HTTP 422`). **Ainda não executado em aparelho/emulador real; ABI `armeabi-v7a` e assets `Data/` pendentes.** |
-| **Launcher PC (`launcher-pc`)** | **Sim (Windows)** | **Sucesso (`exit 0`)** em `C:\dev\mu-launcher` (`feat/phase4-patcher-domain` @ `cd7893f`): `test` (`19/19`), `lint`, `package` e `make` concluídos. Compilado e empacotado — **ainda não executado em GUI**. |
+| **Cliente C++ Android (`assembleDebug`)** | **Sim (Windows)** | **APK `arm64-v8a` compilado (`exit 0`, sem `Data/`) e verificado.** Gerado originalmente em `C:\dev\mu-glok` (`4.605.091` bytes, SHA-256 `1a7ddde6e86136c4eaecfa91e0569f9d211ca083f94aa0600365c98c3d495ce9`, `apksigner verify` OK) com `-PmuAutoSyncClientData=false -Pandroid.injected.build.abi=arm64-v8a`, e checkout/SDK migrados para `I:\MuGlok-Dev\mu-glok` e `I:\MuGlok-Dev\Android\Sdk`. Publicado na GitHub Release `v0.1.0-alpha.1` via `gh` CLI porque o GitHub Actions segue desabilitado na conta `eusouanderson` (`HTTP 422`). **Ainda não executado em aparelho/emulador real; ABI `armeabi-v7a` e assets `Data/` pendentes.** |
+| **Launcher PC (`launcher-pc`)** | **Sim (Windows)** | **Sucesso (`exit 0`):** `19/19` testes (`test`), `lint`, `package` e `make` validados (`feat/phase4-patcher-domain` @ `cd7893f`), checkout migrado para **`I:\MuGlok-Dev\mu-launcher`** com `npm test` `19/19` re-validado no disco `I:\`. **Ainda não executado em GUI.** |
 | **Servidor (OpenMU)** | **Sim (WSL)** | **Sucesso (`exit 0`):** `MUnique/OpenMU` (`e9662579f`) compilado com `.NET 10.0.404 SDK` (`/home/bob/.dotnet`) e validado em E2E TCP (`OpenMuE2EProbe`) no ConnectServer (`44405`), Welcome, Login cifrado `CSimpleModulus` (`0xF1 0x01` → `Okay`) e `CharacterList` (`144B` = `8 + 4*34`). |
 
 ---

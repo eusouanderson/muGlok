@@ -29,3 +29,12 @@
 - **Justificativa:** Server maduro MIT, paridade PC × Android e gate E2E real validado (`ConnectServer`, `Welcome`, `Login 0xC3` e `CharacterList`).
 - **Consequências e trade-offs:** Descoberto no E2E que RoxGaming 5.2 usa `Xor32Key` custom (`0xE7...`), versão `"10405"` e porta fallback `55901`, enquanto OpenMU Season 6 usa `DefaultKeys.Xor32Key` (`0xAB...`), versão `"10404"` (`k1Pk2jcET48mxL3b`) e GameServer `45901`. Cliente precisará de perfil configurável para OpenMU antes do gameplay completo.
 - **Impacto:** `docs/PROTOCOL_GATE_OPENMU.md`, `client-crossplatform/source/Platform/LegacyClientRuntime.cpp`, `client-crossplatform/source/Platform/SimpleModulusPortable.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+
+## DEC-004 — Migração de builds, Android SDK e caches Windows de `C:\` para `I:\MuGlok-Dev\`
+- **Data:** `2026-12-07`
+- **Status:** Aceita
+- **Contexto:** O volume `C:\` (`111,68 GB`) atingiu apenas `9,24 GB` livres, enquanto `I:\` (`465,74 GB` NTFS fixo) estava 100% vazio (`465,63 GB` livres).
+- **Opções consideradas:** (1) Limpar caches perdendo builds incrementais; (2) Mover checkouts (`mu-glok`, `mu-launcher`, `_bundles`), Android SDK (`4,16 GB`) e `.gradle` (`1,66 GB`) para `I:\MuGlok-Dev\` via `robocopy` e manter junctions NTFS em `C:\` para Android Studio / Gradle.
+- **Decisão:** Adotada Opção 2 (`I:\MuGlok-Dev\` como raiz oficial de desenvolvimento/cache Windows, registrada em `AGENTS.md` e `.agents/skills/mu-wsl-windows-build/`).
+- **Consequências e trade-offs:** `C:\` liberou `7,10 GB` (subindo para `16,34 GB` livres) e `I:\` ficou com `458,39 GB` livres; futuros rebuilds NDK de `mu-glok` no novo caminho exigirão atualizar/limpar `app\.cxx` se houver paths antigos em caches CMake.
+- **Impacto:** `AGENTS.md`, `.agents/skills/mu-wsl-windows-build/`, `docs/BUILD_ENVIRONMENT.md`, `PROJECT_MEMORY/`, `I:\MuGlok-Dev\`.
