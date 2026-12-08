@@ -1,9 +1,7 @@
 #if defined(__ANDROID__)
+
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
-#else
-#include "stdafx.h"
-#endif
 
 #include "Platform/OpenGLESRenderBackend.h"
 
@@ -1054,3 +1052,28 @@ namespace platform
 		g_open_gles_render_backend.Shutdown();
 	}
 }
+
+#else
+
+#include "Platform/OpenGLESRenderBackend.h"
+
+#include <cstddef>
+
+namespace platform
+{
+	bool IsOpenGLESRenderBackendAvailable()
+	{
+		return false;
+	}
+
+	RenderBackend* CreateOpenGLESRenderBackend()
+	{
+		return NULL;
+	}
+
+	void ShutdownOpenGLESRenderBackend()
+	{
+	}
+}
+
+#endif
