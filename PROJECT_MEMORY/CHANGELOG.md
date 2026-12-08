@@ -51,3 +51,18 @@
   - `g++ -std=c++17 -Wall -Wextra` (`PacketAndProtectTests.cpp`): `Total: 10, Passed: 10, Failed: 0` (zero warnings).
   - `OpenMuE2EProbe` contra OpenMU `-demo`: ConnectServer `44405`→`45901`, Welcome `"10404"`, Login `0xC3` (`Okay`), `CharacterList` (`144B`), `SelectCharacter` `"test0Dk"` → `GS Decrypted 0xC3 (71B)` (`MapId=0 X=140 Y=118 Dir=0`) → `E2E_OPENMU_PROBE: ALL PASSED` (`exit 0`).
 - **Pendências:** `TASK-006` (instalar VS 2022 Build Tools `v143` Win32 + SDK + `Data/` para compilar `Main.exe`), `TASK-007` (device Android + `Data/`) e `TASK-008` (GUI `mu-launcher.exe`).
+
+## 2026-12-07 — VS 2022 Build Tools em `I:\MuGlok-Dev\`, Build `Main.exe` (`Release|x86`) e Staging com `I:\MuExemploComData`
+- **Tarefas:** `TASK-006` (DONE), `TASK-010` (TODO)
+- **Mudanças:**
+  - Instalado Visual Studio 2022 Build Tools em `I:\MuGlok-Dev\VS2022BuildTools` (`MSBuild 17.14.60.43110`, MSVC `14.44.35207` Win32/x86, ATL/MFC, Windows SDK `10.0.26100.0`; shared em `I:\MuGlok-Dev\VS2022Shared`; caches em `I:\MuGlok-Dev\caches\vs`).
+  - Corrigidas regressões de build Win32 em `Main.vcxproj` (`<PrecompiledHeader>NotUsing</PrecompiledHeader>` em 18 `.cpp`s cross-platform), `source/stdafx.h` (`HelperSystem.h`), `source/ZzzCharacter.cpp` (`(std::min)`), `source/ZzzInfomation.cpp` (guarda `PBG_ADD_NEWCHAR_MONK_SKILL`), `source/PacketManager.h` & `source/Protect.h` (`<windows.h>` + `NOMINMAX`), `source/Platform/GameBootstrapTexture.cpp`, `GameConnectServerBootstrap.cpp`, `GameServerBootstrap.cpp`, `GameClientRuntimeConfig.cpp` (prioriza `client_runtime.ini` antes de fallback no Registry) e `OpenGLESRenderBackend.cpp` (stub Win32 seguro usando `LegacyOpenGLRenderBackend`).
+  - Criado `tools/gen_client_configs.cpp` (compilado com MSVC x86 para `I:\MuGlok-Dev\caches\vs\gen_client_configs.exe`), gerando e auto-validando `Configs.xtm` (`308 B`) e `CustomJewel.xtm` (`2.700 B`) para `127.0.0.1:44405` (`1.04.04` / `k1Pk2jcET48mxL3b`).
+  - Validado que `I:\MuExemploComData\Data\Enc1.dat`/`Dec2.dat` usam as mesmas chaves `SimpleModulus` padrão Season 6 do perfil `openmu_s6` e montado staging isolado `I:\MuGlok-Dev\run-pc-test\` (via junctions para `I:\MuExemploComData\Data\*` e `Scripts/`, mantendo `I:\MuExemploComData` intacto).
+- **Validação:**
+  - `MSBuild.exe Main.sln /t:Build /p:Configuration=Release /p:Platform=x86 /m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false` (com `$env:CL="/MP2"`): **`MSBUILD_EXIT=0`**, gerando `Main.exe` (`7.252.480` bytes, SHA-256 `D4DCAF361BE73306AC82A8C58EEB175D4151B15EDD10A98D9A5FFB7B1B0DFA58`).
+  - `dumpbin /dependents Main.exe` e DLLs transitivas: única dependência externa ao Windows é `wzAudio.dll` → `vorbisfile.dll` → `ogg.dll` (todas copiadas para `run-pc-test/`).
+  - `gen_client_configs.exe`: `exit 0` com auto-validação via `CProtect::ReadMainFile` + `CProtect::ReadCustomJewelConfig`.
+  - `g++ -std=c++17 -Wall -Wextra` (`PacketAndProtectTests.cpp`): `Total: 10, Passed: 10, Failed: 0` após as edições Win32.
+  - Espaço em disco após instalação e build: `C:\` com `11,64 GB` livres, `I:\` com `452,77 GB` livres.
+- **Pendências:** `TASK-010` (abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU para teste GUI/login ao vivo), `TASK-007` (device Android + recompilar APK com `Data/`), `TASK-008` (GUI `mu-launcher.exe`).

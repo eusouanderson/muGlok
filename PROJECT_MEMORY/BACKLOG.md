@@ -26,24 +26,29 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Perfil OpenMU selecionável sem quebrar padrão upstream (`roxgaming52`); `10/10` testes C++ passando com `-Wall -Wextra`; E2E bidirecional até `EnterGame` verde contra OpenMU local.
   - **Nota de validação PC:** `Main.vcxproj` atualizado, mas compilação MSVC Windows segue bloqueada em `TASK-006` por falta de VS 2022 (`v143` Win32).
 
+- [ ] `TASK-010` — Fase 3 (Validação GUI PC): Executar `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU local e validar entrada em jogo
+  - **Status:** TODO
+  - **Prioridade:** P1
+  - **Descrição:** Subir `./tools/run-openmu.sh`, abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` no Windows com `Data/` (`I:\MuExemploComData\Data` via junctions + `Configs.xtm`/`CustomJewel.xtm` + `client_runtime.ini` `ProtocolProfile=openmu_s6`) e validar boot gráfico, login (`test0`/`test0`), lista/criação de personagem, entrada em Lorencia e movimentação.
+  - **Critérios de aceite:** `Main.exe` abre sem crash de `Data/`/`DLL`, lista servidor OpenMU, autentica conta `test0` e entra no mundo sem queda de conexão.
+  - **Dependências:** `TASK-006` e `TASK-009` concluídas.
+  - **Próxima ação:** Iniciar `./tools/run-openmu.sh` mediante confirmação do usuário e abrir `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+
 - [ ] `TASK-007` — Fase 1: Validar APK em dispositivo/emulador Android real com assets `Data/` licenciados
   - **Status:** BLOCKED
   - **Prioridade:** P1
-  - **Descrição:** Empacotar APK com assets `Data/` licenciados e testar boot, renderização OpenGL ES, UI inicial, teclado/IME e rede em aparelho/emulador Android real.
+  - **Descrição:** Empacotar APK com assets `Data/` (usando `I:\MuExemploComData\Data` como base licenciada) e testar boot, renderização OpenGL ES, UI inicial, teclado/IME e rede em aparelho/emulador Android real.
   - **Critérios de aceite:** App inicia em `NativeActivity` sem crash, carrega `client_runtime.ini` e exibe UI inicial sem artefatos críticos.
-  - **Dependências:** `TASK-004`, fornecimento de `Data/` licenciado e dispositivo/emulador em `adb devices`.
-  - **Bloqueios:** Sem pasta `Data/` local e `0` dispositivos em `adb devices`.
-  - **Próxima ação:** Aguardar assets `Data/` licenciados e aparelho/emulador.
+  - **Dependências:** `TASK-004` e dispositivo/emulador em `adb devices`.
+  - **Bloqueios:** `0` dispositivos em `adb devices`.
+  - **Próxima ação:** Conectar dispositivo/emulador Android e recompilar APK com `Data/` + checagem das últimas correções `ZzzCharacter`/`ZzzInfomation`.
 
 ## P2 — Média
-- [ ] `TASK-006` — Fase 0/Build PC: Compilar cliente C++ Windows (`Main.sln`)
-  - **Status:** BLOCKED
+- [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
+  - **Status:** DONE
   - **Prioridade:** P2
-  - **Descrição:** Compilar o cliente PC Windows (`PlatformToolset v143`, `Win32`).
-  - **Critérios de aceite:** Build MSBuild `exit 0` gerando executável funcional sem quebrar `Main.sln`.
-  - **Dependências:** Visual Studio 2022 (`v143` x86), bibliotecas externas configuradas e `Data/` licenciado.
-  - **Bloqueios:** Visual Studio / MSBuild ausente no host Windows.
-  - **Próxima ação:** Aguardar instalação do Visual Studio 2022 C++ (`v143`).
+  - **Descrição:** Instalado VS 2022 Build Tools (`I:\MuGlok-Dev\VS2022BuildTools`, `MSBuild 17.14.60.43110`, MSVC `14.44.35207` Win32/x86, ATL/MFC, Windows SDK `10.0.26100.0`), corrigidas regressões Win32 (`stdafx.h`, `ZzzCharacter.cpp`, `ZzzInfomation.cpp`, `Main.vcxproj` PCH `NotUsing`, `PacketManager.h`, `Protect.h`, `GameBootstrapTexture.cpp`, `GameConnectServerBootstrap.cpp`, `GameServerBootstrap.cpp`, `GameClientRuntimeConfig.cpp`, `OpenGLESRenderBackend.cpp`), compilado `Main.exe` (`Release|x86` → `Global Release|Win32`, `$env:CL="/MP2"`, `/m:1`), criada ferramenta `tools/gen_client_configs.cpp` e montado staging `I:\MuGlok-Dev\run-pc-test\` sobre `I:\MuExemploComData\Data`.
+  - **Critérios de aceite:** Build MSBuild `exit 0` gerando `Main.exe` real (`7.252.480` bytes, SHA-256 `D4DCAF361BE73306AC82A8C58EEB175D4151B15EDD10A98D9A5FFB7B1B0DFA58`) e staging pronto sem modificar `I:\MuExemploComData`.
 
 - [ ] `TASK-008` — Fase 4 (fechamento): Teste visual manual de `mu-launcher.exe` no Windows e catálogo HTTP real
   - **Status:** TODO
@@ -55,13 +60,14 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Próxima ação:** Agendar após `TASK-004`/`TASK-005`.
 
 ## Em andamento
-Nenhuma (aguardando decisão sobre instalação do VS 2022 Build Tools `v143` para `TASK-006` ou próxima frente).
+Nenhuma (pronta para iniciar `TASK-010`: subir OpenMU e abrir `I:\MuGlok-Dev\run-pc-test\Main.exe`).
 
 ## Bloqueadas
-- `TASK-006`, `TASK-007`
+- `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- Nenhuma neste catálogo além da pendência de GUI registrada em `TASK-008` (`TASK-002` já teve `19/19` testes + `lint` + `package` + `make` validados).
+- `Main.exe` (`TASK-006` compilado e staging `I:\MuGlok-Dev\run-pc-test\` montado, aguardando validação visual/login ao vivo em `TASK-010`).
+- `mu-launcher.exe` (`TASK-002` compilado e empacotado, aguardando validação GUI em `TASK-008`).
 
 ## Concluídas
 - [x] `TASK-001` — Auditoria inicial, persistência de `AGENTS.md` + 4 skills MU e documentação baseline (`docs/BASELINE.md`, `BUILD_ENVIRONMENT.md`, `ARCHITECTURE.md`, `DOMAIN_MAP.md`, `PROTOCOL_GATE_OPENMU.md`, `ROADMAP.md`) — concluída em `2026-12-07`.
@@ -70,6 +76,7 @@ Nenhuma (aguardando decisão sobre instalação do VS 2022 Build Tools `v143` pa
 - [x] `TASK-004` — Build local Windows `arm64-v8a` (`MuGlok-android-v0.1.0-alpha.1-arm64-v8a-debug.apk`, `4.605.091` bytes, `apksigner` OK, SHA-256 `1a7ddde6e86136c4eaecfa91e0569f9d211ca083f94aa0600365c98c3d495ce9`) + GitHub Release `v0.1.0-alpha.1` — concluída em `2026-12-07`.
 - [x] `TASK-005` — Fase 3 (Marco 1): `.NET 10.0.404 SDK` + `MUnique/OpenMU` local, implementação real `CSimpleModulus` (`source/Platform/SimpleModulusPortable.cpp`), `8/8` testes C++ e E2E TCP real aprovado (`ConnectServer` `44405`→`45901`, `Login 0xC3` `Okay`, `CharacterList` `144B`) — concluída em `2026-12-07`.
 - [x] `TASK-009` — Fase 3 (Marco 2): módulo compartilhado `ProtocolProfile` (`roxgaming52`/`openmu_s6`) integrado em PC (`Main.vcxproj`, `StreamPacketEngine.h`, `PacketManager.cpp`) e Android (`CMakeLists.txt`, `GameServerBootstrap.cpp`, `GameClientRuntimeConfig.*`), `10/10` testes offline C++, `tools/run-openmu.sh` e E2E bidirecional aprovado até `EnterGame` (`0xC3 0xF3 0x03`, `MapId=0 X=140 Y=118`) — concluída em `2026-12-07`.
+- [x] `TASK-006` — Fase 0/Build PC: VS 2022 Build Tools instalado em `I:\MuGlok-Dev\VS2022BuildTools`, correções Win32 em `Main.vcxproj`/`source/`, build `Main.exe` (`MSBUILD_EXIT=0`, `7.252.480` bytes), `tools/gen_client_configs.cpp` e staging isolado `I:\MuGlok-Dev\run-pc-test\` com `I:\MuExemploComData\Data` — concluída em `2026-12-07`.
 
 ## Canceladas
 Nenhuma.
