@@ -309,7 +309,9 @@
     <ClCompile Include="source\CameraMove.cpp" />
     <ClCompile Include="source\CBTMessageBox.cpp" />
     <ClCompile Include="source\CComGem.cpp" />
-    <ClCompile Include="source\CCRC32.cpp" />
+    <ClCompile Include="source\CCRC32.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="source\CDirection.cpp" />
     <ClCompile Include="source\ChangeRingManager.cpp" />
     <ClCompile Include="source\ChaosGenesis.cpp" />
@@ -358,26 +360,58 @@
     <ClCompile Include="source\Patente.cpp" />
     <ClCompile Include="source\TradeX.cpp" />
     <ClCompile Include="source\TradeXS.cpp" />
-    <ClCompile Include="source\PacketManager.cpp" />
-    <ClCompile Include="source\Platform\AndroidWin32Compat.cpp" />
-    <ClCompile Include="source\Platform\GameAssetPath.cpp" />
-    <ClCompile Include="source\Platform\GameBootstrapTexture.cpp" />
-    <ClCompile Include="source\Platform\GameClientConfig.cpp" />
-    <ClCompile Include="source\Platform\GameConnectServerBootstrap.cpp" />
-    <ClCompile Include="source\Platform\GameClientRuntimeConfig.cpp" />
-    <ClCompile Include="source\Platform\GameConfigBootstrap.cpp" />
-    <ClCompile Include="source\Platform\GameGlobalTextBootstrap.cpp" />
-    <ClCompile Include="source\Platform\GameLanguageAssetBootstrap.cpp" />
+    <ClCompile Include="source\PacketManager.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\AndroidWin32Compat.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameAssetPath.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameBootstrapTexture.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameClientConfig.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameConnectServerBootstrap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameClientRuntimeConfig.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameConfigBootstrap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameGlobalTextBootstrap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameLanguageAssetBootstrap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="source\Platform\LegacyAndroidUiCompat.cpp" />
     <ClCompile Include="source\Platform\LegacyClientRuntime.cpp" />
     <ClCompile Include="source\Platform\LegacyLoginServerListRuntime.cpp" />
     <ClCompile Include="source\Platform\LegacyLoginUiRuntime.cpp" />
-    <ClCompile Include="source\Platform\GameMouseInput.cpp" />
-    <ClCompile Include="source\Platform\GamePacketCryptoBootstrap.cpp" />
-    <ClCompile Include="source\Platform\ProtocolProfile.cpp" />
-    <ClCompile Include="source\Platform\GameServerBootstrap.cpp" />
-    <ClCompile Include="source\Platform\OpenGLESRenderBackend.cpp" />
-    <ClCompile Include="source\Platform\RenderBackend.cpp" />
+    <ClCompile Include="source\Platform\GameMouseInput.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GamePacketCryptoBootstrap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\ProtocolProfile.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\GameServerBootstrap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\OpenGLESRenderBackend.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\RenderBackend.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="source\Platform\Win32PlatformWindow.cpp" />
     <ClCompile Include="source\Protocol.cpp" />
     <ClCompile Include="source\ServerName.cpp" />
@@ -616,7 +650,9 @@
     <ClCompile Include="source\PList.cpp" />
     <ClCompile Include="source\PortalMgr.cpp" />
     <ClCompile Include="source\Preview.cpp" />
-    <ClCompile Include="source\Protect.cpp" />
+    <ClCompile Include="source\Protect.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="source\ProtectSysKey.cpp" />
     <ClCompile Include="source\ProtocolSend.cpp" />
     <ClCompile Include="source\QuestInfo.cpp" />

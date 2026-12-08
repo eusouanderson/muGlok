@@ -149,4 +149,5 @@
 #include "Protect.h"
 #if !defined(__ANDROID__)
 #include "ItemManager.h"
+#include "HelperSystem.h"
 #endif

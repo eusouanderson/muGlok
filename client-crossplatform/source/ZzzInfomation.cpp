@@ -1085,10 +1085,17 @@ void ItemConvert(ITEM *ip,BYTE Attribute1,BYTE Attribute2, BYTE Attribute3 )
     }
 	if((Attribute1>>7)&1)
 	{        
+#ifdef PBG_ADD_NEWCHAR_MONK_SKILL
         if ( p->m_wSkillIndex!=0 )
         {
             ip->Special[ip->SpecialNum] = p->m_wSkillIndex; ip->SpecialNum++;
         }
+#else //PBG_ADD_NEWCHAR_MONK_SKILL
+        if ( p->m_bySkillIndex!=0 )
+        {
+            ip->Special[ip->SpecialNum] = p->m_bySkillIndex; ip->SpecialNum++;
+        }
+#endif //PBG_ADD_NEWCHAR_MONK_SKILL
     }
 
 	if((Attribute1>>2)&1)

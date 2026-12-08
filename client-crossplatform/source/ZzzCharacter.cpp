@@ -10817,7 +10817,7 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 
 					c->ExtendStateTime = 0;
 				}
-				c->ExtendStateTime += legacy_android_min(1.0f, FPS_ANIMATION_FACTOR);
+				c->ExtendStateTime += (std::min)(1.0f, static_cast<float>(FPS_ANIMATION_FACTOR));
 			}
 			if (fullset)
 			{
