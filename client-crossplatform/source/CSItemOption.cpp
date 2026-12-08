@@ -106,9 +106,21 @@ bool CSItemOption::OpenItemSetOption(const char* filename)
 		const DWORD payload_size = (file_size > static_cast<long>(sizeof(DWORD)))
 			? static_cast<DWORD>(file_size - static_cast<long>(sizeof(DWORD)))
 			: 0;
-		const int file_record_size = (payload_size > 0 && (payload_size % MAX_SET_OPTION) == 0)
-			? static_cast<int>(payload_size / MAX_SET_OPTION)
-			: 0;
+		int file_record_size = 0;
+		if (payload_size > 0)
+		{
+			const int candidate_sizes[] = { Size, Size + 1, 110, 109 };
+			for (int candidate : candidate_sizes)
+			{
+				if (candidate >= Size &&
+					payload_size >= static_cast<DWORD>(candidate * MAX_SET_OPTION) &&
+					(payload_size % static_cast<DWORD>(candidate)) == 0)
+				{
+					file_record_size = candidate;
+					break;
+				}
+			}
+		}
 
 		if (file_record_size < Size)
 		{

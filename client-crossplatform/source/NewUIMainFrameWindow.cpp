@@ -37,6 +37,31 @@
 #include "TradeX.h"
 #include "Platform/RenderColorCompat.h"
 
+namespace
+{
+	bool FileExistsLocal(const char* path)
+	{
+		FILE* fp = fopen(path, "rb");
+		if (fp != NULL)
+		{
+			fclose(fp);
+			return true;
+		}
+		return false;
+	}
+
+	bool HasCustomMainFrameTextures()
+	{
+		static int cached = -1;
+		if (cached < 0)
+		{
+			cached = (FileExistsLocal("Data\\Custom\\NewInterface\\main_frame_left.ozt") ||
+				FileExistsLocal("Data\\Custom\\NewInterface\\main_frame_left.tga")) ? 1 : 0;
+		}
+		return cached == 1;
+	}
+}
+
 extern float g_fScreenRate_x;
 extern float g_fScreenRate_y;
 extern int  MouseUpdateTime;
@@ -72,20 +97,36 @@ void SEASON3B::CNewUIMainFrameWindow::LoadImages()
 	LoadBitmap("Interface\\newui_menu_sd.jpg", IMAGE_GAUGE_SD, GL_LINEAR);
 	LoadBitmap("Interface\\newui_exbar.jpg", IMAGE_GAUGE_EXBAR, GL_LINEAR);
 	LoadBitmap("Interface\\Exbar_Master.jpg", IMAGE_MASTER_GAUGE_BAR, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_shop.jpg", IMAGE_MENU_BTN_CSHOP, GL_LINEAR, GL_CLAMP_TO_EDGE);
-	LoadBitmap("Custom\\NewInterface\\main_frame_btn_character.jpg", IMAGE_MENU_BTN_CHAINFO, GL_LINEAR, GL_CLAMP_TO_EDGE);
-	LoadBitmap("Custom\\NewInterface\\main_frame_btn_inventory.jpg", IMAGE_MENU_BTN_MYINVEN, GL_LINEAR, GL_CLAMP_TO_EDGE);
-	LoadBitmap("Custom\\NewInterface\\main_frame_btn_guild.jpg", IMAGE_MENU_BTN_FRIEND, GL_LINEAR, GL_CLAMP_TO_EDGE);
-	LoadBitmap("Custom\\NewInterface\\main_frame_btn_party.jpg", IMAGE_MENU_BTN_WINDOW, GL_LINEAR, GL_CLAMP_TO_EDGE);
-	LoadBitmap("Interface\\newui_decor.tga", IMAGE_CUSTOM_ID, GL_LINEAR);
-	//
-	LoadBitmap("Custom\\NewInterface\\FontTest.tga", IMAGE_CUSTOM_ID - 1, 0x2601, 0x2901, 1, 0);	//lateral party
-	LoadBitmap("Custom\\NewInterface\\main_frame_left.tga", IMAGE_CUSTOM_ID + 1, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\main_frame_right.tga", IMAGE_CUSTOM_ID + 2, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\main_frame_mana.tga", IMAGE_CUSTOM_ID + 3, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\main_frame_venom.tga", IMAGE_CUSTOM_ID + 4, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\main_frame_life.tga", IMAGE_CUSTOM_ID + 5, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\main_frame_stamina.jpg", IMAGE_CUSTOM_ID + 6, GL_LINEAR);
+	if (HasCustomMainFrameTextures())
+	{
+		LoadBitmap("Custom\\NewInterface\\btn_shop.jpg", IMAGE_MENU_BTN_CSHOP, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Custom\\NewInterface\\main_frame_btn_character.jpg", IMAGE_MENU_BTN_CHAINFO, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Custom\\NewInterface\\main_frame_btn_inventory.jpg", IMAGE_MENU_BTN_MYINVEN, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Custom\\NewInterface\\main_frame_btn_guild.jpg", IMAGE_MENU_BTN_FRIEND, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Custom\\NewInterface\\main_frame_btn_party.jpg", IMAGE_MENU_BTN_WINDOW, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Interface\\newui_decor.tga", IMAGE_CUSTOM_ID, GL_LINEAR);
+		//
+		LoadBitmap("Custom\\NewInterface\\FontTest.tga", IMAGE_CUSTOM_ID - 1, 0x2601, 0x2901, 1, 0);	//lateral party
+		LoadBitmap("Custom\\NewInterface\\main_frame_left.tga", IMAGE_CUSTOM_ID + 1, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\main_frame_right.tga", IMAGE_CUSTOM_ID + 2, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\main_frame_mana.tga", IMAGE_CUSTOM_ID + 3, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\main_frame_venom.tga", IMAGE_CUSTOM_ID + 4, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\main_frame_life.tga", IMAGE_CUSTOM_ID + 5, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\main_frame_stamina.jpg", IMAGE_CUSTOM_ID + 6, GL_LINEAR);
+	}
+	else
+	{
+		LoadBitmap("Interface\\partCharge1\\newui_menu_Bt05.jpg", IMAGE_MENU_BTN_CSHOP, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Interface\\newui_menu_Bt01.jpg", IMAGE_MENU_BTN_CHAINFO, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Interface\\newui_menu_Bt02.jpg", IMAGE_MENU_BTN_MYINVEN, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Interface\\newui_menu_Bt03.jpg", IMAGE_MENU_BTN_FRIEND, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Interface\\newui_menu_Bt04.jpg", IMAGE_MENU_BTN_WINDOW, GL_LINEAR, GL_CLAMP_TO_EDGE);
+		LoadBitmap("Interface\\newui_decor.tga", IMAGE_CUSTOM_ID, GL_LINEAR);
+		if (FileExistsLocal("Data\\Custom\\FontTest.tga"))
+		{
+			LoadBitmap("Custom\\FontTest.tga", IMAGE_CUSTOM_ID - 1, 0x2601, 0x2901, 1, 0);
+		}
+	}
 }
 
 void SEASON3B::CNewUIMainFrameWindow::UnloadImages()
@@ -243,25 +284,29 @@ bool SEASON3B::CNewUIMainFrameWindow::IsVisible() const
 
 void SEASON3B::CNewUIMainFrameWindow::RenderFrame()
 {
-	//	- EXEMPLO DA FUNÇÃO RenderColorRadius
-	// 
-	//glColor4f(1.0f, 0.0f, 0.0f, 0.6f);
-	//
-	//RenderColorRadius(100, 80, 215.0f, 200.0f, 0.0f, 0, 15.0f); // 20.0f é o raio das bordas
-	//
-	//EndRenderColor();
-	//gTradeX.RenderButtomHidden();
-
-
 	float frame_cx = GetCenterX(640);
-	float frame_cy = (float)GetWindowsY - 51.f;
-	frame_cy = (float)GetWindowsY - 60.f;
+	char szText[100] = { 0 };
+	sprintf_s(szText, "FPS: %.1f", FPS);
+
+	if (!HasCustomMainFrameTextures())
+	{
+		float frame_cy = (float)GetWindowsY - 51.f;
+		RenderImage(IMAGE_MENU_1, frame_cx, frame_cy, 256.f, 51.f);
+		RenderImage(IMAGE_MENU_2, frame_cx + 256.f, frame_cy, 128.f, 51.f);
+		RenderImage(IMAGE_MENU_3, frame_cx + 384.f, frame_cy, 256.f, 51.f);
+
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetFont(g_hFixFont);
+		g_pRenderText->SetTextColor(CLRDW_WHITE);
+		g_pRenderText->RenderText(frame_cx + 555, frame_cy + 36, szText, 35, 0, RT3_SORT_CENTER);
+		return;
+	}
+
+	float frame_cy = (float)GetWindowsY - 60.f;
 
 	GWidescreen.RenderImages(IMAGE_CUSTOM_ID + 1, frame_cx, frame_cy, 320.0, 60.0, 0.0, 0.0, 716.f, 134.f);
 	frame_cx += 320.f;
 	GWidescreen.RenderImages(IMAGE_CUSTOM_ID + 2, frame_cx, frame_cy, 320.0, 60.0, 0.0, 0.0, 717.f, 134.f);
-	char szText[100] = { 0 };
-	sprintf_s(szText, "FPS: %.1f", FPS);
 
 	EnableAlphaTest();
 	glColor3f(0.60000002, 0.60000002, 0.60000002);
@@ -299,6 +344,56 @@ void SEASON3B::CNewUIMainFrameWindow::RenderLifeMana()
 	if (CharacterAttribute->ManaMax > 0)
 	{
 		fMana = (CharacterAttribute->ManaMax - CharacterAttribute->Mana) / (float)CharacterAttribute->ManaMax;
+	}
+
+	if (!HasCustomMainFrameTextures())
+	{
+		width = 45.f;
+		height = 39.f;
+		X[0] = frame_cx + 158.f;
+		Y[0] = (float)GetWindowsY - 48.f;
+		X[1] = frame_cx + 437.f;
+		Y[1] = (float)GetWindowsY - 48.f;
+
+		fY[0] = Y[0] + (fLife * height);
+		fH[0] = height - (fLife * height);
+		fY[1] = Y[1] + (fMana * height);
+		fH[1] = height - (fMana * height);
+
+		EnableAlphaTest(true);
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (g_isCharacterBuff((&Hero->Object), eDeBuff_Poison))
+		{
+			RenderBitmap(IMAGE_GAUGE_GREEN, X[0], fY[0], width, fH[0], 0.f, fLife * height / 64.f, width / 64.f, (1.0f - fLife) * height / 64.f);
+		}
+		else
+		{
+			RenderBitmap(IMAGE_GAUGE_RED, X[0], fY[0], width, fH[0], 0.f, fLife * height / 64.f, width / 64.f, (1.0f - fLife) * height / 64.f);
+		}
+
+		RenderBitmap(IMAGE_GAUGE_BLUE, X[1], fY[1], width, fH[1], 0.f, fMana * height / 64.f, width / 64.f, (1.0f - fMana) * height / 64.f);
+
+		glColor3f(0.91000003, 0.81, 0.60000002);
+		SEASON3B::RenderNumber(X[0] + 25, (int)GetWindowsY - 18, (int)CharacterAttribute->Life);
+		SEASON3B::RenderNumber(X[1] + 25, (int)GetWindowsY - 18, (int)CharacterAttribute->Mana);
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		char strTipText[256];
+		if (SEASON3B::CheckMouseIn(X[0], Y[0], width, height) == true)
+		{
+			sprintf_s(strTipText, GlobalText[358], CharacterAttribute->Life, CharacterAttribute->LifeMax);
+			RenderTipText((int)X[0], (int)Y[0] - 20, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+
+		if (SEASON3B::CheckMouseIn((int)X[1], Y[1], width, height) == true)
+		{
+			sprintf_s(strTipText, GlobalText[359], CharacterAttribute->Mana, CharacterAttribute->ManaMax);
+			RenderTipText((int)X[1], (int)Y[1] - 20, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		return;
 	}
 
 	height = 43.f, width = 45.5f;
@@ -381,6 +476,31 @@ void SEASON3B::CNewUIMainFrameWindow::RenderGuageAG()
 	float fY, fH, fV, u, v, uw, vh;
 
 	float frame_cx = GetCenterX(640);
+
+	if (!HasCustomMainFrameTextures())
+	{
+		width = 16.f;
+		height = 39.f;
+		x = frame_cx + 420.f;
+		y = (float)GetWindowsY - 48.f;
+		fY = y + (fSkillMana * height);
+		fH = height - (fSkillMana * height);
+		fV = fSkillMana;
+
+		EnableAlphaTest(true);
+		RenderBitmap(IMAGE_GAUGE_AG, x, fY, width, fH, 0.f, fV * height / 64.f, width / 16.f, (1.0f - fV) * height / 64.f);
+		SEASON3B::RenderNumber(x + 12, (int)GetWindowsY - 18, (int)dwSkillMana);
+
+		if (SEASON3B::CheckMouseIn((int)x, (int)y, (int)width, (int)height) == true)
+		{
+			char strTipText[256];
+			sprintf_s(strTipText, GlobalText[214], dwSkillMana, dwMaxSkillMana);
+			RenderTipText((int)(x - 20), (int)y - 25, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		return;
+	}
+
 	float frame_cy = (float)GetWindowsY - 51.f;
 	float Sub = 28.f;
 
@@ -1313,12 +1433,34 @@ void SEASON3B::CNewUISkillList::LoadImages()
 	LoadBitmap("Interface\\newui_skill3.jpg", IMAGE_SKILL3, GL_LINEAR);
 	LoadBitmap("Interface\\newui_non_skill3.jpg", IMAGE_NON_SKILL3, GL_LINEAR);
 #endif //PBG_ADD_NEWCHAR_MONK_SKILL
-	LoadBitmap("Custom\\NewInterface\\skill_render.tga", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 7, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\Main_Skillbox.tga", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 8, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_close_v2.jpg", 931306, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_repair_v2.jpg", 931307, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_openstore_v2.jpg", 931308, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_circle_v2.jpg", 931350, GL_LINEAR);
+	if (HasCustomMainFrameTextures())
+	{
+		LoadBitmap("Custom\\NewInterface\\skill_render.tga", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 7, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\Main_Skillbox.tga", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 8, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\btn_close_v2.jpg", 931306, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\btn_repair_v2.jpg", 931307, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\btn_openstore_v2.jpg", 931308, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\btn_circle_v2.jpg", 931350, GL_LINEAR);
+	}
+	else
+	{
+		if (FileExistsLocal("Data\\Custom\\skill_render.ozt") || FileExistsLocal("Data\\Custom\\skill_render.tga"))
+		{
+			LoadBitmap("Custom\\skill_render.tga", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 7, GL_LINEAR);
+		}
+		else
+		{
+			LoadBitmap("Interface\\newui_skillbox.jpg", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 7, GL_LINEAR);
+		}
+		if (FileExistsLocal("Data\\Custom\\Main_Skillbox.ozt") || FileExistsLocal("Data\\Custom\\Main_Skillbox.tga"))
+		{
+			LoadBitmap("Custom\\Main_Skillbox.tga", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 8, GL_LINEAR);
+		}
+		else
+		{
+			LoadBitmap("Interface\\newui_skillbox.jpg", SEASON3B::CNewUIMainFrameWindow::IMAGE_CUSTOM_ID + 8, GL_LINEAR);
+		}
+	}
 }
 
 void SEASON3B::CNewUISkillList::UnloadImages()
