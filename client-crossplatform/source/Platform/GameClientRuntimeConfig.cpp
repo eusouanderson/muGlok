@@ -425,6 +425,10 @@ namespace platform
 		{
 			loaded = LoadFromIniFile(config_path, out_state);
 		}
+		else
+		{
+			loaded = LoadFromIniFile("client_runtime.ini", out_state);
+		}
 		if (!loaded)
 		{
 			loaded = LoadFromRegistry(out_state);

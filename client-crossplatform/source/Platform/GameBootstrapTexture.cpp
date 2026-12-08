@@ -1,5 +1,3 @@
-#include "Platform/GameBootstrapTexture.h"
-
 #if defined(__ANDROID__)
 #include <android/bitmap.h>
 #include <android/imagedecoder.h>
@@ -9,6 +7,8 @@
 #include "stdafx.h"
 #include "Jpeglib.h"
 #endif
+
+#include "Platform/GameBootstrapTexture.h"
 
 #include "Protect.h"
 #include "Platform/TextureUploadCompat.h"

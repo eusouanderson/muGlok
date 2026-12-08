@@ -8,6 +8,12 @@
 #include <sstream>
 
 #if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #else
@@ -114,7 +120,7 @@ namespace platform
 
 #if defined(_WIN32)
 			char* message_buffer = NULL;
-			const DWORD message_length = FormatMessageA(
+			DWORD message_length = FormatMessageA(
 				FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
 				NULL,
 				static_cast<DWORD>(error_code),
