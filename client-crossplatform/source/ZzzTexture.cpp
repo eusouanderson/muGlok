@@ -269,31 +269,8 @@ void PopUpErrorCheckMsgBox(const char* szErrorMsg, bool bForceDestroy)
 		"PopUpErrorCheckMsgBox (non-fatal): %s", szErrorMsg);
 	return;
 #else
-	char szMsg[1024] = {0, };
-	strcpy(szMsg, szErrorMsg);
-
-	if(bForceDestroy)
-	{
-		MessageBox(g_hWnd, szErrorMsg, "ErrorCheckBox", MB_OK|MB_ICONERROR);
-	}
-	else
-	{
-		int iResult = MessageBox(g_hWnd, szMsg, "ErrorCheckBox", MB_YESNO|MB_ICONERROR);
-		if(IDYES == iResult)
-		{
-			return;
-		}
-	}
-
-	#ifdef NEW_PROTOCOL_SYSTEM
-		gProtocolSend.DisconnectServer();
-	#endif
-
-	SocketClient.Close();
-	KillGLWindow();
-	DestroySound();
-	DestroyWindow();
-	CloseMainExe();
-	ExitProcess(0);
+	(void)bForceDestroy;
+	g_ErrorReport.Write("PopUpErrorCheckMsgBox (non-fatal): %s\r\n", szErrorMsg != NULL ? szErrorMsg : "");
+	return;
 #endif
 }
