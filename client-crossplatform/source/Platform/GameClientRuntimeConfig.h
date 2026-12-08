@@ -26,6 +26,7 @@ namespace platform
 		unsigned short connect_server_port;
 		std::string game_server_host;
 		unsigned short game_server_port;
+		std::string protocol_profile;
 		unsigned int window_width;
 		unsigned int window_height;
 		float screen_rate_x;

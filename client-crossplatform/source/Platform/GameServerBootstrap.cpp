@@ -1,6 +1,7 @@
 #include "Platform/GameServerBootstrap.h"
 
 #include "PacketManager.h"
+#include "Platform/ProtocolProfile.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -41,13 +42,6 @@ namespace platform
 		const size_t kResidentIdSize = 20;
 		const size_t kCharacterListEntrySize = 34;
 		const unsigned char kBuxCode[3] = { 0xFC, 0xCF, 0xAB };
-		const unsigned char kStreamPacketXorFilter[32] =
-		{
-			0xE7, 0x6D, 0x3A, 0x89, 0xBC, 0xB2, 0x9F, 0x73,
-			0x23, 0xA8, 0xFE, 0xB6, 0x49, 0x5D, 0x39, 0x5D,
-			0x8A, 0xCB, 0x63, 0x8D, 0xEA, 0x7D, 0x2B, 0x5F,
-			0xC3, 0xB1, 0xE9, 0x83, 0x29, 0x51, 0xE8, 0x56
-		};
 
 		bool SendAll(NativeSocket socket_value, const unsigned char* data, size_t size);
 		void SetFailure(GameServerBootstrapState* state, int error_code, const std::string& endpoint_hint);
@@ -451,6 +445,7 @@ namespace platform
 					return;
 				}
 
+				const unsigned char* xor_filter = platform::GetActiveProtocolProfile().xor32_key;
 				for (size_t index = start; index < packet->size(); ++index)
 				{
 					if (index == 0)
@@ -458,7 +453,7 @@ namespace platform
 						continue;
 					}
 
-					(*packet)[index] ^= ((*packet)[index - 1] ^ kStreamPacketXorFilter[index % 32]);
+					(*packet)[index] ^= ((*packet)[index - 1] ^ xor_filter[index % 32]);
 				}
 			}
 

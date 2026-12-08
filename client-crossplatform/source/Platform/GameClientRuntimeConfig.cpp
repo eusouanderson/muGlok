@@ -1,4 +1,5 @@
 #include "Platform/GameClientRuntimeConfig.h"
+#include "Platform/ProtocolProfile.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -41,6 +42,7 @@ namespace platform
 			state->connect_server_port = 0;
 			state->game_server_host.clear();
 			state->game_server_port = 0;
+			state->protocol_profile = GetProtocolProfile(ProtocolProfileId::RoxGaming52).name;
 			state->window_width = 800;
 			state->window_height = 600;
 			state->screen_rate_x = 1.25f;
@@ -251,6 +253,16 @@ namespace platform
 			if (parsed_game_port > 0 && parsed_game_port <= 65535)
 			{
 				state->game_server_port = static_cast<unsigned short>(parsed_game_port);
+			}
+
+			if (runtime_values.find("ProtocolProfile") != runtime_values.end() && !runtime_values["ProtocolProfile"].empty())
+			{
+				ProtocolProfileId parsed_profile = ProtocolProfileId::RoxGaming52;
+				if (TryParseProtocolProfileName(runtime_values["ProtocolProfile"].c_str(), &parsed_profile))
+				{
+					state->protocol_profile = GetProtocolProfile(parsed_profile).name;
+					SetActiveProtocolProfile(parsed_profile);
+				}
 			}
 		}
 

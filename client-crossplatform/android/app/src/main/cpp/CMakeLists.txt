@@ -513,6 +513,7 @@ add_library(mu_android_bootstrap SHARED
     ${MU_ROOT_DIR}/source/Platform/LegacyLoginServerListRuntime.cpp
     ${MU_ROOT_DIR}/source/Platform/GameMouseInput.cpp
     ${MU_ROOT_DIR}/source/Platform/GamePacketCryptoBootstrap.cpp
+    ${MU_ROOT_DIR}/source/Platform/ProtocolProfile.cpp
     ${MU_ROOT_DIR}/source/Platform/SimpleModulusPortable.cpp
     ${MU_ROOT_DIR}/source/Platform/GameServerBootstrap.cpp
     ${MU_ROOT_DIR}/source/Platform/AndroidTextRenderer.cpp

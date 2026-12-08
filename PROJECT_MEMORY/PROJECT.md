@@ -34,10 +34,12 @@
   mkdir -p test/client-network/build
   g++ -std=c++17 -Wall -Wextra -Isource \
     test/client-network/PacketAndProtectTests.cpp \
-    source/PacketManager.cpp source/Platform/SimpleModulusPortable.cpp \
+    source/PacketManager.cpp source/Platform/ProtocolProfile.cpp \
+    source/Platform/SimpleModulusPortable.cpp \
     source/Protect.cpp source/CCRC32.cpp \
     -o test/client-network/build/network_tests && ./test/client-network/build/network_tests
   ```
+- **Servidor OpenMU local (`127.0.0.1` no WSL):** `./tools/run-openmu.sh` (`44405` / `45901`, Admin Panel `http://127.0.0.1:5080`)
 - **Launcher PC (Windows PowerShell em `I:\MuGlok-Dev\mu-launcher`):**
   ```powershell
   $env:npm_config_cache = "I:\MuGlok-Dev\caches\npm"

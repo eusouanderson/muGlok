@@ -40,3 +40,14 @@
   - `Get-Item` nas junctions: apontando corretamente para `I:\MuGlok-Dev\Android\Sdk` e `I:\MuGlok-Dev\caches\gradle`; `cmake.exe` e NDK toolchain acessíveis.
   - `I:\MuGlok-Dev\mu-launcher` (`npm test` com `npm_config_cache=I:\MuGlok-Dev\caches\npm`): `13/13` + `6/6` = `19/19` passando (`exit 0`); artefatos `mu-launcher.exe` e `app-debug.apk` preservados.
 - **Pendências:** `TASK-009` (`Xor32Key` / perfil OpenMU no cliente), `TASK-007` (device + `Data/`) e `TASK-008` (GUI `mu-launcher.exe`).
+
+## 2026-12-07 — Fase 3 Marco 2: `ProtocolProfile` Compartilhado PC/Android, `tools/run-openmu.sh` e E2E até `EnterGame`
+- **Tarefas:** `TASK-009` (DONE)
+- **Mudanças:**
+  - Criado `client-crossplatform/source/Platform/ProtocolProfile.h/.cpp` (`RoxGaming52` e `OpenMuSeason6`) e integrado a `StreamPacketEngine.h`, `PacketManager.cpp`, `GameServerBootstrap.cpp`, `GameClientRuntimeConfig.h/.cpp`, `Main.vcxproj`, `Main.vcxproj.filters`, `android/app/src/main/cpp/CMakeLists.txt` e `.github/workflows/android-apk-release.yml`.
+  - Expandida suíte offline `PacketAndProtectTests.cpp` para `10` casos e `OpenMuE2EProbe.cpp` com decifração S→C (`CSimpleModulus`) e entrada no mundo (`SelectCharacter` `0xF3 0x03` → `CharacterInformation`).
+  - Criado script executável `tools/run-openmu.sh` para subir o OpenMU local no WSL.
+- **Validação:**
+  - `g++ -std=c++17 -Wall -Wextra` (`PacketAndProtectTests.cpp`): `Total: 10, Passed: 10, Failed: 0` (zero warnings).
+  - `OpenMuE2EProbe` contra OpenMU `-demo`: ConnectServer `44405`→`45901`, Welcome `"10404"`, Login `0xC3` (`Okay`), `CharacterList` (`144B`), `SelectCharacter` `"test0Dk"` → `GS Decrypted 0xC3 (71B)` (`MapId=0 X=140 Y=118 Dir=0`) → `E2E_OPENMU_PROBE: ALL PASSED` (`exit 0`).
+- **Pendências:** `TASK-006` (instalar VS 2022 Build Tools `v143` Win32 + SDK + `Data/` para compilar `Main.exe`), `TASK-007` (device Android + `Data/`) e `TASK-008` (GUI `mu-launcher.exe`).

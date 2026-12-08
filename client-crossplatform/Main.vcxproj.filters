@@ -1576,6 +1576,9 @@
     <ClCompile Include="source\Platform\GameClientRuntimeConfig.cpp">
       <Filter>MU\Client\Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="source\Platform\ProtocolProfile.cpp">
+      <Filter>MU\Client\Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="source\Platform\GameConfigBootstrap.cpp">
       <Filter>MU\Client\Source Files</Filter>
     </ClCompile>
@@ -2908,6 +2911,9 @@
       <Filter>MU\Client\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\Platform\GameConnectServerBootstrap.h">
+      <Filter>MU\Client\Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\Platform\ProtocolProfile.h">
       <Filter>MU\Client\Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\Platform\GameGlobalTextBootstrap.h">

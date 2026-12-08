@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "PacketManager.h"
+#include "Platform/ProtocolProfile.h"
 
 #ifndef BOOL
 typedef int BOOL;
@@ -31,16 +32,6 @@ typedef int BOOL;
 
 namespace
 {
-const BYTE kBuxCode[3] = { 0xFC, 0xCF, 0xAB };
-// OpenMU Season 6 standard Webzen Xor32Key (DefaultKeys.cs:26-32).
-// Note: RoxGaming 5.2 client currently uses a custom Xor32Key (0xE7, 0x6D, ...).
-const BYTE kXorFilter[32] = {
-    0xAB, 0x11, 0xCD, 0xFE, 0x18, 0x23, 0xC5, 0xA3,
-    0xCA, 0x33, 0xC1, 0xCC, 0x66, 0x67, 0x21, 0xF3,
-    0x32, 0x12, 0x15, 0x35, 0x29, 0xFF, 0xFE, 0x1D,
-    0x44, 0xEF, 0xCD, 0x41, 0x26, 0x3C, 0x4E, 0x4D
-};
-
 int ConnectTcp(const char* host, uint16_t port)
 {
     const int fd = ::socket(AF_INET, SOCK_STREAM, 0);
@@ -148,12 +139,13 @@ bool RecvMuPacket(int fd, std::vector<BYTE>* out)
     return true;
 }
 
-void ApplyXor32ClientToServer(std::vector<BYTE>* packet)
+void ApplyActiveXor32ClientToServer(std::vector<BYTE>* packet)
 {
+    const unsigned char* xor_key = platform::GetActiveProtocolProfile().xor32_key;
     const size_t header_size = ((*packet)[0] == 0xC1 || (*packet)[0] == 0xC3) ? 2u : 3u;
     for (size_t i = header_size + 1; i < packet->size(); ++i)
     {
-        (*packet)[i] ^= ((*packet)[i - 1] ^ kXorFilter[i % 32]);
+        (*packet)[i] ^= ((*packet)[i - 1] ^ xor_key[i % 32]);
     }
 }
 
@@ -174,8 +166,11 @@ void DumpHex(const char* label, const std::vector<BYTE>& data)
 
 int main()
 {
+    platform::SetActiveProtocolProfile(platform::ProtocolProfileId::OpenMuSeason6);
+    const platform::ProtocolProfileConfig& profile = platform::GetActiveProtocolProfile();
+
     const char* host = "127.0.0.1";
-    const uint16_t connect_port = 44405;
+    const uint16_t connect_port = profile.default_connect_port;
 
     // 1. ConnectServer handshake + server list + server selection
     const int cs_fd = ConnectTcp(host, connect_port);
@@ -221,19 +216,29 @@ int main()
     DumpHex("GS Welcome", pkt);
     assert(pkt.size() >= 12 && pkt[0] == 0xC1 && pkt[2] == 0xF1 && pkt[3] == 0x00 && pkt[4] == 0x01);
 
-    // 3. Configure CSimpleModulus with OpenMU Season 6 DefaultClientKey
-    // Enc keys: Modulus={128079,164742,70235,106898}, Enc={23489,11911,19816,13647}, Xor={48413,46165,15171,37433}
-    const DWORD c2s_buf[12] = {
-        128079u, 164742u, 70235u, 106898u,
-        23489u,  11911u,  19816u, 13647u,
-        48413u,  46165u,  15171u, 37433u
-    };
+    // 3. Configure bidirectional CSimpleModulus (C->S encrypt + S->C decrypt) from ProtocolProfile
+    DWORD c2s_buf[12] = { 0 };
+    DWORD s2c_buf[12] = { 0 };
+    for (int i = 0; i < 4; ++i)
+    {
+        c2s_buf[i] = profile.c2s_modulus[i];
+        c2s_buf[4 + i] = profile.c2s_encrypt_key[i];
+        c2s_buf[8 + i] = profile.c2s_xor_key[i];
+
+        s2c_buf[i] = profile.s2c_modulus[i];
+        s2c_buf[4 + i] = profile.s2c_decrypt_key[i];
+        s2c_buf[8 + i] = profile.s2c_xor_key[i];
+    }
+
     CSimpleModulus simple_cs;
     assert(simple_cs.LoadKeyFromBuffer(
-        const_cast<BYTE*>(reinterpret_cast<const BYTE*>(c2s_buf)),
-        TRUE, TRUE, FALSE, TRUE) == TRUE);
+        reinterpret_cast<BYTE*>(c2s_buf), TRUE, TRUE, FALSE, TRUE) == TRUE);
 
-    // Build LoginLongPassword (59 bytes plain -> XOR32 -> prepend counter -> CSimpleModulus 0xC3)
+    CSimpleModulus simple_sc;
+    assert(simple_sc.LoadKeyFromBuffer(
+        reinterpret_cast<BYTE*>(s2c_buf), TRUE, FALSE, TRUE, TRUE) == TRUE);
+
+    // 4. Build LoginLongPassword (59 bytes plain -> XOR32 -> prepend counter -> CSimpleModulus 0xC3)
     std::vector<BYTE> login(59, 0);
     login[0] = 0xC1;
     login[1] = static_cast<BYTE>(login.size());
@@ -243,20 +248,17 @@ int main()
     const char* password = "test0";
     std::memcpy(&login[4], account, std::strlen(account));
     std::memcpy(&login[14], password, std::strlen(password));
-    for (int i = 0; i < 10; ++i) login[4 + i] ^= kBuxCode[i % 3];
-    for (int i = 0; i < 20; ++i) login[14 + i] ^= kBuxCode[i % 3];
-    // TickCount [34..37] = 1000
+    for (int i = 0; i < 10; ++i) login[4 + i] ^= profile.bux_key[i % 3];
+    for (int i = 0; i < 20; ++i) login[14 + i] ^= profile.bux_key[i % 3];
     login[37] = 0xE8;
     login[36] = 0x03;
-    // OpenMU Season 6 Version="10404", Serial="k1Pk2jcET48mxL3b"
-    std::memcpy(&login[38], "10404", 5);
-    std::memcpy(&login[43], "k1Pk2jcET48mxL3b", 16);
+    std::memcpy(&login[38], profile.default_client_version, 5);
+    std::memcpy(&login[43], profile.default_client_serial, 16);
 
-    ApplyXor32ClientToServer(&login);
+    ApplyActiveXor32ClientToServer(&login);
 
-    // Prepare SimpleModulus plaintext: [counter=0][0xF1][0x01][...]
     std::vector<BYTE> sm_plain(login.begin() + 1, login.end());
-    sm_plain[0] = 0x00; // packet serial counter
+    sm_plain[0] = 0x00;
     const int enc_len = simple_cs.Encrypt(nullptr, sm_plain.data(), static_cast<int>(sm_plain.size()));
     assert(enc_len > 0 && enc_len + 2 < 256);
 
@@ -267,7 +269,6 @@ int main()
 
     assert(SendAll(gs_fd, c3_login.data(), c3_login.size()));
 
-    // Expect LoginResponse: C1 05 F1 01 01 (Okay)
     bool login_ok = false;
     for (int tries = 0; tries < 5; ++tries)
     {
@@ -275,7 +276,7 @@ int main()
         DumpHex("GS Packet", pkt);
         if (pkt.size() >= 5 && pkt[0] == 0xC1 && pkt[2] == 0xF1 && pkt[3] == 0x01)
         {
-            assert(pkt[4] == 0x01); // LoginResult.Okay
+            assert(pkt[4] == 0x01);
             login_ok = true;
             break;
         }
@@ -283,11 +284,12 @@ int main()
     assert(login_ok);
     std::cout << "PASS: OpenMU accepted CSimpleModulus 0xC3 LoginLongPassword (result=Okay)\n";
 
-    // 4. Request CharacterList (C1 04 F3 00 + XOR32)
+    // 5. Request CharacterList (C1 04 F3 00 + XOR32) and extract 1st character name
     std::vector<BYTE> char_req = { 0xC1, 0x04, 0xF3, 0x00 };
-    ApplyXor32ClientToServer(&char_req);
+    ApplyActiveXor32ClientToServer(&char_req);
     assert(SendAll(gs_fd, char_req.data(), char_req.size()));
 
+    char selected_char[11] = { 0 };
     bool got_char_list = false;
     for (int tries = 0; tries < 5; ++tries)
     {
@@ -301,11 +303,56 @@ int main()
                       << " len=" << pkt.size() << " expected(8+n*34)=" << expected_len << "\n";
             assert(char_count >= 1);
             assert(pkt.size() == expected_len);
+            std::memcpy(selected_char, &pkt[9], 10);
             got_char_list = true;
             break;
         }
     }
     assert(got_char_list);
+    assert(selected_char[0] != '\0');
+    std::cout << "Selecting character: " << selected_char << "\n";
+
+    // 6. Send SelectCharacter (C1 0E F3 03 <Name 10B> + XOR32) and decrypt 0xC3 CharacterInformation
+    std::vector<BYTE> select_req(14, 0);
+    select_req[0] = 0xC1;
+    select_req[1] = 14;
+    select_req[2] = 0xF3;
+    select_req[3] = 0x03;
+    std::memcpy(&select_req[4], selected_char, std::min<size_t>(std::strlen(selected_char), 10));
+    ApplyActiveXor32ClientToServer(&select_req);
+    assert(SendAll(gs_fd, select_req.data(), select_req.size()));
+
+    bool got_char_info = false;
+    for (int tries = 0; tries < 10; ++tries)
+    {
+        assert(RecvMuPacket(gs_fd, &pkt));
+        if (pkt[0] == 0xC3 && pkt.size() > 2)
+        {
+            std::vector<BYTE> dec(pkt.size(), 0);
+            const int dec_len = simple_sc.Decrypt(dec.data(), pkt.data() + 2, static_cast<int>(pkt.size() - 2));
+            assert(dec_len > 0);
+            dec.resize(static_cast<size_t>(dec_len));
+            DumpHex("GS Decrypted 0xC3", dec);
+            // dec[0] is counter, dec[1] is HeadCode, dec[2] is SubCode
+            if (dec.size() >= 7 && dec[1] == 0xF3 && dec[2] == 0x03)
+            {
+                const unsigned int pos_x = dec[3];
+                const unsigned int pos_y = dec[4];
+                const unsigned int map_id = dec[5];
+                const unsigned int dir = dec[6];
+                std::cout << "PASS: Entered game world! MapId=" << map_id
+                          << " X=" << pos_x << " Y=" << pos_y << " Dir=" << dir << "\n";
+                assert(dec_len == 71);
+                got_char_info = true;
+                break;
+            }
+        }
+        else
+        {
+            DumpHex("GS Packet", pkt);
+        }
+    }
+    assert(got_char_info);
     ::close(gs_fd);
 
     std::cout << "E2E_OPENMU_PROBE: ALL PASSED\n";

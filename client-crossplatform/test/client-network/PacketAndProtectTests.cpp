@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "PacketManager.h"
+#include "Platform/ProtocolProfile.h"
 #include "Protect.h"
 
 #ifndef BOOL
@@ -18,6 +19,15 @@ typedef int BOOL;
 #define FALSE 0
 #endif
 #include "SimpleModulus.h"
+
+#if !defined(_MSC_VER) && !defined(__forceinline)
+#define __forceinline inline
+#endif
+#ifndef ZeroMemory
+#define ZeroMemory(ptr, sz) std::memset((ptr), 0, (sz))
+#endif
+inline int SendPacket(char*, int, BOOL, BOOL) { return 0; }
+#include "StreamPacketEngine.h"
 
 namespace
 {
@@ -366,6 +376,66 @@ void TestSimpleModulusCrossCompatibilityWithPacketManager()
     std::remove(keys.dec_path.c_str());
     std::cout << "PASS: TestSimpleModulusCrossCompatibilityWithPacketManager\n";
 }
+
+void TestProtocolProfileSelectionAndDefaults()
+{
+    platform::SetActiveProtocolProfile(platform::ProtocolProfileId::RoxGaming52);
+    assert(std::strcmp(platform::GetActiveProtocolProfile().name, "roxgaming52") == 0);
+    assert(platform::GetActiveProtocolProfile().xor32_key[0] == 0xE7);
+    assert(std::strcmp(platform::GetActiveProtocolProfile().default_client_version, "10405") == 0);
+    assert(platform::GetActiveProtocolProfile().default_game_port == 55901);
+
+    platform::ProtocolProfileId parsed = platform::ProtocolProfileId::RoxGaming52;
+    assert(platform::TryParseProtocolProfileName("OpenMU_S6", &parsed) == true);
+    assert(parsed == platform::ProtocolProfileId::OpenMuSeason6);
+    assert(platform::TryParseProtocolProfileName("openmu", &parsed) == true);
+    assert(parsed == platform::ProtocolProfileId::OpenMuSeason6);
+    assert(platform::TryParseProtocolProfileName("unknown_profile", &parsed) == false);
+
+    platform::SetActiveProtocolProfile(parsed);
+    assert(std::strcmp(platform::GetActiveProtocolProfile().name, "openmu_s6") == 0);
+    assert(platform::GetActiveProtocolProfile().xor32_key[0] == 0xAB);
+    assert(std::strcmp(platform::GetActiveProtocolProfile().default_client_version, "10404") == 0);
+    assert(std::strcmp(platform::GetActiveProtocolProfile().default_client_serial, "k1Pk2jcET48mxL3b") == 0);
+    assert(platform::GetActiveProtocolProfile().default_game_port == 45901);
+
+    platform::SetActiveProtocolProfile(platform::ProtocolProfileId::RoxGaming52);
+    std::cout << "PASS: TestProtocolProfileSelectionAndDefaults\n";
+}
+
+void TestPacketManagerAndStreamEngineFollowActiveProfileXor32()
+{
+    // Switch active profile to OpenMuSeason6 and verify CStreamPacketEngine + CPacketManager match OpenMU Xor32Key
+    platform::SetActiveProtocolProfile(platform::ProtocolProfileId::OpenMuSeason6);
+
+    CStreamPacketEngine engine;
+    engine.Init(0xC1, 0xF3);
+    BYTE sub = 0x00;
+    engine.AddData(&sub, 1, TRUE);
+    engine.End();
+
+    const BYTE* wire = static_cast<const BYTE*>(engine.GetBuffer());
+    assert(engine.GetSize() == 4);
+    // OpenMU DefaultKeys.Xor32Key[3] == 0xFE, wire[2] == 0xF3 -> wire[3] = 0x00 ^ 0xF3 ^ 0xFE = 0x0D
+    assert(wire[3] == static_cast<BYTE>(0x00 ^ 0xF3 ^ 0xFE));
+
+    CPacketManager manager;
+    assert(manager.AddData(const_cast<BYTE*>(wire), engine.GetSize()) == true);
+    BYTE extracted[8] = { 0 };
+    assert(manager.ExtractPacket(extracted) == true);
+    assert(extracted[0] == 0xC1 && extracted[1] == 0x04 && extracted[2] == 0xF3 && extracted[3] == 0x00);
+
+    // Switch back to RoxGaming52 and verify 0xE7... key is used instead (Xor32Key[3] == 0x89)
+    platform::SetActiveProtocolProfile(platform::ProtocolProfileId::RoxGaming52);
+    CStreamPacketEngine legacy_engine;
+    legacy_engine.Init(0xC1, 0xF3);
+    legacy_engine.AddData(&sub, 1, TRUE);
+    legacy_engine.End();
+    const BYTE* legacy_wire = static_cast<const BYTE*>(legacy_engine.GetBuffer());
+    assert(legacy_wire[3] == static_cast<BYTE>(0x00 ^ 0xF3 ^ 0x89));
+
+    std::cout << "PASS: TestPacketManagerAndStreamEngineFollowActiveProfileXor32\n";
+}
 } // namespace
 
 int main()
@@ -378,6 +448,8 @@ int main()
     TestSimpleModulusEncryptSizeQueryAndRoundTrip();
     TestSimpleModulusLoadSaveKeyAndBuffer();
     TestSimpleModulusCrossCompatibilityWithPacketManager();
-    std::cout << "Total: 8, Passed: 8, Failed: 0\n";
+    TestProtocolProfileSelectionAndDefaults();
+    TestPacketManagerAndStreamEngineFollowActiveProfileXor32();
+    std::cout << "Total: 10, Passed: 10, Failed: 0\n";
     return 0;
 }

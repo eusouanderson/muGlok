@@ -10,6 +10,7 @@
 #endif
 
 #include "PacketManager.h"
+#include "Platform/ProtocolProfile.h"
 
 CPacketManager gPacketManager;
 //////////////////////////////////////////////////////////////////////
@@ -445,8 +446,10 @@ void CPacketManager::XorData(int start,int end) // OK
 		return;
 	}
 
+	const unsigned char* xor_key = platform::GetActiveProtocolProfile().xor32_key;
+
 	for(int n=start;n < end;n++)
 	{
-		this->m_buff[n] ^= this->m_buff[n-1]^this->m_XorFilter[n%32];
+		this->m_buff[n] ^= this->m_buff[n-1]^xor_key[n%32];
 	}
 }

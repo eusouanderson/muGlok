@@ -374,6 +374,7 @@
     <ClCompile Include="source\Platform\LegacyLoginUiRuntime.cpp" />
     <ClCompile Include="source\Platform\GameMouseInput.cpp" />
     <ClCompile Include="source\Platform\GamePacketCryptoBootstrap.cpp" />
+    <ClCompile Include="source\Platform\ProtocolProfile.cpp" />
     <ClCompile Include="source\Platform\GameServerBootstrap.cpp" />
     <ClCompile Include="source\Platform\OpenGLESRenderBackend.cpp" />
     <ClCompile Include="source\Platform\RenderBackend.cpp" />
@@ -829,6 +830,7 @@
     <ClInclude Include="source\Platform\GameAssetPath.h" />
     <ClInclude Include="source\Platform\GameBootstrapTexture.h" />
     <ClInclude Include="source\Platform\GameConnectServerBootstrap.h" />
+    <ClInclude Include="source\Platform\ProtocolProfile.h" />
     <ClInclude Include="source\Platform\GameGlobalTextBootstrap.h" />
     <ClInclude Include="source\Platform\GameLanguageAssetBootstrap.h" />
     <ClInclude Include="source\Platform\LegacyAndroidUiCompat.h" />
