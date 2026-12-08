@@ -215,6 +215,61 @@ bool OpenJpegBuffer(char *filename,float *BufferFloat)
 	return true;
 }
 
+namespace
+{
+	char ToLowerAsciiChar(char ch)
+	{
+		return (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch + ('a' - 'A')) : ch;
+	}
+
+	bool ContainsIgnoreCaseAscii(const char* haystack, const char* needle)
+	{
+		if (haystack == NULL || needle == NULL || needle[0] == '\0')
+		{
+			return false;
+		}
+		for (size_t i = 0; haystack[i] != '\0'; ++i)
+		{
+			size_t j = 0;
+			while (needle[j] != '\0' && haystack[i + j] != '\0' &&
+				ToLowerAsciiChar(haystack[i + j]) == ToLowerAsciiChar(needle[j]))
+			{
+				++j;
+			}
+			if (needle[j] == '\0')
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool TryLoadCustomUiFallback(GLuint uiTextureIndex, const char* szFullPath, GLuint uiFilter, GLuint uiWrapMode)
+	{
+		if (!ContainsIgnoreCaseAscii(szFullPath, "Custom\\") && !ContainsIgnoreCaseAscii(szFullPath, "Custom/"))
+		{
+			return false;
+		}
+
+		const char* fallback_rel = "Data\\Interface\\Item_Back01.jpg";
+		if (ContainsIgnoreCaseAscii(szFullPath, "btn"))
+		{
+			fallback_rel = "Data\\Interface\\newui_btn_empty.jpg";
+		}
+		else if (ContainsIgnoreCaseAscii(szFullPath, "login_back"))
+		{
+			fallback_rel = "Data\\Interface\\newui_msgbox_back.jpg";
+		}
+
+		const std::string fallback_path = platform::ResolveGameAssetPath(fallback_rel);
+		if (fallback_path.empty())
+		{
+			return false;
+		}
+		return Bitmaps.LoadImage(uiTextureIndex, fallback_path.c_str(), uiFilter, uiWrapMode);
+	}
+}
+
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 bool LoadBitmap(const char* szFileName, GLuint uiTextureIndex, GLuint uiFilter, GLuint uiWrapMode, bool bCheck, bool bFullPath)
 #else // KJH_ADD_INGAMESHOP_UI_SYSTEM
@@ -246,16 +301,20 @@ bool LoadBitmap(const char* szFileName, GLuint uiTextureIndex, GLuint uiFilter, 
 		return false;
 	}
 #endif // KJH_ADD_INGAMESHOP_UI_SYSTEM
-	if(bCheck)
-	{	
-		if(false == Bitmaps.LoadImage(uiTextureIndex, szFullPath, uiFilter, uiWrapMode))
-		{
-			g_ErrorReport.Write("LoadBitmap Failed (non-fatal): %s\r\n", szFullPath);
-			return false;
-		}
+	if (Bitmaps.LoadImage(uiTextureIndex, szFullPath, uiFilter, uiWrapMode))
+	{
 		return true;
 	}
-	return Bitmaps.LoadImage(uiTextureIndex, szFullPath, uiFilter, uiWrapMode);
+	if (TryLoadCustomUiFallback(uiTextureIndex, szFullPath, uiFilter, uiWrapMode))
+	{
+		g_ErrorReport.Write("LoadBitmap Failed (fallback): %s\r\n", szFullPath);
+		return true;
+	}
+	if (bCheck)
+	{
+		g_ErrorReport.Write("LoadBitmap Failed (non-fatal): %s\r\n", szFullPath);
+	}
+	return false;
 }
 void DeleteBitmap(GLuint uiTextureIndex, bool bForce)
 {
