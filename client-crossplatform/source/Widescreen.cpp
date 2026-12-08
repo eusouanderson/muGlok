@@ -152,5 +152,14 @@ void CWideScreen::SceneLogin()
 			CameraPosition[1]		= 18913.109;
 			CameraPosition[2]		= 500.0;
 		}
+		else
+		{
+			CameraAngle[0]			= -84.5f;
+			CameraAngle[1]			= 0.0f;
+			CameraAngle[2]			= -75.0f;
+			CameraPosition[0]		= 9758.93f;
+			CameraPosition[1]		= 18913.11f;
+			CameraPosition[2]		= 675.5f;
+		}
 	}
 }
