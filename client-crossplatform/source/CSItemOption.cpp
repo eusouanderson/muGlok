@@ -98,15 +98,36 @@ bool CSItemOption::OpenItemSetOption(const char* filename)
 	FILE* fp = fopen(filename, "rb");
 	if (fp != NULL)
 	{
-		int Size = sizeof(ITEM_SET_OPTION);
-		BYTE* Buffer = new BYTE[Size * MAX_SET_OPTION];
-		fread(Buffer, Size * MAX_SET_OPTION, 1, fp);
+		const int Size = sizeof(ITEM_SET_OPTION);
+		fseek(fp, 0, SEEK_END);
+		const long file_size = ftell(fp);
+		rewind(fp);
 
-		DWORD dwCheckSum;
-		fread(&dwCheckSum, sizeof(DWORD), 1, fp);
+		const DWORD payload_size = (file_size > static_cast<long>(sizeof(DWORD)))
+			? static_cast<DWORD>(file_size - static_cast<long>(sizeof(DWORD)))
+			: 0;
+		const int file_record_size = (payload_size > 0 && (payload_size % MAX_SET_OPTION) == 0)
+			? static_cast<int>(payload_size / MAX_SET_OPTION)
+			: 0;
+
+		if (file_record_size < Size)
+		{
+			fclose(fp);
+			char Text[256];
+			sprintf(Text, "%s - File corrupted.", filename);
+			g_ErrorReport.Write(Text);
+			MessageBox(g_hWnd, Text, NULL, MB_OK);
+			SendMessage(g_hWnd, WM_DESTROY, 0, 0);
+			return true;
+		}
+
+		BYTE* Buffer = new BYTE[payload_size];
+		const size_t read_payload = fread(Buffer, 1, payload_size, fp);
+		DWORD dwCheckSum = 0;
+		const size_t read_crc = fread(&dwCheckSum, sizeof(DWORD), 1, fp);
 		fclose(fp);
 
-		if (dwCheckSum != GenerateCheckSum2(Buffer, Size * MAX_SET_OPTION, 0xA2F1))
+		if (read_payload != payload_size || read_crc != 1 || dwCheckSum != GenerateCheckSum2(Buffer, payload_size, 0xA2F1))
 		{
 			char Text[256];
 			sprintf(Text, "%s - File corrupted.", filename);
@@ -116,13 +137,15 @@ bool CSItemOption::OpenItemSetOption(const char* filename)
 		}
 		else
 		{
+			const int copy_size = (Size < file_record_size) ? Size : file_record_size;
 			BYTE* pSeek = Buffer;
 			for (int i = 0; i < MAX_SET_OPTION; i++)
 			{
-				BuxConvert(pSeek, Size);
-				memcpy(&m_ItemSetOption[i], pSeek, Size);
+				BuxConvert(pSeek, file_record_size);
+				memset(&m_ItemSetOption[i], 0, Size);
+				memcpy(&m_ItemSetOption[i], pSeek, copy_size);
 
-				pSeek += Size;
+				pSeek += file_record_size;
 			}
 		}
 		delete[] Buffer;
@@ -522,63 +545,63 @@ void CSItemOption::getExplainText(char* text, const BYTE option, const BYTE valu
 {
 	switch (option + AT_SET_OPTION_IMPROVE_STRENGTH)
 	{
-	case AT_SET_OPTION_IMPROVE_MAGIC_POWER:                   //  ¸¶·Â Áõ°¡.
+	case AT_SET_OPTION_IMPROVE_MAGIC_POWER:                   //  ë§ˆë ¥ ì¦ê°€.
 		sprintf(text, GlobalText[632], value);
 		break;
 
-	case AT_SET_OPTION_IMPROVE_STRENGTH: 				//	Èû Áõ°¡
-	case AT_SET_OPTION_IMPROVE_DEXTERITY: 			    //	¹ÎÃ¸¼º Áõ°¡
-	case AT_SET_OPTION_IMPROVE_ENERGY: 				    //	¿¡³ÊÁö Áõ°¡	                 
-	case AT_SET_OPTION_IMPROVE_VITALITY: 				//	Ã¼·Â Áõ°¡
-	case AT_SET_OPTION_IMPROVE_CHARISMA:                //  Åë¼Ö·Â Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_ATTACK_MIN:              //  ÃÖ¼Ò °ø°Ý·Â Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_ATTACK_MAX:              //  ÃÖ´ë °ø°Ý·Â Áõ°¡.
+	case AT_SET_OPTION_IMPROVE_STRENGTH: 				//	íž˜ ì¦ê°€
+	case AT_SET_OPTION_IMPROVE_DEXTERITY: 			    //	ë¯¼ì²©ì„± ì¦ê°€
+	case AT_SET_OPTION_IMPROVE_ENERGY: 				    //	ì—ë„ˆì§€ ì¦ê°€	                 
+	case AT_SET_OPTION_IMPROVE_VITALITY: 				//	ì²´ë ¥ ì¦ê°€
+	case AT_SET_OPTION_IMPROVE_CHARISMA:                //  í†µì†”ë ¥ ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_ATTACK_MIN:              //  ìµœì†Œ ê³µê²©ë ¥ ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_ATTACK_MAX:              //  ìµœëŒ€ ê³µê²©ë ¥ ì¦ê°€.
 		sprintf(text, GlobalText[950 + option], value);
 		break;
 
-	case AT_SET_OPTION_IMPROVE_DAMAGE: 	                //	µ¥¹ÌÁö Áõ°¡	 
-	case AT_SET_OPTION_IMPROVE_ATTACKING_PERCENT: 		//	°ø°Ý ¼º°ø·ü Áõ°¡  
-	case AT_SET_OPTION_IMPROVE_DEFENCE: 			    //	¹æ¾î·Â Áõ°¡		 
-	case AT_SET_OPTION_IMPROVE_MAX_LIFE: 				//	ÃÖ´ë »ý¸í·Â Áõ°¡
-	case AT_SET_OPTION_IMPROVE_MAX_MANA: 				//	ÃÖ´ë ¸¶³ª Áõ°¡
-	case AT_SET_OPTION_IMPROVE_MAX_AG: 					//	ÃÖ´ë AG Áõ°¡		             
-	case AT_SET_OPTION_IMPROVE_ADD_AG:                  //  AG Áõ°¡¾ç Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_CRITICAL_DAMAGE_PERCENT: //  Å©¸®Æ¼ÄÃ µ¥¹ÌÁö È®·ü Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_CRITICAL_DAMAGE:         //  Å©¸®Æ¼ÄÃ µ¥¹ÌÁö Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_EXCELLENT_DAMAGE_PERCENT://  ¾×¼³·±Æ® µ¥¹ÌÁö È®·ü Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_EXCELLENT_DAMAGE:        //  ¾×¼³·±Æ® µ¥¹ÌÁö Áõ°¡.
-	case AT_SET_OPTION_IMPROVE_SKILL_ATTACK:            //  ½ºÅ³ °ø°Ý·Â Áõ°¡.
-	case AT_SET_OPTION_DOUBLE_DAMAGE:					//	´õºí µ¥¹ÌÁö È®·ü
+	case AT_SET_OPTION_IMPROVE_DAMAGE: 	                //	ë°ë¯¸ì§€ ì¦ê°€	 
+	case AT_SET_OPTION_IMPROVE_ATTACKING_PERCENT: 		//	ê³µê²© ì„±ê³µë¥  ì¦ê°€  
+	case AT_SET_OPTION_IMPROVE_DEFENCE: 			    //	ë°©ì–´ë ¥ ì¦ê°€		 
+	case AT_SET_OPTION_IMPROVE_MAX_LIFE: 				//	ìµœëŒ€ ìƒëª…ë ¥ ì¦ê°€
+	case AT_SET_OPTION_IMPROVE_MAX_MANA: 				//	ìµœëŒ€ ë§ˆë‚˜ ì¦ê°€
+	case AT_SET_OPTION_IMPROVE_MAX_AG: 					//	ìµœëŒ€ AG ì¦ê°€		             
+	case AT_SET_OPTION_IMPROVE_ADD_AG:                  //  AG ì¦ê°€ì–‘ ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_CRITICAL_DAMAGE_PERCENT: //  í¬ë¦¬í‹°ì»¬ ë°ë¯¸ì§€ í™•ë¥  ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_CRITICAL_DAMAGE:         //  í¬ë¦¬í‹°ì»¬ ë°ë¯¸ì§€ ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_EXCELLENT_DAMAGE_PERCENT://  ì•¡ì„¤ëŸ°íŠ¸ ë°ë¯¸ì§€ í™•ë¥  ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_EXCELLENT_DAMAGE:        //  ì•¡ì„¤ëŸ°íŠ¸ ë°ë¯¸ì§€ ì¦ê°€.
+	case AT_SET_OPTION_IMPROVE_SKILL_ATTACK:            //  ìŠ¤í‚¬ ê³µê²©ë ¥ ì¦ê°€.
+	case AT_SET_OPTION_DOUBLE_DAMAGE:					//	ë”ë¸” ë°ë¯¸ì§€ í™•ë¥ 
 		sprintf(text, GlobalText[949 + option], value);
 		break;
 
 	case AT_SET_OPTION_DISABLE_DEFENCE:
-		sprintf(text, GlobalText[970], value);        //  Àû ¹æ¾î·Â ¹«½Ã.
+		sprintf(text, GlobalText[970], value);        //  ì  ë°©ì–´ë ¥ ë¬´ì‹œ.
 		break;
 
-	case AT_SET_OPTION_TWO_HAND_SWORD_IMPROVE_DAMAGE: 	//	µÎ¼Õ°Ë Àåºñ½Ã µ¥¹ÌÁö 15% Áõ°¡	 
+	case AT_SET_OPTION_TWO_HAND_SWORD_IMPROVE_DAMAGE: 	//	ë‘ì†ê²€ ìž¥ë¹„ì‹œ ë°ë¯¸ì§€ 15% ì¦ê°€	 
 		sprintf(text, GlobalText[983], value);
 		break;
 
-	case AT_SET_OPTION_IMPROVE_SHIELD_DEFENCE: 			//	¹æÆÐ Àåºñ½Ã ¹æ¾î·Â 5% Áõ°¡		 
+	case AT_SET_OPTION_IMPROVE_SHIELD_DEFENCE: 			//	ë°©íŒ¨ ìž¥ë¹„ì‹œ ë°©ì–´ë ¥ 5% ì¦ê°€		 
 		sprintf(text, GlobalText[984], value);
 		break;
 
 
-	case AT_SET_OPTION_IMPROVE_ATTACK_1: 				//	Æ¯Á¤ Ä³¸¯ÅÍ °ø°Ý·Â Áõ°¡ ¹ÎÃ¸¼º/60
-	case AT_SET_OPTION_IMPROVE_ATTACK_2: 				//	Æ¯Á¤ Ä³¸¯ÅÍ °ø°Ý·Â Áõ°¡ Èû/50	 
-	case AT_SET_OPTION_IMPROVE_MAGIC: 					//	Æ¯Á¤ Ä³¸¯ÅÍ ¸¶·Â Áõ°¡ ¿¡³ÊÁö/70	 
-//	case AT_SET_OPTION_IMPROVE_DEFENCE_1: 				//	Æ¯Á¤ Ä³¸¯ÅÍ ¹æ¾î·Â Áõ°¡ ·¹º§/20	 
-//	case AT_SET_OPTION_IMPROVE_DEFENCE_2: 				//	Æ¯Á¤ Ä³¸¯ÅÍ ¹æ¾î·Â Áõ°¡ 3%		 
-	case AT_SET_OPTION_IMPROVE_DEFENCE_3: 				//	Æ¯Á¤ Ä³¸¯ÅÍ ¹æ¾î·Â Áõ°¡ ¹ÎÃ¸¼º/50
-	case AT_SET_OPTION_IMPROVE_DEFENCE_4: 				//	Æ¯Á¤ Ä³¸¯ÅÍ ¹æ¾î·Â Áõ°¡ Ã¼·Â/40	 
-	case AT_SET_OPTION_FIRE_MASTERY: 					//	Æ¯Á¤ Ä³¸¯ÅÍ ºÒ¼Ó¼º Ãß°¡			 
-	case AT_SET_OPTION_ICE_MASTERY: 					//	Æ¯Á¤ Ä³¸¯ÅÍ ¾óÀ½¼Ó¼º Ãß°¡		 
-	case AT_SET_OPTION_THUNDER_MASTERY: 				//	Æ¯Á¤ Ä³¸¯ÅÍ ¹ø°³¼Ó¼º Ãß°¡		 
-	case AT_SET_OPTION_POSION_MASTERY: 					//	Æ¯Á¤ Ä³¸¯ÅÍ µ¶¼Ó¼º Ãß°¡			 
-	case AT_SET_OPTION_WATER_MASTERY: 					//	Æ¯Á¤ Ä³¸¯ÅÍ ¹°¼Ó¼º Ãß°¡			 
-	case AT_SET_OPTION_WIND_MASTERY: 					//	Æ¯Á¤ Ä³¸¯ÅÍ ¹Ù¶÷¼Ó¼º Ãß°¡		 
-	case AT_SET_OPTION_EARTH_MASTERY: 					//	Æ¯Á¤ Ä³¸¯ÅÍ ¶¥¼Ó¼º Ãß°¡			 
+	case AT_SET_OPTION_IMPROVE_ATTACK_1: 				//	íŠ¹ì • ìºë¦­í„° ê³µê²©ë ¥ ì¦ê°€ ë¯¼ì²©ì„±/60
+	case AT_SET_OPTION_IMPROVE_ATTACK_2: 				//	íŠ¹ì • ìºë¦­í„° ê³µê²©ë ¥ ì¦ê°€ íž˜/50	 
+	case AT_SET_OPTION_IMPROVE_MAGIC: 					//	íŠ¹ì • ìºë¦­í„° ë§ˆë ¥ ì¦ê°€ ì—ë„ˆì§€/70	 
+//	case AT_SET_OPTION_IMPROVE_DEFENCE_1: 				//	íŠ¹ì • ìºë¦­í„° ë°©ì–´ë ¥ ì¦ê°€ ë ˆë²¨/20	 
+//	case AT_SET_OPTION_IMPROVE_DEFENCE_2: 				//	íŠ¹ì • ìºë¦­í„° ë°©ì–´ë ¥ ì¦ê°€ 3%		 
+	case AT_SET_OPTION_IMPROVE_DEFENCE_3: 				//	íŠ¹ì • ìºë¦­í„° ë°©ì–´ë ¥ ì¦ê°€ ë¯¼ì²©ì„±/50
+	case AT_SET_OPTION_IMPROVE_DEFENCE_4: 				//	íŠ¹ì • ìºë¦­í„° ë°©ì–´ë ¥ ì¦ê°€ ì²´ë ¥/40	 
+	case AT_SET_OPTION_FIRE_MASTERY: 					//	íŠ¹ì • ìºë¦­í„° ë¶ˆì†ì„± ì¶”ê°€			 
+	case AT_SET_OPTION_ICE_MASTERY: 					//	íŠ¹ì • ìºë¦­í„° ì–¼ìŒì†ì„± ì¶”ê°€		 
+	case AT_SET_OPTION_THUNDER_MASTERY: 				//	íŠ¹ì • ìºë¦­í„° ë²ˆê°œì†ì„± ì¶”ê°€		 
+	case AT_SET_OPTION_POSION_MASTERY: 					//	íŠ¹ì • ìºë¦­í„° ë…ì†ì„± ì¶”ê°€			 
+	case AT_SET_OPTION_WATER_MASTERY: 					//	íŠ¹ì • ìºë¦­í„° ë¬¼ì†ì„± ì¶”ê°€			 
+	case AT_SET_OPTION_WIND_MASTERY: 					//	íŠ¹ì • ìºë¦­í„° ë°”ëžŒì†ì„± ì¶”ê°€		 
+	case AT_SET_OPTION_EARTH_MASTERY: 					//	íŠ¹ì • ìºë¦­í„° ë•…ì†ì„± ì¶”ê°€			 
 		sprintf(text, GlobalText[971 + (option + AT_SET_OPTION_IMPROVE_STRENGTH - AT_SET_OPTION_IMPROVE_ATTACK_2)], value);
 		break;
 	}
