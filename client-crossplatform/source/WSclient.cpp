@@ -63,6 +63,33 @@
 #include "w_MapHeaders.h"
 
 #include "w_PetProcess.h"
+#include "Platform/ProtocolProfile.h"
+
+namespace
+{
+	inline WORD ReadU16LE(const BYTE* data)
+	{
+		return static_cast<WORD>(data[0]) | (static_cast<WORD>(data[1]) << 8);
+	}
+
+	inline WORD ReadU16BE(const BYTE* data)
+	{
+		return (static_cast<WORD>(data[0]) << 8) | static_cast<WORD>(data[1]);
+	}
+
+	inline DWORD ReadU32LE(const BYTE* data)
+	{
+		return static_cast<DWORD>(data[0]) |
+			(static_cast<DWORD>(data[1]) << 8) |
+			(static_cast<DWORD>(data[2]) << 16) |
+			(static_cast<DWORD>(data[3]) << 24);
+	}
+
+	inline bool IsOpenMuSeason6Profile()
+	{
+		return platform::GetActiveProtocolProfile().id == platform::ProtocolProfileId::OpenMuSeason6;
+	}
+}
 #include "PortalMgr.h"
 #include "DuelMgr.h"
 
@@ -493,15 +520,51 @@ void ReceiveChangePassword(BYTE* ReceiveBuffer)
 
 void ReceiveCharacterList(PMSG_CHARACTER_LIST_RECV* ReceiveBuffer)
 {
+	static_assert(sizeof(PMSG_CHARACTER_LIST) == 34, "Unexpected PMSG_CHARACTER_LIST size");
+
 	InitGuildWar();
 
-	gProtocol.ClientSendMac();
-
-	gCharacterList.MaxCharactersAccount = ReceiveBuffer->MaxCharacter;
-
-	for (int i = 0; i < ReceiveBuffer->count; i++)
+	if (!IsOpenMuSeason6Profile())
 	{
-		auto lpInfo = (PMSG_CHARACTER_LIST*)(((BYTE*)ReceiveBuffer) + sizeof(PMSG_CHARACTER_LIST_RECV) + (sizeof(PMSG_CHARACTER_LIST) * i));
+		gProtocol.ClientSendMac();
+	}
+
+	const BYTE* raw = reinterpret_cast<const BYTE*>(ReceiveBuffer);
+	size_t packet_len = 0;
+	size_t data_offset = 0;
+	int count = 0;
+	int max_characters = 5;
+
+	if (raw[0] == 0xC1)
+	{
+		packet_len = raw[1];
+		count = (packet_len >= 8) ? raw[6] : 0;
+		data_offset = 8;
+		max_characters = 5;
+	}
+	else
+	{
+		packet_len = MAKEWORD(raw[2], raw[1]);
+		count = ReceiveBuffer->count;
+		data_offset = sizeof(PMSG_CHARACTER_LIST_RECV);
+		max_characters = (ReceiveBuffer->MaxCharacter > 0) ? ReceiveBuffer->MaxCharacter : 5;
+	}
+
+	gCharacterList.MaxCharactersAccount = max_characters;
+	if (gCharacterList.MaxCharacters <= 0)
+	{
+		gCharacterList.MaxCharacters = max_characters;
+	}
+
+	for (int i = 0; i < count; i++)
+	{
+		const size_t entry_offset = data_offset + (sizeof(PMSG_CHARACTER_LIST) * static_cast<size_t>(i));
+		if (entry_offset + sizeof(PMSG_CHARACTER_LIST) > packet_len)
+		{
+			break;
+		}
+
+		auto lpInfo = reinterpret_cast<const PMSG_CHARACTER_LIST*>(raw + entry_offset);
 
 		int iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(lpInfo->CharSet[0]);
 
@@ -529,12 +592,12 @@ void ReceiveCharacterList(PMSG_CHARACTER_LIST_RECV* ReceiveBuffer)
 			c->Level = lpInfo->Level;
 			c->CtlCode = lpInfo->CtlCode;
 
-			std::memcpy(c->ID, lpInfo->Name, sizeof(c->ID));
+			std::memcpy(c->ID, lpInfo->Name, 10);
 			c->ID[10] = 0;
 			c->GuildStatus = lpInfo->GuildStatus;
 		}
 
-		ChangeCharacterExt(lpInfo->slot, &lpInfo->CharSet[1]);
+		ChangeCharacterExt(lpInfo->slot, const_cast<BYTE*>(&lpInfo->CharSet[1]));
 	}
 
 	CurrentProtocolState = RECEIVE_CHARACTERS_LIST;
@@ -873,33 +936,88 @@ BOOL ReceiveJoinMapServer(BYTE* ReceiveBuffer, BOOL bEncrypted)
 		CharacterAttribute->NextExperince = (int)Data_Exp;
 	}
 
-	CharacterAttribute->LevelUpPoint = Data->LevelUpPoint;
-	CharacterAttribute->Strength = Data->Strength;
-	CharacterAttribute->Dexterity = Data->Dexterity;
-	CharacterAttribute->Vitality = Data->Vitality;
-	CharacterAttribute->Energy = Data->Energy;
-	CharacterAttribute->Charisma = Data->Charisma;
-	CharacterAttribute->Life = Data->Life;
-	CharacterAttribute->LifeMax = Data->LifeMax;
-	CharacterAttribute->Mana = Data->Mana;
-	CharacterAttribute->ManaMax = Data->ManaMax;
-	CharacterAttribute->SkillMana = Data->SkillMana;
-	CharacterAttribute->SkillManaMax = Data->SkillManaMax;
+	BYTE pos_x = Data->PositionX;
+	BYTE pos_y = Data->PositionY;
+	BYTE map_id = Data->Map;
+	BYTE angle = Data->Angle;
+	DWORD level_up_point = Data->LevelUpPoint;
+	DWORD strength = Data->Strength;
+	DWORD dexterity = Data->Dexterity;
+	DWORD vitality = Data->Vitality;
+	DWORD energy = Data->Energy;
+	DWORD charisma = Data->Charisma;
+	DWORD life = Data->Life;
+	DWORD life_max = Data->LifeMax;
+	DWORD mana = Data->Mana;
+	DWORD mana_max = Data->ManaMax;
+	DWORD skill_mana = Data->SkillMana;
+	DWORD skill_mana_max = Data->SkillManaMax;
+	DWORD shield = Data->Shield;
+	DWORD shield_max = Data->ShieldMax;
+	DWORD add_point = Data->AddPoint;
+	DWORD max_add_point = Data->MaxAddPoint;
+	DWORD minus_point = Data->wMinusPoint;
+	DWORD max_minus_point = Data->wMaxMinusPoint;
+	DWORD gold = Data->Gold;
+	BYTE pk = Data->PK;
+	BYTE ctl_code = Data->CtlCode;
+
+	if (IsOpenMuSeason6Profile() || (ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] < sizeof(PRECEIVE_JOIN_MAP_SERVER)))
+	{
+		pos_x = ReceiveBuffer[4];
+		pos_y = ReceiveBuffer[5];
+		map_id = ReceiveBuffer[6];
+		angle = ReceiveBuffer[7];
+		level_up_point = ReadU16LE(ReceiveBuffer + 24);
+		strength = ReadU16LE(ReceiveBuffer + 26);
+		dexterity = ReadU16LE(ReceiveBuffer + 28);
+		vitality = ReadU16LE(ReceiveBuffer + 30);
+		energy = ReadU16LE(ReceiveBuffer + 32);
+		life = ReadU16LE(ReceiveBuffer + 34);
+		life_max = ReadU16LE(ReceiveBuffer + 36);
+		mana = ReadU16LE(ReceiveBuffer + 38);
+		mana_max = ReadU16LE(ReceiveBuffer + 40);
+		shield = ReadU16LE(ReceiveBuffer + 42);
+		shield_max = ReadU16LE(ReceiveBuffer + 44);
+		skill_mana = ReadU16LE(ReceiveBuffer + 46);
+		skill_mana_max = ReadU16LE(ReceiveBuffer + 48);
+		gold = ReadU32LE(ReceiveBuffer + 52);
+		pk = ReceiveBuffer[56];
+		ctl_code = ReceiveBuffer[57];
+		add_point = ReadU16LE(ReceiveBuffer + 58);
+		max_add_point = ReadU16LE(ReceiveBuffer + 60);
+		charisma = ReadU16LE(ReceiveBuffer + 62);
+		minus_point = ReadU16LE(ReceiveBuffer + 64);
+		max_minus_point = ReadU16LE(ReceiveBuffer + 66);
+	}
+
+	CharacterAttribute->LevelUpPoint = level_up_point;
+	CharacterAttribute->Strength = strength;
+	CharacterAttribute->Dexterity = dexterity;
+	CharacterAttribute->Vitality = vitality;
+	CharacterAttribute->Energy = energy;
+	CharacterAttribute->Charisma = charisma;
+	CharacterAttribute->Life = life;
+	CharacterAttribute->LifeMax = life_max;
+	CharacterAttribute->Mana = mana;
+	CharacterAttribute->ManaMax = mana_max;
+	CharacterAttribute->SkillMana = skill_mana;
+	CharacterAttribute->SkillManaMax = skill_mana_max;
 	CharacterAttribute->Ability = 0;
 	CharacterAttribute->AbilityTime[0] = 0;
 	CharacterAttribute->AbilityTime[1] = 0;
 	CharacterAttribute->AbilityTime[2] = 0;
-	CharacterAttribute->Shield = Data->Shield;
-	CharacterAttribute->ShieldMax = Data->ShieldMax;
-	CharacterAttribute->AddPoint = Data->AddPoint;
-	CharacterAttribute->MaxAddPoint = Data->MaxAddPoint;
-	CharacterAttribute->wMinusPoint = Data->wMinusPoint;
-	CharacterAttribute->wMaxMinusPoint = Data->wMaxMinusPoint;
+	CharacterAttribute->Shield = shield;
+	CharacterAttribute->ShieldMax = shield_max;
+	CharacterAttribute->AddPoint = add_point;
+	CharacterAttribute->MaxAddPoint = max_add_point;
+	CharacterAttribute->wMinusPoint = minus_point;
+	CharacterAttribute->wMaxMinusPoint = max_minus_point;
 
-	CharacterMachine->Gold = Data->Gold;
+	CharacterMachine->Gold = gold;
 	//CharacterAttribute->SkillMana     = CharacterAttribute->Energy*10+CharacterAttribute->ManaMax*10/6;
 
-	gMapManager.WorldActive = Data->Map;
+	gMapManager.WorldActive = map_id;
 
 	gMapManager.LoadWorld(gMapManager.WorldActive);
 
@@ -912,16 +1030,16 @@ BOOL ReceiveJoinMapServer(BYTE* ReceiveBuffer, BOOL bEncrypted)
 
 	HeroIndex = rand() % MAX_CHARACTERS_CLIENT;
 	CHARACTER* c = &CharactersClient[HeroIndex];
-	CreateCharacterPointer(c, MODEL_PLAYER, Data->PositionX, Data->PositionY, ((float)Data->Angle - 1.f) * 45.f);
+	CreateCharacterPointer(c, MODEL_PLAYER, pos_x, pos_y, ((float)angle - 1.f) * 45.f);
 	c->Key = HeroKey;
 
-	g_ConsoleDebug->Write(MCD_RECEIVE, "0x03 [ReceiveJoinMapServer] Key: %d Map: %d X: %d Y:%d", c->Key, gMapManager.WorldActive, Data->PositionX, Data->PositionY);
+	g_ConsoleDebug->Write(MCD_RECEIVE, "0x03 [ReceiveJoinMapServer] Key: %d Map: %d X: %d Y:%d", c->Key, gMapManager.WorldActive, pos_x, pos_y);
 
 	OBJECT* o = &c->Object;
 	c->Class = CharacterAttribute->Class;
 	c->Skin = 0;
-	c->PK = Data->PK;
-	c->CtlCode = Data->CtlCode;
+	c->PK = pk;
+	c->CtlCode = ctl_code;
 	o->Kind = KIND_PLAYER;
 	SetCharacterClass(c);
 
@@ -6323,11 +6441,22 @@ void ReceiveAddPoint(BYTE* ReceiveBuffer)
 void ReceiveLife(BYTE* ReceiveBuffer)
 {
 	LPPRECEIVE_LIFE Data = (LPPRECEIVE_LIFE)ReceiveBuffer;
-	switch (Data->Index)
+	BYTE index = Data->Index;
+	DWORD life = Data->life;
+	DWORD shield = Data->shield;
+
+	if (IsOpenMuSeason6Profile() || (ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] < sizeof(PRECEIVE_LIFE)))
+	{
+		index = ReceiveBuffer[3];
+		life = ReadU16BE(ReceiveBuffer + 4);
+		shield = (ReceiveBuffer[1] >= 9) ? ReadU16BE(ReceiveBuffer + 7) : 0;
+	}
+
+	switch (index)
 	{
 	case 0xff:
-		CharacterAttribute->Life = Data->life;
-		CharacterAttribute->Shield = Data->shield;
+		CharacterAttribute->Life = life;
+		CharacterAttribute->Shield = shield;
 		break;
 	case 0xfe:
 		if (gCharacterManager.IsMasterLevelExpCheck(Hero->Class) == true)
@@ -6335,13 +6464,13 @@ void ReceiveLife(BYTE* ReceiveBuffer)
 			//	Master_Level_Data.wMaxLife			= Data->LifeMax;
 			//	Master_Level_Data.wMaxMana			= Data->ManaMax;
 			//	Master_Level_Data.wMaxShield		= Data->ShieldMax;
-			Master_Level_Data.wMaxLife = Data->life;
-			Master_Level_Data.wMaxShield = Data->shield;
+			Master_Level_Data.wMaxLife = life;
+			Master_Level_Data.wMaxShield = shield;
 		}
 		else
 		{
-			CharacterAttribute->LifeMax = Data->life;
-			CharacterAttribute->ShieldMax = Data->shield;
+			CharacterAttribute->LifeMax = life;
+			CharacterAttribute->ShieldMax = shield;
 		}
 		break;
 	case 0xfd:
@@ -6349,7 +6478,7 @@ void ReceiveLife(BYTE* ReceiveBuffer)
 		break;
 	default:
 	{
-		int itemindex = Data->Index - MAX_EQUIPMENT_INDEX;
+		int itemindex = index - MAX_EQUIPMENT_INDEX;
 		ITEM* pItem = g_pMyInventory->FindItem(itemindex);
 		if (pItem)
 		{
@@ -6366,11 +6495,22 @@ void ReceiveLife(BYTE* ReceiveBuffer)
 void ReceiveMana(BYTE* ReceiveBuffer)
 {
 	LPPRECEIVE_MANA Data = (LPPRECEIVE_MANA)ReceiveBuffer;
-	switch (Data->Index)
+	BYTE index = Data->Index;
+	DWORD mana = Data->mana;
+	DWORD bp = Data->bp;
+
+	if (IsOpenMuSeason6Profile() || (ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] < sizeof(PRECEIVE_MANA)))
+	{
+		index = ReceiveBuffer[3];
+		mana = ReadU16BE(ReceiveBuffer + 4);
+		bp = (ReceiveBuffer[1] >= 8) ? ReadU16BE(ReceiveBuffer + 6) : 0;
+	}
+
+	switch (index)
 	{
 	case 0xff:
-		CharacterAttribute->Mana = Data->mana;
-		CharacterAttribute->SkillMana = Data->bp;
+		CharacterAttribute->Mana = mana;
+		CharacterAttribute->SkillMana = bp;
 		break;
 	case 0xfe:
 		if (gCharacterManager.IsMasterLevelExpCheck(Hero->Class) == true)
@@ -6378,23 +6518,23 @@ void ReceiveMana(BYTE* ReceiveBuffer)
 			//	Master_Level_Data.wMaxLife			= Data->LifeMax;
 			//	Master_Level_Data.wMaxMana			= Data->ManaMax;
 			//	Master_Level_Data.wMaxShield		= Data->ShieldMax;
-			Master_Level_Data.wMaxMana = Data->mana;
-			Master_Level_Data.wMaxBP = Data->bp;
+			Master_Level_Data.wMaxMana = mana;
+			Master_Level_Data.wMaxBP = bp;
 		}
 		else
 		{
-			CharacterAttribute->ManaMax = Data->mana;
-			CharacterAttribute->SkillManaMax = Data->bp;
+			CharacterAttribute->ManaMax = mana;
+			CharacterAttribute->SkillManaMax = bp;
 		}
 		break;
 	default:
-		CharacterAttribute->Mana = Data->mana;
-		if (Inventory[Data->Index - 12].Durability > 0)
-			Inventory[Data->Index - 12].Durability--;
-		if (Inventory[Data->Index - 12].Durability <= 0)
+		CharacterAttribute->Mana = mana;
+		if (Inventory[index - 12].Durability > 0)
+			Inventory[index - 12].Durability--;
+		if (Inventory[index - 12].Durability <= 0)
 		{
-			Inventory[Data->Index - 12].Type = -1;
-			Inventory[Data->Index - 12].Number = 0;
+			Inventory[index - 12].Type = -1;
+			Inventory[index - 12].Number = 0;
 		}
 		break;
 	}

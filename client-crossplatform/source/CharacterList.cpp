@@ -9,7 +9,7 @@ using namespace luaaa;
 
 CCharacterList gCharacterList;
 
-CCharacterList::CCharacterList() : m_Lua()
+CCharacterList::CCharacterList() : m_Lua(), MountAddSize(0.0f), FlyingAddSize(0.0f), FlyingAddHeight(0.0f), MaxCharacters(5), MaxCharactersAccount(5)
 {
 
 }
@@ -28,7 +28,10 @@ int CheckCreateCharacterWindow()
 
 void SetMaxCharacter(int value)
 {
-	gCharacterList.MaxCharacters = value;
+	if (value > 0)
+	{
+		gCharacterList.MaxCharacters = value;
+	}
 }
 
 void SetPetSize(float MountSize, float FlyingSize, float FlyingHeight)
