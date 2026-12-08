@@ -603,7 +603,7 @@ BOOL CMixRecipes::GetRecipeName(MIX_RECIPE * pRecipe, unicode::t_char * pszNameO
 			}
 			return FALSE;
 		}
-		assert(optionTextlist.size() == 2 && "¿É¼ÇÀº 2°³¿©¾ß ÇÔ");
+		assert(optionTextlist.size() == 2 && "ì˜µì…˜ì€ 2ê°œì—¬ì•¼ í•¨");
 		if (iNameLine == 1)
 		{
 			unicode::_strcpy(pszNameOut, optionTextlist[0].c_str());
@@ -1117,6 +1117,28 @@ void CMixRecipeMgr::OpenRecipeFile(const unicode::t_char * szFileName)
 	}
 
 	FILE *fp = fopen(szFileName,"rb");
+#if defined(_WIN32)
+	if (fp == NULL)
+	{
+		char exe_path[MAX_PATH] = { 0 };
+		if (GetModuleFileNameA(NULL, exe_path, MAX_PATH) > 0)
+		{
+			char* last_slash = strrchr(exe_path, '\\');
+			if (last_slash != NULL)
+			{
+				*last_slash = '\0';
+				char data_dir[MAX_PATH] = { 0 };
+				_snprintf(data_dir, MAX_PATH - 1, "%s\\Data", exe_path);
+				const DWORD attrs = GetFileAttributesA(data_dir);
+				if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0)
+				{
+					SetCurrentDirectoryA(exe_path);
+					fp = fopen(szFileName, "rb");
+				}
+			}
+		}
+	}
+#endif
 	if(fp == NULL)
 	{
 		unicode::t_char Text[256];
@@ -1158,7 +1180,7 @@ void CMixRecipeMgr::OpenRecipeFile(const unicode::t_char * szFileName)
 
 int CMixRecipeMgr::GetMixInventoryType()
 {
-	assert(m_iMixType >= MIXTYPE_GOBLIN_NORMAL && m_iMixType < MAX_MIX_TYPES && "Á¤ÀÇµÇÁö ¾ÊÀº Á¶ÇÕÃ¢");
+	assert(m_iMixType >= MIXTYPE_GOBLIN_NORMAL && m_iMixType < MAX_MIX_TYPES && "ì •ì˜ë˜ì§€ ì•Šì€ ì¡°í•©ì°½");
 	return m_iMixType;
 }
 
