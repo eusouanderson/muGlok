@@ -8,6 +8,17 @@
 #include "PacketManager.h"
 #include "Protect.h"
 
+#ifndef BOOL
+typedef int BOOL;
+#endif
+#ifndef TRUE
+#define TRUE 1
+#endif
+#ifndef FALSE
+#define FALSE 0
+#endif
+#include "SimpleModulus.h"
+
 namespace
 {
 const DWORD kSaveLoadXor[4] = { 0x3F08A79B, 0xE25CC287, 0x93D27AB9, 0x20DEA7BF };
@@ -231,6 +242,130 @@ void TestLoginVersionSerialAndBuxConvertContract()
 
     std::cout << "PASS: TestLoginVersionSerialAndBuxConvertContract\n";
 }
+
+void TestSimpleModulusEncryptSizeQueryAndRoundTrip()
+{
+    const std::string prefix = "/tmp/muglok_test_simplemodulus_case6";
+    const SyntheticKeyFiles keys = CreateSyntheticKeyPair(prefix);
+
+    char enc_path[256];
+    char dec_path[256];
+    std::snprintf(enc_path, sizeof(enc_path), "%s", keys.enc_path.c_str());
+    std::snprintf(dec_path, sizeof(dec_path), "%s", keys.dec_path.c_str());
+
+    CSimpleModulus crypto;
+    assert(crypto.LoadEncryptionKey(enc_path) == TRUE);
+    assert(crypto.LoadDecryptionKey(dec_path) == TRUE);
+
+    BYTE plain[17];
+    for (int i = 0; i < 17; ++i)
+    {
+        plain[i] = static_cast<BYTE>((i * 29 + 5) & 0xFF);
+    }
+
+    // Query required buffer size without output pointer (used by wsclientinline.h)
+    const int query_size = crypto.Encrypt(nullptr, plain, sizeof(plain));
+    assert(query_size == 33);
+
+    BYTE encrypted[33] = { 0 };
+    const int enc_size = crypto.Encrypt(encrypted, plain, sizeof(plain));
+    assert(enc_size == 33);
+
+    BYTE decrypted[24] = { 0 };
+    const int dec_size = crypto.Decrypt(decrypted, encrypted, enc_size);
+    assert(dec_size == 17);
+    assert(std::memcmp(plain, decrypted, sizeof(plain)) == 0);
+
+    // Tampered encrypted block (payload and checksum tail) must fail checksum (-1)
+    BYTE tampered_payload[33];
+    std::memcpy(tampered_payload, encrypted, sizeof(tampered_payload));
+    tampered_payload[26] ^= 0x5A;
+    assert(crypto.Decrypt(decrypted, tampered_payload, sizeof(tampered_payload)) == -1);
+
+    BYTE tampered_tail[33];
+    std::memcpy(tampered_tail, encrypted, sizeof(tampered_tail));
+    tampered_tail[32] ^= 0xFF;
+    assert(crypto.Decrypt(decrypted, tampered_tail, sizeof(tampered_tail)) == -1);
+
+    std::remove(keys.enc_path.c_str());
+    std::remove(keys.dec_path.c_str());
+    std::cout << "PASS: TestSimpleModulusEncryptSizeQueryAndRoundTrip\n";
+}
+
+void TestSimpleModulusLoadSaveKeyAndBuffer()
+{
+    const DWORD buffer_keys[16] = {
+        65537u, 65537u, 65537u, 65537u, // modulus
+        3u, 3u, 3u, 3u,                 // encrypt key
+        21846u, 21846u, 21846u, 21846u, // decrypt key
+        0x1234u, 0x2345u, 0x3456u, 0x4567u
+    };
+
+    CSimpleModulus writer;
+    assert(writer.LoadKeyFromBuffer(
+        const_cast<BYTE*>(reinterpret_cast<const BYTE*>(buffer_keys)),
+        TRUE, TRUE, TRUE, TRUE) == TRUE);
+
+    char all_path[256] = "/tmp/muglok_test_simplemodulus_all.dat";
+    assert(writer.SaveAllKey(all_path) == TRUE);
+
+    CSimpleModulus reader;
+    assert(reader.LoadAllKey(all_path) == TRUE);
+
+    BYTE payload[11] = { 0x05, 0xF1, 0x01, 't', 'e', 's', 't', 1, 2, 3, 4 };
+    BYTE encrypted[22] = { 0 };
+    BYTE decrypted[16] = { 0 };
+    const int enc_len = writer.Encrypt(encrypted, payload, sizeof(payload));
+    assert(enc_len == 22);
+    const int dec_len = reader.Decrypt(decrypted, encrypted, enc_len);
+    assert(dec_len == sizeof(payload));
+    assert(std::memcmp(payload, decrypted, sizeof(payload)) == 0);
+
+    std::remove(all_path);
+    std::cout << "PASS: TestSimpleModulusLoadSaveKeyAndBuffer\n";
+}
+
+void TestSimpleModulusCrossCompatibilityWithPacketManager()
+{
+    const std::string prefix = "/tmp/muglok_test_simplemodulus_cross";
+    const SyntheticKeyFiles keys = CreateSyntheticKeyPair(prefix);
+
+    char enc_path[256];
+    char dec_path[256];
+    std::snprintf(enc_path, sizeof(enc_path), "%s", keys.enc_path.c_str());
+    std::snprintf(dec_path, sizeof(dec_path), "%s", keys.dec_path.c_str());
+
+    CSimpleModulus simple;
+    assert(simple.LoadEncryptionKey(enc_path) == TRUE);
+    assert(simple.LoadDecryptionKey(dec_path) == TRUE);
+
+    CPacketManager manager;
+    assert(manager.LoadEncryptionKey(keys.enc_path.c_str()) == true);
+    assert(manager.LoadDecryptionKey(keys.dec_path.c_str()) == true);
+
+    // Use an exact 16-byte (2-block) buffer: upstream PacketManager::EncryptBlock reads 8 bytes even on partial blocks
+    BYTE sample[16] = {
+        0x01, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0x10, 0x20,
+        0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90, 0xA0
+    };
+    BYTE enc_simple[22] = { 0 };
+    BYTE enc_manager[22] = { 0 };
+    BYTE out_a[16] = { 0 };
+    BYTE out_b[16] = { 0 };
+
+    assert(simple.Encrypt(enc_simple, sample, sizeof(sample)) == 22);
+    assert(manager.Encrypt(enc_manager, sample, sizeof(sample)) == 22);
+    assert(std::memcmp(enc_simple, enc_manager, 22) == 0);
+
+    assert(manager.Decrypt(out_a, enc_simple, 22) == sizeof(sample));
+    assert(simple.Decrypt(out_b, enc_manager, 22) == sizeof(sample));
+    assert(std::memcmp(sample, out_a, sizeof(sample)) == 0);
+    assert(std::memcmp(sample, out_b, sizeof(sample)) == 0);
+
+    std::remove(keys.enc_path.c_str());
+    std::remove(keys.dec_path.c_str());
+    std::cout << "PASS: TestSimpleModulusCrossCompatibilityWithPacketManager\n";
+}
 } // namespace
 
 int main()
@@ -240,6 +375,9 @@ int main()
     TestStreamBufferAndXorExtraction();
     TestProtectReadMainFileAndSizeValidation();
     TestLoginVersionSerialAndBuxConvertContract();
-    std::cout << "Total: 5, Passed: 5, Failed: 0\n";
+    TestSimpleModulusEncryptSizeQueryAndRoundTrip();
+    TestSimpleModulusLoadSaveKeyAndBuffer();
+    TestSimpleModulusCrossCompatibilityWithPacketManager();
+    std::cout << "Total: 8, Passed: 8, Failed: 0\n";
     return 0;
 }

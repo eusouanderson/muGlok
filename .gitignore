@@ -54,3 +54,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Repositório externo do servidor local (Fase 3 / OpenMU)
+server-openmu/

@@ -22,8 +22,10 @@
 
 ## DEC-003 — Servidor Compartilhado Fase 3 (OpenMU vs custom)
 - **Data:** `2026-12-07`
-- **Status:** Proposta
-- **Contexto:** Auditoria inicial documentada em `docs/PROTOCOL_GATE_OPENMU.md` identificou incompatibilidades potenciais e um stub `memcpy` de `CSimpleModulus` em `LegacyClientRuntime.cpp` no Android.
-- **Opções consideradas:** (1) Adotar OpenMU (`.NET`) em servidor local isolado e alinhar o cliente PC/Android; (2) Adaptar/criar servidor exclusivo para as chaves/versão exatas do RoxGaming 5.2.
-- **Decisão:** Recomendada Opção 1 (OpenMU), aguardando confirmação formal do usuário ao iniciar `TASK-005`.
-- **Impacto:** `docs/PROTOCOL_GATE_OPENMU.md`, `client-crossplatform/source/Platform/LegacyClientRuntime.cpp`.
+- **Status:** Aceita
+- **Contexto:** Auditoria inicial documentada em `docs/PROTOCOL_GATE_OPENMU.md` identificou incompatibilidades potenciais e um stub `memcpy` de `CSimpleModulus` em `LegacyClientRuntime.cpp` no Android. O usuário autorizou o uso do OpenMU, preparo do `.NET SDK` e remoção do stub.
+- **Opções consideradas:** (1) Adotar OpenMU (`.NET 10`) em servidor local isolado e alinhar o cliente PC/Android; (2) Adaptar/criar servidor exclusivo para as chaves/versão exatas do RoxGaming 5.2.
+- **Decisão:** Adotada Opção 1 (`MUnique/OpenMU` @ `e9662579f`, `.NET 10.0.404 SDK` em `/home/bob/.dotnet` no WSL) + implementação portável real `CSimpleModulus` em `source/Platform/SimpleModulusPortable.cpp`.
+- **Justificativa:** Server maduro MIT, paridade PC × Android e gate E2E real validado (`ConnectServer`, `Welcome`, `Login 0xC3` e `CharacterList`).
+- **Consequências e trade-offs:** Descoberto no E2E que RoxGaming 5.2 usa `Xor32Key` custom (`0xE7...`), versão `"10405"` e porta fallback `55901`, enquanto OpenMU Season 6 usa `DefaultKeys.Xor32Key` (`0xAB...`), versão `"10404"` (`k1Pk2jcET48mxL3b`) e GameServer `45901`. Cliente precisará de perfil configurável para OpenMU antes do gameplay completo.
+- **Impacto:** `docs/PROTOCOL_GATE_OPENMU.md`, `client-crossplatform/source/Platform/LegacyClientRuntime.cpp`, `client-crossplatform/source/Platform/SimpleModulusPortable.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.

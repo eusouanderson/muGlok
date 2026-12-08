@@ -1,48 +1,39 @@
-# Gate Técnico de Protocolo e Pré-Requisitos (Android + Cliente C++ + OpenMU)
+# Gate Técnico de Protocolo e Resultados E2E (Android + Cliente C++ + OpenMU)
 
-Auditoria técnica gerada em `2026-12-07` sobre `/home/bob/MuGlok/client-crossplatform` (`main` @ `401674e`) e o host Windows 10.
-
----
-
-## 1. Pré-Requisitos Pendentes no Windows (Ação do Usuário)
-
-Re-checagem do ambiente realizada antes desta etapa:
-- **Android SDK (`C:\Users\Administrador\AppData\Local\Android\Sdk`):** possui `platforms` (`android-34`, `android-36.1`), `build-tools` (`34.0.0`, `36.0.0`), `platform-tools` (`adb.exe`, `0` dispositivos conectados) e `emulator/`, mas **faltam `ndk/`, `cmake/` e `cmdline-tools/`**.
-- **Visual Studio / MSBuild:** `vswhere.exe` ausente (`False`).
-- **`.NET SDK`:** `dotnet --list-sdks` vazio (apenas runtime presente).
-- **Assets `Data/`:** ausentes em `client-crossplatform/Data/` e `android/app/src/main/assets/Data/`.
-
-### O que instalar/fornecer para destravar cada build
-1. **Build Android (`assembleDebug`, Fase 1):**
-   - Abrir **Android Studio** (`C:\Program Files\Android\Android Studio`) → **SDK Manager** → aba **SDK Tools** → marcar **Show Package Details** e instalar:
-     - **NDK (Side by side)**
-     - **CMake `3.22.1`** (exigida em `android/app/build.gradle`)
-     - *(Opcional)* **Android SDK Command-line Tools (latest)**
-   - Fornecer a pasta `Data/` licenciada (ou um conjunto mínimo em `android/app/src/main/assets/Data/Configs/Configs.xtm` para boot inicial) e conectar um aparelho Android com Depuração USB ou iniciar um emulador no Android Studio.
-2. **Build Cliente Windows (`Main.sln`, Fase 0/3):**
-   - Instalar **Visual Studio 2022** (ou Build Tools 2022) com carga **Desenvolvimento para desktop com C++** (`PlatformToolset v143`, suporte x86/Win32 e Windows 10/11 SDK) e validar libs em `Dependencies/lib/` + `Data/`.
-3. **Servidor OpenMU local (Fase 3):**
-   - Instalar o **.NET SDK** compatível com a versão escolhida de `MUnique/OpenMU` (ou Docker Desktop, se preferir rodar em container).
+Auditoria técnica inicial em `2026-12-07` sobre `/home/bob/MuGlok/client-crossplatform` e validação end-to-end real executada em `2026-12-07` contra `MUnique/OpenMU` (`e9662579f79d1db325495309c2d5596d9ec857ef`, Season 6 Ep. 3, `-demo -autostart -version:season6 -resolveIP:127.0.0.1`).
 
 ---
 
-## 2. Evidências Byte-a-Byte no Cliente (`client-crossplatform/`) vs. OpenMU
+## 1. Status dos Pré-Requisitos e Decisão da Fase 3
 
-| Aspecto | Observado em `client-crossplatform/` (RoxGaming 5.2) | Referência esperada pelo OpenMU (Season 6 Ep. 3 / ENG) | Risco / Ação necessária |
+- **Decisão adotada (`DEC-003`):** **Opção 1 — OpenMU (`MUnique/OpenMU`, MIT, `net10.0`)** em servidor local isolado.
+- **`.NET 10.0.404 SDK`:** instalado user-local no WSL em `/home/bob/.dotnet`; `server-openmu` compilado (`0` erros).
+- **Android SDK (Windows):** `cmdline-tools/latest`, `cmake/3.22.1`, `ndk/27.0.12077973` e `build-tools/35.0.0` instalados; APK `arm64-v8a` compilado (`v0.1.0-alpha.1`).
+- **Pendências remanescentes de ambiente:** Visual Studio 2022 (`v143` Win32) no Windows (para `Main.sln`), pasta `Data/` licenciada e dispositivo/emulador Android em `adb devices`.
+
+---
+
+## 2. Resultado do Teste E2E Real contra OpenMU (`OpenMuE2EProbe.cpp`)
+
+Executado sobre TCP real em `127.0.0.1` usando diretamente `CSimpleModulus` portável (`source/Platform/SimpleModulusPortable.cpp`):
+
+| Etapa | Envio / Recebimento Real Verificado | Resultado |
+| :--- | :--- | :--- |
+| **ConnectServer (`127.0.0.1:44405`)** | `CS Hello` (`C1 04 00 01`) → `0xF4 0x06` (`3` servidores) → `0xF4 0x03` (`ID=0`) → `127.0.0.1:45901` | **PASSOU** (observado: porta do GameServer é `45901`, não `55901`) |
+| **GameServer Welcome (`127.0.0.1:45901`)** | `C1 0C F1 00 01 02 00 31 30 34 30 34` (`"10404"`) | **PASSOU** |
+| **Login `0xC3` (`0xF1 0x01`) via `CSimpleModulus`** | `LoginLongPassword` (`59`B) com XOR32 OpenMU + `BuxConvert`, cifrado com `CSimpleModulus::Encrypt` (`DefaultClientKey`) → `C1 05 F1 01 01` (`LoginResult.Okay`) | **PASSOU** |
+| **CharacterList (`0xF3 0x00`)** | `C1 04 F3 00` (+ XOR32 OpenMU) → `C1 90 F3 00 ...` (`144` bytes = `8 + 4 * 34` bytes, conta demo `test0`) | **PASSOU** (tamanho `34` bytes por entrada idêntico a `kCharacterListEntrySize = 34` em `GameServerBootstrap.cpp:42`) |
+
+---
+
+## 3. Evidências Byte-a-Byte e Divergências Descobertas (RoxGaming 5.2 × OpenMU)
+
+| Aspecto | Observado em `client-crossplatform/` (RoxGaming 5.2) | OpenMU Season 6 Ep. 3 (verificado no código & E2E) | Ação / Status |
 | :--- | :--- | :--- | :--- |
-| **Connect Server (`0xF4`)** | `GameConnectServerBootstrap.cpp:789,802`: envia `0xC1 0x04 0xF4 0x06` (lista) e `0xC1 0x06 0xF4 0x03` (servidor). | Mesmo enquadramento `C1/C2` (`0xF4 0x06` / `0xF4 0x03`). | Compatibilidade estrutural provável; validar parsing real em E2E. |
-| **Versão e Serial** | `WSclient.cpp:132-133`: `Version[5] = { '1'+1, '0'+2, '4'+3, '0'+4, '5'+5 }` (decodifica `"10405"` via `Version[i]-(i+1)` em `wsclientinline.h:262`); `Serial[16] = "TbYehR2hFUPBKgZj"`. Sobrescrevível por `Configs.xtm` (`Protect.h:12-24`). | Versão configurável no `GameClientDefinition` do OpenMU (ex.: `10404` / `10405` conforme season/versão cadastrada). | **Alinhar explicitamente** `ClientVersion` e `ClientSerial` no `Configs.xtm` ou `GameClientDefinition` do OpenMU antes do teste de login. |
-| **Pacote de Login (`0xF1 0x01`)** | `wsclientinline.h:243-269`, `_define.h:325-327`, `GameServerBootstrap.cpp:36-43,1406-1470`: header `0xC1`→`0xC3`, `Head 0xF1`, `Sub 0x01`, `Account` `10` bytes (`BuxConvert` `{ 0xFC, 0xCF, 0xAB }`), `Password` `20` bytes (`BuxConvert`), `TickCount` `4` bytes, `Version` `5` bytes, `Serial` `16` bytes. | Formato padrão Season 6 ENG (`C3 F1 01` criptografado com SimpleModulus + XOR3 `0xFC 0xCF 0xAB`). | **Atenção:** no bootstrap Android (`GameServerBootstrap.cpp`) e no legado (`wsclientinline.h`) os tamanhos batem (`10 + 20 + 4 + 5 + 16`), mas é obrigatório testar login real. |
-| **Lista de Personagens** | `GameServerBootstrap.cpp:42`: `kCharacterListEntrySize = 34`. `Protect.h:21`: flag `CharListS13`. | Tamanho da entrada `0xF3 0x00` varia conforme versão/protocolo do cliente configurado no OpenMU. | Conferir se `CharListS13` ou o tamanho `34` bytes bate com a definição escolhida no OpenMU. |
-| **Criptografia `SimpleModulus` (`C3/C4`)** | `PacketManager.cpp` implementa SimpleModulus portável (`8→11` bytes, `ENCDEC_HEADER` `6` bytes com `header=4370`, `m_SaveLoadXor`, `m_XorFilter[32]`) usado em `GameServerBootstrap.cpp`. Porém `WSclient.cpp:137-138,11873` usa `g_SimpleModulusCS`/`SC`, que no **Android** (`LegacyClientRuntime.cpp:91-179`) é um **stub `memcpy` no-op** (enquanto no Windows linka `SimpleModulus.lib`). | OpenMU usa `SimpleModulus` (`Enc1.dat` / `Dec2.dat`) nos pacotes `C3/C4` em ambos os sentidos. | **Bloqueador crítico no loop original Android:** substituir o stub `CSimpleModulus` em `LegacyClientRuntime.cpp` delegando para `CPacketManager` (ou implementação real compartilhada) antes da Fase 3. |
-| **Configurações & Endpoints** | `android/app/src/main/assets/client_runtime.ini` trazia IP/credenciais de debug do autor upstream (sanitizado para `127.0.0.1` e `AutoLoginUser`/`AutoLoginPassword` vazios). `Protect.cpp:15` decodifica `Configs.xtm` com XOR `{ 0xF2, 0x95, 0x54 }`. | Ambiente local isolado (`127.0.0.1` / LAN de teste) sem credenciais reais ou IPs externos fixos. | Trocar `client_runtime.ini` para endpoint local de teste na Fase 1/3 e nunca commitar credenciais/IPs privados sensíveis. |
+| **Criptografia `SimpleModulus` (`C3/C4`)** | Stub no-op `memcpy` em `LegacyClientRuntime.cpp` substituído por **`source/Platform/SimpleModulusPortable.cpp`** (8→11, `LoadKeyFromBuffer`, `SaveAllKey`/`LoadAllKey`, `Encrypt(NULL)`). | `DefaultClientKey` Encrypt: Mod `{128079,164742,70235,106898}`, Enc `{23489,11911,19816,13647}`, Xor `{48413,46165,15171,37433}`; Decrypt: Mod `{73326,109989,98843,171058}`, Dec `{18035,30340,24701,11141}`, Xor `{62004,64409,35374,64599}`. | **Stub removido e validado** (`8/8` testes unitários + login real E2E `Okay`). Fornecer `Enc1.dat`/`Dec2.dat` (ou perfil configurável) compatíveis ao rodar o cliente completo. |
+| **Chave `Xor32Key` (Cliente → Servidor)** | `StreamPacketEngine.h:70`, `GameServerBootstrap.cpp:46` e `PacketManager.cpp:43` usam `{ 0xE7, 0x6D, 0x3A, 0x89, ... }`. | `DefaultKeys.Xor32Key` usa padrão Webzen `{ 0xAB, 0x11, 0xCD, 0xFE, 0x18, 0x23, 0xC5, 0xA3, 0xCA, 0x33, 0xC1, 0xCC, 0x66, 0x67, 0x21, 0xF3, 0x32, 0x12, 0x15, 0x35, 0x29, 0xFF, 0xFE, 0x1D, 0x44, 0xEF, 0xCD, 0x41, 0x26, 0x3C, 0x4E, 0x4D }`. | **Divergência crítica confirmada no E2E:** tornar `Xor32Key` selecionável por perfil (`openmu` vs `roxgaming`) no cliente PC e Android antes do teste com o binário completo. |
+| **Versão e Serial** | Default RoxGaming 5.2: `"10405"` e `"TbYehR2hFUPBKgZj"` (sobrescrevível via `Configs.xtm` / `client_runtime.ini`). | `season6GmoClient`: `[0x31,0x30,0x34,0x30,0x34]` (`"10404"`), `Serial = "k1Pk2jcET48mxL3b"`. | Alinhar `Configs.xtm`/`client_runtime.ini` ou cadastrar definição no OpenMU. |
+| **Porta do GameServer** | `client_runtime.ini` trazia fallback `55901`; ConnectServer `44405` resolve dinamicamente. | OpenMU atual usa faixa `45900–45999` (`MoveServerPortsOutOfDynamicRange`), registrando GameServer 0 em **`45901`**. | Atualizar fallback/documentação e usar sempre resolução via ConnectServer `44405`. |
+| **Lista de Personagens (`0xF3 0x00`)** | `GameServerBootstrap.cpp:42`: `kCharacterListEntrySize = 34`. | `CharacterData.Length = 34` (`8 + count * 34` bytes). | **Compatível (comprovado em E2E real: `144B` para `4` chars).** |
 
----
-
-## 3. Opções de Decisão Antes da Fase 3
-
-1. **Opção 1 (Recomendada):** adotar **OpenMU** (`MUnique/OpenMU`) em servidor local isolado e alinhar o cliente C++ (substituindo o stub `CSimpleModulus` no Android por implementação real via `CPacketManager` + ajustando `Version`/`Serial`/opcodes divergentes). Preserva backend open source maduro e garante paridade PC × Android.
-2. **Opção 2:** adaptar o servidor para aceitar a versão/chaves exatas do cliente RoxGaming 5.2 (maior custo de manutenção em relação ao upstream do servidor).
-3. **Opção 3:** escolher outro par cliente/servidor já compatível nativamente (exigiria reavaliar o port Android já construído em `client-crossplatform/`).
-
-> **Critério de aceite da Fase 3:** nenhum protocolo será considerado integrado até PC e Android autenticarem, listarem/criarem personagem, entrarem no mapa, moverem e persistirem estado no mesmo banco local em teste end-to-end.
+> **Critério de aceite completo da Fase 3:** login e listagem de personagens foram validados em C++ via TCP contra o OpenMU local (`OpenMuE2EProbe`); falta alinhar o perfil `Xor32Key`/`Version`/`Serial`/`Enc1.dat`/`Dec2.dat` no cliente completo e validar criação de personagem, entrada no mapa, movimentação e persistência tanto no PC quanto no Android (com `Data/`).

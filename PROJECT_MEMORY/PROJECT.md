@@ -17,14 +17,14 @@
 - Nunca versionar `.apk`, `.exe`, keystores, segredos, credenciais ou assets proprietários `Data/`.
 
 ## Stack e Versões Verificadas
-- **WSL2 (Debian 13 trixie):** `git 2.47.3`, `g++ 14.2.0`, `GNU Make 4.4.1`, `Python 3.13.5`, `node v26.13.0`, `gh` CLI autenticado (`eusouanderson`).
+- **WSL2 (Debian 13 trixie):** `git 2.47.3`, `g++ 14.2.0`, `GNU Make 4.4.1`, `Python 3.13.5`, `node v26.13.0`, `gh` CLI autenticado (`eusouanderson`), **`.NET 10.0.404 SDK`** user-local em `/home/bob/.dotnet` + `server-openmu/` (`MUnique/OpenMU` @ `e9662579f`, gitignored).
 - **Windows 10 (`NT 10.0.19045.0`):**
   - `node v20.11.1` / `npm 10.2.4` / `git 2.52.0.windows.1`
   - Android Studio JBR `OpenJDK 21.0.10` (`C:\Program Files\Android\Android Studio\jbr`)
   - Android SDK (`C:\Users\Administrador\AppData\Local\Android\Sdk`): `platforms/android-34`, `android-36.1`, `build-tools/34.0.0`, `35.0.0`, `36.0.0`, `cmdline-tools/latest`, `cmake/3.22.1`, `ndk/27.0.12077973`
   - `client-crossplatform/android/`: AGP `8.13.2`, Gradle `9.0-milestone-1`, `compileSdk 34`, `minSdk 24`, `targetSdk 34`, ABIs `arm64-v8a` e `armeabi-v7a`
   - `launcher-pc/`: Electron `^14.0.0`, Electron Forge `6.0.0-beta.50`, TypeScript `3.9.10`, Webpack `4.46.0`
-- **Ausentes localmente (bloqueios conhecidos):** Visual Studio 2022 (`v143` Win32), `.NET SDK` (`dotnet --list-sdks` vazio), pasta `Data/` do cliente, `MainOLD/`, dispositivo/emulador ADB conectado.
+- **Ausentes localmente (bloqueios conhecidos):** Visual Studio 2022 (`v143` Win32), `.NET SDK` no Windows (`dotnet --list-sdks` vazio no host Windows, mas `.NET 10.0.404 SDK` ativo no WSL), pasta `Data/` do cliente, `MainOLD/`, dispositivo/emulador ADB conectado.
 
 ## Como Executar e Testar
 - **Testes C++ `client-network` (WSL):**
@@ -33,7 +33,8 @@
   mkdir -p test/client-network/build
   g++ -std=c++17 -Wall -Wextra -Isource \
     test/client-network/PacketAndProtectTests.cpp \
-    source/PacketManager.cpp source/Protect.cpp source/CCRC32.cpp \
+    source/PacketManager.cpp source/Platform/SimpleModulusPortable.cpp \
+    source/Protect.cpp source/CCRC32.cpp \
     -o test/client-network/build/network_tests && ./test/client-network/build/network_tests
   ```
 - **Launcher PC (Windows PowerShell em `C:\dev\mu-launcher`):**

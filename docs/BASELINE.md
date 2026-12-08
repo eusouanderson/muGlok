@@ -32,7 +32,7 @@ Base: cliente C++ MU Online (RoxGaming 5.2) com port Android em andamento.
 ### O que NÃO existe (ou está ausente)
 - **`MainOLD/`:** **ausente** no checkout (listado em `.gitignore` como `MainOld`). Não há pasta `MainOLD/` disponível para comparação neste clone.
 - **`Data/` (assets do cliente):** **ausente** tanto na raiz quanto em `android/app/src/main/assets/Data/` e em `../../../Client/Data`. Apenas `android/app/src/main/assets/client_runtime.ini` e `README.txt` estão presentes.
-- **Testes automatizados:** adicionados `5` testes C++ no domínio de rede (`client-crossplatform/test/client-network/PacketAndProtectTests.cpp`, branch `feat/phase3-network-tests` @ `4ccf124`, `5/5` passando via `g++ 14.2.0` no WSL). `TestEventMap.cpp/.h` em `source/` faz parte do código do jogo/eventos, não de suíte de testes.
+- **Testes automatizados:** `8` testes unitários C++ offline no domínio de rede (`client-crossplatform/test/client-network/PacketAndProtectTests.cpp`, `8/8` passando via `g++ 14.2.0` no WSL com `-Wall -Wextra`), cobrindo `CPacketManager`, `CProtect`, `Login` e a implementação portável `CSimpleModulus` (`source/Platform/SimpleModulusPortable.cpp`) que substituiu o stub no-op em `LegacyClientRuntime.cpp`. Além disso, `OpenMuE2EProbe.cpp` valida em C++ TCP real ConnectServer (`44405`), Welcome (`0xF1 0x00`), Login cifrado `0xC3` (`0xF1 0x01`) e `CharacterList` (`0xF3 0x00`) contra OpenMU local.
 - **Auditoria de protocolo:** detalhamento byte-a-byte e checklist de desbloqueio em [PROTOCOL_GATE_OPENMU.md](./PROTOCOL_GATE_OPENMU.md).
 - **Segurança/config no monorepo:** `android/app/src/main/assets/client_runtime.ini` originalmente trazia IP/credenciais de debug do autor upstream (sanitizado para `127.0.0.1` e credenciais vazias antes do push inicial para `muGlok.git`).
 
@@ -62,7 +62,7 @@ Base: launcher open source Electron Forge com React + MobX + TypeScript.
 | **Cliente C++ Windows (`Main.sln`)** | Não | **Bloqueado:** sem Visual Studio / MSBuild (`v143` x86) instalado no host Windows e sem pasta `Data/`. |
 | **Cliente C++ Android (`assembleDebug`)** | **Sim (Windows)** | **APK `arm64-v8a` compilado (`exit 0`, sem `Data/`) e verificado.** Gerado em `C:\dev\mu-glok` (`4.605.091` bytes, SHA-256 `1a7ddde6e86136c4eaecfa91e0569f9d211ca083f94aa0600365c98c3d495ce9`, `apksigner verify` OK) com `-PmuAutoSyncClientData=false -Pandroid.injected.build.abi=arm64-v8a`. Publicado na GitHub Release `v0.1.0-alpha.1` via `gh` CLI porque o GitHub Actions segue desabilitado na conta `eusouanderson` (`HTTP 422`). **Ainda não executado em aparelho/emulador real; ABI `armeabi-v7a` e assets `Data/` pendentes.** |
 | **Launcher PC (`launcher-pc`)** | **Sim (Windows)** | **Sucesso (`exit 0`)** em `C:\dev\mu-launcher` (`feat/phase4-patcher-domain` @ `cd7893f`): `test` (`19/19`), `lint`, `package` e `make` concluídos. Compilado e empacotado — **ainda não executado em GUI**. |
-| **Servidor (OpenMU / outro)** | Não | **Bloqueado:** decisão de protocolo pendente (Fase 3) e ausência de `.NET SDK` instalado no Windows. |
+| **Servidor (OpenMU)** | **Sim (WSL)** | **Sucesso (`exit 0`):** `MUnique/OpenMU` (`e9662579f`) compilado com `.NET 10.0.404 SDK` (`/home/bob/.dotnet`) e validado em E2E TCP (`OpenMuE2EProbe`) no ConnectServer (`44405`), Welcome, Login cifrado `CSimpleModulus` (`0xF1 0x01` → `Okay`) e `CharacterList` (`144B` = `8 + 4*34`). |
 
 ---
 

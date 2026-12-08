@@ -36,6 +36,7 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Isource \
             test/client-network/PacketAndProtectTests.cpp \
             source/PacketManager.cpp \
+            source/Platform/SimpleModulusPortable.cpp \
             source/Protect.cpp \
             source/CCRC32.cpp \
             -o test/client-network/build/network_tests
