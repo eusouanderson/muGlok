@@ -1186,7 +1186,18 @@ void CreateLogInScene()
 {
 	EnableMainRender = true;
 #ifdef PJH_NEW_SERVER_SELECT_MAP
-	gMapManager.WorldActive = 94;
+	{
+		FILE* custom_login_world = fopen("Data\\World95\\EncTerrain95.att", "rb");
+		if (custom_login_world != NULL)
+		{
+			fclose(custom_login_world);
+			gMapManager.WorldActive = 94;
+		}
+		else
+		{
+			gMapManager.WorldActive = WD_73NEW_LOGIN_SCENE;
+		}
+	}
 #else
 	World = WD_77NEW_LOGIN_SCENE;
 #endif //PJH_NEW_SERVER_SELECT_MAP
@@ -1568,7 +1579,7 @@ bool MoveMainCamera()
 
 	if (
 #ifdef PJH_NEW_SERVER_SELECT_MAP
-		gMapManager.WorldActive == 94
+		(gMapManager.WorldActive == 94 || gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE)
 #else
 		gMapManager.WorldActive == WD_77NEW_LOGIN_SCENE
 #endif //PJH_NEW_SERVER_SELECT_MAP

@@ -126,7 +126,7 @@ void CWideScreen::CreateNButton(int Image, float x, float y, float width, float 
 
 void CWideScreen::SceneLogin()
 {
-	if (gMapManager.WorldActive == 94 && SceneFlag == LOG_IN_SCENE)
+	if ((gMapManager.WorldActive == 94 || gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE) && SceneFlag == LOG_IN_SCENE)
 	{
 		CameraViewFar			= 33000.0;		//	CameraViewFar
 		CameraAngle[0]			= -84.0;		//  CameraAngle[0]
