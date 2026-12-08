@@ -210,8 +210,8 @@ void CLoginWin::RenderControls()
 	else
 	{
 		BITMAP_t* pBg = &Bitmaps[BITMAP_LOG_IN + 7];
-		const float uBg = (pBg->Width > 0.0f && pBg->output_width > 0.0f) ? (pBg->output_width / pBg->Width) : 1.0f;
-		const float vBg = (pBg->Height > 0.0f && pBg->output_height > 0.0f) ? (pBg->output_height / pBg->Height) : 1.0f;
+		const float uBg = (pBg->Width > 0.0f && pBg->RealWidth > 0.0f) ? (pBg->RealWidth / pBg->Width) : 1.0f;
+		const float vBg = (pBg->Height > 0.0f && pBg->RealHeight > 0.0f) ? (pBg->RealHeight / pBg->Height) : 1.0f;
 		RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 164.5f, int(CWin::GetYPos() / g_fScreenRate_y), 329.f, 245.f, 0.f, 0.f, uBg, vBg, 1, 1, 0.0);
 
 		EnableAlphaTest();
@@ -227,8 +227,8 @@ void CLoginWin::RenderControls()
 
 	int buttonPosY = int((CWin::GetYPos() + 186) / g_fScreenRate_y);
 	BITMAP_t* pBtn = &Bitmaps[BITMAP_LOG_IN + 8];
-	const float stdBtnU = (pBtn->Width > 0.0f && pBtn->output_width > 0.0f) ? (pBtn->output_width / pBtn->Width) : 1.0f;
-	const float stdBtnV = (pBtn->Height > 0.0f && pBtn->output_height > 0.0f) ? ((pBtn->output_height / 3.0f) / pBtn->Height) : (1.0f / 3.0f);
+	const float stdBtnU = (pBtn->Width > 0.0f && pBtn->RealWidth > 0.0f) ? (pBtn->RealWidth / pBtn->Width) : 1.0f;
+	const float stdBtnV = (pBtn->Height > 0.0f && pBtn->RealHeight > 0.0f) ? ((pBtn->RealHeight / 3.0f) / pBtn->Height) : (1.0f / 3.0f);
 
 	if (CheckMouseIn((GetWindowsX / 2) - 70, buttonPosY, 60, 18))
 	{
