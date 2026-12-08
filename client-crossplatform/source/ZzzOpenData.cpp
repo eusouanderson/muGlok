@@ -5011,7 +5011,18 @@ void OpenLogoSceneData()
 		}
 		else
 		{
-			::LoadBitmap("Interface\\newui_btn_empty.jpg", BITMAP_LOG_IN+8);
+			FILE* stdLoginInput = fopen("Data\\Interface\\login_me.ozt", "rb");
+			if (stdLoginInput == NULL)
+				stdLoginInput = fopen("Data\\Interface\\login_me.tga", "rb");
+			if (stdLoginInput != NULL)
+			{
+				fclose(stdLoginInput);
+				::LoadBitmap("Interface\\login_me.tga", BITMAP_LOG_IN+8);
+			}
+			else
+			{
+				::LoadBitmap("Interface\\newui_btn_empty.jpg", BITMAP_LOG_IN+8);
+			}
 		}
 	}
 	::LoadBitmap("Interface\\server_ex03.tga", BITMAP_LOG_IN+11, GL_NEAREST, GL_REPEAT);

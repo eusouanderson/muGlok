@@ -2,6 +2,7 @@
 #include "Widescreen.h"
 #include "GlobalBitmap.h"
 #include "MapManager.h"
+#include "Protect.h"
 #include "ZzzScene.h"
 #if !defined(__ANDROID__)
 #include "NewUIMainFrameWindow.h"
@@ -141,12 +142,15 @@ void CWideScreen::SceneLogin()
 	if (SceneFlag == CHARACTER_SCENE)
 	{
 		CameraViewFar			= 3500.0;
-		CameraAngle[0]			= -82.0; //meu Y
-		CameraAngle[1]			= 0.0;
-		CameraAngle[2]			= -90.0;
-		CameraPosition[0]		= 9758.9297;
-		CameraPosition[1]		= 18913.109;
-		CameraPosition[2]		= 500.0;
 		CameraFOV				= 35.0;
+		if (gProtect->m_MainInfo.CharListS13 == 1)
+		{
+			CameraAngle[0]			= -82.0; //meu Y
+			CameraAngle[1]			= 0.0;
+			CameraAngle[2]			= -90.0;
+			CameraPosition[0]		= 9758.9297;
+			CameraPosition[1]		= 18913.109;
+			CameraPosition[2]		= 500.0;
+		}
 	}
 }

@@ -3379,7 +3379,7 @@ void RenderObjects()
 							float fDistance_x = CameraPosition[0] - o->Position[0];
 							float fDistance_y = CameraPosition[1] - o->Position[1];
 							float fDistance = sqrtf(fDistance_x * fDistance_x + fDistance_y * fDistance_y);
-							float fDis = 2000.0f;
+							float fDis = 4000.0f;
 
 							if(((o->Type>=122 && o->Type<=124) || (o->Type==159) || (o->Type==126) || (o->Type==129) || (o->Type==127)) && 
 								TestFrustrum2D(o->Position[0]*0.01f,o->Position[1]*0.01f,-500.f) && fDistance < fDis*2.0f)

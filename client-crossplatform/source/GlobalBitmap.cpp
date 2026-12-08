@@ -865,6 +865,7 @@ bool CGlobalBitmap::OpenTga(GLuint uiBitmapIndex, const std::string& filename, G
 	
 	size_t BufferSize = Width*Height*pNewBitmap->Components;
 	pNewBitmap->Buffer     = (unsigned char*)new BYTE[BufferSize];
+	memset(pNewBitmap->Buffer, 0, BufferSize);
 
 	m_dwUsedTextureMemory += BufferSize;
 

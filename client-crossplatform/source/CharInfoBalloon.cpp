@@ -36,8 +36,6 @@ void CCharInfoBalloon::Render()
 	if (NULL == m_pCharInfo || !CSprite::m_bShow)
 		return;
 
-	CSprite::Render();
-
 	vec3_t afPos;
 	VectorCopy(m_pCharInfo->Object.Position, afPos);
 	afPos[2] += 350.f;
@@ -46,6 +44,9 @@ void CCharInfoBalloon::Render()
 
 	CSprite::SetPosition(int(nPosX * g_fScreenRate_x),
 		int(nPosY * g_fScreenRate_y));
+
+	::EnableAlphaTest();
+	CSprite::Render();
 
 	g_pRenderText->SetFont(g_hFixFont);	
 

@@ -2124,11 +2124,7 @@ void CreateFrustrum2D(vec3_t Position)
     else
 	if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE)
     {
-		VectorScale(CameraAngle, -1.0f, Angle);
-		CCameraMove::GetInstancePtr()->SetFrustumAngle(89.5f);
-		vec3_t _Temp = { CCameraMove::GetInstancePtr()->GetFrustumAngle(), 0.0f, 0.0f};
-		VectorAdd(Angle,_Temp,Angle);
-//		Angle[2] -= 180.0f;
+		Vector(0.f, 0.f, -CameraAngle[2], Angle);
 	}
 	else
 	{

@@ -726,6 +726,9 @@ void CUIMng::Render()
 	if (UIM_SCENE_NONE == m_nScene)
 		return;
 
+	::EnableAlphaTest();
+	platform::GetRenderBackend().SetCurrentColor(1.0f, 1.0f, 1.0f, 1.0f);
+
 	m_CharInfoBalloonMng.Render();
 
 	CWin* pWin;

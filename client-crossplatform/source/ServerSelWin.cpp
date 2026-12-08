@@ -84,7 +84,8 @@ void CServerSelWin::Create()
 	m_winDescription.Create(aiiDescBg, 1, 10);
 	m_winDescription.SetLine(10);
 
-	CWin::SetSize((SERVER_GROUP_BTN_WIDTH + SSW_GAP_WIDTH) * 2 +SERVER_BTN_WIDTH + 150,SERVER_BTN_HEIGHT*SSW_SERVER_MAX + SSW_GAP_HEIGHT*2 + SERVER_GROUP_BTN_HEIGHT+m_winDescription.GetHeight());
+	CWin::SetSize((SERVER_GROUP_BTN_WIDTH + SSW_GAP_WIDTH) * 2 + SERVER_BTN_WIDTH,
+		SERVER_BTN_HEIGHT * SSW_SERVER_MAX + SSW_GAP_HEIGHT * 2 + SERVER_GROUP_BTN_HEIGHT + m_winDescription.GetHeight());
 }
 
 void CServerSelWin::PreRelease()
@@ -126,7 +127,7 @@ void CServerSelWin::SetPosition(int nXCoord, int nYCoord)
 	for (i=0 ; i<SSW_LEFT_SERVER_G_MAX; i++)
 	{
 		nBtnPosY = nServerGBtnBasePosY + nServerGBtnHeight * i;	
-		m_aServerGroupBtn[icntServreGroup++].SetPosition(nXCoord + (CWin::GetWidth() - nServerGBtnWidth) / 2, nBtnPosY);
+		m_aServerGroupBtn[icntServreGroup++].SetPosition(nXCoord, nBtnPosY);
 	}
 
 	for (i=0 ; i<SSW_RIGHT_SERVER_G_MAX; i++)
@@ -307,7 +308,7 @@ void CServerSelWin::ShowServerGBtns()
 	{
 		m_aServerGroupBtn[i].Show(CWin::m_bShow);
 	}
-	for (; i < SSW_LEFT_SERVER_G_MAX; ++i)
+	for (; i < SSW_LEFT_SERVER_G_MAX + 1; ++i)
 	{
 		m_aServerGroupBtn[i].Show(false);
 	}
@@ -475,11 +476,18 @@ void CServerSelWin::RenderControls()
 {
 	int i = 0;
 
+	::EnableAlphaTest();
 	g_pRenderText->SetFont(g_hFixFont);
 	g_pRenderText->SetTextColor(CLRDW_WHITE);
 	g_pRenderText->SetBgColor(0);
 
+	m_aBtnDeco[0].Render();
+	m_aBtnDeco[1].Render();
+
 	CWin::RenderButtons();
+
+	m_aArrowDeco[0].Render();
+	m_aArrowDeco[1].Render();
 
 	if( m_pSelectServerGroup != NULL )
 	{
@@ -488,12 +496,16 @@ void CServerSelWin::RenderControls()
 			m_aServerGauge[i].Render();
 		}
 
-		if( m_pSelectServerGroup->m_bPvPServer == true )
+		m_winDescription.Render();
+		for (i = 0; i < SSW_DESC_LINE_MAX; ++i)
 		{
-			g_pRenderText->SetTextColor(ARGB(255, 255, 255, 255));
-			g_pRenderText->RenderText(90, 164 - 60, GlobalText[565]);
-			g_pRenderText->RenderText(90, 164 - 45, GlobalText[566]);
-			g_pRenderText->RenderText(90, 164 - 30, GlobalText[567]);
+			if (m_szDescription[i][0] != '\0')
+			{
+				g_pRenderText->RenderText(
+					int((m_winDescription.GetXPos() + 14) / g_fScreenRate_x),
+					int((m_winDescription.GetYPos() + 10 + i * 16) / g_fScreenRate_y),
+					m_szDescription[i]);
+			}
 		}
 	}
 }

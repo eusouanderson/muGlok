@@ -1077,7 +1077,7 @@ bool NewRenderCharacterScene(HDC hDC)
 	
 	CreateFrustrum((float)Width/(float)640, pos);
 
-	OBJECT *o = &CharactersClient[SelectedHero].Object;
+	OBJECT *o = (SelectedHero >= 0 && SelectedHero < MAX_CHARACTERS_CLIENT) ? &CharactersClient[SelectedHero].Object : NULL;
 
 	CreateScreenVector(MouseX,MouseY,MouseTarget);
 	for (int i = 0; i < gCharacterList.MaxCharacters; i++)
@@ -1086,7 +1086,7 @@ bool NewRenderCharacterScene(HDC hDC)
 		Vector ( 0.0f, 0.0f, 0.0f, CharactersClient[i].Object.Light );
 	}
 
-	if(SelectedHero!=-1 && o->Live)
+	if(o != NULL && o->Live)
 	{
 		EnableAlphaBlend();
 		vec3_t Light;
@@ -1137,7 +1137,7 @@ bool NewRenderCharacterScene(HDC hDC)
 	RenderObjects_AfterCharacter();
 	CheckSprites();
 
-	if(SelectedHero!=-1 && o->Live)
+	if(o != NULL && o->Live)
 	{
 		vec3_t vLight;
 		
@@ -1375,7 +1375,7 @@ bool NewRenderLogInScene(HDC hDC)
 	platform::GetRenderBackend().SetClearColor(0.f, 0.f, 0.f, 1.f);
 
 	const float loginViewFar = 330.f * CCameraMove::GetInstancePtr()->GetCurrentCameraDistanceLevel();
-	CameraViewFar = (loginViewFar > 3500.f) ? loginViewFar : 3500.f;
+	CameraViewFar = (loginViewFar > 7000.f) ? loginViewFar : 7000.f;
 
 	BeginOpengl(0, 0, GetWindowsX, GetWindowsY);
 	CreateFrustrum((float)Width/(float)640, pos);
@@ -1386,7 +1386,6 @@ bool NewRenderLogInScene(HDC hDC)
 		BeginOpengl();
 #endif //PJH_NEW_SERVER_SELECT_MAP
 		RenderTerrain(false);
-		CameraViewFar = 7000.f;
 		RenderCharactersClient();
 		RenderBugs();
 		RenderObjects();
@@ -1813,7 +1812,7 @@ bool MoveMainCamera()
 		if (CCameraMove::GetInstancePtr()->IsTourMode())
 		{
 #ifdef PJH_NEW_SERVER_SELECT_MAP
-			CCameraMove::GetInstancePtr()->SetAngleFrustum(-112.5f);
+			CCameraMove::GetInstancePtr()->SetAngleFrustum(-84.0f);
 			CameraAngle[0] = CCameraMove::GetInstancePtr()->GetAngleFrustum();
 #else	// PJH_NEW_SERVER_SELECT_MAP
 			CameraAngle[0] = -78.5f;

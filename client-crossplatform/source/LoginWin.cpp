@@ -19,6 +19,7 @@
 #include "ProtocolSend.h"
 #include "ServerListManager.h"
 #include "Widescreen.h"
+#include "Platform/RenderBackend.h"
 #include "Platform/RenderColorCompat.h"
 
 namespace
@@ -72,7 +73,8 @@ CLoginWin::~CLoginWin()
 
 void CLoginWin::Create()
 {
-	CWin::Create(329, 245, -2);
+	const bool useCustomLogin = HasCustomLoginTextures();
+	CWin::Create(329, 245, useCustomLogin ? -2 : (BITMAP_LOG_IN + 7));
 
 	m_asprInputBox[LIW_ACCOUNT].Create(156, 23, BITMAP_LOG_IN + 8);
 	m_asprInputBox[LIW_PASSWORD].Create(156, 23, BITMAP_LOG_IN + 8);
@@ -87,11 +89,19 @@ void CLoginWin::Create()
 	GetPrivateProfileString("AutoLogin", "User", "", Acc, 32, ".\\config.ini");
 	GetPrivateProfileString("AutoLogin", "Password", "", Pass, 32, ".\\config.ini");
 
+	const int scaledInputW = (g_fScreenRate_x > 0.0f) ? int(144.0f / g_fScreenRate_x) : 140;
+	const int scaledInputH = (g_fScreenRate_y > 0.0f) ? int(16.0f / g_fScreenRate_y) : 14;
+	const int inputW = useCustomLogin ? 140 : (scaledInputW > 70 ? scaledInputW : 70);
+	const int inputH = useCustomLogin ? 14 : (scaledInputH > 12 ? scaledInputH : 12);
+
 	SAFE_DELETE(m_pIDInputBox);
 
 	m_pIDInputBox = new CUITextInputBox;
-	m_pIDInputBox->Init(g_hWnd, 140, 14, MAX_ID_SIZE);
-	m_pIDInputBox->SetBackColor(0, 0, 0, 255);
+	m_pIDInputBox->Init(g_hWnd, inputW, inputH, MAX_ID_SIZE);
+	if (useCustomLogin)
+		m_pIDInputBox->SetBackColor(0, 0, 0, 255);
+	else
+		m_pIDInputBox->SetBackColor(0, 0, 0, 0);
 	m_pIDInputBox->SetTextColor(255, 255, 230, 210);
 	m_pIDInputBox->SetFont(g_hFixFont);
 	m_pIDInputBox->SetState(UISTATE_NORMAL);
@@ -100,8 +110,11 @@ void CLoginWin::Create()
 	SAFE_DELETE(m_pPassInputBox);
 
 	m_pPassInputBox = new CUITextInputBox;
-	m_pPassInputBox->Init(g_hWnd, 140, 14, MAX_PASSWORD_SIZE, TRUE);
-	m_pPassInputBox->SetBackColor(0, 0, 0, 25);
+	m_pPassInputBox->Init(g_hWnd, inputW, inputH, MAX_PASSWORD_SIZE, TRUE);
+	if (useCustomLogin)
+		m_pPassInputBox->SetBackColor(0, 0, 0, 25);
+	else
+		m_pPassInputBox->SetBackColor(0, 0, 0, 0);
 	m_pPassInputBox->SetTextColor(255, 255, 230, 210);
 	m_pPassInputBox->SetFont(g_hFixFont);
 	m_pPassInputBox->SetState(UISTATE_NORMAL);
@@ -128,11 +141,21 @@ void CLoginWin::SetPosition(int nXCoord, int nYCoord)
 	m_asprInputBox[LIW_ACCOUNT].SetPosition(nXCoord + 109, nYCoord + 106);
 	m_asprInputBox[LIW_PASSWORD].SetPosition(nXCoord + 109, nYCoord + 131);
 
+	m_aBtn[LIW_OK].SetPosition(nXCoord + 109, nYCoord + 190);
+	m_aBtn[LIW_CANCEL].SetPosition(nXCoord + 211, nYCoord + 190);
+
 	if (g_iChatInputType == 1)
 	{
-		m_pIDInputBox->SetPosition(int((m_asprInputBox[LIW_ACCOUNT].GetXPos() + 6) / g_fScreenRate_x), int((m_asprInputBox[LIW_ACCOUNT].GetYPos() + 6) / g_fScreenRate_y));
-
-		m_pPassInputBox->SetPosition(int((m_asprInputBox[LIW_PASSWORD].GetXPos() + 6) / g_fScreenRate_x), int((m_asprInputBox[LIW_PASSWORD].GetYPos() + 24) / g_fScreenRate_y));
+		if (HasCustomLoginTextures())
+		{
+			m_pIDInputBox->SetPosition(int((m_asprInputBox[LIW_ACCOUNT].GetXPos() + 6) / g_fScreenRate_x), int((m_asprInputBox[LIW_ACCOUNT].GetYPos() + 6) / g_fScreenRate_y));
+			m_pPassInputBox->SetPosition(int((m_asprInputBox[LIW_PASSWORD].GetXPos() + 6) / g_fScreenRate_x), int((m_asprInputBox[LIW_PASSWORD].GetYPos() + 24) / g_fScreenRate_y));
+		}
+		else
+		{
+			m_pIDInputBox->SetPosition(int((m_asprInputBox[LIW_ACCOUNT].GetXPos() + 6) / g_fScreenRate_x), int((m_asprInputBox[LIW_ACCOUNT].GetYPos() + 5) / g_fScreenRate_y));
+			m_pPassInputBox->SetPosition(int((m_asprInputBox[LIW_PASSWORD].GetXPos() + 6) / g_fScreenRate_x), int((m_asprInputBox[LIW_PASSWORD].GetYPos() + 5) / g_fScreenRate_y));
+		}
 	}
 
 	cx = (int)(WindowWidth / g_fScreenRate_x) / 2 - 95;
@@ -147,6 +170,26 @@ void CLoginWin::Show(bool bShow)
 	for (int i = 0; i < 2; ++i)
 	{
 		m_asprInputBox[i].Show(bShow);
+		m_aBtn[i].Show(bShow);
+	}
+
+	if (!HasCustomLoginTextures())
+	{
+		if (bShow)
+		{
+			this->FirstLoad = 1;
+			if (m_pIDInputBox != NULL)
+				m_pIDInputBox->SetState(UISTATE_NORMAL);
+			if (m_pPassInputBox != NULL)
+				m_pPassInputBox->SetState(UISTATE_NORMAL);
+		}
+		else
+		{
+			if (m_pIDInputBox != NULL)
+				m_pIDInputBox->SetState(UISTATE_HIDE);
+			if (m_pPassInputBox != NULL)
+				m_pPassInputBox->SetState(UISTATE_HIDE);
+		}
 	}
 }
 
@@ -168,7 +211,16 @@ void CLoginWin::UpdateWhileActive(double dDeltaTick)
 {
 	CInput& rInput = CInput::Instance();
 
-	if (CInput::Instance().IsKeyDown(VK_RETURN))
+	if (m_aBtn[LIW_OK].IsClick())
+	{
+		RequestLogin();
+	}
+	else if (m_aBtn[LIW_CANCEL].IsClick())
+	{
+		CancelLogin();
+		CUIMng::Instance().SetSysMenuWinShow(false);
+	}
+	else if (CInput::Instance().IsKeyDown(VK_RETURN))
 	{
 		::PlayBuffer(SOUND_CLICK01);
 		RequestLogin();
@@ -198,37 +250,45 @@ void CLoginWin::RenderControls()
 		this->FirstLoad = 0;
 	}
 
+	::EnableAlphaTest();
+	platform::GetRenderBackend().SetCurrentColor(1.0f, 1.0f, 1.0f, 1.0f);
+
 	const bool useCustomLogin = HasCustomLoginTextures();
-	if (useCustomLogin)
+	if (!useCustomLogin)
 	{
-		RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 100, int(CWin::GetYPos() / g_fScreenRate_y) + 30, 200, 137, 0, 0, 0.6492025, 0.894812, 1, 1, 0.0);
+		m_asprInputBox[LIW_ACCOUNT].Render();
+		m_asprInputBox[LIW_PASSWORD].Render();
 
-		GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 101) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
+		CWin::RenderButtons();
 
-		GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 142) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
+		unicode::t_char szServerName[MAX_TEXT_LENGTH] = { 0, };
+		const int serverIdx = g_ServerListManager->GetSelectServerIndex();
+		if (serverIdx > 0)
+			sprintf(szServerName, "%s-%d", g_ServerListManager->GetSelectServerName(), serverIdx);
+		else
+			sprintf(szServerName, "%s", g_ServerListManager->GetSelectServerName());
+
+		g_pRenderText->SetFont(g_hFixFont);
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetTextColor(ARGB(255, 255, 220, 140));
+		g_pRenderText->RenderText(int(CWin::GetXPos() / g_fScreenRate_x), int((CWin::GetYPos() + 72) / g_fScreenRate_y), szServerName, int(CWin::GetWidth() / g_fScreenRate_x), 0, RT3_SORT_CENTER);
+
+		g_pRenderText->SetTextColor(CLRDW_WHITE);
+		g_pRenderText->RenderText(int((CWin::GetXPos() + 26) / g_fScreenRate_x), int((CWin::GetYPos() + 111) / g_fScreenRate_y), GlobalText[450], int(76 / g_fScreenRate_x), 0, RT3_SORT_RIGHT);
+		g_pRenderText->RenderText(int((CWin::GetXPos() + 26) / g_fScreenRate_x), int((CWin::GetYPos() + 136) / g_fScreenRate_y), GlobalText[451], int(76 / g_fScreenRate_x), 0, RT3_SORT_RIGHT);
+
+		m_pIDInputBox->Render();
+		m_pPassInputBox->Render();
+		return;
 	}
-	else
-	{
-		BITMAP_t* pBg = &Bitmaps[BITMAP_LOG_IN + 7];
-		const float uBg = (pBg->Width > 0.0f && pBg->RealWidth > 0.0f) ? (pBg->RealWidth / pBg->Width) : 1.0f;
-		const float vBg = (pBg->Height > 0.0f && pBg->RealHeight > 0.0f) ? (pBg->RealHeight / pBg->Height) : 1.0f;
-		RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 164.5f, int(CWin::GetYPos() / g_fScreenRate_y), 329.f, 245.f, 0.f, 0.f, uBg, vBg, 1, 1, 0.0);
 
-		EnableAlphaTest();
-		glColor4f(0.f, 0.f, 0.f, 0.65f);
-		RenderColor((GetWindowsX / 2) - 40, int((CWin::GetYPos() + 101) / g_fScreenRate_y), 114.f, 21.f);
-		RenderColor((GetWindowsX / 2) - 40, int((CWin::GetYPos() + 142) / g_fScreenRate_y), 114.f, 21.f);
-		EndRenderColor();
-		glColor4f(1.f, 1.f, 1.f, 1.f);
-	}
+	RenderBitmap(BITMAP_LOG_IN+7, (GetWindowsX / 2) - 100, int(CWin::GetYPos() / g_fScreenRate_y) + 30, 200, 137, 0, 0, 0.6492025, 0.894812, 1, 1, 0.0);
 
-	m_pIDInputBox->Render();
-	m_pPassInputBox->Render();
+	GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 101) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
+
+	GWidescreen.RenderImageF(931316, (GetWindowsX / 2) - 40, int((CWin::GetYPos() + 142) / g_fScreenRate_y), 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
 
 	int buttonPosY = int((CWin::GetYPos() + 186) / g_fScreenRate_y);
-	BITMAP_t* pBtn = &Bitmaps[BITMAP_LOG_IN + 8];
-	const float stdBtnU = (pBtn->Width > 0.0f && pBtn->RealWidth > 0.0f) ? (pBtn->RealWidth / pBtn->Width) : 1.0f;
-	const float stdBtnV = (pBtn->Height > 0.0f && pBtn->RealHeight > 0.0f) ? ((pBtn->RealHeight / 3.0f) / pBtn->Height) : (1.0f / 3.0f);
 
 	if (CheckMouseIn((GetWindowsX / 2) - 70, buttonPosY, 60, 18))
 	{
@@ -242,17 +302,11 @@ void CLoginWin::RenderControls()
 
 			RequestLogin();
 		}
-		if (useCustomLogin)
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
-		else
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.f, stdBtnV, stdBtnU, stdBtnV, 1, 1, 1.0);
+		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
 	}
 	else 
 	{
-		if (useCustomLogin)
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
-		else
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.f, 0.f, stdBtnU, stdBtnV, 1, 1, 1.0);
+		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) - 70, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
 	}
 
 	if (CheckMouseIn((GetWindowsX / 2) + 12, buttonPosY, 60, 18))
@@ -267,16 +321,10 @@ void CLoginWin::RenderControls()
 
 			CancelLogin();
 		}
-		if (useCustomLogin)
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
-		else
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.f, stdBtnV, stdBtnU, stdBtnV, 1, 1, 1.0);
+		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.213, 0.95, 0.20, 1, 1, 1.0);
 	}
 	else {
-		if (useCustomLogin)
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
-		else
-			::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.f, 0.f, stdBtnU, stdBtnV, 1, 1, 1.0);
+		::RenderBitmap(BITMAP_LOG_IN + 8, (GetWindowsX / 2) + 12, buttonPosY, 60, 18, 0.002, 0.002, 0.95, 0.20, 1, 1, 1.0);
 	}
 
 	g_pRenderText->SetFont(g_hFixFont);

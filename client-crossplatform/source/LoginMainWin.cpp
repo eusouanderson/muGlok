@@ -135,6 +135,7 @@ void CLoginMainWin::UpdateWhileActive(double dDeltaTick)
 
 void CLoginMainWin::RenderControls()
 {
-	//m_sprDeco.Render();
-	//CWin::RenderButtons();
+	::EnableAlphaTest();
+	m_sprDeco.Render();
+	CWin::RenderButtons();
 }
