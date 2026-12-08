@@ -14,6 +14,18 @@
 #include <cstring>
 #include <vector>
 
+#undef glColor3f
+#undef glColor4f
+#undef glColor3fv
+#undef glColor4fv
+#undef glColor3ub
+#undef glColor4ub
+#undef glColor3ubv
+#undef glColor4ubv
+#undef glEnable
+#undef glDisable
+#undef glDepthFunc
+
 namespace platform
 {
 	namespace

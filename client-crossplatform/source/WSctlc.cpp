@@ -222,19 +222,6 @@ int CWsctlc::Connect(char *ip_addr, unsigned short port, DWORD WinMsgNum)
 		}
 		CopyMemory(&addr.sin_addr, host->h_addr_list[0], host->h_length);
 	}
-   
-#if !defined(__ANDROID__)
-	if ( addr.sin_addr.S_un.S_un_b.s_b1 == 127 && addr.sin_addr.S_un.S_un_b.s_b2 == 0 &&
-		addr.sin_addr.S_un.S_un_b.s_b3 == 0 && addr.sin_addr.S_un.S_un_b.s_b4 == 1)
-	{	// local host
-		return ( FALSE);
-	}
-#else
-	if (ntohl(addr.sin_addr.s_addr) == INADDR_LOOPBACK)
-	{
-		return ( FALSE);
-	}
-#endif
 
 	nResult = connect( m_socket, (LPSOCKADDR)&addr, sizeof(addr) );
 	if( nResult == SOCKET_ERROR) 
