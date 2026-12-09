@@ -2869,7 +2869,7 @@ void CUIRenderTextOriginal::RenderText(int iPos_x, int iPos_y, const unicode::t_
 
 	const int LIMIT_WIDTH = 256;
 
-	if(m_dwBackColor != 0)
+	if(m_dwBackColor != 0 && GetAlpha(m_dwBackColor) > 0)
 	{
 		EnableAlphaTest();
 		glColor4ub(GetRed(m_dwBackColor), GetGreen(m_dwBackColor), 

@@ -78,6 +78,7 @@ namespace platform
 		virtual void ConfigureLinearFogRange(float start_distance, float end_distance, const float color[4]) = 0;
 		virtual void SetTextureCombineMode(TextureCombineMode mode) = 0;
 		virtual void SetCurrentColor(float r, float g, float b, float a) = 0;
+		virtual void GetCurrentColor(float out_rgba[4]) const = 0;
 
 		virtual void DrawQuad2D(const QuadVertex2D vertices[4], bool textured) = 0;
 		virtual void DrawTriangleFan2D(const QuadVertex2D* vertices, int vertex_count, bool textured) = 0;

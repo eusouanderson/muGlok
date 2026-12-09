@@ -688,6 +688,18 @@ namespace platform
 				m_current_color[3] = a;
 			}
 
+			virtual void GetCurrentColor(float out_rgba[4]) const
+			{
+				if (out_rgba == NULL)
+				{
+					return;
+				}
+				out_rgba[0] = m_current_color[0];
+				out_rgba[1] = m_current_color[1];
+				out_rgba[2] = m_current_color[2];
+				out_rgba[3] = m_current_color[3];
+			}
+
 			virtual void DrawQuad2D(const QuadVertex2D vertices[4], bool textured)
 			{
 				ShaderVertex shader_vertices[4];

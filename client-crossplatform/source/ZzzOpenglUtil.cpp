@@ -1228,12 +1228,30 @@ void RenderColorRadius(float x, float y, float Width, float Height, float Alpha,
 
 	float innerWidth = Width - 2 * radius;
 	float innerHeight = Height - 2 * radius;
-	float red = 1.f;
-	float green = 1.f;
-	float blue = 1.f;
-	float alpha = Alpha > 0.f ? Alpha : 1.f;
+	float current_color[4] = { 1.f, 1.f, 1.f, 1.f };
+	platform::GetRenderBackend().GetCurrentColor(current_color);
+	float red = current_color[0];
+	float green = current_color[1];
+	float blue = current_color[2];
+	float alpha = current_color[3];
 
-	if (Flag == 1)
+	if (Alpha > 0.f)
+	{
+		if (Flag == 1)
+		{
+			red = 0.f;
+			green = 0.f;
+			blue = 0.f;
+		}
+		else
+		{
+			red = 1.f;
+			green = 1.f;
+			blue = 1.f;
+		}
+		alpha = Alpha;
+	}
+	else if (Flag == 1)
 	{
 		red = 0.f;
 		green = 0.f;
@@ -1331,11 +1349,29 @@ void RenderColor(float x,float y,float Width,float Height,float Alpha,int Flag)
 	p[2][0] = x+Width;p[2][1] = y-Height;
 	p[3][0] = x+Width;p[3][1] = y;
 
-	float red = 1.f;
-	float green = 1.f;
-	float blue = 1.f;
-	float alpha = Alpha > 0.f ? Alpha : 1.f;
-	if (Flag == 1)
+	float current_color[4] = { 1.f, 1.f, 1.f, 1.f };
+	platform::GetRenderBackend().GetCurrentColor(current_color);
+	float red = current_color[0];
+	float green = current_color[1];
+	float blue = current_color[2];
+	float alpha = current_color[3];
+	if (Alpha > 0.f)
+	{
+		if (Flag == 1)
+		{
+			red = 0.f;
+			green = 0.f;
+			blue = 0.f;
+		}
+		else
+		{
+			red = 1.f;
+			green = 1.f;
+			blue = 1.f;
+		}
+		alpha = Alpha;
+	}
+	else if (Flag == 1)
 	{
 		red = 0.f;
 		green = 0.f;

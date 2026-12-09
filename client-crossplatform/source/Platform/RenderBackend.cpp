@@ -168,6 +168,10 @@ namespace platform
 				m_viewport_width = 0;
 				m_viewport_height = 0;
 				m_viewport_window_height = 0;
+				m_current_color[0] = 1.0f;
+				m_current_color[1] = 1.0f;
+				m_current_color[2] = 1.0f;
+				m_current_color[3] = 1.0f;
 
 				if (apply_to_gl)
 				{
@@ -417,7 +421,23 @@ namespace platform
 
 			virtual void SetCurrentColor(float r, float g, float b, float a)
 			{
+				m_current_color[0] = r;
+				m_current_color[1] = g;
+				m_current_color[2] = b;
+				m_current_color[3] = a;
 				glColor4f(r, g, b, a);
+			}
+
+			virtual void GetCurrentColor(float out_rgba[4]) const
+			{
+				if (out_rgba == NULL)
+				{
+					return;
+				}
+				out_rgba[0] = m_current_color[0];
+				out_rgba[1] = m_current_color[1];
+				out_rgba[2] = m_current_color[2];
+				out_rgba[3] = m_current_color[3];
 			}
 
 			virtual void DrawQuad2D(const QuadVertex2D vertices[4], bool textured)
@@ -646,6 +666,7 @@ namespace platform
 			int m_viewport_width;
 			int m_viewport_height;
 			int m_viewport_window_height;
+			float m_current_color[4];
 		};
 
 #endif
