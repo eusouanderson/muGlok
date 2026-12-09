@@ -535,9 +535,9 @@ void SEASON3B::CNewUIMyInventory::SetPos(int x, int y)
 	SetEquipmentSlotInfo();
 	
 	m_pNewInventoryCtrl->SetPos(x+15, y+200);
-	m_BtnExit.SetPos(m_Pos.x+13, m_Pos.y+392);
-	m_BtnRepair.SetPos(m_Pos.x+45, m_Pos.y+392);
-	m_BtnMyShop.SetPos(m_Pos.x+77, m_Pos.y+392);
+	m_BtnExit.SetPos(m_Pos.x+13, m_Pos.y+391);
+	m_BtnRepair.SetPos(m_Pos.x+50, m_Pos.y+391);
+	m_BtnMyShop.SetPos(m_Pos.x+87, m_Pos.y+391);
 
 	if (Visuals.VisualSwitch == 1)
 	{

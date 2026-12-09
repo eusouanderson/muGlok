@@ -1294,8 +1294,55 @@ void RecordCpuUsage()
 	}
 }
 
+#include <signal.h>
+#include <exception>
+
+namespace
+{
+	void WriteAbortBacktraceToLog(const char* reason)
+	{
+		void* frames[20] = { 0 };
+		WORD captured = CaptureStackBackTrace(0, 20, frames, NULL);
+		uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleA(NULL));
+		g_ErrorReport.Write("[FATAL] %s (base=0x%08X, frames=%u)\r\n", reason, static_cast<unsigned int>(base), static_cast<unsigned int>(captured));
+		for (WORD i = 0; i < captured; ++i)
+		{
+			uintptr_t addr = reinterpret_cast<uintptr_t>(frames[i]);
+			uintptr_t rva = (addr >= base) ? (addr - base) : addr;
+			g_ErrorReport.Write("  frame[%02u] addr=0x%08X rva=0x%08X\r\n", static_cast<unsigned int>(i), static_cast<unsigned int>(addr), static_cast<unsigned int>(rva));
+		}
+	}
+
+	void OnSigAbrt(int)
+	{
+		WriteAbortBacktraceToLog("SIGABRT");
+	}
+
+	void OnTerminateHandler()
+	{
+		WriteAbortBacktraceToLog("std::terminate");
+		_exit(3);
+	}
+
+	void OnPureCallHandler()
+	{
+		WriteAbortBacktraceToLog("_purecall");
+		_exit(3);
+	}
+
+	void OnInvalidParamHandler(const wchar_t*, const wchar_t*, const wchar_t*, unsigned int, uintptr_t)
+	{
+		WriteAbortBacktraceToLog("_invalid_parameter");
+		_exit(3);
+	}
+}
+
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int nCmdShow)
 {
+	signal(SIGABRT, OnSigAbrt);
+	std::set_terminate(OnTerminateHandler);
+	_set_purecall_handler(OnPureCallHandler);
+	_set_invalid_parameter_handler(OnInvalidParamHandler);
 	MSG msg;
 	char enc1_path[_MAX_PATH] = { 0 };
 	char dec2_path[_MAX_PATH] = { 0 };
