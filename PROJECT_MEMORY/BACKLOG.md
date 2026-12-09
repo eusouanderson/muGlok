@@ -26,13 +26,13 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Perfil OpenMU selecionável sem quebrar padrão upstream (`roxgaming52`); `10/10` testes C++ passando com `-Wall -Wextra`; E2E bidirecional até `EnterGame` verde contra OpenMU local.
   - **Nota de validação PC:** `Main.vcxproj` atualizado, mas compilação MSVC Windows segue bloqueada em `TASK-006` por falta de VS 2022 (`v143` Win32).
 
-- [ ] `TASK-010` — Fase 3 (Validação GUI PC): Executar `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU local e validar entrada em jogo
-  - **Status:** TODO
+- [ ] `TASK-010` — Fase 3 (Validação GUI PC): Executar `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU local e validar entrada em jogo, HUD, inventário e NPCs
+  - **Status:** IN_PROGRESS
   - **Prioridade:** P1
-  - **Descrição:** Subir `./tools/run-openmu.sh`, abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` no Windows com `Data/` (`I:\MuExemploComData\Data` via junctions + `Configs.xtm`/`CustomJewel.xtm` + `client_runtime.ini` `ProtocolProfile=openmu_s6`) e validar boot gráfico, login (`test0`/`test0`), lista/criação de personagem, entrada em Lorencia e movimentação.
-  - **Critérios de aceite:** `Main.exe` abre sem crash de `Data/`/`DLL`, lista servidor OpenMU, autentica conta `test0` e entra no mundo sem queda de conexão.
+  - **Descrição:** Subir `./tools/run-openmu.sh` e validar `I:\MuGlok-Dev\run-pc-test\Main.exe` (sobre `I:\Cliente ME - Medium\Data` via 130 junctions + `Data\Configs\*` + `Enc1.dat`/`Dec2.dat` + `client_runtime.ini` `ProtocolProfile=openmu_s6`). Login, seleção de servidor (`World74`), seleção de personagem (`World75`), entrada em Lorencia, textos sem fundo branco (`2a55632`), HUD clássico Season 6 (`a8cc2a2`), itens 3D no inventário (`BeginModelPreviewViewport` em `9ad6bc1`) e nomes de NPCs (`Npcname(eng).txt` em `9ad6bc1`) já implementados e compilados; restam validar ao vivo abertura de Baú/lojas de poção e magias e tecla `ESC` (com diagnóstico `[NPC]`/`[NET]`/`[UI]` em `MuError.log`).
+  - **Critérios de aceite:** `Main.exe` autentica `test0`, entra em Lorencia com HUD/inventário/itens 3D/nomes de NPCs corretos, abre Baú e lojas sem erro, abre menu de sistema/opções com `ESC` sem fechar o jogo e mantém OpenMU estável.
   - **Dependências:** `TASK-006` e `TASK-009` concluídas.
-  - **Próxima ação:** Iniciar `./tools/run-openmu.sh` mediante confirmação do usuário e abrir `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+  - **Próxima ação:** Validar build `9ad6bc1` (`I:\MuGlok-Dev\run-pc-test\Main.exe`) e inspecionar `MuError.log` caso Baú/lojas ou `ESC` ainda falhem.
 
 - [ ] `TASK-007` — Fase 1: Validar APK em dispositivo/emulador Android real com assets `Data/` licenciados
   - **Status:** BLOCKED
@@ -60,14 +60,14 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Próxima ação:** Agendar após `TASK-004`/`TASK-005`.
 
 ## Em andamento
-Nenhuma (pronta para iniciar `TASK-010`: subir OpenMU e abrir `I:\MuGlok-Dev\run-pc-test\Main.exe`).
+- `TASK-010` — Validação ao vivo da build `9ad6bc1` (`I:\MuGlok-Dev\run-pc-test\Main.exe`, SHA-256 `A37EC3A9CD8E2A13366901BFC208A1D4D2EB071C00ADA4DED4103450E15891BC`) contra OpenMU local (`44405`/`45901`/`5080`): confirmar itens 3D no inventário, nomes de NPCs, abertura de Baú/lojas e comportamento do `ESC`.
 
 ## Bloqueadas
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `Main.exe` (`TASK-006` compilado e staging `I:\MuGlok-Dev\run-pc-test\` montado, aguardando validação visual/login ao vivo em `TASK-010`).
-- `mu-launcher.exe` (`TASK-002` compilado e empacotado, aguardando validação GUI em `TASK-008`).
+- `Main.exe` (`9ad6bc1` compilado e atualizado em `I:\MuGlok-Dev\run-pc-test\Main.exe` — aguardando validação visual/interação ao vivo em `TASK-010`).
+- `mu-launcher.exe` (`TASK-002` compilado e empacotado — aguardando validação GUI em `TASK-008`).
 
 ## Concluídas
 - [x] `TASK-001` — Auditoria inicial, persistência de `AGENTS.md` + 4 skills MU e documentação baseline (`docs/BASELINE.md`, `BUILD_ENVIRONMENT.md`, `ARCHITECTURE.md`, `DOMAIN_MAP.md`, `PROTOCOL_GATE_OPENMU.md`, `ROADMAP.md`) — concluída em `2026-12-07`.
