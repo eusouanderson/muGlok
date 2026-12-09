@@ -789,6 +789,19 @@ int SEASON3B::CNewUIInventoryCtrl::GetEmptySlotCount()
 
 bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 {
+	static int s_clickLogCount = 0;
+	if (s_clickLogCount < 12 && (SEASON3B::IsPress(VK_LBUTTON) || SEASON3B::IsRelease(VK_LBUTTON))
+		&& SEASON3B::CheckMouseIn(m_Pos.x, m_Pos.y, m_Size.cx, m_Size.cy))
+	{
+		++s_clickLogCount;
+		DWORD chk = (m_iPointedSquareIndex >= 0 && m_iPointedSquareIndex < m_nColumn * m_nRow) ? m_pdwItemCheckBox[m_iPointedSquareIndex] : 0;
+		g_ErrorReport.Write("[INV-CLICK] press=%d rel=%d mouse=(%d,%d) grid=(%d,%d,%dx%d) sq=%d state=%d lock=%d rep=%d picked=%d chk=%u\r\n",
+			(int)SEASON3B::IsPress(VK_LBUTTON), (int)SEASON3B::IsRelease(VK_LBUTTON),
+			MouseX, MouseY, m_Pos.x, m_Pos.y, m_Size.cx, m_Size.cy,
+			m_iPointedSquareIndex, (int)m_EventState, (int)IsLocked(), (int)m_bRepairMode,
+			GetPickedItem() != NULL ? 1 : 0, (unsigned int)chk);
+	}
+
 	if(m_EventState == EVENT_NONE 
 		&& SEASON3B::IsNone(VK_LBUTTON) 
 		&& m_iPointedSquareIndex != -1)

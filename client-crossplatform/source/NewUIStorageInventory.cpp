@@ -174,8 +174,16 @@ bool CNewUIStorageInventory::Render()
 	if (m_pNewInventoryCtrl)
 		m_pNewInventoryCtrl->Render();
 
+	const bool hasCustomMultiVault =
+		Bitmaps[IMAGE_STORAGE_BTN_CHANGE].Width > 0.f &&
+		Bitmaps[IMAGE_STORAGE_BTN_LEFT].Width > 0.f;
+
 	for (int i = BTN_INSERT_ZEN; i < MAX_BTN; ++i)
+	{
+		if (!hasCustomMultiVault && (i == BTN_LEFT || i == BTN_RIGHT || i == BTN_CHANGE || i == BTN_BUY))
+			continue;
 		m_abtn[i].Render();
+	}
 
 	::DisableAlphaBlend();
 	
@@ -214,9 +222,12 @@ void CNewUIStorageInventory::RenderText()
 
 	g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 11, szTemp, STORAGE_WIDTH, 0, RT3_SORT_CENTER);
 
-	unicode::_sprintf(szTemp, "%d / %d", CharacterMachine->CurrentWarehouse, CharacterMachine->WarehouseCount);
-	g_pRenderText->SetTextColor(240, 198, 12, 255);
-	g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 21, szTemp, STORAGE_WIDTH, 0, RT3_SORT_CENTER);
+	if (CharacterMachine->WarehouseCount > 0)
+	{
+		unicode::_sprintf(szTemp, "%d / %d", CharacterMachine->CurrentWarehouse, CharacterMachine->WarehouseCount);
+		g_pRenderText->SetTextColor(240, 198, 12, 255);
+		g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 21, szTemp, STORAGE_WIDTH, 0, RT3_SORT_CENTER);
+	}
 
 	nTempZen = CharacterMachine->StorageGold;
     ConvertGold(nTempZen, szTemp);
@@ -486,6 +497,10 @@ void CNewUIStorageInventory::SendRequestItemToStorage(ITEM* pItemObj, int nInven
 
 bool CNewUIStorageInventory::ProcessBtns()
 {
+	const bool hasCustomMultiVault =
+		Bitmaps[IMAGE_STORAGE_BTN_CHANGE].Width > 0.f &&
+		Bitmaps[IMAGE_STORAGE_BTN_LEFT].Width > 0.f;
+
 	if (m_abtn[BTN_INSERT_ZEN].UpdateMouseEvent())
 	{
 		SEASON3B::CreateMessageBox(
@@ -498,13 +513,13 @@ bool CNewUIStorageInventory::ProcessBtns()
 			MSGBOX_LAYOUT_CLASS(SEASON3B::CZenPaymentMsgBoxLayout));
 		return true;
 	}
-	else if (m_abtn[BTN_CHANGE].UpdateMouseEvent())
+	else if (hasCustomMultiVault && m_abtn[BTN_CHANGE].UpdateMouseEvent())
 	{
 		SEASON3B::CreateMessageBox(
 			MSGBOX_LAYOUT_CLASS(SEASON3B::CChangeVaultMsgBoxLayout));
 		return true;
 	}
-	else if (m_abtn[BTN_BUY].UpdateMouseEvent())
+	else if (hasCustomMultiVault && m_abtn[BTN_BUY].UpdateMouseEvent())
 	{
 		SendRequestVaultCost();
 		//SEASON3B::CNewUICommonMessageBox* pMsgBox;
@@ -512,7 +527,7 @@ bool CNewUIStorageInventory::ProcessBtns()
 		//pMsgBox->AddMsg("Confirma compra de 1 baú adicional?", RGBA(255, 255, 255, 255), SEASON3B::MSGBOX_FONT_NORMAL);
 		return true;
 	}
-	else if (m_abtn[BTN_LEFT].UpdateMouseEvent())
+	else if (hasCustomMultiVault && m_abtn[BTN_LEFT].UpdateMouseEvent())
 	{
 		if (CharacterMachine->CurrentWarehouse > 1) {
 			g_pNewUISystem->Hide(SEASON3B::INTERFACE_STORAGE);
@@ -521,7 +536,7 @@ bool CNewUIStorageInventory::ProcessBtns()
 		}
 		return true;
 	}
-	else if (m_abtn[BTN_RIGHT].UpdateMouseEvent())
+	else if (hasCustomMultiVault && m_abtn[BTN_RIGHT].UpdateMouseEvent())
 	{
 		if (CharacterMachine->CurrentWarehouse < CharacterMachine->WarehouseCount) {
 			g_pNewUISystem->Hide(SEASON3B::INTERFACE_STORAGE);

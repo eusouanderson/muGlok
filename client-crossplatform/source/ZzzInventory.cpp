@@ -11092,6 +11092,14 @@ void RenderItem3D(float sx,float sy,float Width,float Height,int Type,int Level,
 
 	vec3_t Position;
 	CreateScreenVector((int)(sx),(int)(sy),Position, false);
+
+	static int s_itemDiagCount = 0;
+	if (s_itemDiagCount < 4)
+	{
+		++s_itemDiagCount;
+		g_ErrorReport.Write("[3D-DIAG] RenderItem3D #%d Type=%d sx=%.1f sy=%.1f w=%.1f h=%.1f Target=(%.3f,%.3f,%.3f) RateH=%.3f\r\n",
+			s_itemDiagCount, Type, sx, sy, Width, Height, Position[0], Position[1], Position[2], (float)GetWindowsY / 480.f);
+	}
 	//RenderObjectScreen(Type+MODEL_ITEM,Level,Option1,Position,Success,PickUp);
 	if ( Type==ITEM_POTION+11 && ( Level>>3) == 1)	// ¼ºÅºÀÇº°
 	{

@@ -771,6 +771,14 @@ void BeginModelPreviewViewport(int x, int y, int width, int height, float fov, f
 	const float aspect = (height > 0) ? (static_cast<float>(width) / static_cast<float>(height)) : 1.0f;
 	gluPerspective2(fov, aspect, near_plane, far_plane);
 
+	static bool s_loggedPreview = false;
+	if (!s_loggedPreview)
+	{
+		s_loggedPreview = true;
+		g_ErrorReport.Write("[3D-DIAG] BeginModelPreviewViewport rect=(%d,%d,%d,%d) win=(%u,%u) rate=(%.3f,%.3f) center=(%d,%d) persp=(%.7f,%.7f) fov=%.2f\r\n",
+			x, y, width, height, WindowWidth, WindowHeight, g_fScreenRate_x, g_fScreenRate_y, ScreenCenterX, ScreenCenterY, PerspectiveX, PerspectiveY, fov);
+	}
+
 	platform::GetRenderBackend().PushPerspectiveScene(
 		x,
 		y,

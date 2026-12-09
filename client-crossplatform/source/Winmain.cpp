@@ -1335,6 +1335,18 @@ namespace
 		WriteAbortBacktraceToLog("_invalid_parameter");
 		_exit(3);
 	}
+
+	LONG WINAPI OnUnhandledSehException(EXCEPTION_POINTERS* info)
+	{
+		uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleA(NULL));
+		DWORD code = (info && info->ExceptionRecord) ? info->ExceptionRecord->ExceptionCode : 0;
+		uintptr_t addr = (info && info->ExceptionRecord) ? reinterpret_cast<uintptr_t>(info->ExceptionRecord->ExceptionAddress) : 0;
+		uintptr_t rva = (addr >= base) ? (addr - base) : addr;
+		g_ErrorReport.Write("[FATAL] SEH code=0x%08X addr=0x%08X rva=0x%08X base=0x%08X\r\n",
+			static_cast<unsigned int>(code), static_cast<unsigned int>(addr), static_cast<unsigned int>(rva), static_cast<unsigned int>(base));
+		WriteAbortBacktraceToLog("SEH");
+		return EXCEPTION_EXECUTE_HANDLER;
+	}
 }
 
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int nCmdShow)
@@ -1343,6 +1355,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLin
 	std::set_terminate(OnTerminateHandler);
 	_set_purecall_handler(OnPureCallHandler);
 	_set_invalid_parameter_handler(OnInvalidParamHandler);
+	SetUnhandledExceptionFilter(OnUnhandledSehException);
 	MSG msg;
 	char enc1_path[_MAX_PATH] = { 0 };
 	char dec2_path[_MAX_PATH] = { 0 };

@@ -2269,6 +2269,9 @@ bool SEASON3B::CSystemMenuMsgBox::Create(float fPriority)
 
 	SetButtonInfo();
 
+	g_ErrorReport.Write("[UI] CSystemMenuMsgBox::Create pos=(%d,%d) size=(%d,%d) msgboxVisible=%d\r\n",
+		x, y, width, height, g_MessageBox ? (int)g_MessageBox->IsVisible() : -1);
+
 	return true;
 }
 
