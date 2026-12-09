@@ -66,3 +66,10 @@
   - `g++ -std=c++17 -Wall -Wextra` (`PacketAndProtectTests.cpp`): `Total: 10, Passed: 10, Failed: 0` após as edições Win32.
   - Espaço em disco após instalação e build: `C:\` com `11,64 GB` livres, `I:\` com `452,77 GB` livres.
 - **Pendências:** `TASK-010` (abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU para teste GUI/login ao vivo), `TASK-007` (device Android + recompilar APK com `Data/`), `TASK-008` (GUI `mu-launcher.exe`).
+
+## 2026-12-09 — Auditoria Completa PC ↔ OpenMU (NPCs, Inventário, Texturas e Transparência)
+- `66e4911` / `c312728`: restaurado layout clássico Season 6 nas telas de Seleção de Servidor (`World74` frustum/pitch + `ServerSelWin` + `LoginMainWin`), Login (`login_back.OZT` + `login_me.OZT` + `OK`/`Cancel`) e Seleção de Personagem (`World75` câmera + `CharInfoBalloon` + `GlobalBitmap::OpenTga` zero-padding).
+- `2a55632`: corrigido `RenderColor` / `RenderColorRadius` (`ZzzOpenglUtil.cpp`) via `RenderBackend::GetCurrentColor` para respeitar cor e alpha atuais (eliminando fundos brancos sólidos atrás de textos/chat/tooltips) e ignorado fundo com `alpha == 0` em `CUIRenderTextOriginal::RenderText`.
+- `409d2af`: restauradas texturas clássicas de inventário, molduras de janela, células da grade, barra de Zen e 11 slots de equipamento (`NewUICommon.cpp`, `NewUIMyInventory.cpp`, `NewUIInventoryCtrl.cpp`, `NewUICharacterInfoWindow.cpp`, `ZzzTexture.cpp`), eliminada colisão de IDs `33028`/`33029` com armaduras de jogador e adicionada checagem de limite em `ReceiveTradeInventory` (`0x31`).
+- `server-openmu` (local, não versionado no repo principal): endurecidos `TalkNpcHandlerPlugInBase.cs`, `TalkNpcAction.cs` e `OpenNpcWindowPlugIn.cs` com validação de tamanho de pacote, `try/catch` + rollback seguro de `PlayerState` e `TryConvert` sem exceções (`89/89` testes `Npc` passando).
+- Backup criado em `I:\MuGlok-Dev\backups\audit-2026-12-09\`.

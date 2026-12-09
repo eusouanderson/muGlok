@@ -1,23 +1,18 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-07`
-- **Resumo:** `TASK-006` concluída: **Visual Studio 2022 Build Tools** (`v143` Win32/x86 + ATL/MFC + Windows SDK `10.0.26100.0`) instalado em `I:\MuGlok-Dev\VS2022BuildTools` (`C:` com `11,64 GB` livres; `I:` com `452,77 GB` livres), regressões Win32 corrigidas e **`Main.exe` compilado com `MSBUILD_EXIT=0`** (`7.252.480` bytes, SHA-256 `D4DCAF361BE73306AC82A8C58EEB175D4151B15EDD10A98D9A5FFB7B1B0DFA58`). Também criada ferramenta `tools/gen_client_configs.cpp`, validado que `I:\MuExemploComData\Data\Enc1.dat`/`Dec2.dat` usam exatamente as chaves `SimpleModulus` do OpenMU (`OpenMuSeason6`) e montado staging isolado em `I:\MuGlok-Dev\run-pc-test\` (mantendo `I:\MuExemploComData` intacto).
-- **Tarefa ativa:** `TASK-010` — Teste ao vivo da GUI PC `I:\MuGlok-Dev\run-pc-test\Main.exe` conectando no OpenMU local (`./tools/run-openmu.sh`).
-- **Último ponto de retomada:** `Main.exe` compilado e verificado via `dumpbin /dependents`, `Configs.xtm`/`CustomJewel.xtm` gerados e auto-validados (`127.0.0.1:44405`, `1.04.04`, `k1Pk2jcET48mxL3b`), staging `I:\MuGlok-Dev\run-pc-test\` pronto; suíte offline C++ (`PacketAndProtectTests`) re-validada (`10/10` passando). OpenMU e `Main.exe` ainda não foram iniciados juntos em sessão gráfica.
+- **Última atualização:** `2026-12-09`
+- **Resumo:** Auditoria completa PC ↔ OpenMU Season 6 concluída (`409d2af`). Corrigidos os bugs visuais de Login, Seleção de Servidor (`World74`), Seleção de Personagem (`World75`), transparência de fundo de texto (`RenderColor`), molduras/slots do inventário, colisão de IDs de armadura (`33028`/`33029`) e janela de Status (`C`), além do endurecimento contra queda/soft-lock de NPCs no servidor OpenMU (`TalkNpcHandlerPlugInBase`, `TalkNpcAction`, `OpenNpcWindowPlugIn`) e validação de limites no cliente (`ReceiveTradeInventory` `0x31`).
+- **Tarefa ativa:** `TASK-010` — Validação manual no Windows da nova build `Main.exe` (`409d2af`) contra o OpenMU local (`./tools/run-openmu.sh`).
+- **Último ponto de retomada:** `Main.exe` compilado (`MSBUILD_EXIT=0`, SHA-256 `B9C61420028251E2D17FD92454081A1EB7877F201D8AD37C46C6C7D6C867958F`) em `I:\MuGlok-Dev\mu-glok\client-crossplatform\Global Release\Main.exe`. Cópia para `I:\MuGlok-Dev\run-pc-test\Main.exe` aguardando fechamento da instância anterior do jogo pelo usuário.
+- **Backup de auditoria:** `I:\MuGlok-Dev\backups\audit-2026-12-09\` (`client_runtime.ini`, `Data\Configs\*`, `Data\Enc1.dat`, `Data\Dec2.dat` e handlers NPC do OpenMU).
 - **Bloqueios:**
-  - **APK Android (`TASK-007`):** `0` dispositivos em `adb devices` (já há `Data/` de exemplo disponível em `I:\MuExemploComData\Data`).
+  - `I:\MuGlok-Dev\run-pc-test\Main.exe` bloqueado pelo Windows enquanto a janela antiga do jogo estiver aberta.
+  - **APK Android (`TASK-007`):** `0` dispositivos em `adb devices`.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Subir `./tools/run-openmu.sh` e abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` no Windows para testar boot com `Data/`, login (`test0` / `test0`), seleção de personagem e entrada em Lorencia.
+- **Próxima ação:** Fechar a instância antiga do `Main.exe`, copiar o novo `Main.exe` (`409d2af`) para `I:\MuGlok-Dev\run-pc-test\Main.exe` e testar inventário, itens, textos transparentes e interação com NPCs em Lorencia.
 
 ## Última Validação
-- `MSBuild` (`Main.sln`, `Release|x86` → `Global Release|Win32`, `$env:CL="/MP2"`, `/m:1`): **`MSBUILD_EXIT=0`** → `Main.exe` (`7.252.480` bytes, SHA-256 `D4DCAF361BE73306AC82A8C58EEB175D4151B15EDD10A98D9A5FFB7B1B0DFA58`).
-- `dumpbin /dependents Main.exe`: única DLL não-Windows requerida é `wzAudio.dll` (que puxa `vorbisfile.dll` → `ogg.dll`); todas presentes em `I:\MuGlok-Dev\run-pc-test\`.
-- `gen_client_configs.exe` (MSVC x86): `exit 0`, auto-validação via `CProtect::ReadMainFile` (`308 B`) + `CProtect::ReadCustomJewelConfig` (`2700 B`) OK.
-- `client-network` (WSL): `g++ -std=c++17 -Wall -Wextra` → `10/10` passando (`exit 0`, zero warnings após todos os ajustes Win32).
-- `OpenMuE2EProbe` vs OpenMU `-demo` (WSL TCP `127.0.0.1`): `ALL PASSED` até `CharacterInformation` (`exit 0`).
-- `I:\MuGlok-Dev\mu-launcher` (`npm test` em `I:\`): `19/19` passando (`exit 0`).
-- `APK Android v0.1.0-alpha.1` (`arm64-v8a`): `apksigner` OK, `sha256sum -c` OK (`4.605.091` bytes).
-
-## Riscos / Dúvidas
-- **Execução visual/GUI não testada:** `Main.exe` foi compilado e linkado (`exit 0`) com staging montado, porém ainda não foi aberto em sessão gráfica do Windows contra o OpenMU nem testado com os assets de `I:\MuExemploComData\Data` (pode haver ajustes visuais ou de versão de `.bmd`s entre cliente 1.05.25 e Season 6 OpenMU `10404`).
-- `android/app/src/main/cpp` (APK Android) ainda não foi recompilado após a última edição em `ZzzCharacter.cpp`/`ZzzInfomation.cpp`/`OpenGLESRenderBackend.cpp` (todas protegidas por `#ifdef`, mas vale rodar um build Android antes da próxima release APK).
+- **OpenMU NPC unit tests (`dotnet test --filter "FullyQualifiedName~Npc"`):** **`89/89` passando** (`Failed: 0, Skipped: 0`).
+- **Testes C++ offline (`PacketAndProtectTests.cpp`):** **`10/10` passando** (`exit 0`).
+- **Build Win32 (`MSBuild Main.sln Release|x86`, throttled):** **`MSBUILD_EXIT=0`** (`409d2af`, SHA-256 `B9C61420028251E2D17FD92454081A1EB7877F201D8AD37C46C6C7D6C867958F`).
+- **Varredura de integridade de assets (`I:\MuGlok-Dev\run-pc-test\Data` vs `I:\Cliente ME - Medium\Data`):** `6.649` arquivos (`1.771` BMDs, `4.235` texturas), `empty=0`, `encrypted=0`.
