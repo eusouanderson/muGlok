@@ -1,19 +1,19 @@
 # Handoff de Sessão — MuGlok
 
 ## Estado
-Auditoria técnica completa (PC `client-crossplatform` + `server-openmu` + comparação com `I:\Cliente ME - Medium`) concluída em `2026-12-09`. Build Win32 `Main.exe` (`409d2af`, `MSBUILD_EXIT=0`, SHA-256 `B9C61420028251E2D17FD92454081A1EB7877F201D8AD37C46C6C7D6C867958F`) gerada e testes automatizados aprovados (`89/89` OpenMU NPC + `10/10` C++ offline). OpenMU reiniciado com as proteções de NPC ativas.
+Revisão completa do cliente PC (`a8cc2a2`) concluída em `2026-12-09`, compilada (`MSBUILD_EXIT=0`, SHA-256 `C3E8A2492795D2DF76145884D6424D89E2037086BC03630592D2149568577730`) e copiada com sucesso em `I:\MuGlok-Dev\run-pc-test\Main.exe` (`STAGING_COPY=OK`). Servidor OpenMU local rodando e escutando em `44405`, `45901` e `5080` com proteções anti-crash de NPCs (`89/89` testes passando).
 
 ## Concluído
-- Correções visuais de Login, Seleção de Servidor (`World74`) e Seleção de Personagem (`World75`) (`66e4911`, `c312728`).
-- Correção de transparência de textos e `RenderColor` (`2a55632`).
-- Correção de inventário, slots de equipamento, grade de itens, janelas e checagem de pacote `0x31` (`409d2af`).
-- Endurecimento contra queda/soft-lock de NPCs no OpenMU (`TalkNpcHandlerPlugInBase.cs`, `TalkNpcAction.cs`, `OpenNpcWindowPlugIn.cs`) com `89/89` testes passando.
-- Varredura de integridade de `6.649` assets em `I:\MuGlok-Dev\run-pc-test\Data\` (`0` vazios, `0` criptografados) e backup em `I:\MuGlok-Dev\backups\audit-2026-12-09\`.
+- Correções de transparência de textos (`RenderColor` + `CUIRenderTextOriginal`) (`2a55632`).
+- Correções de inventário, slots de equipamento, grade de itens, janelas e checagem de pacote `0x31` (`409d2af`).
+- Restauração completa do HUD clássico Season 6 (`NewUIMainFrameWindow.cpp`/`.h`): `newui_menu01/02/03`, orbes HP/MP com clamp `[0,1]`, `RenderGuageSD()` reativada e sem `480.f` fixo, barra AG, barra de XP na base (`629px`), 4 botões de menu (`38×42`), poções `Q/W/E/R` e barra de skills `1–5` + skill atual (`a8cc2a2`).
+- Correção final de `RenderImageA` e `RenderImage(..., su, sv, color)` em `NewUICommon.cpp`, botões/Zen/guard de slot `-1` em `NewUIMyInventory.cpp`, `newui_party_x.tga` em `NewUIPartyListWindow.cpp` e carga condicional em `NewUICharacterInfoWindow.cpp` (`a8cc2a2`).
+- Staging atualizado em `I:\MuGlok-Dev\run-pc-test\Main.exe` (`C3E8A249...`).
 
 ## Em andamento
-- Cópia do `Main.exe` (`409d2af`) para `I:\MuGlok-Dev\run-pc-test\Main.exe` pendente apenas do fechamento da janela antiga do jogo pelo usuário.
+- Validação manual pelo usuário em Lorencia com o novo `Main.exe` (`a8cc2a2`).
 
 ## Próximos passos
-1. Fechar a instância antiga do `Main.exe` e copiar `I:\MuGlok-Dev\mu-glok\client-crossplatform\Global Release\Main.exe` para `I:\MuGlok-Dev\run-pc-test\Main.exe`.
-2. Validar ao vivo em Lorencia: textos transparentes, inventário/equipamentos/itens 3D, janela `C` e interação com NPCs (lojas, baú, quests, guardas).
-3. Após confirmação visual do usuário, encerrar `TASK-010` e avançar para `TASK-007` (Android) / `TASK-008` (Launcher PC).
+1. Abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` e validar ao vivo: HUD (vida, mana, SD, AG, XP, botões, Q/W/E/R, 1–5), Inventário, texturas dos itens 3D, textos sem fundo branco e NPCs.
+2. Caso algum item ou tela específica ainda apresente anomalia visual, inspecionar com print + `MuError.log` da nova build.
+3. Após validação positiva, encerrar `TASK-010` e avançar para `TASK-007` (Android) / `TASK-008` (Launcher PC).

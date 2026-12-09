@@ -73,3 +73,15 @@
 - `409d2af`: restauradas texturas clássicas de inventário, molduras de janela, células da grade, barra de Zen e 11 slots de equipamento (`NewUICommon.cpp`, `NewUIMyInventory.cpp`, `NewUIInventoryCtrl.cpp`, `NewUICharacterInfoWindow.cpp`, `ZzzTexture.cpp`), eliminada colisão de IDs `33028`/`33029` com armaduras de jogador e adicionada checagem de limite em `ReceiveTradeInventory` (`0x31`).
 - `server-openmu` (local, não versionado no repo principal): endurecidos `TalkNpcHandlerPlugInBase.cs`, `TalkNpcAction.cs` e `OpenNpcWindowPlugIn.cs` com validação de tamanho de pacote, `try/catch` + rollback seguro de `PlayerState` e `TryConvert` sem exceções (`89/89` testes `Npc` passando).
 - Backup criado em `I:\MuGlok-Dev\backups\audit-2026-12-09\`.
+
+## 2026-12-09 — Revisão Completa do Cliente PC: HUD (HP/MP/SD/AG/XP), Inventário, Botões e Texturas (`a8cc2a2`)
+- **Tarefa:** `TASK-010` (IN_PROGRESS — pronto para validação visual ao vivo)
+- **Mudanças:**
+  - `NewUIMainFrameWindow.cpp`/`.h`: restaurado HUD clássico Season 6 (`newui_menu01/02/03`) quando `Custom\NewInterface\main_frame_left` não existe — reativada barra SD (`RenderGuageSD()` sem `480.f` fixo), clamp `[0,1]` em HP/MP/SD/AG/XP, barra de XP na base (`629px`) com dígito `0..9`, 4 botões de menu (`38×42`) alinhados em `488/526/564/602`, poções `Q/W/E/R` alinhadas (`HOTKEY_R` reativada) e barra de skills `1–5` + skill atual na caixa verde (`385`).
+  - `NewUICommon.cpp`: protegidos `RenderImageA` (evitando crop 2× HD em slots `newui_item_*.tga` padrão) e `RenderImage(..., su, sv, color)` (evitando hijack de botões padrão para texturas `931306..931327` inexistentes).
+  - `NewUIMyInventory.cpp`: corrigido alinhamento da barra de Zen (`m_Pos.x + 11`), espaçamento dos botões `Exit`/`Repair`/`MyShop` (`+13/+50/+87`), guard contra slot `-1` em `RenderEquippedItem` e suporte a `Ctrl+R`.
+  - `NewUIPartyListWindow.cpp` e `NewUICharacterInfoWindow.cpp`: restaurado `Interface\newui_party_x.tga` (`31548`) e condicionada a carga das texturas `931303..941102`.
+- **Validação:**
+  - Build Win32 `MSBuild Main.sln Release|x86` (`/MP2`, `/m:1`): `MSBUILD_EXIT=0`, SHA-256 `C3E8A2492795D2DF76145884D6424D89E2037086BC03630592D2149568577730`.
+  - Staging: `STAGING_COPY=OK` em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+  - OpenMU ativo em `44405`, `45901` e `5080` (`89/89` testes NPC passando).
