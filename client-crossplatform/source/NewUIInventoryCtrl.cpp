@@ -884,40 +884,42 @@ void SEASON3B::CNewUIInventoryCtrl::Render()
 
 				if (pItem)
 				{
-					BeginBitmap();
-					glColor4f(1.0, 1.0, 1.0, 0.3); //Bota isso antes da imagem
-					RenderBitmap(BITMAP_INVENTORY + 18, m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 21, 21, 0, 0, 1.0, 1.0, 1, 1, 0.0);
-					glColor4f(1.0, 1.0, 1.0, 1.0); //Bota isso depois da imagem
-					EndOpengl();
+					glColor4f(m_afColorStateNormal[0], m_afColorStateNormal[1], m_afColorStateNormal[2], 0.35f);
+					RenderColor(m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 20, 20);
+					EndRenderColor();
 
+					bool bDrawColorState = false;
 					switch (pItem->byColorState)
 					{
 					case 0:
 						break;
 					case 1:
-						glColor4f(1.0, 1.0, 0.0, 0.30000001);//glColor4f(1.0, 1.0, 0.0, 0.60000001);
+						glColor4f(1.0f, 1.0f, 0.0f, 0.30f);
+						bDrawColorState = true;
 						break;
 					case 2:
-						glColor4f(1.0, 0.66000003, 0.0, 0.30000001);//glColor4f(1.0, 0.66000003, 0.0, 0.60000001);
+						glColor4f(1.0f, 0.66f, 0.0f, 0.30f);
+						bDrawColorState = true;
 						break;
 					case 3:
-						glColor4f(0.89000001, 0.10900001, 0.10900001, 0.30000001);//glColor4f(1.0, 0.33000001, 0.0, 0.60000001);
+						glColor4f(0.89f, 0.11f, 0.11f, 0.30f);
+						bDrawColorState = true;
 						break;
 					case 4:
-						glColor4f(1.0, 0.0, 0.0, 0.40000001);
+						glColor4f(1.0f, 0.0f, 0.0f, 0.40f);
+						bDrawColorState = true;
 						break;
 					case 5:
-						glColor4f(1.0, 0.2, 0.1, 0.40000001);
+						glColor4f(1.0f, 0.2f, 0.1f, 0.40f);
+						bDrawColorState = true;
 						break;
 					default:
-						RenderBitmap(BITMAP_INVENTORY + 17, m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 21, 21, 0, 0, 1.0, 1.0, 1, 1, 0.0);
 						break;
 					}
 
-					if (pItem->byColorState >= 1 && pItem->byColorState <= 5)
+					if (bDrawColorState)
 					{
-						glColor3f(1.0, 1.0, 1.0);
-						RenderColor(m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 21, 21);
+						RenderColor(m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 20, 20);
 						EndRenderColor();
 					}
 				}

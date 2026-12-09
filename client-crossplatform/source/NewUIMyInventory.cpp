@@ -1562,7 +1562,6 @@ void SEASON3B::CNewUIMyInventory::LoadImages()
 	LoadBitmap("Interface\\newui_item_back02-R.tga", IMAGE_INVENTORY_BACK_RIGHT, GL_LINEAR);
 	LoadBitmap("Interface\\newui_item_back03.tga", IMAGE_INVENTORY_BACK_BOTTOM, GL_LINEAR);
 
-#ifdef ORIGIN_INTERFACE
 	LoadBitmap("Interface\\newui_item_boots.tga", IMAGE_INVENTORY_ITEM_BOOT, GL_LINEAR);
 	LoadBitmap("Interface\\newui_item_cap.tga", IMAGE_INVENTORY_ITEM_HELM, GL_LINEAR);
 	LoadBitmap("Interface\\newui_item_fairy.tga", IMAGE_INVENTORY_ITEM_FAIRY, GL_LINEAR);
@@ -1574,44 +1573,68 @@ void SEASON3B::CNewUIMyInventory::LoadImages()
 	LoadBitmap("Interface\\newui_item_lower.tga", IMAGE_INVENTORY_ITEM_PANTS, GL_LINEAR);
 	LoadBitmap("Interface\\newui_item_ring.tga", IMAGE_INVENTORY_ITEM_RING, GL_LINEAR);
 	LoadBitmap("Interface\\newui_item_necklace.tga", IMAGE_INVENTORY_ITEM_NECKLACE, GL_LINEAR);
-#endif
-	LoadBitmap("Custom\\NewInterface\\item_boots_v2.jpg", IMAGE_INVENTORY_ITEM_BOOT, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_cap_v2.jpg", IMAGE_INVENTORY_ITEM_HELM, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_fairy_v2.jpg", IMAGE_INVENTORY_ITEM_FAIRY, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_wing_v2.jpg", IMAGE_INVENTORY_ITEM_WING, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_weapon01_v2.jpg", IMAGE_INVENTORY_ITEM_RIGHT, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_weapon02_v2.jpg", IMAGE_INVENTORY_ITEM_LEFT, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_upper_v2.jpg", IMAGE_INVENTORY_ITEM_ARMOR, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_gloves_v2.jpg", IMAGE_INVENTORY_ITEM_GLOVES, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_lower_v2.jpg", IMAGE_INVENTORY_ITEM_PANTS, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_ring_v2.jpg", IMAGE_INVENTORY_ITEM_RING, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_necklace_v2.jpg", IMAGE_INVENTORY_ITEM_NECKLACE, GL_LINEAR);
-	//
-	LoadBitmap("Custom\\NewInterface\\item_elementslot2_v2.jpg", 65535, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_elementslot3_v2.jpg", 65536, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_earring_v2.jpg", 65537, GL_LINEAR);
-	//
-	LoadBitmap("Custom\\NewInterface\\btn_previous.jpg", 33028, GL_LINEAR, GL_REPEAT);
-	LoadBitmap("Custom\\NewInterface\\btn_next.jpg", 33029, GL_LINEAR, GL_REPEAT);
+
+	bool hasCustomNewInterface = false;
+	{
+		FILE* fpCustom = fopen("Data\\Custom\\NewInterface\\item_back01_v2.ozj", "rb");
+		if (fpCustom == NULL)
+			fpCustom = fopen("Data\\Custom\\NewInterface\\item_back01_v2.jpg", "rb");
+		if (fpCustom != NULL)
+		{
+			fclose(fpCustom);
+			hasCustomNewInterface = true;
+		}
+	}
+
+	if (hasCustomNewInterface)
+	{
+		LoadBitmap("Custom\\NewInterface\\item_boots_v2.jpg", IMAGE_INVENTORY_ITEM_BOOT, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_cap_v2.jpg", IMAGE_INVENTORY_ITEM_HELM, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_fairy_v2.jpg", IMAGE_INVENTORY_ITEM_FAIRY, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_wing_v2.jpg", IMAGE_INVENTORY_ITEM_WING, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_weapon01_v2.jpg", IMAGE_INVENTORY_ITEM_RIGHT, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_weapon02_v2.jpg", IMAGE_INVENTORY_ITEM_LEFT, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_upper_v2.jpg", IMAGE_INVENTORY_ITEM_ARMOR, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_gloves_v2.jpg", IMAGE_INVENTORY_ITEM_GLOVES, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_lower_v2.jpg", IMAGE_INVENTORY_ITEM_PANTS, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_ring_v2.jpg", IMAGE_INVENTORY_ITEM_RING, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_necklace_v2.jpg", IMAGE_INVENTORY_ITEM_NECKLACE, GL_LINEAR);
+		//
+		LoadBitmap("Custom\\NewInterface\\item_elementslot2_v2.jpg", 65535, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_elementslot3_v2.jpg", 65536, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_earring_v2.jpg", 65537, GL_LINEAR);
+		//
+		LoadBitmap("Custom\\NewInterface\\btn_previous.jpg", 33028, GL_LINEAR, GL_REPEAT);
+		LoadBitmap("Custom\\NewInterface\\btn_next.jpg", 33029, GL_LINEAR, GL_REPEAT);
+	}
+	else
+	{
+		LoadBitmap("Interface\\newui_item_ring.tga", 65535, GL_LINEAR);
+		LoadBitmap("Interface\\newui_item_ring.tga", 65536, GL_LINEAR);
+		LoadBitmap("Interface\\newui_item_earring.tga", 65537, GL_LINEAR);
+	}
 
 	LoadBitmap("Interface\\newui_item_money.tga", IMAGE_INVENTORY_MONEY, GL_LINEAR);
 	LoadBitmap("Interface\\newui_exit_00.tga", IMAGE_INVENTORY_EXIT_BTN, GL_LINEAR);
 	LoadBitmap("Interface\\newui_repair_00.tga", IMAGE_INVENTORY_REPAIR_BTN, GL_LINEAR);
 	LoadBitmap("Interface\\newui_Bt_openshop.tga", IMAGE_INVENTORY_MYSHOP_OPEN_BTN, GL_LINEAR);
 	LoadBitmap("Interface\\newui_Bt_closeshop.tga", IMAGE_INVENTORY_MYSHOP_CLOSE_BTN, GL_LINEAR);
-	//
-	LoadBitmap("Custom\\NewInterface\\item_back01_v2.jpg", 931300, GL_LINEAR, GL_CLAMP);
-	LoadBitmap("Custom\\NewInterface\\item_back02_v2.jpg", 931301, GL_LINEAR, GL_CLAMP);
-	LoadBitmap("Custom\\NewInterface\\item_back02_v2.tga", 931302, GL_LINEAR, GL_CLAMP);
-	LoadBitmap("Custom\\NewInterface\\btn_mix_v2.jpg", 931309, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_deposit_v2.jpg", 931310, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_withdraw_v2.jpg", 931311, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_lock_v2.jpg", 931312, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_lock2_v2.jpg", 931313, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_closestore_v2.jpg", 931314, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\item_box_v2.jpg", 931315, GL_LINEAR, GL_CLAMP);
-	LoadBitmap("Custom\\NewInterface\\item_money_v2.tga", 931316, GL_LINEAR, GL_CLAMP);
-	LoadBitmap("Custom\\NewInterface\\btn_reload2.jpg", 931317, GL_LINEAR, GL_CLAMP);
+
+	if (hasCustomNewInterface)
+	{
+		LoadBitmap("Custom\\NewInterface\\item_back01_v2.jpg", 931300, GL_LINEAR, GL_CLAMP);
+		LoadBitmap("Custom\\NewInterface\\item_back02_v2.jpg", 931301, GL_LINEAR, GL_CLAMP);
+		LoadBitmap("Custom\\NewInterface\\item_back02_v2.tga", 931302, GL_LINEAR, GL_CLAMP);
+		LoadBitmap("Custom\\NewInterface\\btn_mix_v2.jpg", 931309, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_deposit_v2.jpg", 931310, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_withdraw_v2.jpg", 931311, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_lock_v2.jpg", 931312, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_lock2_v2.jpg", 931313, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_closestore_v2.jpg", 931314, GL_LINEAR);
+		LoadBitmap("Custom\\NewInterface\\item_box_v2.jpg", 931315, GL_LINEAR, GL_CLAMP);
+		LoadBitmap("Custom\\NewInterface\\item_money_v2.tga", 931316, GL_LINEAR, GL_CLAMP);
+		LoadBitmap("Custom\\NewInterface\\btn_reload2.jpg", 931317, GL_LINEAR, GL_CLAMP);
+	}
 }
 
 void SEASON3B::CNewUIMyInventory::UnloadImages()

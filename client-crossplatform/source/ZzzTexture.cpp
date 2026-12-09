@@ -251,7 +251,7 @@ namespace
 			return false;
 		}
 
-		const char* fallback_rel = "Data\\Interface\\Item_Back01.jpg";
+		const char* fallback_rel = "Data\\Interface\\newui_msgbox_back.jpg";
 		if (ContainsIgnoreCaseAscii(szFullPath, "btn"))
 		{
 			fallback_rel = "Data\\Interface\\newui_btn_empty.jpg";

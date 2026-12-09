@@ -67,9 +67,37 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y)
 }
 #endif
 
+namespace
+{
+	bool HasCustomNewInterfaceTextures()
+	{
+		static int cached = -1;
+		if (cached < 0)
+		{
+			const char* paths[] = {
+				"Data\\Custom\\NewInterface\\item_back01_v2.ozj",
+				"Data\\Custom\\NewInterface\\item_back01_v2.jpg"
+			};
+			cached = 0;
+			for (const char* path : paths)
+			{
+				FILE* fp = fopen(path, "rb");
+				if (fp != NULL)
+				{
+					fclose(fp);
+					cached = 1;
+					break;
+				}
+			}
+		}
+		return cached == 1;
+	}
+}
+
 void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, float height)
 {
-	if (uiImageType == 31319)	//IMAGE_IGS_BACK
+	const bool useCustomUi = HasCustomNewInterfaceTextures();
+	if (useCustomUi && uiImageType == 31319)	//IMAGE_IGS_BACK
 	{
 		if (width == 222.f)
 		{
@@ -93,7 +121,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 			GWidescreen.RenderImages(931300, x, y, width, height, 0.0, 0.0, 420.f, vh);
 		}
 	}
-	else if
+	else if (useCustomUi &&
 		(uiImageType == 31316 //-- newui_msgbox_top					IMAGE_MSGBOX_TOP
 			|| uiImageType == 31317 //-- newui_msgbox_middle			IMAGE_MSGBOX_MIDDLE
 			|| uiImageType == 31318 //-- newui_msgbox_bottom			IMAGE_MSGBOX_BOTTOM
@@ -108,7 +136,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 			|| uiImageType == 31582 //-- newui_option_top				IMAGE_OPTION_FRAME_UP
 			|| uiImageType == 31583 //-- newui_option_back06(L)		IMAGE_OPTION_FRAME_LEFT
 			|| uiImageType == 31584 //-- newui_option_back06(R)		IMAGE_OPTION_FRAME_RIGHT
-			)
+			))
 	{
 		if (uiImageType == 31351 && y < 384.f)		// IMAGE_INVENTORY_BACK_BOTTOM
 		{
@@ -123,11 +151,11 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 			GWidescreen.RenderImages(931302, x, y, width, height, 0.0, 391.f - vh, 420.f, vh);
 		}
 	}
-	else if (uiImageType == 31336)	// IMAGE_ITEM_SQUARE
+	else if (useCustomUi && uiImageType == 31336)	// IMAGE_ITEM_SQUARE
 	{
 		GWidescreen.RenderImages(931315, x, y, width, height, 0.0, 0.0, 44.f, 44.f);
 	}
-	else if (uiImageType == 31363 || uiImageType == 31368 || uiImageType == 31387) //-- bar zen		//	IMAGE_INVENTORY_MONEY , IMAGE_MYSHOPINVENTORY_EDIT , IMAGE_NPCQUEST_ZEN
+	else if (useCustomUi && (uiImageType == 31363 || uiImageType == 31368 || uiImageType == 31387)) //-- bar zen		//	IMAGE_INVENTORY_MONEY , IMAGE_MYSHOPINVENTORY_EDIT , IMAGE_NPCQUEST_ZEN
 	{
 		GWidescreen.RenderImages(931316, x, y, 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
 	}

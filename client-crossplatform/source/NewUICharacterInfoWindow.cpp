@@ -193,26 +193,66 @@ bool SEASON3B::CNewUICharacterInfoWindow::Update()
 	return true;
 }
 
+namespace
+{
+	bool HasCustomCharInfoTextures()
+	{
+		static int cached = -1;
+		if (cached < 0)
+		{
+			const char* paths[] = {
+				"Data\\Custom\\NewInterface\\stats_v2.ozj",
+				"Data\\Custom\\NewInterface\\stats_v2.jpg"
+			};
+			cached = 0;
+			for (const char* path : paths)
+			{
+				FILE* fp = fopen(path, "rb");
+				if (fp != NULL)
+				{
+					fclose(fp);
+					cached = 1;
+					break;
+				}
+			}
+		}
+		return cached == 1;
+	}
+}
+
 void SEASON3B::CNewUICharacterInfoWindow::RenderFrame()
 {
 	RenderImage(IMAGE_CHAINFO_BACK, m_Pos.x, m_Pos.y, 190.f, 429.f);
 
-	if (CharacterAttribute->LevelUpPoint > 0)
+	const bool useCustomCharInfo = HasCustomCharInfoTextures();
+	if (!useCustomCharInfo)
 	{
-		GWidescreen.RenderImages(931303, m_Pos.x + 100.f, m_Pos.y + 53.f, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+		RenderImage(IMAGE_CHAINFO_TOP, m_Pos.x, m_Pos.y, 190.f, 64.f);
+		RenderImage(IMAGE_CHAINFO_LEFT, m_Pos.x, m_Pos.y + 64, 21.f, 320.f);
+		RenderImage(IMAGE_CHAINFO_RIGHT, m_Pos.x + 190 - 21, m_Pos.y + 64, 21.f, 320.f);
+		RenderImage(IMAGE_CHAINFO_BOTTOM, m_Pos.x, m_Pos.y + 429 - 45, 190.f, 45.f);
+	}
+	else
+	{
+		if (CharacterAttribute->LevelUpPoint > 0)
+		{
+			GWidescreen.RenderImages(931303, m_Pos.x + 100.f, m_Pos.y + 53.f, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+		}
+
+		GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + 53.f, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+
+		GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_STRENGTH, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+		GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_DEXTERITY, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+		GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_VITALITY, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+		GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_ENERGY, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+
+		if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD)
+		{
+			GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_CHARISMA, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
+		}
 	}
 
-	GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + 53.f, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
-
-	GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_STRENGTH, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
-	GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_DEXTERITY, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
-	GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_VITALITY, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
-	GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_ENERGY, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
-
-	if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD)
-	{
-		GWidescreen.RenderImages(931304, m_Pos.x + 11.f, m_Pos.y + HEIGHT_CHARISMA, 71.f, 18.f, 0.0, 0.0, 160.f, 40.f);
-	}	glColor4f(0.0f, 0.0f, 0.0f, 0.5f);
+	glColor4f(0.0f, 0.0f, 0.0f, 0.5f);
 	
 	int iH = (FontHeight / g_fScreenRate_y);
 
@@ -236,7 +276,7 @@ void SEASON3B::CNewUICharacterInfoWindow::RenderFrame()
 	EndRenderColor();
 	glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
-	if (CharacterAttribute->LevelUpPoint > 0)
+	if (useCustomCharInfo && CharacterAttribute->LevelUpPoint > 0)
 	{
 		GWidescreen.RenderButtons(931305, m_Pos.x + 120.f, m_Pos.y + HEIGHT_STRENGTH - 2.f, 24.f, 24.f);
 		GWidescreen.RenderButtons(931305, m_Pos.x + 120.f, m_Pos.y + HEIGHT_DEXTERITY - 2.f, 24.f, 24.f);

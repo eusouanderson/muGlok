@@ -1510,6 +1510,9 @@ void ReceiveDeleteInventory(BYTE* ReceiveBuffer)
 void ReceiveTradeInventory(BYTE* ReceiveBuffer)
 {
 	LPPHEADER_DEFAULT_SUBCODE_WORD Data = (LPPHEADER_DEFAULT_SUBCODE_WORD)ReceiveBuffer;
+	const int packetLength = (ReceiveBuffer[0] == 0xC2 || ReceiveBuffer[0] == 0xC4)
+		? static_cast<int>(MAKEWORD(ReceiveBuffer[2], ReceiveBuffer[1]))
+		: static_cast<int>(ReceiveBuffer[1]);
 	int Offset = sizeof(PHEADER_DEFAULT_SUBCODE_WORD);
 
 	if (Data->SubCode == 3)
@@ -1538,6 +1541,11 @@ void ReceiveTradeInventory(BYTE* ReceiveBuffer)
 
 	for (int i = 0; i < Data->Value; i++)
 	{
+		if (Offset + static_cast<int>(sizeof(PRECEIVE_INVENTORY)) > packetLength)
+		{
+			break;
+		}
+
 		LPPRECEIVE_INVENTORY Data2 = (LPPRECEIVE_INVENTORY)(ReceiveBuffer + Offset);
 
 		if (Data->SubCode == 3)
