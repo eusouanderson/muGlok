@@ -182,33 +182,41 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 
 void SEASON3B::RenderImageA(GLuint uiImageType, float x, float y, float width, float height)
 {
-	if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_BOOT
-		|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_HELM
-		|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_FAIRY
-		|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_GLOVES
-		|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_PANTS)
+	if (HasCustomNewInterfaceTextures())
 	{
-		GWidescreen.RenderImages3F(uiImageType, x, y, width - 2, height - 3, 88, 89); //-- cuadrados
+		if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_BOOT
+			|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_HELM
+			|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_FAIRY
+			|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_GLOVES
+			|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_PANTS)
+		{
+			GWidescreen.RenderImages3F(uiImageType, x, y, width - 2, height - 3, 88, 89); //-- cuadrados
+			return;
+		}
+		else if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_RIGHT
+			|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_LEFT
+			|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_ARMOR)
+		{
+			GWidescreen.RenderImages3F(uiImageType, x, y, width - 2, height - 4, 88, 133); //-- centrales
+			return;
+		}
+		else if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_RING || uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_NECKLACE) //-- ring pendals
+		{
+			GWidescreen.RenderImages3F(uiImageType, x, y, width - 4, height - 4, 46, 46);
+			return;
+		}
+		else if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_WING)
+		{
+			GWidescreen.RenderImages3F(uiImageType, x, y, width - 2, height - 3, 133, 88); //--  wings
+			return;
+		}
+		else if (uiImageType == 65535 || uiImageType == 65536 || uiImageType == 65537)
+		{
+			GWidescreen.RenderImages3F(uiImageType, x, y, width - 4, height - 4, 46, 46);
+			return;
+		}
 	}
-	else if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_RIGHT
-		|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_LEFT
-		|| uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_ARMOR)
-	{
-		GWidescreen.RenderImages3F(uiImageType, x, y, width - 2, height - 4, 88, 133); //-- centrales
-	}
-	else if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_RING || uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_NECKLACE) //-- ring pendals
-	{
-		GWidescreen.RenderImages3F(uiImageType, x, y, width - 4, height - 4, 46, 46);
-	}
-	else if (uiImageType == SEASON3B::CNewUIMyInventory::IMAGE_INVENTORY_ITEM_WING)
-	{
-		GWidescreen.RenderImages3F(uiImageType, x, y, width - 2, height - 3, 133, 88); //--  wings
-	}
-	else if (uiImageType == 65535 || uiImageType == 65536 || uiImageType == 65537)
-	{
-		GWidescreen.RenderImages3F(uiImageType, x, y, width - 4, height - 4, 46, 46);
-	}
-	else
+
 	{
 		BITMAP_t* pImage = &Bitmaps[uiImageType];
 
@@ -300,7 +308,8 @@ int ConvertTexture(int image)
 
 void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, float height, float su, float sv, DWORD color)
 {
-	if (uiImageType != ConvertTexture(uiImageType))
+	const bool useCustomUI = HasCustomNewInterfaceTextures();
+	if (useCustomUI && uiImageType != ConvertTexture(uiImageType))
 	{
 		if (sv == 24.0)
 		{
@@ -312,7 +321,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 		}
 		GWidescreen.RenderImages(ConvertTexture(uiImageType), x, y, width, height, 0.0, sv, 53.5f, 53.5f);
 	}
-	else if ((uiImageType >= 31302 && uiImageType <= 31306) || uiImageType ==  931317) //-- button main interface
+	else if (useCustomUI && ((uiImageType >= 31302 && uiImageType <= 31306) || uiImageType == 931317)) //-- button main interface
 	{
 		if (sv == 22.f || sv == 24.0) //-- fix button cashshop
 		{
@@ -325,7 +334,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 
 		GWidescreen.RenderImages(uiImageType, x, y, width, height, su, sv, 52.f, 52.f);
 	}
-	else if (uiImageType == 31323)
+	else if (useCustomUI && uiImageType == 31323)
 	{
 		if (sv == 29.0)
 		{
@@ -337,7 +346,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 		}
 		GWidescreen.RenderImages(931324, x, y, width, height, 0.0, sv, 294.5f, 53.5f);
 	}
-	else if (uiImageType == 931326)
+	else if (useCustomUI && uiImageType == 931326)
 	{
 		if (sv == 29.0)
 		{
@@ -350,7 +359,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 
 		GWidescreen.RenderImages(931326, x, y, 54, 23, 0.0, sv, 122.f, 53.5f);
 	}
-	else if (uiImageType == 941000 || uiImageType == 941001 || uiImageType == 941002 || uiImageType == 941003 || uiImageType == 941004 || uiImageType == 941005 || uiImageType == 941006)
+	else if (useCustomUI && (uiImageType == 941000 || uiImageType == 941001 || uiImageType == 941002 || uiImageType == 941003 || uiImageType == 941004 || uiImageType == 941005 || uiImageType == 941006))
 	{
 		if (sv == 29.0)
 		{
@@ -363,7 +372,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 
 		GWidescreen.RenderImages(uiImageType, x, y, 54, 23, 0.0, sv, 122.f, 53.5f);
 	}
-	else if (uiImageType == 931327)
+	else if (useCustomUI && uiImageType == 931327)
 	{
 		if (sv == 29.0)
 		{
@@ -376,7 +385,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 			
 		GWidescreen.RenderImages(931327, x, y, 54, 23, 0.0, sv, 122.f, 53.5f);
 	}
-	else if (uiImageType == 31322) //-- boton cerrar
+	else if (useCustomUI && uiImageType == 31322) //-- boton cerrar
 	{
 		if (sv == 23.0)
 		{

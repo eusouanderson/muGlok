@@ -529,13 +529,9 @@ bool CNewUIPartyListWindow::SelectCharacterInPartyList( PARTY_t* pMember )
 void CNewUIPartyListWindow::LoadImages()
 {
 	LoadBitmap("Interface\\newui_party_flag.tga", IMAGE_PARTY_LIST_FLAG, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_close_v2.jpg", IMAGE_PARTY_LIST_EXIT, GL_LINEAR);
-	LoadBitmap("Custom\\minimize_bar.jpg", 951000, GL_LINEAR);
-	LoadBitmap("Custom\\chat_buttons_size.jpg", 951001, GL_LINEAR);
+	LoadBitmap("Interface\\newui_party_x.tga", IMAGE_PARTY_LIST_EXIT, GL_LINEAR);
 	LoadBitmap("Interface\\newui_statusicon.jpg", 951004, GL_LINEAR);
 	LoadBitmap("Interface\\newui_statusicon2.jpg", 951005, GL_LINEAR);
-	LoadBitmap("Custom\\party_info_life_back.jpg", 951002, GL_LINEAR);
-	LoadBitmap("Custom\\party_info_life_top.jpg", 951003, GL_LINEAR);
 }
 
 void CNewUIPartyListWindow::UnloadImages()

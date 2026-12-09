@@ -1725,18 +1725,20 @@ void SEASON3B::CNewUICharacterInfoWindow::LoadImages()
 	LoadBitmap("Interface\\newui_chainfo_btn_quest.tga", IMAGE_CHAINFO_BTN_QUEST, GL_LINEAR);
 	LoadBitmap("Interface\\newui_chainfo_btn_pet.tga", IMAGE_CHAINFO_BTN_PET, GL_LINEAR);
 	LoadBitmap("Interface\\newui_chainfo_btn_master.tga", IMAGE_CHAINFO_BTN_MASTERLEVEL, GL_LINEAR);
-	//
-	LoadBitmap("Custom\\NewInterface\\points_v2.jpg", 931303, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\stats_v2.jpg", 931304, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_plus_v2.jpg", 931305, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_menu_v2.jpg", 931324, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\none.tga", 931323, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_close_2_v2.jpg", 931325, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_cancel_v2.jpg", 931326, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_confirm_v2.jpg", 931327, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\btn_register.jpg", 941100, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_large_2_v2.jpg", 941101, GL_LINEAR, GL_CLAMP, 1, 0);
-	LoadBitmap("Custom\\NewInterface\\btn_medium_v2.jpg", 941102, GL_LINEAR, GL_CLAMP, 1, 0);
+	if (HasCustomCharInfoTextures())
+	{
+		LoadBitmap("Custom\\NewInterface\\points_v2.jpg", 931303, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\stats_v2.jpg", 931304, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_plus_v2.jpg", 931305, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_menu_v2.jpg", 931324, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\none.tga", 931323, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_close_2_v2.jpg", 931325, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_cancel_v2.jpg", 931326, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_confirm_v2.jpg", 931327, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\btn_register.jpg", 941100, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_large_2_v2.jpg", 941101, GL_LINEAR, GL_CLAMP, 1, 0);
+		LoadBitmap("Custom\\NewInterface\\btn_medium_v2.jpg", 941102, GL_LINEAR, GL_CLAMP, 1, 0);
+	}
 }
 
 void SEASON3B::CNewUICharacterInfoWindow::UnloadImages()

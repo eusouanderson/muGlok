@@ -764,10 +764,10 @@ bool SEASON3B::CNewUIMyInventory::UpdateKeyEvent()
 			{
 				iHotKey = HOTKEY_E;
 			}
-			//else if(SEASON3B::IsPress('R'))
-			//{
-			//	iHotKey = HOTKEY_R;
-			//}
+			else if(SEASON3B::IsPress('R'))
+			{
+				iHotKey = HOTKEY_R;
+			}
 			
 			if(iHotKey != -1)
 			{
@@ -1531,15 +1531,15 @@ void SEASON3B::CNewUIMyInventory::SetEquipmentSlotInfo()
 void SEASON3B::CNewUIMyInventory::SetButtonInfo()
 {
 	m_BtnExit.ChangeButtonImgState(true, IMAGE_INVENTORY_EXIT_BTN, false);
-	m_BtnExit.ChangeButtonInfo(m_Pos.x+13, m_Pos.y+392, 36, 29);
+	m_BtnExit.ChangeButtonInfo(m_Pos.x+13, m_Pos.y+391, 36, 29);
 	m_BtnExit.ChangeToolTipText(GlobalText[225], true);
 
 	m_BtnRepair.ChangeButtonImgState(true, IMAGE_INVENTORY_REPAIR_BTN, false);
-	m_BtnRepair.ChangeButtonInfo(m_Pos.x+45, m_Pos.y+392, 36, 29);
+	m_BtnRepair.ChangeButtonInfo(m_Pos.x+50, m_Pos.y+391, 36, 29);
 	m_BtnRepair.ChangeToolTipText(GlobalText[233], true);
 
 	m_BtnMyShop.ChangeButtonImgState(true, IMAGE_INVENTORY_MYSHOP_OPEN_BTN, false);
-	m_BtnMyShop.ChangeButtonInfo(m_Pos.x+77, m_Pos.y+392, 36, 29);
+	m_BtnMyShop.ChangeButtonInfo(m_Pos.x+87, m_Pos.y+391, 36, 29);
 
 	if (Visuals.VisualSwitch == 1)
 	{
@@ -1698,6 +1698,12 @@ void SEASON3B::CNewUIMyInventory::RenderEquippedItem()
 	{
 		for (int i = NEW_EQUIPMENT_HELPER_SP; i < NEW_EQUIPMENT_WEAPON_RIGHT; i++)
 		{
+			if (m_EquipmentSlots[i].dwBgImage == static_cast<DWORD>(-1)
+				|| m_EquipmentSlots[i].width <= 0
+				|| m_EquipmentSlots[i].height <= 0)
+			{
+				continue;
+			}
 			EnableAlphaTest();
 
 			RenderImageA(m_EquipmentSlots[i].dwBgImage, m_EquipmentSlots[i].x, m_EquipmentSlots[i].y, m_EquipmentSlots[i].width, m_EquipmentSlots[i].height);
@@ -1828,7 +1834,7 @@ void SEASON3B::CNewUIMyInventory::RenderInventoryDetails()
 	g_pRenderText->SetTextColor(255, 255, 255, 255);
 	g_pRenderText->RenderText(m_Pos.x, m_Pos.y + 12, (gVisualInventory.InventoryVisualOpen == 1 ? "Visual" : GlobalText[223]), INVENTORY_WIDTH, 0, RT3_SORT_CENTER);
 
-	RenderImage(IMAGE_INVENTORY_MONEY, m_Pos.x + 42, m_Pos.y + 364, 170.f, 26.f);
+	RenderImage(IMAGE_INVENTORY_MONEY, m_Pos.x + 11, m_Pos.y + 364, 170.f, 26.f);
 
 	CPcPoints& rPCRoomPtSys = CPcPoints::Instance();
 	if (rPCRoomPtSys.IsPCRoomPointShopMode())

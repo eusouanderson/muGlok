@@ -88,7 +88,14 @@ void SEASON3B::CNewUIMainFrameWindow::LoadImages()
 {
 	LoadBitmap("Interface\\newui_menu01.jpg", IMAGE_MENU_1, GL_LINEAR);
 	LoadBitmap("Interface\\newui_menu02.jpg", IMAGE_MENU_2, GL_LINEAR);
-	LoadBitmap("Interface\\partCharge1\\newui_menu03.jpg", IMAGE_MENU_3, GL_LINEAR);
+	if (HasCustomMainFrameTextures())
+	{
+		LoadBitmap("Interface\\partCharge1\\newui_menu03.jpg", IMAGE_MENU_3, GL_LINEAR);
+	}
+	else
+	{
+		LoadBitmap("Interface\\newui_menu03.jpg", IMAGE_MENU_3, GL_LINEAR);
+	}
 	LoadBitmap("Interface\\newui_menu02-03.jpg", IMAGE_MENU_2_1, GL_LINEAR);
 	LoadBitmap("Interface\\newui_menu_blue.jpg", IMAGE_GAUGE_BLUE, GL_LINEAR);
 	LoadBitmap("Interface\\newui_menu_green.jpg", IMAGE_GAUGE_GREEN, GL_LINEAR);
@@ -177,6 +184,42 @@ bool SEASON3B::CNewUIMainFrameWindow::Create(CNewUIManager* pNewUIMng, CNewUI3DR
 void SEASON3B::CNewUIMainFrameWindow::SetButtonInfo()
 {
 	int frame_cx = GetCenterX(640);
+	if (!HasCustomMainFrameTextures())
+	{
+		int y_Next = (int)GetWindowsY - 51;
+		int x_Add = 38;
+		int y_Add = 42;
+
+		m_BtnChaInfo.ChangeTextBackColor(RGBA(255, 255, 255, 0));
+		m_BtnChaInfo.ChangeButtonImgState(true, IMAGE_MENU_BTN_CHAINFO, true);
+		m_BtnChaInfo.ChangeButtonInfo(frame_cx + 488, y_Next, x_Add, y_Add);
+		m_BtnChaInfo.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
+		m_BtnChaInfo.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
+		m_BtnChaInfo.ChangeToolTipText(GlobalText[362], true);
+
+		m_BtnMyInven.ChangeTextBackColor(RGBA(255, 255, 255, 0));
+		m_BtnMyInven.ChangeButtonImgState(true, IMAGE_MENU_BTN_MYINVEN, true);
+		m_BtnMyInven.ChangeButtonInfo(frame_cx + 526, y_Next, x_Add, y_Add);
+		m_BtnMyInven.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
+		m_BtnMyInven.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
+		m_BtnMyInven.ChangeToolTipText(GlobalText[363], true);
+
+		m_BtnGuild.ChangeTextBackColor(RGBA(255, 255, 255, 0));
+		m_BtnGuild.ChangeButtonImgState(true, IMAGE_MENU_BTN_FRIEND, true);
+		m_BtnGuild.ChangeButtonInfo(frame_cx + 564, y_Next, x_Add, y_Add);
+		m_BtnGuild.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
+		m_BtnGuild.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
+		m_BtnGuild.ChangeToolTipText(GlobalText[364], true);
+
+		m_BtnParty.ChangeTextBackColor(RGBA(255, 255, 255, 0));
+		m_BtnParty.ChangeButtonImgState(true, IMAGE_MENU_BTN_WINDOW, true);
+		m_BtnParty.ChangeButtonInfo(frame_cx + 602, y_Next, x_Add, y_Add);
+		m_BtnParty.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
+		m_BtnParty.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
+		m_BtnParty.ChangeToolTipText(GlobalText[361], true);
+		return;
+	}
+
 	int x_Next = 489 + GetCenterX(640);
 	int y_Next = setPosDown(452);
 	int x_Add = 22;
@@ -257,7 +300,10 @@ bool SEASON3B::CNewUIMainFrameWindow::Render()
 
 	EnableAlphaTest();
 	RenderLifeMana();
-	//RenderGuageSD();
+	if (!HasCustomMainFrameTextures())
+	{
+		RenderGuageSD();
+	}
 	RenderGuageAG();
 	RenderButtons();
 	RenderExperience();
@@ -298,7 +344,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderFrame()
 		g_pRenderText->SetBgColor(0);
 		g_pRenderText->SetFont(g_hFixFont);
 		g_pRenderText->SetTextColor(CLRDW_WHITE);
-		g_pRenderText->RenderText(frame_cx + 555, frame_cy + 36, szText, 35, 0, RT3_SORT_CENTER);
+		g_pRenderText->RenderText(frame_cx + 580, frame_cy - 14, szText, 60, 0, RT3_SORT_RIGHT);
 		return;
 	}
 
@@ -340,10 +386,14 @@ void SEASON3B::CNewUIMainFrameWindow::RenderLifeMana()
 	if (CharacterAttribute->LifeMax > 0)
 	{
 		fLife = (CharacterAttribute->LifeMax - CharacterAttribute->Life) / (float)CharacterAttribute->LifeMax;
+		if (fLife < 0.0f) fLife = 0.0f;
+		if (fLife > 1.0f) fLife = 1.0f;
 	}
 	if (CharacterAttribute->ManaMax > 0)
 	{
 		fMana = (CharacterAttribute->ManaMax - CharacterAttribute->Mana) / (float)CharacterAttribute->ManaMax;
+		if (fMana < 0.0f) fMana = 0.0f;
+		if (fMana > 1.0f) fMana = 1.0f;
 	}
 
 	if (!HasCustomMainFrameTextures())
@@ -470,6 +520,8 @@ void SEASON3B::CNewUIMainFrameWindow::RenderGuageAG()
 	if (dwMaxSkillMana > 0)
 	{
 		fSkillMana = (dwMaxSkillMana - dwSkillMana) / (float)dwMaxSkillMana;
+		if (fSkillMana < 0.0f) fSkillMana = 0.0f;
+		if (fSkillMana > 1.0f) fSkillMana = 1.0f;
 	}
 
 	float x, y, width, height;
@@ -482,7 +534,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderGuageAG()
 		width = 16.f;
 		height = 39.f;
 		x = frame_cx + 420.f;
-		y = (float)GetWindowsY - 48.f;
+		y = (float)GetWindowsY - 49.f;
 		fY = y + (fSkillMana * height);
 		fH = height - (fSkillMana * height);
 		fV = fSkillMana;
@@ -564,25 +616,30 @@ void SEASON3B::CNewUIMainFrameWindow::RenderGuageSD()
 	if(wMaxShield > 0)
 	{
 		fShield = (wMaxShield - wShield) / (float)wMaxShield;
+		if (fShield < 0.0f) fShield = 0.0f;
+		if (fShield > 1.0f) fShield = 1.0f;
 	}
 
 	width = 16.f, height = 39.f;
-	x = 204 + frame_cx; y = 480.f - 49.f;
+	x = 204.f + frame_cx; y = (float)GetWindowsY - 49.f;
 	fY = y + (fShield * height);
 	fH = height - (fShield * height);
 	fV = fShield;
 
+	EnableAlphaTest(true);
+	glColor4f(1.f, 1.f, 1.f, 1.f);
 	RenderBitmap(IMAGE_GAUGE_SD, x, fY, width, fH, 0.f, fV*height/64.f, width/16.f, (1.0f - fV)*height/64.f);
-	SEASON3B::RenderNumber(x+15, 480-18, (int)wShield);
+	SEASON3B::RenderNumber(x+15, (int)GetWindowsY - 18, (int)wShield);
 
 	height = 39.f;
-	y = 480.f - 10.f - 39.f;
+	y = (float)GetWindowsY - 49.f;
 	if(SEASON3B::CheckMouseIn(x, y, width, height) == true)
 	{	
 		char strTipText[256];
 
         sprintf(strTipText, GlobalText[2037], wShield, wMaxShield);
-		RenderTipText((int)x-20, (int)418, strTipText);
+		RenderTipText((int)x-20, (int)y - 13, strTipText);
+		glColor4f(1.f, 1.f, 1.f, 1.f);
     }
 }
 
@@ -629,6 +686,84 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 
 	float fProgress = fExpBarNum;
 	fProgress = fProgress - (int)fProgress;
+	if (fProgress < 0.0f) fProgress = 0.0f;
+	if (fProgress > 1.0f) fProgress = 1.0f;
+
+	if (!HasCustomMainFrameTextures())
+	{
+		float frame_cx = GetCenterX(640);
+		float barX = frame_cx + 2.f;
+		float barY = (float)GetWindowsY - 7.f;
+		float barMaxW = 629.f;
+		float barH = 4.f;
+
+		if (m_bExpEffect == true)
+		{
+			float fPreProgress = 0.f;
+			fExp = (float)(m_dwPreExp - dwPriorExperience);
+			if (m_dwPreExp < dwPriorExperience)
+			{
+				width = fProgress * barMaxW;
+				RenderBitmap(IMAGE_GAUGE_EXBAR, barX, barY, width, barH, 0.f, 0.f, 6.f / 8.f, 4.f / 4.f);
+				glColor4f(1.f, 1.f, 1.f, 0.4f);
+				RenderColor(barX, barY, width, barH);
+				EndRenderColor();
+			}
+			else
+			{
+				int iPreExpBarNum = 0;
+				int iExpBarNum = (int)fExpBarNum;
+				if (fExp > 0.f && fNeedExp > 0.f)
+				{
+					fPreProgress = (fExp / fNeedExp) * 10.f;
+					iPreExpBarNum = (int)fPreProgress;
+					fPreProgress = fPreProgress - (int)fPreProgress;
+					if (fPreProgress < 0.0f) fPreProgress = 0.0f;
+					if (fPreProgress > 1.0f) fPreProgress = 1.0f;
+				}
+				if (iExpBarNum > iPreExpBarNum)
+				{
+					width = fProgress * barMaxW;
+					RenderBitmap(IMAGE_GAUGE_EXBAR, barX, barY, width, barH, 0.f, 0.f, 6.f / 8.f, 4.f / 4.f);
+					glColor4f(1.f, 1.f, 1.f, 0.4f);
+					RenderColor(barX, barY, width, barH);
+					EndRenderColor();
+				}
+				else
+				{
+					float fGapProgress = fProgress - fPreProgress;
+					if (fGapProgress < 0.0f) fGapProgress = 0.0f;
+					float wPre = fPreProgress * barMaxW;
+					float wGap = fGapProgress * barMaxW;
+					RenderBitmap(IMAGE_GAUGE_EXBAR, barX, barY, wPre, barH, 0.f, 0.f, 6.f / 8.f, 4.f / 4.f);
+					RenderBitmap(IMAGE_GAUGE_EXBAR, barX + wPre, barY, wGap, barH, 0.f, 0.f, 6.f / 8.f, 4.f / 4.f);
+					glColor4f(1.f, 1.f, 1.f, 0.4f);
+					RenderColor(barX + wPre, barY, wGap, barH);
+					EndRenderColor();
+				}
+			}
+		}
+		else
+		{
+			width = fProgress * barMaxW;
+			RenderBitmap(IMAGE_GAUGE_EXBAR, barX, barY, width, barH, 0.f, 0.f, 6.f / 8.f, 4.f / 4.f);
+		}
+
+		int iExpSeg = (int)fExpBarNum;
+		if (iExpSeg < 0) iExpSeg = 0;
+		if (iExpSeg > 9) iExpSeg = 9;
+		glColor3f(0.91f, 0.81f, 0.60f);
+		SEASON3B::RenderNumber(frame_cx + 635.f, (float)GetWindowsY - 11.f, iExpSeg, 0.85f);
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (SEASON3B::CheckMouseIn(barX, barY - 2.f, barMaxW, 8.f) == true)
+		{
+			char strTipText[256];
+			sprintf(strTipText, GlobalText[1748], dwExperience, dwNexExperience);
+			RenderTipText((int)(frame_cx + 280.f), (int)((float)GetWindowsY - 62.f), strTipText);
+		}
+		return;
+	}
 
 	if (m_bExpEffect == true)
 	{
@@ -998,10 +1133,10 @@ bool SEASON3B::CNewUIItemHotKey::UpdateKeyEvent()
 	{
 		iIndex = GetHotKeyItemIndex(HOTKEY_E);	
 	}
-	//else if(SEASON3B::IsPress('R') == true)
-	//{
-	//	iIndex = GetHotKeyItemIndex(HOTKEY_R);
-	//}
+	else if(SEASON3B::IsPress('R') == true)
+	{
+		iIndex = GetHotKeyItemIndex(HOTKEY_R);
+	}
 	
 	if(iIndex != -1)
 	{
@@ -1084,22 +1219,22 @@ int SEASON3B::CNewUIItemHotKey::GetHotKeyItemIndex(int iType, bool bItemCount)
 			}
 		}
 		break;
-	//case HOTKEY_R:
-	//	if(GetHotKeyCommonItem(iType, iStartItemType, iEndItemType) == false)
-	//	{
-	//		if(m_iHotKeyItemType[iType] >= ITEM_POTION+0 && m_iHotKeyItemType[iType] <= ITEM_POTION+3)
-    //        {
-    //            iStartItemType = ITEM_POTION+3; iEndItemType = ITEM_POTION+0;
-    //        }
-	//		else if(m_iHotKeyItemType[iType] >= ITEM_POTION+4 && m_iHotKeyItemType[iType] <= ITEM_POTION+6)
-    //        {
-    //            iStartItemType = ITEM_POTION+6; iEndItemType = ITEM_POTION+4;
-    //        }
-	//		else
-	//		{
-	//			iStartItemType = ITEM_POTION+37; iEndItemType = ITEM_POTION+35;	
-	//		}
-	//	}
+	case HOTKEY_R:
+		if(GetHotKeyCommonItem(iType, iStartItemType, iEndItemType) == false)
+		{
+			if(m_iHotKeyItemType[iType] >= ITEM_POTION+0 && m_iHotKeyItemType[iType] <= ITEM_POTION+3)
+			{
+				iStartItemType = ITEM_POTION+3; iEndItemType = ITEM_POTION+0;
+			}
+			else if(m_iHotKeyItemType[iType] >= ITEM_POTION+4 && m_iHotKeyItemType[iType] <= ITEM_POTION+6)
+			{
+				iStartItemType = ITEM_POTION+6; iEndItemType = ITEM_POTION+4;
+			}
+			else
+			{
+				iStartItemType = ITEM_POTION+37; iEndItemType = ITEM_POTION+35;
+			}
+		}
 		break;	
 	}
 
@@ -1263,7 +1398,8 @@ int SEASON3B::CNewUIItemHotKey::GetHotKeyLevel(int iHotKey)
 
 void SEASON3B::CNewUIItemHotKey::RenderItems()
 {
-	float x, y, width, height;
+	float x = 0.f, y = 0.f, width = 20.f, height = 20.f;
+	const bool classicHud = !HasCustomMainFrameTextures();
 
 	for(int i=0; i<HOTKEY_COUNT; ++i)
 	{
@@ -1273,17 +1409,29 @@ void SEASON3B::CNewUIItemHotKey::RenderItems()
 			ITEM* pItem = g_pMyInventory->FindItem(iIndex);
 			if(pItem)
 			{
-				if (i == 0)
+				if (classicHud)
 				{
-					x = 205 + (i * 38); y = GetWindowsY - 27; width = 20; height = 20;
+					x = 10.f + (i * 38.f);
+					y = (float)GetWindowsY - 37.f;
 				}
-				if (i == 1)
+				else
 				{
-					x = 199 + (i * 38); y = GetWindowsY - 27; width = 20; height = 20;
-				}
-				if (i == 2)
-				{
-					x = 192 + (i * 38); y = GetWindowsY - 27; width = 20; height = 20;
+					if (i == 0)
+					{
+						x = 205 + (i * 38); y = GetWindowsY - 27;
+					}
+					else if (i == 1)
+					{
+						x = 199 + (i * 38); y = GetWindowsY - 27;
+					}
+					else if (i == 2)
+					{
+						x = 192 + (i * 38); y = GetWindowsY - 27;
+					}
+					else
+					{
+						continue;
+					}
 				}
 				RenderItem3D(GetCenterX(640) + x, y, width, height, pItem->Type, pItem->Level, 0, 0);
 			}
@@ -1293,7 +1441,8 @@ void SEASON3B::CNewUIItemHotKey::RenderItems()
 
 void SEASON3B::CNewUIItemHotKey::RenderItemCount()
 {
-	float x, y, width, height;
+	float x = 0.f, y = 0.f;
+	const bool classicHud = !HasCustomMainFrameTextures();
 
 	glColor4f(1.f, 1.f, 1.f, 1.f);
 
@@ -1302,43 +1451,72 @@ void SEASON3B::CNewUIItemHotKey::RenderItemCount()
 		int iCount = GetHotKeyItemIndex(i, true);
 		if(iCount > 0)
 		{
-			if (i == 0)
+			if (classicHud)
 			{
-				x = 221 + (i * 38); y = GetWindowsY - 34; width = 20; height = 20;
+				x = 30.f + (i * 38.f);
+				y = (float)GetWindowsY - 23.f;
+				glColor3f(0.91f, 0.81f, 0.60f);
+				SEASON3B::RenderNumber(GetCenterX(640) + x, y, iCount, 0.85f);
+				glColor4f(1.f, 1.f, 1.f, 1.f);
 			}
-			if (i == 1)
+			else
 			{
-				x = 214 + (i * 38); y = GetWindowsY - 34; width = 20; height = 20;
-			}
-			if (i == 2)
-			{
-				x = 207 + (i * 38); y = GetWindowsY - 34; width = 20; height = 20;
-			}
+				if (i == 0)
+				{
+					x = 221 + (i * 38); y = GetWindowsY - 34;
+				}
+				else if (i == 1)
+				{
+					x = 214 + (i * 38); y = GetWindowsY - 34;
+				}
+				else if (i == 2)
+				{
+					x = 207 + (i * 38); y = GetWindowsY - 34;
+				}
+				else
+				{
+					continue;
+				}
 
-			glColor3f(0.91000003, 0.81, 0.60000002);
-
-			GWidescreen.RenderNumbers(GetCenterX(640) + x, y, iCount, 5.0, 6.0);
+				glColor3f(0.91000003, 0.81, 0.60000002);
+				GWidescreen.RenderNumbers(GetCenterX(640) + x, y, iCount, 5.0, 6.0);
+			}
 		}
 	}
 }
 
 void SEASON3B::CNewUIItemHotKey::UseItemRButton()
 {
-	int x, y, width, height;
+	int x = 0, y = 0, width = 20, height = 20;
+	const bool classicHud = !HasCustomMainFrameTextures();
 
 	for(int i=0; i<HOTKEY_COUNT; ++i)
 	{
-		if (i == 0)
+		if (classicHud)
 		{
-			x = 227 + (i * 38) - 20; y = GetWindowsY - 34; width = 20; height = 20;
+			x = 10 + (i * 38);
+			y = (int)GetWindowsY - 40;
+			width = 28;
+			height = 28;
 		}
-		if (i == 1)
+		else
 		{
-			x = 220 + (i * 38) - 20; y = GetWindowsY - 34; width = 20; height = 20;
-		}
-		if (i == 2)
-		{
-			x = 213 + (i * 38) - 20; y = GetWindowsY - 34; width = 20; height = 20;
+			if (i == 0)
+			{
+				x = 227 + (i * 38) - 20; y = GetWindowsY - 34;
+			}
+			else if (i == 1)
+			{
+				x = 220 + (i * 38) - 20; y = GetWindowsY - 34;
+			}
+			else if (i == 2)
+			{
+				x = 213 + (i * 38) - 20; y = GetWindowsY - 34;
+			}
+			else
+			{
+				continue;
+			}
 		}
 
 		if(SEASON3B::CheckMouseIn(GetCenterX(640) + x, y, width, height) == true)
@@ -1518,10 +1696,20 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 		return true;
 	}
 
-	x = 310.0f + JCResto;
-	y = setPosDown(447.05);
-	width = 20.0;
-	height = 28.0;
+	if (!HasCustomMainFrameTextures())
+	{
+		x = GetCenterX(640) + 385.0f;
+		y = (float)GetWindowsY - 49.0f;
+		width = 32.0f;
+		height = 38.0f;
+	}
+	else
+	{
+		x = 310.0f + JCResto;
+		y = setPosDown(447.05);
+		width = 20.0;
+		height = 28.0;
+	}
 
 	if (m_EventState == EVENT_NONE && MouseLButtonPush == false && SEASON3B::CheckMouseIn(x, y, width, height) == true)
 	{
@@ -1569,10 +1757,20 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 		return false;
 	}
 	
-	x = 222.0 + JCResto;
-	y = setPosDown(490.0);
-	width = 160.f;
-	height = 38.f;
+	if (!HasCustomMainFrameTextures())
+	{
+		x = GetCenterX(640) + 222.0f;
+		y = (float)GetWindowsY - 49.0f;
+		width = 160.f;
+		height = 38.f;
+	}
+	else
+	{
+		x = 222.0 + JCResto;
+		y = setPosDown(490.0);
+		width = 160.f;
+		height = 38.f;
+	}
 
 	if (m_EventState == EVENT_NONE && MouseLButtonPush == false && SEASON3B::CheckMouseIn(x, y, width, height) == true)
 	{
@@ -1591,11 +1789,19 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 		return false;
 	}
 	
-	x = 190.0 + JCResto; y = setPosDown(490.0); width = 32.f; height = 0.f;
+	int hotkeySlots = HasCustomMainFrameTextures() ? 0 : 5;
+	if (!HasCustomMainFrameTextures())
+	{
+		x = GetCenterX(640) + 190.0f; y = (float)GetWindowsY - 49.0f; width = 32.f; height = 38.f;
+	}
+	else
+	{
+		x = 190.0 + JCResto; y = setPosDown(490.0); width = 32.f; height = 0.f;
+	}
 
 	int iStartIndex = (m_bHotKeySkillListUp == true) ? 6 : 1;
 
-	for(int i=0, iIndex = iStartIndex; i<0; ++i, iIndex++)
+	for(int i=0, iIndex = iStartIndex; i<hotkeySlots; ++i, iIndex++)
 	{
 		x += width;
 
@@ -2052,6 +2258,45 @@ void SEASON3B::CNewUISkillList::RenderCurrentSkillAndHotSkillList()
 		if(m_bHotKeySkillListUp)
 		{
 			iStartSkillIndex = 6;
+		}
+
+		if (!HasCustomMainFrameTextures())
+		{
+			float frame_cx = GetCenterX(640);
+			x = frame_cx + 190.f; y = (float)GetWindowsY - 49.f; width = 32.f; height = 38.f;
+			for(i=0; i<5; ++i)
+			{
+				x += width;
+				
+				int iIndex = iStartSkillIndex + i;
+				if(iIndex == 10)
+				{
+					iIndex = 0;
+				}
+				
+				if(m_iHotKeySkillType[iIndex] == -1)
+				{
+					continue;
+				}
+				
+				if(m_iHotKeySkillType[iIndex] >= AT_PET_COMMAND_DEFAULT && m_iHotKeySkillType[iIndex] < AT_PET_COMMAND_END)
+				{
+					if(Hero->m_pPet == NULL)
+					{
+						continue;
+					}
+				}
+				
+				if(Hero->CurrentSkill == m_iHotKeySkillType[iIndex])
+				{
+					SEASON3B::RenderImage(IMAGE_SKILLBOX_USE, x, y, width, height);
+				}
+				RenderSkillIcon(m_iHotKeySkillType[iIndex], x+6, y+6, 20, 28);
+			}
+			
+			x = frame_cx + 385.f + 6.f; y = (float)GetWindowsY - 49.f + 5.f; width = 20.f; height = 28.f;
+			RenderSkillIcon(Hero->CurrentSkill, x, y, width, height);
+			return;
 		}
 
 		x = setPosMidRight(190.f);; y = setPosDown(431.f); width = 32; height = 38;

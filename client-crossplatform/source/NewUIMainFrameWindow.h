@@ -19,7 +19,7 @@ namespace SEASON3B
 		HOTKEY_Q = 0,
 		HOTKEY_W,
 		HOTKEY_E,
-		//HOTKEY_R,
+		HOTKEY_R,
 		HOTKEY_COUNT,
 	};
 	
