@@ -728,10 +728,48 @@ void EndOpengl()
 	platform::GetRenderBackend().PopScene();
 }
 
+namespace
+{
+	struct SavedPreviewViewportState
+	{
+		int x = 0;
+		int y = 0;
+		int width = 0;
+		int height = 0;
+		float perspective_x = 0.f;
+		float perspective_y = 0.f;
+		int screen_center_x = 0;
+		int screen_center_y = 0;
+		int screen_center_y_flip = 0;
+		bool valid = false;
+	};
+
+	SavedPreviewViewportState g_savedPreviewViewportState;
+}
+
 void BeginModelPreviewViewport(int x, int y, int width, int height, float fov, float near_plane, float far_plane, bool clear_depth_buffer)
 {
 	static const float kZeroCameraPosition[3] = { 0.f, 0.f, 0.f };
 	static const float kZeroCameraAngle[3] = { 0.f, 0.f, 0.f };
+
+	g_savedPreviewViewportState.x = OpenglWindowX;
+	g_savedPreviewViewportState.y = OpenglWindowY;
+	g_savedPreviewViewportState.width = OpenglWindowWidth;
+	g_savedPreviewViewportState.height = OpenglWindowHeight;
+	g_savedPreviewViewportState.perspective_x = PerspectiveX;
+	g_savedPreviewViewportState.perspective_y = PerspectiveY;
+	g_savedPreviewViewportState.screen_center_x = ScreenCenterX;
+	g_savedPreviewViewportState.screen_center_y = ScreenCenterY;
+	g_savedPreviewViewportState.screen_center_y_flip = ScreenCenterYFlip;
+	g_savedPreviewViewportState.valid = true;
+
+	OpenglWindowX = x;
+	OpenglWindowY = y;
+	OpenglWindowWidth = width;
+	OpenglWindowHeight = height;
+
+	const float aspect = (height > 0) ? (static_cast<float>(width) / static_cast<float>(height)) : 1.0f;
+	gluPerspective2(fov, aspect, near_plane, far_plane);
 
 	platform::GetRenderBackend().PushPerspectiveScene(
 		x,
@@ -768,6 +806,19 @@ void BeginModelPreviewViewport(int x, int y, int width, int height, float fov, f
 void EndModelPreviewViewport()
 {
 	platform::GetRenderBackend().PopScene();
+	if (g_savedPreviewViewportState.valid)
+	{
+		OpenglWindowX = g_savedPreviewViewportState.x;
+		OpenglWindowY = g_savedPreviewViewportState.y;
+		OpenglWindowWidth = g_savedPreviewViewportState.width;
+		OpenglWindowHeight = g_savedPreviewViewportState.height;
+		PerspectiveX = g_savedPreviewViewportState.perspective_x;
+		PerspectiveY = g_savedPreviewViewportState.perspective_y;
+		ScreenCenterX = g_savedPreviewViewportState.screen_center_x;
+		ScreenCenterY = g_savedPreviewViewportState.screen_center_y;
+		ScreenCenterYFlip = g_savedPreviewViewportState.screen_center_y_flip;
+		g_savedPreviewViewportState.valid = false;
+	}
 }
 
 void UpdateMousePositionn()

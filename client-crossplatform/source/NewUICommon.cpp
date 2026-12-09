@@ -159,7 +159,7 @@ void SEASON3B::RenderImage(GLuint uiImageType, float x, float y, float width, fl
 	{
 		GWidescreen.RenderImages(931316, x, y, 114.f, 21.f, 0.0, 0.0, 256.f, 46.5f);
 	}
-	else if (uiImageType == 31588 || uiImageType == 31589) //-- Effect		//	IMAGE_OPTION_EFFECT_BACK , IMAGE_OPTION_EFFECT_COLOR
+	else if (useCustomUi && (uiImageType == 31588 || uiImageType == 31589)) //-- Effect		//	IMAGE_OPTION_EFFECT_BACK , IMAGE_OPTION_EFFECT_COLOR
 	{
 		float uw = (width / 141.f) * 256.f;
 

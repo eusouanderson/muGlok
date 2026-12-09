@@ -5573,6 +5573,33 @@ void OpenBasicData(HDC hDC)
 	SEASON3B::CMoveCommandData::OpenMoveReqScript(Text);
 	
 	sprintf(Text, "Data\\Local\\%s\\NpcName_%s.txt", g_strSelectedML.c_str(), g_strSelectedML.c_str());
+	{
+		FILE* fpNpc = fopen(Text, "rb");
+		if (fpNpc != NULL)
+		{
+			fclose(fpNpc);
+		}
+		else
+		{
+			char altNpc[256] = { 0 };
+			sprintf(altNpc, "Data\\Local\\%s\\Npcname(%s).txt", g_strSelectedML.c_str(), g_strSelectedML.c_str());
+			fpNpc = fopen(altNpc, "rb");
+			if (fpNpc != NULL)
+			{
+				fclose(fpNpc);
+				strcpy(Text, altNpc);
+			}
+			else
+			{
+				fpNpc = fopen("Data\\Local\\Eng\\Npcname(eng).txt", "rb");
+				if (fpNpc != NULL)
+				{
+					fclose(fpNpc);
+					strcpy(Text, "Data\\Local\\Eng\\Npcname(eng).txt");
+				}
+			}
+		}
+	}
    	OpenMonsterScript(Text);
 	
 	sprintf(Text, "Data\\Local\\%s\\Quest_%s.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());

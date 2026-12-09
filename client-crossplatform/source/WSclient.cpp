@@ -6116,6 +6116,7 @@ BOOL ReceiveTalk(BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
 
 	LPPHEADER_DEFAULT Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
+	g_ErrorReport.Write("[NPC] ReceiveTalk Value=0x%02X (%d) bEncrypted=%d\r\n", Data->Value, (int)Data->Value, (int)bEncrypted);
 
 	g_pNewUISystem->HideAll();
 
@@ -12030,6 +12031,7 @@ void ProtocolCompiler(CWsctlc* pSocketClient, int iTranslation, int iParam)
 
 				if (iSize < 0)
 				{
+					g_ErrorReport.Write("[NET] g_SimpleModulusSC.Decrypt failed: code=0x%02X size=%d iSize=%d\r\n", ReceiveBuffer[0], Size, iSize);
 					SendHackingChecked(0x06, 0);
 					g_byPacketSerialRecv++;
 					continue;

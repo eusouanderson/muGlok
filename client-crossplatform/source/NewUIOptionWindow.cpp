@@ -215,13 +215,21 @@ void SEASON3B::CNewUIOptionWindow::LoadImages()
 	LoadBitmap("Interface\\newui_option_line.jpg", IMAGE_OPTION_LINE, GL_LINEAR);	
 	LoadBitmap("Interface\\newui_option_point.tga", IMAGE_OPTION_POINT, GL_LINEAR);	
 	LoadBitmap("Interface\\newui_option_check.tga", IMAGE_OPTION_BTN_CHECK, GL_LINEAR);	
-	//LoadBitmap("Interface\\newui_option_effect03.tga", IMAGE_OPTION_EFFECT_BACK, GL_LINEAR);	
-	//LoadBitmap("Interface\\newui_option_effect04.tga", IMAGE_OPTION_EFFECT_COLOR, GL_LINEAR);	
+	LoadBitmap("Interface\\newui_option_effect03.tga", IMAGE_OPTION_EFFECT_BACK, GL_LINEAR);	
+	LoadBitmap("Interface\\newui_option_effect04.tga", IMAGE_OPTION_EFFECT_COLOR, GL_LINEAR);	
 	LoadBitmap("Interface\\newui_option_volume01.tga", IMAGE_OPTION_VOLUME_BACK, GL_LINEAR);	
 	LoadBitmap("Interface\\newui_option_volume02.tga", IMAGE_OPTION_VOLUME_COLOR, GL_LINEAR);	
-	//
-	LoadBitmap("Custom\\NewInterface\\option_effect03.tga", IMAGE_OPTION_EFFECT_BACK, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\option_effect04.tga", IMAGE_OPTION_EFFECT_COLOR, GL_LINEAR);
+	{
+		FILE* fpOpt = fopen("Data\\Custom\\NewInterface\\option_effect03.ozt", "rb");
+		if (fpOpt == NULL)
+			fpOpt = fopen("Data\\Custom\\NewInterface\\option_effect03.tga", "rb");
+		if (fpOpt != NULL)
+		{
+			fclose(fpOpt);
+			LoadBitmap("Custom\\NewInterface\\option_effect03.tga", IMAGE_OPTION_EFFECT_BACK, GL_LINEAR);
+			LoadBitmap("Custom\\NewInterface\\option_effect04.tga", IMAGE_OPTION_EFFECT_COLOR, GL_LINEAR);
+		}
+	}
 }
 
 void SEASON3B::CNewUIOptionWindow::UnloadImages()

@@ -124,6 +124,7 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
 	{
 		if(g_MessageBox->IsEmpty())
 		{
+			g_ErrorReport.Write("[UI] VK_ESCAPE opening CSystemMenuMsgBoxLayout\r\n");
 			SEASON3B::CreateMessageBox(MSGBOX_LAYOUT_CLASS(SEASON3B::CSystemMenuMsgBoxLayout));
 			PlayBuffer(SOUND_CLICK01);
 			return false;

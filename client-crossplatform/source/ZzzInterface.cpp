@@ -3422,6 +3422,8 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 		
 		if(TargetNpc != -1)
 		{
+			g_ErrorReport.Write("[NPC] MOVEMENT_TALK TargetNpc=%d MonsterIndex=%d Key=%d\r\n",
+				TargetNpc, CharactersClient[TargetNpc].MonsterIndex, CharactersClient[TargetNpc].Key);
 			int npcIndex = 229;
             npcIndex = 226;
 			npcIndex = 205;
