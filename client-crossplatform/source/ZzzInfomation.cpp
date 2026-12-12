@@ -434,9 +434,79 @@ void OpenItemScript(char *FileName)
 			for(int i=0;i<MAX_ITEM;i++)
 			{
 				BuxConvert(pSeek,Size);
-				memcpy(&ItemAttribute[i],pSeek,Size);
 				pSeek += Size;
 			}
+
+			// Detect Season 6 Item.bmd layout (WORD m_wSkillIndex at offset 36..37,
+			// Width at 38, Height at 39) vs legacy layout (BYTE m_bySkillIndex at 35,
+			// Width at 36, Height at 37). Both are 84 bytes due to 4-byte alignment
+			// before int iZen at offset 64, so CRC passes even when fields 36..62 are shifted!
+			bool isSeason6SkillWordLayout = false;
+#ifndef PBG_ADD_NEWCHAR_MONK_SKILL
+			if (Size == 84 && MAX_ITEM > 7181)
+			{
+				const BYTE* kris = Buffer; // index 0 = Kris (1x2)
+				const BYTE* bless = Buffer + 7181 * 84; // index 14*512+13 = Jewel of Bless (1x1)
+				if (kris[36] == 0 && kris[37] == 0 && kris[38] == 1 && kris[39] == 2 &&
+					bless[36] == 0 && bless[37] == 0 && bless[38] == 1 && bless[39] == 1)
+				{
+					isSeason6SkillWordLayout = true;
+				}
+			}
+#endif
+
+			pSeek = Buffer;
+			for(int i=0;i<MAX_ITEM;i++)
+			{
+				if (isSeason6SkillWordLayout)
+				{
+					ITEM_ATTRIBUTE& dst = ItemAttribute[i];
+					memset(&dst, 0, sizeof(ITEM_ATTRIBUTE));
+					memcpy(dst.Name, pSeek, 30);
+					dst.TwoHand = (pSeek[30] != 0);
+					memcpy(&dst.Level, pSeek + 32, sizeof(WORD));
+					dst.m_byItemSlot = pSeek[34];
+					WORD skillIdx = 0;
+					memcpy(&skillIdx, pSeek + 36, sizeof(WORD));
+#ifdef PBG_ADD_NEWCHAR_MONK_SKILL
+					dst.m_wSkillIndex = skillIdx;
+#else
+					dst.m_bySkillIndex = static_cast<BYTE>(skillIdx & 0xFF);
+#endif
+					dst.Width = pSeek[38];
+					dst.Height = pSeek[39];
+					dst.DamageMin = pSeek[40];
+					dst.DamageMax = pSeek[41];
+					dst.SuccessfulBlocking = pSeek[42];
+					dst.Defense = pSeek[43];
+					dst.MagicDefense = pSeek[44];
+					dst.WeaponSpeed = pSeek[45];
+					dst.WalkSpeed = pSeek[46];
+					dst.Durability = pSeek[47];
+					dst.MagicDur = pSeek[48];
+					dst.MagicPower = pSeek[49];
+					memcpy(&dst.RequireStrength, pSeek + 50, sizeof(WORD));
+					memcpy(&dst.RequireDexterity, pSeek + 52, sizeof(WORD));
+					memcpy(&dst.RequireEnergy, pSeek + 54, sizeof(WORD));
+					memcpy(&dst.RequireVitality, pSeek + 56, sizeof(WORD));
+					memcpy(&dst.RequireCharisma, pSeek + 58, sizeof(WORD));
+					memcpy(&dst.RequireLevel, pSeek + 60, sizeof(WORD));
+					dst.Value = pSeek[62];
+					memcpy(&dst.iZen, pSeek + 64, sizeof(int));
+					dst.AttType = pSeek[68];
+					memcpy(dst.RequireClass, pSeek + 69, MAX_CLASS);
+					memcpy(dst.Resistance, pSeek + 76, MAX_RESISTANCE);
+				}
+				else
+				{
+					memcpy(&ItemAttribute[i], pSeek, Size);
+				}
+				pSeek += Size;
+			}
+			g_ErrorReport.Write("[ITEM-BMD] Loaded %s (size=%d, s6Layout=%d, Kris=%dx%d, Bless=%dx%d)\r\n",
+				FileName, Size, isSeason6SkillWordLayout ? 1 : 0,
+				(int)ItemAttribute[0].Width, (int)ItemAttribute[0].Height,
+				(int)ItemAttribute[7181].Width, (int)ItemAttribute[7181].Height);
 		}
 		delete [] Buffer;
 	}
