@@ -56,11 +56,11 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Decrementado `EnableUse` a cada frame em `UpdateSceneState()` (`ZzzScene.cpp` em `68d357f`), eliminando o travamento permanente de `SendRequestUse` (`0x26`).
   - **Critérios de aceite:** Validado ao vivo pelo usuário em `2026-12-13`.
 
-- [ ] `TASK-015` — Versionar código-fonte e customizações do servidor `server-openmu/` no repositório principal
-  - **Status:** IN_PROGRESS
+- [x] `TASK-015` — Versionar código-fonte e customizações do servidor `server-openmu/` no repositório principal
+  - **Status:** DONE
   - **Prioridade:** P1
-  - **Descrição:** Remover `server-openmu/` do `.gitignore` raiz, preservar `server-openmu/.gitignore` (excluindo `bin/`, `obj/`, logs e bancos temporários) e commitar o servidor OpenMU completo com todas as nossas correções (`TalkNpcAction.cs`, `TalkNpcHandlerPlugInBase.cs`, `OpenNpcWindowPlugIn.cs`, `LowLevel.cs` com `test0Full`) no monorepo `origin/main`.
-  - **Critérios de aceite:** `server-openmu/src/` versionado e enviado para `origin/main` sem artefatos de build (`bin/`/`obj/`).
+  - **Descrição:** Removido `server-openmu/` do `.gitignore` raiz (mantendo exclusões de `bin/`, `obj/`, `node_modules/`, `TestResults/`, `*.db` e `*.log`), removido `.git` aninhado e versionado o servidor OpenMU completo (`15.095` arquivos-fonte, `0` artefatos de build) incluindo todas as nossas correções (`TalkNpcAction.cs`, `TalkNpcHandlerPlugInBase.cs`, `OpenNpcWindowPlugIn.cs`, `LowLevel.cs` com `test0Full`) no monorepo `origin/main`.
+  - **Critérios de aceite:** `server-openmu/src/` versionado e enviado para `origin/main` sem artefatos de build (`bin/`/`obj/`). Concluída em `2026-12-13`.
 
 - [ ] `TASK-007` — Fase 1: Validar APK em dispositivo/emulador Android real com assets `Data/` licenciados
   - **Status:** BLOCKED
@@ -89,13 +89,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 
 ## Em andamento
 - `TASK-013` — Validação ao vivo da correção do crash `_purecall` em `NewUIMessageBox.h` (menu `ESC` + depósito/saque de Zen no Baú).
-- `TASK-015` — Versionamento do `server-openmu/` no monorepo `origin/main`.
 
 ## Bloqueadas
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `Main.exe` (`9ad6bc1` compilado e atualizado em `I:\MuGlok-Dev\run-pc-test\Main.exe` — aguardando validação visual/interação ao vivo em `TASK-010`).
+- `Main.exe` (`3bf2bba`, SHA-256 `37558E506B8F9C86F55DA92D167C5C15625C2BE99D13F782580C67ED79B35C4D`, compilado e atualizado em `I:\MuGlok-Dev\run-pc-test\Main.exe` — aguardando validação ao vivo de `TASK-013`: menu `ESC` e depósito/saque de Zen no Baú).
 - `mu-launcher.exe` (`TASK-002` compilado e empacotado — aguardando validação GUI em `TASK-008`).
 
 ## Concluídas
