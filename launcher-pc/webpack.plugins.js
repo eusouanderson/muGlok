@@ -4,14 +4,16 @@ const CopyWebpackPlugin = require("copy-webpack-plugin");
 const path = require("path");
 const webpack = require("webpack");
 
-const production = process.argv.find((arg) => arg.startsWith("--role=prod"));
-
 module.exports = [
   new ForkTsCheckerWebpackPlugin(),
   new CopyWebpackPlugin([
     {
       from: path.resolve(__dirname, "src/renderer/", "assets"),
-      to: path.resolve(__dirname, production ? ".webpack/renderer/main_window" : ".webpack/renderer", "assets"),
+      to: path.resolve(__dirname, ".webpack/renderer/main_window", "assets"),
+    },
+    {
+      from: path.resolve(__dirname, "src/renderer/", "assets"),
+      to: path.resolve(__dirname, ".webpack/renderer", "assets"),
     },
   ]),
   new webpack.DefinePlugin({
