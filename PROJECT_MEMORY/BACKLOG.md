@@ -62,6 +62,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Removido `server-openmu/` do `.gitignore` raiz (mantendo exclusões de `bin/`, `obj/`, `node_modules/`, `TestResults/`, `*.db` e `*.log`), removido `.git` aninhado e versionado o servidor OpenMU completo (`15.095` arquivos-fonte, `0` artefatos de build) incluindo todas as nossas correções (`TalkNpcAction.cs`, `TalkNpcHandlerPlugInBase.cs`, `OpenNpcWindowPlugIn.cs`, `LowLevel.cs` com `test0Full`) no monorepo `origin/main`.
   - **Critérios de aceite:** `server-openmu/src/` versionado e enviado para `origin/main` sem artefatos de build (`bin/`/`obj/`). Concluída em `2026-12-13`.
 
+- [ ] `TASK-016` — Corrigir decodificação de asas Season 6 no `ChangeCharacterExt` (`ZzzCharacter.cpp`)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** OpenMU (`AppearanceSerializer.cs`) envia asas no formato Season 6 (`preview[5]` bits 2..3 = nível da asa `0..3`, `preview[9]` bits 0..2 = subtipo `1..7`, `preview[17]` bits 5..7 = small wings `1..6`), enquanto `ZzzCharacter.cpp` (`ChangeCharacterExt`) decodificava no formato legado 5.2 — fazendo personagens sem asa exibirem `Wings of Elf` (`MODEL_WING+0`) e `Wing of Storm` (`tier=3, sub=1`) exibir `Wings of Spirit` (`MODEL_WING+3`). Corrigido em `dda283080` sob `ProtocolProfileId::OpenMuSeason6` cobrindo todas as asas Lv1, Lv2, Lv3, Capas e Small Wings.
+  - **Critérios de aceite:** Ao logar ou usar `/move`, o personagem exibe exatamente a asa equipada (ou nenhuma asa se o slot estiver vazio).
+
 - [ ] `TASK-007` — Fase 1: Validar APK em dispositivo/emulador Android real com assets `Data/` licenciados
   - **Status:** BLOCKED
   - **Prioridade:** P1
