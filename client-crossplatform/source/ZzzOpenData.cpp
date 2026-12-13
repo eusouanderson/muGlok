@@ -4132,7 +4132,7 @@ void OpenSkills()
 	gLoadData.OpenTexture(MODEL_FENRIR_BLUE, "Skill\\");
 
 	gLoadData.AccessModel(MODEL_FENRIR_GOLD, "Data\\Skill\\", "fenril_gold");
-	gLoadData.OpenTexture(MODEL_FENRIR_BLUE, "Skill\\");
+	gLoadData.OpenTexture(MODEL_FENRIR_GOLD, "Skill\\");
 
 	gLoadData.AccessModel(MODEL_PANDA,			"Data\\Item\\", "panda");
 	gLoadData.OpenTexture(MODEL_PANDA,			"Item\\" );

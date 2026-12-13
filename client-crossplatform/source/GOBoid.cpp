@@ -621,45 +621,47 @@ bool MoveBug ( OBJECT* o, bool bForceRender )
 						CreateParticle(BITMAP_SPARK, Position, o->Angle, Light, 1);
 					}
 				}
+			}
+			break;
 		case MODEL_HELPER + 1:
 			FlyRange = 150.f;
 			break;
-			}
-			b->CurrentAction = o->CurrentAction;
-			b->PlayAnimation(&o->AnimationFrame, &o->PriorAnimationFrame, &o->PriorAction, o->Velocity, o->Position, o->Angle);
+		}
 
-			if (o->Type == MODEL_HELPER || o->Type == MODEL_HELPER + 1)
+		b->CurrentAction = o->CurrentAction;
+		b->PlayAnimation(&o->AnimationFrame, &o->PriorAnimationFrame, &o->PriorAction, o->Velocity, o->Position, o->Angle);
+
+		if (o->Type == MODEL_HELPER || o->Type == MODEL_HELPER + 1)
+		{
+			vec3_t Range;
+			VectorSubtract(TargetPosition, o->Position, Range);
+			float Distance = Range[0] * Range[0] + Range[1] * Range[1];
+			if (Distance >= FlyRange * FlyRange)
 			{
-				vec3_t Range;
-				VectorSubtract(TargetPosition, o->Position, Range);
-				float Distance = Range[0] * Range[0] + Range[1] * Range[1];
-				if (Distance >= FlyRange * FlyRange)
-				{
-					float Angle = CreateAngle(o->Position[0], o->Position[1], TargetPosition[0], TargetPosition[1]);
-					o->Angle[2] = TurnAngle2(o->Angle[2], Angle, 20.f);
-				}
-				AngleMatrix(o->Angle, o->Matrix);
-				vec3_t Direction;
-				VectorRotate(o->Direction, o->Matrix, Direction);
-				VectorAddScaled(o->Position, Direction, o->Position, FPS_ANIMATION_FACTOR);
-				o->Position[2] += (float)(rand() % 16 - 8);
-				if (rand_fps_check(32))
-				{
-					float Speed = 0;
-					if (Distance >= FlyRange * FlyRange)
-						Speed = -(float)(rand() % 64 + 128) * 0.1f;
-					else
-					{
-						Speed = -(float)(rand() % 64 + 16) * 0.1f;
-						o->Angle[2] = (float)(rand() % 360);
-					}
-					o->Direction[0] = 0.f;
-					o->Direction[1] = Speed;
-					o->Direction[2] = (float)(rand() % 64 - 32) * 0.1f;
-				}
-				if (o->Position[2] < o->Owner->Position[2] + 100.f) o->Direction[2] += 1.5f;
-				if (o->Position[2] > o->Owner->Position[2] + 200.f) o->Direction[2] -= 1.5f;
+				float Angle = CreateAngle(o->Position[0], o->Position[1], TargetPosition[0], TargetPosition[1]);
+				o->Angle[2] = TurnAngle2(o->Angle[2], Angle, 20.f);
 			}
+			AngleMatrix(o->Angle, o->Matrix);
+			vec3_t Direction;
+			VectorRotate(o->Direction, o->Matrix, Direction);
+			VectorAddScaled(o->Position, Direction, o->Position, FPS_ANIMATION_FACTOR);
+			o->Position[2] += (float)(rand() % 16 - 8);
+			if (rand_fps_check(32))
+			{
+				float Speed = 0;
+				if (Distance >= FlyRange * FlyRange)
+					Speed = -(float)(rand() % 64 + 128) * 0.1f;
+				else
+				{
+					Speed = -(float)(rand() % 64 + 16) * 0.1f;
+					o->Angle[2] = (float)(rand() % 360);
+				}
+				o->Direction[0] = 0.f;
+				o->Direction[1] = Speed;
+				o->Direction[2] = (float)(rand() % 64 - 32) * 0.1f;
+			}
+			if (o->Position[2] < o->Owner->Position[2] + 100.f) o->Direction[2] += 1.5f;
+			if (o->Position[2] > o->Owner->Position[2] + 200.f) o->Direction[2] -= 1.5f;
 		}
 	}
 	return TRUE;
