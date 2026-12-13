@@ -1,4 +1,4 @@
-﻿///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
 // ÄÉ¸ŻĹÍ °ü·Ă ÇÔĽö
 // ÄÉ¸ŻĹÍ ·Ł´ő¸µ, żňÁ÷ŔÓµîŔ» Ăł¸®
 //
@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Platform/ProtocolProfile.h"
 #include "_enum.h"
 #if !defined(__ANDROID__)
 #include <eh.h>
@@ -12437,52 +12438,125 @@ void ChangeCharacterExt(int Key,BYTE *Equipment, CHARACTER * pCharacter, OBJECT 
         }
     }
 
-	Type = (Equipment[4]>>2)&3;
-	if(Type == 3)
-    {
-        Type = Equipment[8]&0x07;
-        if ( Type!=0 )
-        {
-			switch (Type)
-			{
-			case 5:		c->Wing.Type = MODEL_HELPER+30;	break;
-			case 6:		c->Wing.Type = MODEL_WING+41;	break;
-			case 7:		c->Wing.Type = MODEL_WING+42;	break;
-			default:	c->Wing.Type = MODEL_WING+Type+2;
-			}
-        }
-        else
-        {
-		    c->Wing.Type = -1;
-            c->Wing.Option1 = 0;
-            c->Wing.ExtOption = 0;
-        }
-    }
-	else
+	if (platform::GetActiveProtocolProfile().id == platform::ProtocolProfileId::OpenMuSeason6)
 	{
-		c->Wing.Type = MODEL_WING + Type;
-	}
+		// OpenMU Season 6 AppearanceSerializer wing encoding:
+		// Equipment[4] (preview[5]) bits 2..3 = wing tier (0=none, 1=lv1, 2=lv2, 3=lv3/small)
+		// Equipment[8] (preview[9]) bits 0..2 = wing subtype within tier
+		// Equipment[16] (preview[17]) bits 5..7 = small wing index (1..6)
+		const BYTE wingTier = (Equipment[4] >> 2) & 0x03;
+		const BYTE wingSubType = Equipment[8] & 0x07;
+		const BYTE smallWingType = (Equipment[16] >> 5) & 0x07;
 
-	Type = (Equipment[15] >> 2) & 0x07;
-	if(Type > 0)
-	{
-		switch (Type)
+		c->Wing.Type = -1;
+		c->Wing.Option1 = 0;
+		c->Wing.ExtOption = 0;
+
+		if (wingTier == 1)
 		{
-		case 6:		c->Wing.Type = MODEL_WING+43;	break;
-		default:	c->Wing.Type = MODEL_WING+35+Type;
+			switch (wingSubType)
+			{
+			case 1: c->Wing.Type = MODEL_WING + 0; break;  // Wings of Elf
+			case 2: c->Wing.Type = MODEL_WING + 1; break;  // Wings of Heaven
+			case 3: c->Wing.Type = MODEL_WING + 2; break;  // Wings of Satan
+			case 4: c->Wing.Type = MODEL_WING + 41; break; // Wings of Mistery
+			default: break;
+			}
+		}
+		else if (wingTier == 2)
+		{
+			switch (wingSubType)
+			{
+			case 1: c->Wing.Type = MODEL_WING + 3; break;    // Wings of Spirit
+			case 2: c->Wing.Type = MODEL_WING + 4; break;    // Wings of Soul
+			case 3: c->Wing.Type = MODEL_WING + 5; break;    // Wings of Dragon
+			case 4: c->Wing.Type = MODEL_WING + 6; break;    // Wings of Darkness
+			case 5: c->Wing.Type = MODEL_HELPER + 30; break; // Cape of Lord
+			case 6: c->Wing.Type = MODEL_WING + 42; break;   // Wings of Despair
+			case 7: c->Wing.Type = MODEL_WING + 49; break;   // Cape of Fighter
+			default: break;
+			}
+		}
+		else if (wingTier == 3)
+		{
+			if (smallWingType > 0)
+			{
+				switch (smallWingType)
+				{
+				case 1: c->Wing.Type = MODEL_WING + 130; break; // Small Cape of Lord
+				case 2: c->Wing.Type = MODEL_WING + 131; break; // Small Wings of Mistery
+				case 3: c->Wing.Type = MODEL_WING + 132; break; // Small Wings of Elf
+				case 4: c->Wing.Type = MODEL_WING + 133; break; // Small Wings of Heaven
+				case 5: c->Wing.Type = MODEL_WING + 134; break; // Small Wings of Satan
+				case 6: c->Wing.Type = MODEL_WING + 135; break; // Small Cloak of Warrior
+				default: break;
+				}
+			}
+			else
+			{
+				switch (wingSubType)
+				{
+				case 1: c->Wing.Type = MODEL_WING + 36; break; // Wing of Storm
+				case 2: c->Wing.Type = MODEL_WING + 37; break; // Wing of Eternal
+				case 3: c->Wing.Type = MODEL_WING + 38; break; // Wing of Illusion
+				case 4: c->Wing.Type = MODEL_WING + 39; break; // Wing of Ruin
+				case 5: c->Wing.Type = MODEL_WING + 40; break; // Cape of Emperor
+				case 6: c->Wing.Type = MODEL_WING + 43; break; // Wing of Dimension
+				case 7: c->Wing.Type = MODEL_WING + 50; break; // Cape of Overrule
+				default: break;
+				}
+			}
 		}
 	}
-
-	Type = (Equipment[16] >> 5);
-	if(Type > 0)
+	else
 	{
-		switch (Type)
+		Type = (Equipment[4]>>2)&3;
+		if(Type == 3)
 		{
-		case 0x01: c->Wing.Type = MODEL_WING+130;	break;
-		case 0x02: c->Wing.Type = MODEL_WING+131;	break;
-		case 0x03: c->Wing.Type = MODEL_WING+132;	break;
-		case 0x04: c->Wing.Type = MODEL_WING+133;	break;
-		case 0x05: c->Wing.Type = MODEL_WING+134;	break;
+			Type = Equipment[8]&0x07;
+			if ( Type!=0 )
+			{
+				switch (Type)
+				{
+				case 5:		c->Wing.Type = MODEL_HELPER+30;	break;
+				case 6:		c->Wing.Type = MODEL_WING+41;	break;
+				case 7:		c->Wing.Type = MODEL_WING+42;	break;
+				default:	c->Wing.Type = MODEL_WING+Type+2;
+				}
+			}
+			else
+			{
+				c->Wing.Type = -1;
+				c->Wing.Option1 = 0;
+				c->Wing.ExtOption = 0;
+			}
+		}
+		else
+		{
+			c->Wing.Type = MODEL_WING + Type;
+		}
+
+		Type = (Equipment[15] >> 2) & 0x07;
+		if(Type > 0)
+		{
+			switch (Type)
+			{
+			case 6:		c->Wing.Type = MODEL_WING+43;	break;
+			default:	c->Wing.Type = MODEL_WING+35+Type;
+			}
+		}
+
+		Type = (Equipment[16] >> 5);
+		if(Type > 0)
+		{
+			switch (Type)
+			{
+			case 0x01: c->Wing.Type = MODEL_WING+130;	break;
+			case 0x02: c->Wing.Type = MODEL_WING+131;	break;
+			case 0x03: c->Wing.Type = MODEL_WING+132;	break;
+			case 0x04: c->Wing.Type = MODEL_WING+133;	break;
+			case 0x05: c->Wing.Type = MODEL_WING+134;	break;
+			}
 		}
 	}
 
