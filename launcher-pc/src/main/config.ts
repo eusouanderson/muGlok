@@ -42,16 +42,61 @@ const readNonEmptyString = (value: unknown): string | undefined => {
   return undefined;
 };
 
-export const resolveLauncherRuntimeConfig = (baseDirectory: string): ILauncherRuntimeConfig => {
-  const fileConfig = readOptionalConfigFile(path.join(baseDirectory, "launcher.config.json"));
-  const clientDirectory =
-    readNonEmptyString(process.env.MUGLOK_CLIENT_DIR) ||
-    readNonEmptyString(fileConfig.clientDirectory) ||
-    path.join(baseDirectory, "client");
-  const clientExecutablePath =
-    readNonEmptyString(process.env.MUGLOK_CLIENT_EXE) ||
-    readNonEmptyString(fileConfig.clientExecutablePath) ||
-    path.join(clientDirectory, "main.exe");
+const resolveConfiguredPath = (baseDir: string, value: string): string =>
+  path.isAbsolute(value) ? value : path.resolve(baseDir, value);
+
+const detectDefaultClientDirectory = (primaryDirectory: string): string => {
+  if (fs.existsSync(path.join(primaryDirectory, "Main.exe")) || fs.existsSync(path.join(primaryDirectory, "main.exe"))) {
+    return primaryDirectory;
+  }
+  const parentDirectory = path.resolve(primaryDirectory, "..");
+  if (fs.existsSync(path.join(parentDirectory, "Main.exe")) || fs.existsSync(path.join(parentDirectory, "main.exe"))) {
+    return parentDirectory;
+  }
+  return path.join(primaryDirectory, "client");
+};
+
+const detectDefaultExecutablePath = (clientDirectory: string): string => {
+  const upperMain = path.join(clientDirectory, "Main.exe");
+  if (fs.existsSync(upperMain)) {
+    return upperMain;
+  }
+  const lowerMain = path.join(clientDirectory, "main.exe");
+  if (fs.existsSync(lowerMain)) {
+    return lowerMain;
+  }
+  return upperMain;
+};
+
+export const resolveLauncherRuntimeConfig = (
+  primaryDirectory: string,
+  fallbackDirectory?: string,
+): ILauncherRuntimeConfig => {
+  const primaryConfigPath = path.join(primaryDirectory, "launcher.config.json");
+  const fallbackConfigPath = fallbackDirectory ? path.join(fallbackDirectory, "launcher.config.json") : "";
+  const usePrimaryConfig = fs.existsSync(primaryConfigPath);
+  const configDirectory =
+    usePrimaryConfig || !fallbackDirectory || !fs.existsSync(fallbackConfigPath)
+      ? primaryDirectory
+      : fallbackDirectory;
+  const fileConfig = readOptionalConfigFile(path.join(configDirectory, "launcher.config.json"));
+
+  const envClientDir = readNonEmptyString(process.env.MUGLOK_CLIENT_DIR);
+  const fileClientDir = readNonEmptyString(fileConfig.clientDirectory);
+  const clientDirectory = envClientDir
+    ? resolveConfiguredPath(primaryDirectory, envClientDir)
+    : fileClientDir
+      ? resolveConfiguredPath(configDirectory, fileClientDir)
+      : detectDefaultClientDirectory(primaryDirectory);
+
+  const envClientExe = readNonEmptyString(process.env.MUGLOK_CLIENT_EXE);
+  const fileClientExe = readNonEmptyString(fileConfig.clientExecutablePath);
+  const clientExecutablePath = envClientExe
+    ? resolveConfiguredPath(clientDirectory, envClientExe)
+    : fileClientExe
+      ? resolveConfiguredPath(clientDirectory, fileClientExe)
+      : detectDefaultExecutablePath(clientDirectory);
+
   const manifestUrl =
     readNonEmptyString(process.env.MUGLOK_MANIFEST_URL) ||
     readNonEmptyString(fileConfig.manifestUrl) ||
@@ -66,9 +111,9 @@ export const resolveLauncherRuntimeConfig = (baseDirectory: string): ILauncherRu
     news: [
       {
         id: "muglok-intro",
-        publishedAt: "2026-12-07",
+        publishedAt: "2026-12-13",
         summary:
-          "Independent multiplatform project launcher. Set MUGLOK_CATALOG_URL or launcher.config.json for remote feed.",
+          "MuGlok Season 6 independent launcher. Configure launcher.config.json for remote updates and server feed.",
         title: "MuGlok Independent Launcher",
       },
     ],

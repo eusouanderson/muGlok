@@ -1,16 +1,18 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-09`
-- **Resumo:** Revisão completa do cliente PC (`a8cc2a2`) concluída e entregue em staging (`I:\MuGlok-Dev\run-pc-test\Main.exe`). Corrigidos: fundo branco em textos (`RenderColor` + `CUIRenderTextOriginal`), HUD clássico Season 6 completo (`newui_menu01/02/03`, orbes de HP/MP com clamp `[0,1]`, barra de SD reativada, barra de AG, barra de XP na base `629px`, 4 botões `38×42` alinhados, poções `Q/W/E/R` e skills `1–5` + skill atual), Inventário (slots 1:1 em `RenderImageA`, botões `Exit`/`Repair`/`MyShop` sem sobreposição e sem hijack para `9313xx`, caixa de Zen alinhada em `m_Pos.x + 11`, guard contra slot `-1`), colisão de texturas (`33028/33029`, `31548`), janela de Status (`C`) e proteções anti-crash de NPCs no OpenMU (`89/89` testes).
-- **Tarefa ativa:** `TASK-010` — Validação manual ao vivo no Windows da nova build `Main.exe` (`a8cc2a2`) já copiada em `I:\MuGlok-Dev\run-pc-test\Main.exe` contra o OpenMU local (`44405`/`45901`/`5080`).
-- **Último ponto de retomada:** `Main.exe` (`a8cc2a2`) compilado (`MSBUILD_EXIT=0`, SHA-256 `C3E8A2492795D2DF76145884D6424D89E2037086BC03630592D2149568577730`) e atualizado com sucesso em `I:\MuGlok-Dev\run-pc-test\Main.exe` (`STAGING_COPY=OK`). OpenMU ativo em `44405`, `45901` e `5080`.
-- **Backup de auditoria:** `I:\MuGlok-Dev\backups\audit-2026-12-09\` (`client_runtime.ini`, `Data\Configs\*`, `Data\Enc1.dat`, `Data\Dec2.dat` e handlers NPC do OpenMU).
+- **Última atualização:** `2026-12-13`
+- **Resumo:** Gameplay PC Season 6 validado ao vivo (`TASK-010`, `TASK-011`, `TASK-012`, `TASK-013`, `TASK-014` todas `DONE`) e servidor OpenMU Season 6 versionado no monorepo (`TASK-015` `DONE`, commit `b26bb1d9`). Launcher Electron (`launcher-pc/`) corrigido (configuração portátil `launcher.config.json` + fix de detecção de processo `Main.exe` em `GameClient.ts`), empacotado no Windows (`npm test` 19/19, `npm run lint` 0 erros, `npm run package` exit 0) e integrado ao cliente em `I:\MuGlok-Dev\run-pc-test\launcher\` com servidor HTTP real de catálogo/patcher SHA-256 (`tools/patch-server.js` em `http://127.0.0.1:8088`).
+- **Tarefa ativa:** `TASK-008` — Validação GUI ao vivo do launcher integrado (`I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd` / `launcher\mu-launcher.exe`) contra o servidor de patch (`127.0.0.1:8088`) e OpenMU local (`44405`/`45901`/`5080`).
+- **Último ponto de retomada:**
+  - `Main.exe` (`3bf2bba`, SHA-256 `37558E506B8F9C86F55DA92D167C5C15625C2BE99D13F782580C67ED79B35C4D`) validado ao vivo em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+  - `mu-launcher.exe` integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` com `launcher.config.json` e atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`.
+  - Serviços locais ativos: OpenMU (`44405`, `45901`, `5080`) e servidor HTTP de atualizações (`127.0.0.1:8088`, 497 arquivos / 43,6 MB).
 - **Bloqueios:**
   - **APK Android (`TASK-007`):** `0` dispositivos em `adb devices`.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Usuário abrir `I:\MuGlok-Dev\run-pc-test\Main.exe` e validar ao vivo HUD (HP/MP/SD/AG/XP/Q-W-E-R/1-5/botões), Inventário, itens 3D, textos sem fundo branco e NPCs em Lorencia.
+- **Próxima ação:** Usuário abrir `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`, verificar notícias/status do servidor, testar **Play** (e opcionalmente **Repair Client**) e confirmar abertura do `Main.exe`.
 
 ## Última Validação
-- **OpenMU NPC unit tests (`dotnet test --filter "FullyQualifiedName~Npc"`):** **`89/89` passando** (`Failed: 0, Skipped: 0`).
-- **Build Win32 (`MSBuild Main.sln Release|x86`, throttled `/MP2`):** **`MSBUILD_EXIT=0`** (`a8cc2a2`, SHA-256 `C3E8A2492795D2DF76145884D6424D89E2037086BC03630592D2149568577730`), **`STAGING_COPY=OK`** em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
-- **Varredura de integridade de assets (`Data/Item/*.bmd` e `Data/Player/*.bmd` + 11 diretórios `Data/`):** `6.649` arquivos (`1.771` BMDs, `4.235` texturas), `empty=0`, `encrypted=0`, `0` texturas faltantes em `Data/Item`.
+- **Launcher (`launcher-pc/`):** `npm test` (`13/13` patcher + `6/6` server-directory = `19/19` PASS), `npm run lint` (`0` erros), `npm run package` (`exit 0`, `mu-launcher.exe` `137.068.544` bytes).
+- **E2E Patcher & Catálogo HTTP (`http://127.0.0.1:8088` + TCP `44405`):** `LoadLauncherFeedUseCase` (`1` servidor, `2` notícias, `LATENCY_MS=0`) e `ApplyPatchUseCase` (`PATCH_OK=true`, `VERSION=0.2.0-s6`, `SKIPPED=497/497` arquivos verificados por SHA-256).
+- **Gameplay PC (`3bf2bba`):** Login, seleção de servidor/personagem, HUD, inventário 3D, NPCs/lojas, Fenrir, `/move`, joias/clique direito, `ESC` e depósito/saque de Zen no Baú confirmados ao vivo pelo usuário.

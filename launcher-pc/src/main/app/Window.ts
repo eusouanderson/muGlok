@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, screen } from "electron";
 import electronLocalshortcut from "electron-localshortcut";
+import * as path from "path";
 import {
   ApplyPatchUseCase,
   HttpFileDownloader,
@@ -86,7 +87,8 @@ export const createWindow = () => {
     return true;
   });
 
-  const runtimeConfig = resolveLauncherRuntimeConfig(app.getPath("userData"));
+  const portableDirectory = app.isPackaged ? path.dirname(app.getPath("exe")) : process.cwd();
+  const runtimeConfig = resolveLauncherRuntimeConfig(portableDirectory, app.getPath("userData"));
   let selectedServerId: string | undefined = runtimeConfig.fallbackCatalog.defaultServerId;
   let lastFeedSnapshot: ILauncherFeedSnapshot | undefined;
 

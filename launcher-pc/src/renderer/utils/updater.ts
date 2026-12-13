@@ -27,6 +27,12 @@ export const update = async (options?: { forceRepair?: boolean; serverId?: strin
       store.statusMessage = "";
     } else if (options && options.forceRepair) {
       store.statusMessage = `Repair completed (${result.appliedFiles.length} file(s))`;
+    } else if (result.appliedFiles.length > 0) {
+      store.statusMessage = `Updated ${result.appliedFiles.length} file(s)${
+        result.clientVersion ? ` (v${result.clientVersion})` : ""
+      }`;
+    } else {
+      store.statusMessage = `Client up to date${result.clientVersion ? ` (v${result.clientVersion})` : ""}`;
     }
     return result;
   } catch (err) {

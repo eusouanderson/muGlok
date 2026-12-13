@@ -44,11 +44,11 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Suporte a `/move <mapa>` e `/warp <mapa>` (case-insensitive, trim de espaços), fallback `movereq_eng.bmd` → `movereq.bmd` e fallback para `SendChat()` (OpenMU `MoveChatCommandPlugIn`) em `68d357f`.
   - **Critérios de aceite:** Validado ao vivo pelo usuário em `2026-12-13`.
 
-- [ ] `TASK-013` — Corrigir crash `_purecall` em caixas modais (`ESC` menu de sistema e depósito/saque de Zen no Baú)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-013` — Corrigir crash `_purecall` em caixas modais (`ESC` menu de sistema e depósito/saque de Zen no Baú)
+  - **Status:** DONE
   - **Prioridade:** P1
-  - **Descrição:** Causa raiz encontrada via stack trace `[FATAL] _purecall` + `dumpbin /DISASM`: em `NewUIMessageBox.h:312`, `CNewUIMessageBoxMng::NewMessageBox(TContainer<T> container)` passava `container` por valor sem marcar `INSTANCE_REFERENCE` após transferir a posse para `m_pMsgBoxFactory`, então `~TContainer()` destruía `pMsgBox` imediatamente antes do retorno — deixando um ponteiro pendente em `m_vecMsgBoxes` que disparava `_purecall` em `CNewUIMessageBoxMng::Update()` ao clicar em Depositar/Sacar Zen ou apertar `ESC`. Corrigido com `container.SetInstState(INSTANCE_REFERENCE)` + `allowKeyEvent` para `g_MessageBox` + proteção do pacote `0x81` de 12 bytes.
-  - **Critérios de aceite:** Clicar em Depositar/Sacar Zen no Baú abre a caixa de valor e atualiza os saldos sem fechar o jogo; apertar `ESC` abre o menu de sistema normalmente sem travar/fechar.
+  - **Descrição:** Causa raiz encontrada via stack trace `[FATAL] _purecall` + `dumpbin /DISASM`: em `NewUIMessageBox.h:312`, `CNewUIMessageBoxMng::NewMessageBox(TContainer<T> container)` passava `container` por valor sem marcar `INSTANCE_REFERENCE` após transferir a posse para `m_pMsgBoxFactory`, então `~TContainer()` destruía `pMsgBox` imediatamente antes do retorno — deixando um ponteiro pendente em `m_vecMsgBoxes` que disparava `_purecall` em `CNewUIMessageBoxMng::Update()` ao clicar em Depositar/Sacar Zen ou apertar `ESC`. Corrigido com `container.SetInstState(INSTANCE_REFERENCE)` em `3bf2bba` + `allowKeyEvent` para `g_MessageBox` + proteção do pacote `0x81` de 12 bytes.
+  - **Critérios de aceite:** Validado ao vivo pelo usuário em `2026-12-13` (menu `ESC` e depósito/saque de Zen no Baú funcionando sem crash).
 
 - [x] `TASK-014` — Corrigir uso de joias em itens (upgrade) e clique direito em itens no inventário (`ZzzScene.cpp`)
   - **Status:** DONE
@@ -78,24 +78,22 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Instalado VS 2022 Build Tools (`I:\MuGlok-Dev\VS2022BuildTools`, `MSBuild 17.14.60.43110`, MSVC `14.44.35207` Win32/x86, ATL/MFC, Windows SDK `10.0.26100.0`), corrigidas regressões Win32 (`stdafx.h`, `ZzzCharacter.cpp`, `ZzzInfomation.cpp`, `Main.vcxproj` PCH `NotUsing`, `PacketManager.h`, `Protect.h`, `GameBootstrapTexture.cpp`, `GameConnectServerBootstrap.cpp`, `GameServerBootstrap.cpp`, `GameClientRuntimeConfig.cpp`, `OpenGLESRenderBackend.cpp`), compilado `Main.exe` (`Release|x86` → `Global Release|Win32`, `$env:CL="/MP2"`, `/m:1`), criada ferramenta `tools/gen_client_configs.cpp` e montado staging `I:\MuGlok-Dev\run-pc-test\` sobre `I:\MuExemploComData\Data`.
   - **Critérios de aceite:** Build MSBuild `exit 0` gerando `Main.exe` real (`7.252.480` bytes, SHA-256 `D4DCAF361BE73306AC82A8C58EEB175D4151B15EDD10A98D9A5FFB7B1B0DFA58`) e staging pronto sem modificar `I:\MuExemploComData`.
 
-- [ ] `TASK-008` — Fase 4 (fechamento): Teste visual manual de `mu-launcher.exe` no Windows e catálogo HTTP real
-  - **Status:** TODO
-  - **Prioridade:** P2
-  - **Descrição:** Executar `I:\MuGlok-Dev\mu-launcher\out\mu-launcher-win32-x64\mu-launcher.exe` em sessão gráfica Windows, verificar `ServerNewsPanel`, `RepairButton`, opções e integrar com manifesto HTTPS da Fase 6.
-  - **Critérios de aceite:** GUI abre sem erros de `preload.js`/IPC, patcher e diretório funcionam contra servidor HTTP local de teste.
-  - **Dependências:** `TASK-002` concluída.
-  - **Área/arquivos:** `launcher-pc/`.
-  - **Próxima ação:** Agendar após `TASK-004`/`TASK-005`.
+- [ ] `TASK-008` — Fase 4 (integração completa): Integrar `mu-launcher.exe` ao cliente PC com catálogo HTTP real e patcher SHA-256
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Corrigida descoberta portátil de `launcher.config.json` (ao lado de `mu-launcher.exe` com resolução relativa de `clientDirectory`/`clientExecutablePath`), corrigida detecção de processo `Main.exe` em `GameClient.ts` (evitando falso positivo de `mu-launcher.exe` na busca `"MU"`), criado servidor HTTP local de catálogo e patcher SHA-256 (`tools/patch-server.js`, 497 arquivos / 43,6 MB em `http://127.0.0.1:8088`), empacotado `mu-launcher.exe` no Windows (`npm test` 19/19, `npm run lint` 0 erros, `npm run package` exit 0) e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` + atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`.
+  - **Critérios de aceite:** Usuário abrir `MuGlokLauncher.cmd` (ou `launcher\mu-launcher.exe`), confirmar painel de servidor/notícias, clicar em **Play** (ou **Repair Client**) e entrar no jogo via `Main.exe`.
+  - **Dependências:** `TASK-002`, `TASK-010`, `TASK-013`.
+  - **Área/arquivos:** `launcher-pc/`, `tools/patch-server.js`, `I:\MuGlok-Dev\run-pc-test\launcher\`.
 
 ## Em andamento
-- `TASK-013` — Validação ao vivo da correção do crash `_purecall` em `NewUIMessageBox.h` (menu `ESC` + depósito/saque de Zen no Baú).
+- `TASK-008` — Integração portátil do `mu-launcher.exe` junto ao cliente PC com servidor HTTP de atualizações (catálogo + manifesto SHA-256).
 
 ## Bloqueadas
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `Main.exe` (`3bf2bba`, SHA-256 `37558E506B8F9C86F55DA92D167C5C15625C2BE99D13F782580C67ED79B35C4D`, compilado e atualizado em `I:\MuGlok-Dev\run-pc-test\Main.exe` — aguardando validação ao vivo de `TASK-013`: menu `ESC` e depósito/saque de Zen no Baú).
-- `mu-launcher.exe` (`TASK-002` compilado e empacotado — aguardando validação GUI em `TASK-008`).
+- `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 
 ## Concluídas
 - [x] `TASK-001` — Auditoria inicial, persistência de `AGENTS.md` + 4 skills MU e documentação baseline (`docs/BASELINE.md`, `BUILD_ENVIRONMENT.md`, `ARCHITECTURE.md`, `DOMAIN_MAP.md`, `PROTOCOL_GATE_OPENMU.md`, `ROADMAP.md`) — concluída em `2026-12-07`.

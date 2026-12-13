@@ -10,31 +10,50 @@ export interface IGameStartResult {
 }
 
 export const isProcessRunning = async (processName: string): Promise<boolean> => {
-  const cmd = (() => {
-    switch (process.platform) {
-      case "win32":
-        return `tasklist`;
-      case "darwin":
-        return `ps -ax | grep ${processName}`;
-      case "linux":
-        return `ps -A`;
-      default:
-        return "";
-    }
-  })();
+  const normalizedTarget = processName.trim().toLowerCase();
+  if (!normalizedTarget) {
+    return false;
+  }
 
+  if (process.platform === "win32") {
+    return new Promise((resolve) => {
+      execFile(
+        "tasklist",
+        ["/FI", `IMAGENAME eq ${processName}`, "/FO", "CSV", "/NH"],
+        (err, stdout) => {
+          if (err || !stdout) {
+            resolve(false);
+            return;
+          }
+
+          const lines = stdout
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter((line) => line.length > 0);
+          const matched = lines.some((line) => line.toLowerCase().startsWith(`"${normalizedTarget}"`));
+          resolve(matched);
+        },
+      );
+    });
+  }
+
+  const cmd = process.platform === "darwin" ? "ps -ax -o comm=" : process.platform === "linux" ? "ps -A -o comm=" : "";
   if (!cmd) {
     return false;
   }
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     exec(cmd, (err, stdout) => {
-      if (err) {
-        reject(err);
+      if (err || !stdout) {
+        resolve(false);
         return;
       }
 
-      resolve(stdout.toLowerCase().indexOf(processName.toLowerCase()) > -1);
+      const lines = stdout
+        .split(/\r?\n/)
+        .map((line) => path.basename(line.trim()).toLowerCase())
+        .filter((line) => line.length > 0);
+      resolve(lines.some((name) => name === normalizedTarget));
     });
   });
 };
@@ -47,7 +66,8 @@ export const start = async (executablePath: string, window: BrowserWindow): Prom
     };
   }
 
-  if (allowMultipleWindows === false && (await isProcessRunning("MU"))) {
+  const executableName = path.basename(executablePath);
+  if (allowMultipleWindows === false && (await isProcessRunning(executableName))) {
     return {
       errorMessage: "Game client is already running.",
       ok: false,

@@ -85,3 +85,17 @@
   - Build Win32 `MSBuild Main.sln Release|x86` (`/MP2`, `/m:1`): `MSBUILD_EXIT=0`, SHA-256 `C3E8A2492795D2DF76145884D6424D89E2037086BC03630592D2149568577730`.
   - Staging: `STAGING_COPY=OK` em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
   - OpenMU ativo em `44405`, `45901` e `5080` (`89/89` testes NPC passando).
+
+
+## 2026-12-13 — Gameplay PC Estabilizado, OpenMU Versionado e Launcher Integrado com Patcher SHA-256
+- **Tarefas:** `TASK-010` (DONE), `TASK-011` (DONE), `TASK-012` (DONE), `TASK-013` (DONE), `TASK-014` (DONE), `TASK-015` (DONE), `TASK-008` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:**
+  - Corrigidos no cliente PC: deslocamento de 2 bytes `m_wSkillIndex` em `Item_eng.bmd` (`00dbd43`), animação de andar/correr do Fenrir/montarias (`2a76152`), `/move` + fallback OpenMU e decremento de `EnableUse` para joias/clique direito (`68d357f`), e causa raiz `_purecall` em `CNewUIMessageBoxMng::NewMessageBox` para menu `ESC` e Baú Zen (`3bf2bba`).
+  - Adicionado personagem de teste `test0Full` em `server-openmu/.../LowLevel.cs` e versionado todo o código-fonte de `server-openmu/` no monorepo (`b26bb1d9`, `15.095` arquivos, `0` artefatos `bin/`/`obj/`).
+  - Atualizado `launcher-pc/` (`src/main/config.ts`, `src/main/app/Window.ts`, `src/main/app/GameClient.ts`, `src/renderer/utils/updater.ts`) para suportar `launcher.config.json` portátil ao lado do executável e corrigir falso positivo de `isProcessRunning("MU")` que bloqueava `Main.exe`.
+  - Criado servidor HTTP local de catálogo e patcher SHA-256 (`tools/patch-server.js`), empacotado `mu-launcher.exe` no Windows e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` + `MuGlokLauncher.cmd`.
+- **Validação:**
+  - Gameplay PC (`TASK-010`–`TASK-014`): validado ao vivo pelo usuário.
+  - `launcher-pc`: `npm test` (`19/19`), `npm run lint` (`0` erros), `npm run package` (`exit 0`).
+  - E2E contra `http://127.0.0.1:8088` e OpenMU `44405`: `FEED_SERVERS=1`, `NEWS=2`, `LATENCY_MS=0`, `PATCH_OK=true`, `497/497` arquivos verificados por SHA-256.
+- **Pendências:** Validação GUI ao vivo de `MuGlokLauncher.cmd` (`TASK-008`) e validação em dispositivo Android (`TASK-007`).
