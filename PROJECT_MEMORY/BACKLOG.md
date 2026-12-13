@@ -26,37 +26,41 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Perfil OpenMU selecionável sem quebrar padrão upstream (`roxgaming52`); `10/10` testes C++ passando com `-Wall -Wextra`; E2E bidirecional até `EnterGame` verde contra OpenMU local.
   - **Nota de validação PC:** `Main.vcxproj` atualizado, mas compilação MSVC Windows segue bloqueada em `TASK-006` por falta de VS 2022 (`v143` Win32).
 
-- [ ] `TASK-010` — Fase 3 (Validação GUI PC): Executar `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU local e validar entrada em jogo, HUD, inventário e NPCs
-  - **Status:** IN_PROGRESS
+- [x] `TASK-010` — Fase 3 (Validação GUI PC): Executar `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU local e validar entrada em jogo, HUD, inventário e NPCs
+  - **Status:** DONE
   - **Prioridade:** P1
-  - **Descrição:** Subir `./tools/run-openmu.sh` e validar `I:\MuGlok-Dev\run-pc-test\Main.exe` (sobre `I:\Cliente ME - Medium\Data` via 130 junctions + `Data\Configs\*` + `Enc1.dat`/`Dec2.dat` + `client_runtime.ini` `ProtocolProfile=openmu_s6`). Já corrigidos: textos sem fundo branco (`2a55632`), HUD clássico Season 6 (`a8cc2a2`), itens 3D (`9ad6bc1`), nomes de NPCs (`9ad6bc1`), botões quebrados do Baú (`cca4e87`), layout 2-byte `m_wSkillIndex` de `Item_eng.bmd` corrigindo `Width=0/Height=0` + clique/equipar (`00dbd43`) e animação de montarias/Fenrir (`2a76152`).
-  - **Critérios de aceite:** `Main.exe` autentica `test0` (`test0Full`), exibe HUD/inventário/baú/montarias/NPCs sem bugs e valida todas as interações das `TASK-011`..`TASK-014`.
-  - **Dependências:** `TASK-006` e `TASK-009` concluídas.
-  - **Próxima ação:** Concluir `TASK-011`..`TASK-014`, compilar `Main.exe` unificado e validar ao vivo.
+  - **Descrição:** Validado ao vivo em `I:\MuGlok-Dev\run-pc-test\Main.exe` (`68d357f`) contra OpenMU local (`44405`/`45901`/`5080`) com `test0Full`: login, seleção de servidor/personagem, HUD clássico Season 6, textos sem fundo branco, itens 3D alinhados (`Item_eng.bmd` Season 6 `m_wSkillIndex` em `00dbd43`), pegar/mover/equipar itens, nomes de NPCs e abertura de Baú/lojas.
+  - **Critérios de aceite:** Aprovado ao vivo pelo usuário em `2026-12-13`.
 
-- [ ] `TASK-011` — Corrigir animação de andar/correr do Fenrir e montarias (`GOBoid.cpp` / `ZzzOpenData.cpp`)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-011` — Corrigir animação de andar/correr do Fenrir e montarias (`GOBoid.cpp` / `ZzzOpenData.cpp`)
+  - **Status:** DONE
   - **Prioridade:** P1
   - **Descrição:** Corrigida chave `}` deslocada em `MoveBug()` (`GOBoid.cpp`) que deixava `PlayAnimation()` inacessível para Fenrir/Dark Horse/Uniria/Dinorant e corrigido `OpenTexture(MODEL_FENRIR_GOLD)` (`ZzzOpenData.cpp`) em `2a76152`.
-  - **Critérios de aceite:** `test0Full` montado no Gold Fenrir anima patas ao andar/correr (sem deslizar) com textura dourada correta.
+  - **Critérios de aceite:** Validado ao vivo pelo usuário em `2026-12-13` (Fenrir andando/correndo corretamente).
 
-- [ ] `TASK-012` — Corrigir comando `/move` e teleporte de mapas (`NewUIChatInputBox.cpp` / `MoveCommandData.cpp` / OpenMU)
+- [x] `TASK-012` — Corrigir comando `/move` e teleporte de mapas (`NewUIChatInputBox.cpp` / `ZzzOpenData.cpp`)
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** Suporte a `/move <mapa>` e `/warp <mapa>` (case-insensitive, trim de espaços), fallback `movereq_eng.bmd` → `movereq.bmd` e fallback para `SendChat()` (OpenMU `MoveChatCommandPlugIn`) em `68d357f`.
+  - **Critérios de aceite:** Validado ao vivo pelo usuário em `2026-12-13`.
+
+- [ ] `TASK-013` — Corrigir crash `_purecall` em caixas modais (`ESC` menu de sistema e depósito/saque de Zen no Baú)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Causa raiz encontrada via stack trace `[FATAL] _purecall` + `dumpbin /DISASM`: em `NewUIMessageBox.h:312`, `CNewUIMessageBoxMng::NewMessageBox(TContainer<T> container)` passava `container` por valor sem marcar `INSTANCE_REFERENCE` após transferir a posse para `m_pMsgBoxFactory`, então `~TContainer()` destruía `pMsgBox` imediatamente antes do retorno — deixando um ponteiro pendente em `m_vecMsgBoxes` que disparava `_purecall` em `CNewUIMessageBoxMng::Update()` ao clicar em Depositar/Sacar Zen ou apertar `ESC`. Corrigido com `container.SetInstState(INSTANCE_REFERENCE)` + `allowKeyEvent` para `g_MessageBox` + proteção do pacote `0x81` de 12 bytes.
+  - **Critérios de aceite:** Clicar em Depositar/Sacar Zen no Baú abre a caixa de valor e atualiza os saldos sem fechar o jogo; apertar `ESC` abre o menu de sistema normalmente sem travar/fechar.
+
+- [x] `TASK-014` — Corrigir uso de joias em itens (upgrade) e clique direito em itens no inventário (`ZzzScene.cpp`)
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** Decrementado `EnableUse` a cada frame em `UpdateSceneState()` (`ZzzScene.cpp` em `68d357f`), eliminando o travamento permanente de `SendRequestUse` (`0x26`).
+  - **Critérios de aceite:** Validado ao vivo pelo usuário em `2026-12-13`.
+
+- [ ] `TASK-015` — Versionar código-fonte e customizações do servidor `server-openmu/` no repositório principal
   - **Status:** IN_PROGRESS
   - **Prioridade:** P1
-  - **Descrição:** Suportar `/move <mapa>` e `/warp <mapa>` (case-insensitive, trim de espaços), fallback de `movereq_eng.bmd` → `movereq.bmd` e fallback para `SendChat()` (OpenMU `MoveChatCommandPlugIn`) quando o mapa não estiver no índice local, evitando envio de `WarpInfoIndex = -1 (0xFFFF)`.
-  - **Critérios de aceite:** `/move lorencia`, `/move devias`, `/move noria` e menu `M` teleportam corretamente no OpenMU.
-
-- [ ] `TASK-013` — Corrigir depósito e saque de Zen no Baú (`NewUIManager.cpp` / `WSclient.cpp` / `NewUICustomMessageBox.cpp`)
-  - **Status:** IN_PROGRESS
-  - **Prioridade:** P1
-  - **Descrição:** Permitir `VK_RETURN`/`VK_ESCAPE` em `CNewUIMessageBoxMng` mesmo com `EDIT` filho focado (`NewUIManager.cpp`), proteger leitura de `PRECEIVE_STORAGE_GOLD` para pacote padrão OpenMU de 12 bytes (`WSclient.cpp`) e corrigir overflow signed/unsigned em `CZenPaymentMsgBoxLayout::ProcessOk` (`NewUICustomMessageBox.cpp`).
-  - **Critérios de aceite:** Depositar e sacar Zen no Baú atualizam imediatamente o saldo do Baú e do inventário no OpenMU.
-
-- [ ] `TASK-014` — Corrigir uso de joias em itens (upgrade) e clique direito em itens no inventário (`ZzzScene.cpp` / `wsclientinline.h` / `NewUIMyInventory.cpp`)
-  - **Status:** IN_PROGRESS
-  - **Prioridade:** P1
-  - **Descrição:** Decrementar `EnableUse` a cada frame em `UpdateSceneState()` (`ZzzScene.cpp`), que antes ficava travado em `10` para sempre após o primeiro uso sem consumo e bloqueava todos os `SendRequestUse` (`0x26`) seguintes (joias + clique direito em poções/orbs/scrolls).
-  - **Critérios de aceite:** Jogar Jewel of Bless/Soul/Life em itens elegíveis e clicar com botão direito em poções/orbs/scrolls enviam `0x26` e funcionam repetidamente no OpenMU.
+  - **Descrição:** Remover `server-openmu/` do `.gitignore` raiz, preservar `server-openmu/.gitignore` (excluindo `bin/`, `obj/`, logs e bancos temporários) e commitar o servidor OpenMU completo com todas as nossas correções (`TalkNpcAction.cs`, `TalkNpcHandlerPlugInBase.cs`, `OpenNpcWindowPlugIn.cs`, `LowLevel.cs` com `test0Full`) no monorepo `origin/main`.
+  - **Critérios de aceite:** `server-openmu/src/` versionado e enviado para `origin/main` sem artefatos de build (`bin/`/`obj/`).
 
 - [ ] `TASK-007` — Fase 1: Validar APK em dispositivo/emulador Android real com assets `Data/` licenciados
   - **Status:** BLOCKED
@@ -84,7 +88,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Próxima ação:** Agendar após `TASK-004`/`TASK-005`.
 
 ## Em andamento
-- `TASK-010`, `TASK-012`, `TASK-013`, `TASK-014` — Correção completa de `/move`, Zen no Baú, uso de joias e clique direito no inventário + validação da correção do Fenrir (`TASK-011`, commit `2a76152`).
+- `TASK-013` — Validação ao vivo da correção do crash `_purecall` em `NewUIMessageBox.h` (menu `ESC` + depósito/saque de Zen no Baú).
+- `TASK-015` — Versionamento do `server-openmu/` no monorepo `origin/main`.
 
 ## Bloqueadas
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)

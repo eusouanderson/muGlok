@@ -315,6 +315,7 @@ namespace SEASON3B
 			if(m_pMsgBoxFactory)
 			{
 				pMsgBox = m_pMsgBoxFactory->NewMessageBox(container);
+				container.SetInstState(CNewUIMessageBoxFactory::INSTANCE_REFERENCE);
 				m_vecMsgBoxes.push_back(pMsgBox);
 			}
 			return pMsgBox;
