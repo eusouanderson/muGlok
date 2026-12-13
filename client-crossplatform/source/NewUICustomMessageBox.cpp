@@ -4560,7 +4560,7 @@ CALLBACK_RESULT SEASON3B::CZenReceiptMsgBoxLayout::ProcessOk(class CNewUIMessage
 		return CALLBACK_CONTINUE;
 	}
 
-	if (iInputZen <= (int)CharacterMachine->Gold)
+	if (iInputZen > 0 && static_cast<unsigned long long>(iInputZen) <= static_cast<unsigned long long>(CharacterMachine->Gold))
 	{
 		SendRequestStorageGold(0, iInputZen);
 	}
@@ -4627,8 +4627,9 @@ CALLBACK_RESULT SEASON3B::CZenPaymentMsgBoxLayout::ProcessOk(class CNewUIMessage
 		return CALLBACK_CONTINUE;
 	}
 
-	if (iInputZen <= CharacterMachine->StorageGold && CharacterMachine->Gold + iInputZen <= 2000000000
-		)
+	if (iInputZen > 0
+		&& static_cast<unsigned long long>(iInputZen) <= static_cast<unsigned long long>(CharacterMachine->StorageGold)
+		&& static_cast<unsigned long long>(CharacterMachine->Gold) + static_cast<unsigned long long>(iInputZen) <= 2000000000ULL)
 	{
 		if (!g_pStorageInventory->IsStorageLocked()
 			|| g_pStorageInventory->IsCorrectPassword())

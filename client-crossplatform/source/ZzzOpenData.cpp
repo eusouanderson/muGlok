@@ -5570,7 +5570,13 @@ void OpenBasicData(HDC hDC)
 	OpenItemScript(Text);
 
 	sprintf(Text, "Data\\Local\\%s\\movereq_%s.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
-	SEASON3B::CMoveCommandData::OpenMoveReqScript(Text);
+	if (!SEASON3B::CMoveCommandData::OpenMoveReqScript(Text))
+	{
+		if (!SEASON3B::CMoveCommandData::OpenMoveReqScript("Data\\Local\\Eng\\movereq_eng.bmd"))
+		{
+			SEASON3B::CMoveCommandData::OpenMoveReqScript("Data\\Local\\movereq.bmd");
+		}
+	}
 	
 	sprintf(Text, "Data\\Local\\%s\\NpcName_%s.txt", g_strSelectedML.c_str(), g_strSelectedML.c_str());
 	{

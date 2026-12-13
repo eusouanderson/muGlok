@@ -29,10 +29,34 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - [ ] `TASK-010` — Fase 3 (Validação GUI PC): Executar `I:\MuGlok-Dev\run-pc-test\Main.exe` conectado ao OpenMU local e validar entrada em jogo, HUD, inventário e NPCs
   - **Status:** IN_PROGRESS
   - **Prioridade:** P1
-  - **Descrição:** Subir `./tools/run-openmu.sh` e validar `I:\MuGlok-Dev\run-pc-test\Main.exe` (sobre `I:\Cliente ME - Medium\Data` via 130 junctions + `Data\Configs\*` + `Enc1.dat`/`Dec2.dat` + `client_runtime.ini` `ProtocolProfile=openmu_s6`). Login, seleção de servidor (`World74`), seleção de personagem (`World75`), entrada em Lorencia, textos sem fundo branco (`2a55632`), HUD clássico Season 6 (`a8cc2a2`), itens 3D no inventário (`BeginModelPreviewViewport` em `9ad6bc1`) e nomes de NPCs (`Npcname(eng).txt` em `9ad6bc1`) já implementados e compilados; restam validar ao vivo abertura de Baú/lojas de poção e magias e tecla `ESC` (com diagnóstico `[NPC]`/`[NET]`/`[UI]` em `MuError.log`).
-  - **Critérios de aceite:** `Main.exe` autentica `test0`, entra em Lorencia com HUD/inventário/itens 3D/nomes de NPCs corretos, abre Baú e lojas sem erro, abre menu de sistema/opções com `ESC` sem fechar o jogo e mantém OpenMU estável.
+  - **Descrição:** Subir `./tools/run-openmu.sh` e validar `I:\MuGlok-Dev\run-pc-test\Main.exe` (sobre `I:\Cliente ME - Medium\Data` via 130 junctions + `Data\Configs\*` + `Enc1.dat`/`Dec2.dat` + `client_runtime.ini` `ProtocolProfile=openmu_s6`). Já corrigidos: textos sem fundo branco (`2a55632`), HUD clássico Season 6 (`a8cc2a2`), itens 3D (`9ad6bc1`), nomes de NPCs (`9ad6bc1`), botões quebrados do Baú (`cca4e87`), layout 2-byte `m_wSkillIndex` de `Item_eng.bmd` corrigindo `Width=0/Height=0` + clique/equipar (`00dbd43`) e animação de montarias/Fenrir (`2a76152`).
+  - **Critérios de aceite:** `Main.exe` autentica `test0` (`test0Full`), exibe HUD/inventário/baú/montarias/NPCs sem bugs e valida todas as interações das `TASK-011`..`TASK-014`.
   - **Dependências:** `TASK-006` e `TASK-009` concluídas.
-  - **Próxima ação:** Validar build `9ad6bc1` (`I:\MuGlok-Dev\run-pc-test\Main.exe`) e inspecionar `MuError.log` caso Baú/lojas ou `ESC` ainda falhem.
+  - **Próxima ação:** Concluir `TASK-011`..`TASK-014`, compilar `Main.exe` unificado e validar ao vivo.
+
+- [ ] `TASK-011` — Corrigir animação de andar/correr do Fenrir e montarias (`GOBoid.cpp` / `ZzzOpenData.cpp`)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Corrigida chave `}` deslocada em `MoveBug()` (`GOBoid.cpp`) que deixava `PlayAnimation()` inacessível para Fenrir/Dark Horse/Uniria/Dinorant e corrigido `OpenTexture(MODEL_FENRIR_GOLD)` (`ZzzOpenData.cpp`) em `2a76152`.
+  - **Critérios de aceite:** `test0Full` montado no Gold Fenrir anima patas ao andar/correr (sem deslizar) com textura dourada correta.
+
+- [ ] `TASK-012` — Corrigir comando `/move` e teleporte de mapas (`NewUIChatInputBox.cpp` / `MoveCommandData.cpp` / OpenMU)
+  - **Status:** IN_PROGRESS
+  - **Prioridade:** P1
+  - **Descrição:** Suportar `/move <mapa>` e `/warp <mapa>` (case-insensitive, trim de espaços), fallback de `movereq_eng.bmd` → `movereq.bmd` e fallback para `SendChat()` (OpenMU `MoveChatCommandPlugIn`) quando o mapa não estiver no índice local, evitando envio de `WarpInfoIndex = -1 (0xFFFF)`.
+  - **Critérios de aceite:** `/move lorencia`, `/move devias`, `/move noria` e menu `M` teleportam corretamente no OpenMU.
+
+- [ ] `TASK-013` — Corrigir depósito e saque de Zen no Baú (`NewUIManager.cpp` / `WSclient.cpp` / `NewUICustomMessageBox.cpp`)
+  - **Status:** IN_PROGRESS
+  - **Prioridade:** P1
+  - **Descrição:** Permitir `VK_RETURN`/`VK_ESCAPE` em `CNewUIMessageBoxMng` mesmo com `EDIT` filho focado (`NewUIManager.cpp`), proteger leitura de `PRECEIVE_STORAGE_GOLD` para pacote padrão OpenMU de 12 bytes (`WSclient.cpp`) e corrigir overflow signed/unsigned em `CZenPaymentMsgBoxLayout::ProcessOk` (`NewUICustomMessageBox.cpp`).
+  - **Critérios de aceite:** Depositar e sacar Zen no Baú atualizam imediatamente o saldo do Baú e do inventário no OpenMU.
+
+- [ ] `TASK-014` — Corrigir uso de joias em itens (upgrade) e clique direito em itens no inventário (`ZzzScene.cpp` / `wsclientinline.h` / `NewUIMyInventory.cpp`)
+  - **Status:** IN_PROGRESS
+  - **Prioridade:** P1
+  - **Descrição:** Decrementar `EnableUse` a cada frame em `UpdateSceneState()` (`ZzzScene.cpp`), que antes ficava travado em `10` para sempre após o primeiro uso sem consumo e bloqueava todos os `SendRequestUse` (`0x26`) seguintes (joias + clique direito em poções/orbs/scrolls).
+  - **Critérios de aceite:** Jogar Jewel of Bless/Soul/Life em itens elegíveis e clicar com botão direito em poções/orbs/scrolls enviam `0x26` e funcionam repetidamente no OpenMU.
 
 - [ ] `TASK-007` — Fase 1: Validar APK em dispositivo/emulador Android real com assets `Data/` licenciados
   - **Status:** BLOCKED
@@ -60,7 +84,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Próxima ação:** Agendar após `TASK-004`/`TASK-005`.
 
 ## Em andamento
-- `TASK-010` — Validação ao vivo da build `9ad6bc1` (`I:\MuGlok-Dev\run-pc-test\Main.exe`, SHA-256 `A37EC3A9CD8E2A13366901BFC208A1D4D2EB071C00ADA4DED4103450E15891BC`) contra OpenMU local (`44405`/`45901`/`5080`): confirmar itens 3D no inventário, nomes de NPCs, abertura de Baú/lojas e comportamento do `ESC`.
+- `TASK-010`, `TASK-012`, `TASK-013`, `TASK-014` — Correção completa de `/move`, Zen no Baú, uso de joias e clique direito no inventário + validação da correção do Fenrir (`TASK-011`, commit `2a76152`).
 
 ## Bloqueadas
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)

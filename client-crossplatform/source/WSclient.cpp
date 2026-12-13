@@ -6799,14 +6799,18 @@ void ReceivePing(BYTE* ReceiveBuffer)
 void ReceiveStorageGold(BYTE* ReceiveBuffer)
 {
 	LPPRECEIVE_STORAGE_GOLD Data = (LPPRECEIVE_STORAGE_GOLD)ReceiveBuffer;
+	const bool hasMultiVaultFields = (Data->Header.Size >= sizeof(PRECEIVE_STORAGE_GOLD));
 	if (Data->Result)
 	{
 		CharacterMachine->StorageGold = Data->StorageGold;
 		CharacterMachine->Gold = Data->Gold;
-		CharacterMachine->CurrentWarehouse = Data->CurrentWarehouse;
-		CharacterMachine->WarehouseCount = Data->WarehouseCount;
+		if (hasMultiVaultFields)
+		{
+			CharacterMachine->CurrentWarehouse = Data->CurrentWarehouse;
+			CharacterMachine->WarehouseCount = Data->WarehouseCount;
+		}
 	}
-	else
+	else if (hasMultiVaultFields)
 	{
 		CharacterMachine->CurrentWarehouse = Data->CurrentWarehouse;
 		CharacterMachine->WarehouseCount = Data->WarehouseCount;

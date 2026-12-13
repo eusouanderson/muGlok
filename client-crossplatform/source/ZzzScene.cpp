@@ -2355,6 +2355,11 @@ double last_water_change = 0;
 
 void UpdateSceneState()
 {
+	if (EnableUse > 0)
+	{
+		--EnableUse;
+	}
+
 	g_pNewKeyInput->ScanAsyncKeyState();
 
 	g_dwMouseUseUIID = 0;

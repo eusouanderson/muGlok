@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "NewUIManager.h"
+#include "NewUIMessageBox.h"
 #include "./Utilities/Log/ErrorReport.h"
 #include "Interfaces.h"
 #include "CustomJewelStack.h"
@@ -184,7 +185,9 @@ bool SEASON3B::CNewUIManager::UpdateKeyEvent()
 			SetFocus(g_hWnd);
 			hWnd = g_hWnd;
 		}
+		const bool isActiveModalMsgBox = (g_MessageBox != NULL && (*vi) == g_MessageBox && !g_MessageBox->IsEmpty());
 		const bool allowKeyEvent = (hWnd == hRelatedWnd) ||
+			(isActiveModalMsgBox && GetForegroundWindow() == g_hWnd) ||
 			(hRelatedWnd == g_hWnd && GetForegroundWindow() == g_hWnd &&
 			(hWnd == NULL || !IsChild(g_hWnd, hWnd)));
 

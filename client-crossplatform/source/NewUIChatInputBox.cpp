@@ -535,29 +535,65 @@ bool SEASON3B::CNewUIChatInputBox::UpdateKeyEvent()
 						g_pChatListBox->AddText(Hero->ID, szChatText, SEASON3B::TYPE_WHISPER_MESSAGE);
 						AddWhsprIDHistory(szWhisperID);
 					}
-					else if (strncmp(szChatText, GlobalText[260], strlen(GlobalText[260])) == 0)
-					{
-						char* pszMapName = szChatText + strlen(GlobalText[260])+1;
-						int iMapIndex = g_pMoveCommandWindow->GetMapIndexFromMovereq(pszMapName);
-
-						if (g_pMoveCommandWindow->IsTheMapInDifferentServer(gMapManager.WorldActive, iMapIndex))
-						{
-							SaveOptions();
-						}
-						
-						SendRequestMoveMap(g_pMoveCommandWindow->GetMoveCommandKey(), iMapIndex);
-					}
 					else
-					{	
-						if ( Hero->SafeZone || (Hero->Helper.Type != MODEL_HELPER+2 && Hero->Helper.Type != MODEL_HELPER+3 && Hero->Helper.Type != MODEL_HELPER+4 && Hero->Helper.Type != MODEL_HELPER+37) ) 
+					{
+						const char* pszMovePrefix = NULL;
+						const char* pszGlobalMove = GlobalText[260];
+						if (pszGlobalMove && pszGlobalMove[0] != '\0' &&
+							_strnicmp(szChatText, pszGlobalMove, strlen(pszGlobalMove)) == 0 &&
+							szChatText[strlen(pszGlobalMove)] == ' ')
 						{
-							CheckChatText(szChatText);
+							pszMovePrefix = pszGlobalMove;
 						}
-						
-						g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), CP_UTF8);
-						strncpy(szChatText, strText.c_str(), sizeof szChatText);
-						SendChat(szChatText);
-						AddChatHistory(szChatText);
+						else if (_strnicmp(szChatText, "/move ", 6) == 0)
+						{
+							pszMovePrefix = "/move";
+						}
+						else if (_strnicmp(szChatText, "/warp ", 6) == 0)
+						{
+							pszMovePrefix = "/warp";
+						}
+
+						bool bHandledMove = false;
+						if (pszMovePrefix != NULL)
+						{
+							char szMapName[128] = { 0 };
+							const char* pStart = szChatText + strlen(pszMovePrefix);
+							while (*pStart == ' ' || *pStart == '\t')
+								++pStart;
+							strncpy(szMapName, pStart, sizeof(szMapName) - 1);
+							size_t mapLen = strlen(szMapName);
+							while (mapLen > 0 && (szMapName[mapLen - 1] == ' ' || szMapName[mapLen - 1] == '\t' || szMapName[mapLen - 1] == '\r' || szMapName[mapLen - 1] == '\n'))
+								szMapName[--mapLen] = '\0';
+
+							if (mapLen > 0)
+							{
+								int iMapIndex = g_pMoveCommandWindow->GetMapIndexFromMovereq(szMapName);
+								if (iMapIndex >= 0)
+								{
+									if (g_pMoveCommandWindow->IsTheMapInDifferentServer(gMapManager.WorldActive, iMapIndex))
+									{
+										SaveOptions();
+									}
+
+									SendRequestMoveMap(g_pMoveCommandWindow->GetMoveCommandKey(), static_cast<WORD>(iMapIndex));
+									bHandledMove = true;
+								}
+							}
+						}
+
+						if (!bHandledMove)
+						{
+							if ( Hero->SafeZone || (Hero->Helper.Type != MODEL_HELPER+2 && Hero->Helper.Type != MODEL_HELPER+3 && Hero->Helper.Type != MODEL_HELPER+4 && Hero->Helper.Type != MODEL_HELPER+37) ) 
+							{
+								CheckChatText(szChatText);
+							}
+							
+							g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), CP_UTF8);
+							strncpy(szChatText, strText.c_str(), sizeof szChatText);
+							SendChat(szChatText);
+							AddChatHistory(szChatText);
+						}
 					}
 				}
 			}
