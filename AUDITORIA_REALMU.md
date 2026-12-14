@@ -96,8 +96,8 @@ Exemplos do que era: `armorelf01-05.bmd`, `armormale01.bmd` (Item), `monster315-
 | Fase | Task | O que faz | Critério de aceite |
 | --- | --- | --- | --- |
 | 0 — Auditoria | `TASK-031` **DONE** | Este documento + inventário medido | ✅ relatório com contagens/versões/diffs |
-| 1 — Destravar formato | `TASK-032` **IMPLEMENTED_PENDING_VALIDATION** | Suporte nativo BMD v15 (LEA-256 ECB) no parser (`BmdLea256.h/.cpp` + `ZzzBMD.cpp`) e fix de `#73`→`*Male74` (`ZzzOpenData.cpp`) | Testes C++ `9/9`, smoke test com `*Male74.bmd` v15 carregando até o login; falta confirmação visual em jogo |
-| 2 — Itens | `TASK-033` | Itens além do S6: definição no servidor + entrada no nosso `Item.bmd` + modelo (v12 ou via 032), por relevância | Item dropável/equipável/usável ponta a ponta |
+| 1 — Destravar formato | `TASK-032` **DONE** | Suporte nativo BMD v15 (LEA-256 ECB) no parser (`BmdLea256.h/.cpp` + `ZzzBMD.cpp`), fix `#73`→`*Male74` e modelos de inventário RF | Validado ao vivo (`mama`, `v0.1.0-alpha.11`) + testes C++ `9/9` |
+| 2 — Itens | `TASK-033` **IMPLEMENTED_PENDING_VALIDATION** | `RealMuModelRegistry.{h,cpp}` (`Data\Local\RealMuModels.tsv`) + `tools/import_realmu_items.py` + `RealMuImported*.g.cs`; piloto 9 itens (Bloodangel `#98` + 4 espadas) em `test0Full` | Smoke test OK (`v0.1.0-alpha.12`); aguardando validação in-game (`test0`/`test0`) |
 | 3 — Skills | `TASK-035` | Skills além do S6: lógica no OpenMU + ação/efeito no cliente, por classe | Skill aprendível e usável com efeito correto |
 | 4 — Mapas | `TASK-034` | 1 mapa piloto completo: enum/cena no cliente + definição/gates/spawns/NPCs no servidor + warp | Entrar pelo `/move`, andar/renderizar, sair pelo gate |
 
@@ -113,7 +113,7 @@ Ordem recomendada: **032 → 033/035 → 034**. Sem a 032, as demais só aprovei
   nome no BD demo ainda pendentes — ver `TASK-026`).
 - **Android**: alpha.4/alpha.5 publicados (pausado por decisão do utilizador); APK completo com
   `Data/` existe localmente (`TASK-024`), teste em aparelho pendente (`TASK-007`).
-- **Releases**: `v0.1.0-alpha.1` … `alpha.8` publicadas (toda build verificada vira release
+- **Releases**: `v0.1.0-alpha.1` … `alpha.12` publicadas (toda build verificada vira release
   pela regra da skill `mu-wsl-windows-build`).
 
 ## 6.5 Investigação & Solução TASK-032 (parser BMD) — achados de 2026-12-14

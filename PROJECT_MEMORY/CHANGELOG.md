@@ -1,5 +1,19 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Pipeline automatizado RealMu → cliente + OpenMU & piloto de 9 itens (`v0.1.0-alpha.12`)
+- **Tarefas:** `TASK-032` (`DONE`), `TASK-033` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - `TASK-032` aprovada ao vivo pelo usuário na conta `eusou` (`mama` com Phoenix Soul `#73` e Piercing `#61` v15 OK).
+  - Criado registro dinâmico data-driven no cliente (`source/Platform/RealMuModelRegistry.h/.cpp` integrado em `ZzzOpenData.cpp`, `Main.vcxproj*`, `CMakeLists.txt` e `test/client-assets/RealMuModelRegistryTests.cpp`): `OpenItems()` e `OpenItemTextures()` carregam modelos e texturas listados em `Data\Local\RealMuModels.tsv` sem exigir novas edições em C++.
+  - Criado gerador `tools/import_realmu_items.py`: decodifica `I:\RealMu\Data\Local\item.bmd` (708B XOR `FC CF AB`), extrai `.bmd` v15 e texturas `.OZJ`/`.OZT` (incluindo subpastas `texture/`), grava `Data\Local\RealMuModels.tsv`, atualiza `Data\Local\Eng\Item_Eng.bmd` (84B com CRC `GenerateCheckSum2(..., 0xE2F1)` e sentinela `Kris=1x2, Bless=1x1`) e gera os parciais C# `RealMuImportedArmors.g.cs` e `RealMuImportedWeapons.g.cs` conectados em `Armors.cs` e `Weapons.cs`.
+  - Isoladas as pastas `Data\Item` e `Data\Monster` no staging (cópia real sem junctions para `I:\Cliente ME - Medium`).
+  - Importado piloto de 9 itens na conta `test0`/`test0` (`test0Full` em `LowLevel.cs`, slots disjuntos `12..35` e `68..75`): set **Bloodangel Knight (`#98`)** completo e 4 espadas (`Bloodangel Sword` `0:42`, `Blessed Divine Sword of the Archangel` `0:51`, `Darkangel Sword` `0:54`, `Holyangel Sword` `0:57`).
+- **Validação:**
+  - Testes C++ `RealMuModelRegistryTests` (`10/10 PASS`) e `BmdV15DecryptionTests` (`9/9 PASS`); importador `exit 0` (`CRC=0x24372EC9`).
+  - MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.517.184` bytes SHA-256 `998FB1D98B7DAF1223BF57DEB66242833AB831BB3FEAD69316D811E93602958E` (backup `backups\Main.exe.pre-alpha12.bak`).
+  - OpenMU `Persistence.Initialization` `0 Error(s)`, servidor reiniciado (`44405`/`45901`/`5080`, `OPENMU_LOG_CLEAN`), patcher (`8088`) recarregado (`514` arquivos) e smoke test `Main.exe` aprovado (`> Loading ok.`).
+- **Pendências:** Validação visual in-game do usuário em `test0`/`test0` (`test0Full`).
+
 ## 2026-12-14 — Correção de inventário RF (Armaduras/Garras/Capas) + itens BMD v15 na `mama` (`v0.1.0-alpha.11`)
 - **Tarefas:** `TASK-032` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:**

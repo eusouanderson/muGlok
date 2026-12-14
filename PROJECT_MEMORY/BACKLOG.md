@@ -207,18 +207,18 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Inventário completo RealMu (IGC, mundos até 200, Item 3543 arq.) vs staging: modelos são em maioria **BMD v15** (parser atual só v12 — trava o loading, comprovado com `*Male73`), `item.bmd` com criptografia distinta, mundos novos sem enum/definições. Importados já os **147 arquivos v10/v12** que faltavam (Item 131, Player 1, Monster 15) com boot validado. Documento em `AUDITORIA_REALMU.md`.
   - **Critérios de aceite:** DONE — relatório com contagens por pasta/versão BMD, diffs de mundos/itens e plano em fases (tasks 032–035).
 
-- [ ] `TASK-032` — Suportar BMD v15 no cliente (parser nativo LEA-256 ECB)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-032` — Suportar BMD v15 no cliente (parser nativo LEA-256 ECB)
+  - **Status:** DONE
   - **Prioridade:** P1
   - **Descrição:** Implementado suporte nativo a BMD `Version == 15` (`BMD\x0F`) com decodificação **LEA-256 ECB** (`source/Platform/BmdLea256.h/.cpp` integrado em `BMD::Open`/`BMD::Open2` do `ZzzBMD.cpp`, `Main.vcxproj`, `Main.vcxproj.filters` e `CMakeLists.txt`). Validado em todos os 3.555 modelos v15 do RealMu (paridade byte a byte em `Angel.bmd` v15×v12) + fix de índice 1-based do Phoenix Soul (`#73` → `*Male74.bmd` e `OpenTexture` em `ZzzOpenData.cpp`) + carregamento de inventário RF/Capas (`ZzzOpenData::OpenItems` chamando `g_CMonkSystem.LoadModelItem()`, `MODEL_WING+49/50`, `MODEL_SWORD+35` `Phoenix Soul Star` e `MODEL_ARMORINVEN_74` em `_enum.h`/`MonkSystem.cpp`/`ZzzInventory.cpp`/`ZzzObject.cpp`).
   - **Critérios de aceite:** Modelo v15 renderiza no cliente sem travar (personagem e inventário); regressão zero nos modelos v12 atuais.
-  - **Validação atual (`49fbacb0c` + `Eusou.cs`, 2026-12-14):** Testes C++ offline (`test/client-assets/BmdV15DecryptionTests.cpp`) = `9/9 PASS` (`-Wall -Wextra`); MSBuild Win32 sequencial `exit 0` (`Main.exe` `7.508.480` bytes, SHA-256 `6B54E36A0CAF9D4AD78B51B9111F51E42011D204C781EC11C927B8678ACCA4F5` em `I:\MuGlok-Dev\run-pc-test\`, release `v0.1.0-alpha.11`); OpenMU DLL compilada (`0` erros) e servidor reiniciado com `mama` vestindo Phoenix Soul `#73` v15 e inventário populado com set Piercing `#61` v15 (`*Male62*`), `Cape of Fighter` e todas as 4 garras RF; `ArmorMale74_inven.bmd` + `*Male62*` (`VER=15`) no staging `Data\Player\` sem erros de textura; patcher (`8088`) e smoke test `Main.exe` aprovados. Falta confirmação visual in-game do utilizador (`eusou`/`eusou2026`).
+  - **Validação (`2026-12-14`):** Validado ao vivo pelo usuário na conta `eusou` (`mama` com Phoenix Soul `#73` equipado + Piercing `#61` v15, Cape of Fighter e 4 garras RF visíveis no inventário; testes C++ `9/9 PASS`).
 
-- [ ] `TASK-033` — Itens além do Season 6 (definições servidor + `Item.bmd` + modelos)
-  - **Status:** TODO
+- [x] `TASK-033` — Itens além do Season 6 (pipeline automatizado RealMu → cliente + OpenMU)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
   - **Prioridade:** P2
-  - **Descrição:** Para itens do RealMu ainda não definidos no OpenMU/Item.bmd: criar definições no servidor (grupos/stats/opções), entradas compatíveis no nosso `Item.bmd` (XOR FC/CF/AB) e importar modelos (v12 direto ou via TASK-032). Começar pelos sets/armas por classe mais relevantes (ex.: Phoenix Soul #73 já tem definição no servidor — falta modelo v12).
-  - **Critérios de aceite:** item dropável/equipável/usável ponta-a-ponta (drop, inventário, aparência em jogo) sem erro de loader.
+  - **Descrição:** Implementado pipeline data-driven de importação de itens pós-Season 6 do `I:\RealMu`: módulo C++ `Platform/RealMuModelRegistry.{h,cpp}` integrado em `ZzzOpenData.cpp` (lê `Data\Local\RealMuModels.tsv` dinamicamente via `AccessModel`/`OpenTexture`, sem precisar editar C++ para próximos itens) e gerador `tools/import_realmu_items.py` que decodifica `I:\RealMu\Data\Local\item.bmd` (708B XOR `FC CF AB`), extrai `.bmd` v15 + todas as texturas `.OZJ`/`.OZT` referenciadas (incluindo subpastas `texture/`), grava `RealMuModels.tsv`, atualiza `Data\Local\Eng\Item_Eng.bmd` (84B com CRC `GenerateCheckSum2(..., 0xE2F1)` e sentinela `Kris=1x2, Bless=1x1`) e gera os parciais C# `RealMuImportedArmors.g.cs` + `RealMuImportedWeapons.g.cs` integrados em `Armors.cs` e `Weapons.cs`. Piloto de **9 itens** importado e estocado na conta `test0`/`test0` (`test0Full` em `LowLevel.cs`, slots disjuntos `12..35` e `68..75`): **Bloodangel Knight** (`7:98`, `8:98`, `9:98`, `10:98`, `11:98`) + **Bloodangel Sword** (`0:42`), **Blessed Divine Sword of the Archangel** (`0:51`), **Darkangel Sword** (`0:54`) e **Holyangel Sword** (`0:57`).
+  - **Critérios de aceite:** item dropável/equipável/usável ponta-a-ponta (ícone, tooltip, inventário, aparência equipada, combate no servidor) sem erro de loader ou colisão de slots. Aguardando validação visual in-game pelo usuário em `test0Full`.
 
 - [ ] `TASK-034` — Mapas além do Season 6 (piloto: 1 mapa novo completo)
   - **Status:** TODO
@@ -254,11 +254,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `TASK-032` — Suporte nativo BMD v15 + fix modelos de inventário RF (`ArmorInven`, `Wing50/51`, `Sword33..36`, `LoadModelItem()`) compilado (`Main.exe` `v0.1.0-alpha.11`, SHA-256 `6B54E36A...`) com `mama` (`eusou`/`eusou2026`) equipando Phoenix Soul `#73` v15 e inventário com Piercing `#61` v15 (`*Male62*`). Aguardando validação visual in-game pelo usuário.
+- `TASK-033` — Pipeline automatizado RealMu → cliente + OpenMU (`Platform/RealMuModelRegistry` + `tools/import_realmu_items.py`) com piloto de 9 itens (set Bloodangel Knight `#98` + 4 espadas Bloodangel/Archangel/Darkangel/Holyangel) na conta `test0`/`test0` (`test0Full`), `Main.exe` `v0.1.0-alpha.12`. Aguardando validação visual em jogo pelo usuário.
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 
 ## Concluídas
+- [x] `TASK-032` — Suporte nativo BMD v15 (LEA-256 ECB) + fix de modelos de inventário RF (`v0.1.0-alpha.11`), validado ao vivo na conta `eusou` (`mama`) em `2026-12-14`.
 - [x] `TASK-001` — Auditoria inicial, persistência de `AGENTS.md` + 4 skills MU e documentação baseline (`docs/BASELINE.md`, `BUILD_ENVIRONMENT.md`, `ARCHITECTURE.md`, `DOMAIN_MAP.md`, `PROTOCOL_GATE_OPENMU.md`, `ROADMAP.md`) — concluída em `2026-12-07`.
 - [x] `TASK-002` — Fase 4 (`launcher-pc`): domínios `patcher/` (`13/13` testes) e `server-directory/` (`6/6` testes), `preload.ts` com `contextIsolation: true`, UI `ServerNewsPanel`/`RepairButton`, `lint`/`package`/`make` `exit 0` em `C:\dev\mu-launcher` (`cd7893f`) — concluída em `2026-12-07` (validação GUI registrada separadamente em `TASK-008`).
 - [x] `TASK-003` — Monorepo `muGlok.git` (`af35d9f`, `9e588ae`), sanitização de `client_runtime.ini`, remoção de caches upstream (~606 MB), suíte C++ `client-network` (`5/5` WSL) e criação do workflow `.github/workflows/android-apk-release.yml` — concluída em `2026-12-07`.
