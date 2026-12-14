@@ -71,14 +71,30 @@ $gradleArgs = @(
     "-PmuNativeJobs=$NativeJobs"
 )
 
-# "start /belownormal" launches gradlew (and therefore java/ninja/clang) with a low
-# priority from the first instruction, so the children inherit it.
-$cmdLine = "/c start /b /belownormal /wait cmd /c `"gradlew.bat $($gradleArgs -join ' ')`""
-$proc = Start-Process -FilePath "cmd.exe" -ArgumentList $cmdLine -WorkingDirectory $ProjectDir -NoNewWindow -PassThru
-# WaitForExit() on this process only; "Start-Process -Wait" would also wait for any
-# long-lived Gradle/Kotlin daemon children and never return.
-$null = $proc.Handle   # required so ExitCode is available after WaitForExit()
+# A tiny wrapper .cmd records the real gradlew exit code in a file: "start /wait" does not
+# propagate it reliably (a failed build used to be reported as GRADLE_EXIT=0).
+# "start /b /belownormal" makes java/ninja/clang inherit a low priority from the first instruction.
+$exitFile = Join-Path $env:TEMP "muglok-gradle-exit.txt"
+$wrapper = Join-Path $env:TEMP "muglok-gradle-wrapper.cmd"
+Remove-Item $exitFile -ErrorAction SilentlyContinue
+@(
+    "@echo off",
+    "cd /d `"$ProjectDir`"",
+    "call gradlew.bat $($gradleArgs -join ' ')",
+    "echo %errorlevel%> `"$exitFile`""
+) | Set-Content -Path $wrapper -Encoding ASCII
+
+$proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c start /b /belownormal /wait cmd /c `"$wrapper`"" `
+    -WorkingDirectory $ProjectDir -NoNewWindow -PassThru
+# WaitForExit() on this process only; "Start-Process -Wait" would also wait for long-lived daemons.
+$null = $proc.Handle
 $proc.WaitForExit()
-$exitCode = if ($null -eq $proc.ExitCode) { 1 } else { $proc.ExitCode }
+
+$exitCode = 1
+if (Test-Path $exitFile) {
+    $parsed = 0
+    if ([int]::TryParse((Get-Content $exitFile -Raw).Trim(), [ref]$parsed)) { $exitCode = $parsed }
+}
+Remove-Item $wrapper, $exitFile -ErrorAction SilentlyContinue
 Write-Host "GRADLE_EXIT=$exitCode"
 exit $exitCode

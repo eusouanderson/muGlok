@@ -529,6 +529,13 @@ inline HWND GetForegroundWindow()
 	return nullptr;
 }
 
+inline BOOL IsChild(HWND hParent, HWND hChild)
+{
+	(void)hParent;
+	(void)hChild;
+	return FALSE;
+}
+
 inline DWORD GetCurrentThreadId()
 {
 	return static_cast<DWORD>(pthread_self());
