@@ -1,4 +1,4 @@
-﻿// <copyright file="Weapons.cs" company="MUnique">
+// <copyright file="Weapons.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -16,7 +16,7 @@ using MUnique.OpenMU.Persistence.Initialization.Skills;
 /// <summary>
 /// Helper class to create weapon item definitions.
 /// </summary>
-internal class Weapons : InitializerBase
+internal partial class Weapons : InitializerBase
 {
     /// <summary>
     /// The maximum item level for weapons and armors.
@@ -271,6 +271,7 @@ internal class Weapons : InitializerBase
         this.CreateWeapon(5, 36, 0, 0, 1, 4, false, LocalizedString.FromResource(() => ItemNames.DivineStickOfArchangel), 104, 153, 165, 30, 182, 146, 0, 55, 13, 0, 0, CharacterClasses.AllSummoners);
 
         this.AddGuardianOptions();
+        this.InitializeRealMuImportedWeapons();
     }
 
     /// <summary>

@@ -150,8 +150,34 @@ internal class LowLevel : AccountInitializerBase
         character.Inventory.Items.Add(this.CreateFullOptionJewellery(InventoryConstants.Ring2Slot, 9)); // Ring of Poison
         character.Inventory.Items.Add(this.CreateFenrir(InventoryConstants.PetSlot, ItemOptionTypes.GoldFenrir));
 
-        this.AddDarkKnightItems(character.Inventory);
-        this.AddTestJewelsAndPotions(character.Inventory);
+        // Inventory test grid (non-overlapping): Bloodangel Knight #98 (5 pieces) + 4 RealMu swords + compact jewels & potions
+        byte[] realMuArmorGroups = { 8, 7, 9, 10, 11 };
+        byte[] realMuArmorSlots = { 12, 14, 16, 18, 30 };
+        for (int i = 0; i < realMuArmorGroups.Length; i++)
+        {
+            var piece = this.CreateArmorItem(realMuArmorSlots[i], 98, realMuArmorGroups[i], null, 15, 4, true);
+            this.AddAllOptionsOfType(piece, ItemOptionTypes.Excellent);
+            character.Inventory.Items.Add(piece);
+        }
+
+        byte[] realMuSwordNumbers = { 42, 51, 54, 57 };
+        byte[] realMuSwordSlots = { 32, 33, 34, 35 };
+        for (int i = 0; i < realMuSwordNumbers.Length; i++)
+        {
+            var sword = this.CreateWeapon(realMuSwordSlots[i], 0, realMuSwordNumbers[i], 15, 4, true, true);
+            this.AddAllOptionsOfType(sword, ItemOptionTypes.Excellent);
+            character.Inventory.Items.Add(sword);
+        }
+
+        // Row 7 (slots 68..75): Compact jewels & potions without overlapping RealMu pilot items
+        character.Inventory.Items.Add(this.CreateBagItem(68, 14, 13)); // Jewel of Bless
+        character.Inventory.Items.Add(this.CreateBagItem(69, 14, 14)); // Jewel of Soul
+        character.Inventory.Items.Add(this.CreateBagItem(70, 14, 16)); // Jewel of Life
+        character.Inventory.Items.Add(this.CreateBagItem(71, 12, 15)); // Jewel of Chaos
+        character.Inventory.Items.Add(this.CreateBagItem(72, 14, 3, 3)); // Large Healing Potion
+        character.Inventory.Items.Add(this.CreateBagItem(73, 14, 3, 3));
+        character.Inventory.Items.Add(this.CreateBagItem(74, 14, 6, 3)); // Large Mana Potion
+        character.Inventory.Items.Add(this.CreateBagItem(75, 14, 6, 3));
         return character;
     }
 
@@ -214,6 +240,15 @@ internal class LowLevel : AccountInitializerBase
         smallAxe.Durability = smallAxe.Definition?.Durability ?? 0;
         smallAxe.ItemSlot = itemSlot;
         return smallAxe;
+    }
+
+    private Item CreateBagItem(byte slot, byte group, byte number, double durability = 1)
+    {
+        var item = this.Context.CreateNew<Item>();
+        item.Definition = this.GameConfiguration.Items.First(def => def.Group == group && def.Number == number);
+        item.Durability = durability;
+        item.ItemSlot = slot;
+        return item;
     }
 
     private Item CreateShortBow(byte itemSlot)

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Global Debug|Win32">
@@ -404,6 +404,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="source\Platform\BmdLea256.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\RealMuModelRegistry.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="source\Platform\GameServerBootstrap.cpp">
@@ -871,6 +874,7 @@
     <ClInclude Include="source\Platform\GameConnectServerBootstrap.h" />
     <ClInclude Include="source\Platform\ProtocolProfile.h" />
     <ClInclude Include="source\Platform\BmdLea256.h" />
+    <ClInclude Include="source\Platform\RealMuModelRegistry.h" />
     <ClInclude Include="source\Platform\GameGlobalTextBootstrap.h" />
     <ClInclude Include="source\Platform\GameLanguageAssetBootstrap.h" />
     <ClInclude Include="source\Platform\LegacyAndroidUiCompat.h" />

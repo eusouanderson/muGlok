@@ -48,6 +48,13 @@
 #include "Monsters.h"
 #include "CharacterList.h"
 #include "Patente.h"
+#include "Platform/GameAssetPath.h"
+#include "Platform/RealMuModelRegistry.h"
+
+namespace
+{
+	std::vector<platform::RealMuModelEntry> g_RealMuModelEntries;
+}
 
 ///////////////////////////////////////////
 extern BOOL g_bUseChatListBox;
@@ -1346,6 +1353,18 @@ void OpenItems()
 	gLoadData.AccessModel(MODEL_WING+50, "Data\\Item\\", "Wing", 51);
 	g_CMonkSystem.LoadModelItem();
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
+
+	g_RealMuModelEntries.clear();
+	const std::string realmu_models_path = platform::ResolveGameAssetPath("Data\\Local\\RealMuModels.tsv");
+	if (platform::LoadRealMuModelRegistryFile(realmu_models_path.c_str(), &g_RealMuModelEntries))
+	{
+		for (std::size_t i = 0; i < g_RealMuModelEntries.size(); ++i)
+		{
+			const platform::RealMuModelEntry& entry = g_RealMuModelEntries[i];
+			const int model_id = MODEL_ITEM + entry.group * MAX_ITEM_INDEX + entry.index;
+			gLoadData.AccessModel(model_id, entry.model_dir.c_str(), entry.model_base_name.c_str());
+		}
+	}
 }
 
 
@@ -1966,6 +1985,13 @@ void OpenItemTextures()
 		gLoadData.OpenTexture(StartModelPatent, lpInfo->ModelFolder);
 
 		StartModelPatent++;
+	}
+
+	for (std::size_t i = 0; i < g_RealMuModelEntries.size(); ++i)
+	{
+		const platform::RealMuModelEntry& entry = g_RealMuModelEntries[i];
+		const int model_id = MODEL_ITEM + entry.group * MAX_ITEM_INDEX + entry.index;
+		gLoadData.OpenTexture(model_id, entry.texture_dir.c_str());
 	}
 }
 

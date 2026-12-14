@@ -1,4 +1,4 @@
-﻿// <copyright file="Armors.cs" company="MUnique">
+// <copyright file="Armors.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -14,7 +14,7 @@ using MUnique.OpenMU.Persistence.Initialization.Properties;
 /// <summary>
 /// Initializer for armor data.
 /// </summary>
-public class Armors : ArmorInitializerBase
+public partial class Armors : ArmorInitializerBase
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="Armors"/> class.
@@ -349,6 +349,7 @@ public class Armors : ArmorInitializerBase
         this.CreateBoots(61, LocalizedString.FromResource(() => ItemNames.PiercingBoots), 82, 36, 0, 82, 1, 115, 0, 0, 100, 0, CharacterClasses.AllFighters);
         this.CreateBoots(73, LocalizedString.FromResource(() => ItemNames.PhoenixSoulBoots), 119, 57, 0, 88, 380, 97, 0, 0, 0, 0, CharacterClasses.AllFighters);
 
+        this.InitializeRealMuImportedArmors();
         this.BuildSets();
         this.AddGuardianOptionsToSets();
     }
