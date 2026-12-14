@@ -1,5 +1,8 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Doc de inclusão de personagens/classes (`INCLUSAO_PERSONAGENS.md`)
+- **Mudanças:** documento na raiz registrando como as 7 classes base foram habilitadas na criação (`TASK-018`, commit `6581cc61`) e a receita passo-a-passo (servidor OpenMU: definição/`CanGetCreated`/skills/itens iniciais; cliente: enum/`MAX_CLASS`/tela de criação/protocolo `(idx<<4)`→definição/dados `Data/Player`; build sem `/MP2`, deploy + reload do patcher; variantes p/ classe evoluída criável direto) + armadilhas (C1061, `GetBaseClass`, `hanguo_check3`, Android `_WIN32`, sessão fantasma). Link no `README.md`.
+
 ## 2026-12-13 — Classes base faltantes na criação de personagem (`TASK-018`)
 - **Tarefas:** `TASK-018` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** cliente Windows passa a mostrar as 7 classes base na criação: MG/Dark Lord/Summoner destravados (fim do gate de character card em `CharMakeWin::UpdateDisplay`) e Rage Fighter ligado (`PBG_ADD_NEWCHAR_MONK`/`_ITEM`/`_SKILL` só em `_WIN32`); correções de compilação do bloco Monk (`GetBaseClass` qualificado, `hanguo_check3` stub Win32, helper `MonkItemAngle` p/ C1061, include no `MonkSystem.cpp`). Servidor sem mudança (já aceitava as 7 bases).
