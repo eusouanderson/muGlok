@@ -1,5 +1,8 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Release combinada `v0.1.0-alpha.5` (APK completo + EXEs PC)
+- **Mudanças:** sob pedido, release prerelease única com os três artefatos verificados por SHA-256: APK completo (`eca2eb60…`, mesmo da alpha.4), `MuGlok-PC-Client-Main.exe` (`63386bc9…`, build atual do staging — requer pasta `Data/` ao lado) e `MuGlok-Launcher.exe` (`83b0fc69…`), cada um com `.sha256`. Assets conferidos via `gh release view`. Pela regra da skill, futuras builds EXE/APK entram na release do seu ciclo.
+
 ## 2026-12-14 — Skill de build: publicar toda build verificada em Release + `v0.1.0-alpha.4` publicada
 - **Tarefas:** `TASK-025` (publicação), skill `mu-wsl-windows-build`
 - **Mudanças:** regra permanente na skill — toda build concluída e verificada vira **GitHub Release prerelease** `v0.1.0-alpha.N` incremental com artefato + `.sha256`, conferida via `gh release view`, URL reportada e registrada na memória (exceções: build falho/não-verificável, pedido explícito contrário, artefato com asset sem direito confirmado). Aplicada de imediato: release `v0.1.0-alpha.4` com o APK do fix visual (`eca2eb60…`, 1.303.562.879 bytes), assets conferidos.
