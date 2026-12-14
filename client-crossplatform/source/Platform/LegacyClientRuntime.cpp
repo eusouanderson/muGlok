@@ -272,6 +272,7 @@ namespace platform
 		OpenglWindowHeight = static_cast<int>(WindowHeight);
 		g_fScreenRate_x = config->screen_rate_x > 0.0f ? config->screen_rate_x : 1.0f;
 		g_fScreenRate_y = config->screen_rate_y > 0.0f ? config->screen_rate_y : 1.0f;
+		SyncSeason3BScreenRates();
 		m_SoundOnOff = config->sound_on;
 		m_MusicOnOff = config->music_on;
 		m_Resolution = config->resolution;

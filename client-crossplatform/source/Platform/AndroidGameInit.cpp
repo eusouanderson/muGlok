@@ -95,15 +95,20 @@ namespace platform
 		}
 
 		// Match game viewport to actual EGL surface dimensions.
-		// The game uses a 640x480 base coordinate system scaled by g_fScreenRate.
+		// The game uses a 480px-tall virtual canvas scaled by a UNIFORM
+		// g_fScreenRate (same convention as the PC resolution presets and
+		// GWidescreen, which derives the virtual width from the height rate);
+		// per-axis rates would stretch UI/textures horizontally.
 		if (surface_width > 0 && surface_height > 0)
 		{
 			WindowWidth = static_cast<unsigned int>(surface_width);
 			WindowHeight = static_cast<unsigned int>(surface_height);
 			OpenglWindowWidth = surface_width;
 			OpenglWindowHeight = surface_height;
-			g_fScreenRate_x = static_cast<float>(surface_width) / 640.0f;
-			g_fScreenRate_y = static_cast<float>(surface_height) / 480.0f;
+			const float uniform_rate = static_cast<float>(surface_height) / 480.0f;
+			g_fScreenRate_x = uniform_rate;
+			g_fScreenRate_y = uniform_rate;
+			SyncSeason3BScreenRates();
 			LogInfo("Viewport: WindowWidth=%u WindowHeight=%u ScreenRate=%.3f,%.3f",
 				WindowWidth, WindowHeight, g_fScreenRate_x, g_fScreenRate_y);
 		}

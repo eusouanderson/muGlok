@@ -850,6 +850,7 @@ namespace platform
 		OpenglWindowHeight = height;
 		g_fScreenRate_x = egl_rate;
 		g_fScreenRate_y = egl_rate;
+		SyncSeason3BScreenRates();
 
 		// Pass virtual coords (width/rate x height/rate); BeginOpengl scales back to pixels.
 		BeginOpengl(0, 0, static_cast<int>(static_cast<float>(width) / egl_rate),
@@ -1000,6 +1001,7 @@ namespace platform
 		OpenglWindowHeight = saved_OpenglWindowHeight;
 		g_fScreenRate_x = saved_rate_x;
 		g_fScreenRate_y = saved_rate_y;
+		SyncSeason3BScreenRates();
 
 		SceneFlag = previous_scene_flag;
 	}

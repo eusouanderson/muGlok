@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Fix visual Android: sincronizar taxas SEASON3B + taxa uniforme (`TASK-025`)
+- **Tarefas:** `TASK-025` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** helper `SyncSeason3BScreenRates()` nos pontos de escrita de `g_fScreenRate_x/y` (config, superfície EGL, cena de personagem save/restore) — as cópias `SEASON3B::` lidas pela NewUI ficavam em `1.0` no Clang/Android; `AndroidGameInit` agora usa taxa uniforme `altura/480` (antes por eixo, esticando a imagem).
+- **Validação:** APK completo reconstruído via script seguro (`BUILD SUCCESSFUL in 4m 23s`), apksigner exit 0, SHA-256 `eca2eb60…` em `releases\MuGlok-android-full-arm64-v8a-debug.apk`. Validação visual no aparelho pendente do utilizador.
+
 ## 2026-12-14 — Release Android `v0.1.0-alpha.3` (build completo com `Data/`) publicada
 - **Tarefas:** `TASK-024` (DONE, publicação sob pedido)
 - **Mudanças:** GitHub Release prerelease `v0.1.0-alpha.3` com `MuGlok-android-full-arm64-v8a-debug.apk` (1,3 GB, SHA-256 `c29eeda1…`) + `.sha256`, verificados via `gh release view` (apksigner já validado no build).

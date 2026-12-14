@@ -10,6 +10,10 @@
 // the NewUI code expects on Android/Clang.
 
 #include "ZzzBMD.h"
+#include "Platform/LegacyClientRuntime.h"
+
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
 
 class JewelHarmonyInfo;
 
@@ -34,6 +38,15 @@ namespace SEASON4A
 {
 	float IntensityTransform[MAX_MESH][MAX_VERTICES] = {};
 	int g_iLimitAttackTime = 15;
+}
+
+namespace platform
+{
+	void SyncSeason3BScreenRates()
+	{
+		SEASON3B::g_fScreenRate_x = g_fScreenRate_x;
+		SEASON3B::g_fScreenRate_y = g_fScreenRate_y;
+	}
 }
 
 #endif
