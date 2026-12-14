@@ -49,9 +49,12 @@ const parseArgs = (argv) => {
   return opts;
 };
 
+// NOTE: client_runtime.ini is intentionally NOT patch content. It is the
+// per-user config the launcher rewrites on every Save (resolution, window
+// mode, sound...); including it in the manifest made ApplyPatch revert the
+// user's resolution choice on every Play.
 const CORE_ROOT_FILES = [
   "Main.exe",
-  "client_runtime.ini",
   "ogg.dll",
   "vorbisfile.dll",
   "wzAudio.dll",
