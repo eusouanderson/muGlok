@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — `mama` refeita no template do BK/test0Full (`TASK-029` follow-up)
+- **Tarefas:** `TASK-029`
+- **Mudanças:** gear da `mama` (Fist Master) trocado de Phoenix Soul/RF weapons (invisíveis neste Data) + `AddAllSkills` (magias bugadas) para espelho exato do `test0Full`: Archangel Sword/Bone Blade, set Dragon Knight completo, Wing of Storm, mesmas joias/orbes/pots; servidor recompilado (`-p:ci=true`) e reiniciado íntegro.
+- **Validação:** build exit 0; boot sem erros, portas ativas. Confirmação visual no jogo pendente do utilizador.
+
 ## 2026-12-14 — Personagem `mama` full persistente na conta `eusou` (`TASK-029`)
 - **Tarefas:** `TASK-029` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** novo initializer `TestAccounts/Eusou.cs` (conta `eusou` só com a `mama` Fist Master full estilo test0Full: lvl 400/master 200, stats 32767, Phoenix Soul +15+16 full exc, armas RF full exc, Cape of Overrule full, joias/fenrir/orbes, 1B zen, todas as skills; classes base desbloqueadas) registrado no `TestAccountsInitialization`. Servidor recompilado (`-p:ci=true` p/ pular codegen npx/dotnet do PreBuild no WSL) e reiniciado íntegro (gloves do Phoenix Soul não existe — boot crashou 1x, corrigido).
