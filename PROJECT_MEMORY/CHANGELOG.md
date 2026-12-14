@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Auditoria do cliente exemplo RealMu + plano em fases (`TASK-031`..`035`)
+- **Tarefas:** `TASK-031` (DONE), `TASK-032`–`035` (TODO, plano)
+- **Mudanças:** inventário RealMu vs staging em `docs/AUDIT_REALMU.md` — RealMu é geração IGC: modelos em maioria BMD v15 (nosso parser só v12; trava o loading), `item.bmd` com criptografia distinta, mundos até 200 sem enum/definições. Importados já os 147 arquivos v10/v12 que faltavam (Item 131, Player 1, Monster 15) só no staging local, boot validado. Assets proprietários fora do git.
+- **Validação:** contagens por script sobre os dois Datas (pastas, versões BMD, mundos); boot do cliente após a cópia OK.
+
 ## 2026-12-14 — `mama` com Piercing (set RF mais forte visível) + senha da conta via env (`TASK-029`)
 - **Tarefas:** `TASK-029`, `TASK-028` (follow-up)
 - **Mudanças:** gear da `mama` Fist Master = set Piercing #61 +15+16 full exc (Phoenix Soul #73 é mais forte no papel mas invisível/travante: modelos BMD v15 do RealMu vs parser v12), Phoenix Soul Star/Piercing Blade Glove, Cape of Overrule; senha da conta `eusou` via `OPENMU_EUSOU_PASSWORD` no env file local (initializer lê env, sem segredo no repo). Servidor recompilado e reiniciado limpo.

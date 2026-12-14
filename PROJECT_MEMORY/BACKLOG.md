@@ -201,6 +201,36 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Reversão por incompatibilidade (2026-12-14):** build `d6d63411` **travava no carregamento** (após `First Load Files OK`, CPU girando) com os `*Male73.bmd` do RealMu presentes; sem eles carrega até o login. Causa: modelos do RealMu são **BMD v15** (byte 3 = `0x0F`), nosso parser só lê v12 (`0x0C`). Arquivos movidos p/ `backups\player73\` (registros `AccessModel` mantidos — inofensivos sem os arquivos, prontos p/ modelos v12 futuros) e gear da `mama` **revertido p/ Dragon Knight/test0Full** (restaurado do commit `15577b8a`); servidor recompilado e reiniciado íntegro (PID 43178). Release alpha.9 (build com loads +73) segue válida; os modelos v15 **não** devem voltar ao staging.
   - **Gear final (2026-12-14, pedido do utilizador — set original mais forte da raça):** Phoenix Soul (#73) é o set RF mais forte no papel, mas invisível/travante neste cliente (modelos v15); o mais forte **visível** é o **Piercing (#61)** (def. 90/101, modelos `*Male61.bmd` v12 presentes + ranges de load já existentes em +59..61). `Eusou.cs` atualizado: Piercing helm/armor/pants/boots +15+16 full exc, Phoenix Soul Star (35) + Piercing Blade Glove (34), Cape of Overrule (50); servidor recompilado + reiniciado (PID 48844). Senha da conta via env `OPENMU_EUSOU_PASSWORD` (aplicada neste restart; painel-reset do utilizador seria sobrescrito — senha vigente = a do env file local).
 
+- [x] `TASK-031` — Auditoria do cliente exemplo `I:\RealMu` vs MuGlok (inventário + compatibilidade + plano)
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** Inventário completo RealMu (IGC, mundos até 200, Item 3543 arq.) vs staging: modelos são em maioria **BMD v15** (parser atual só v12 — trava o loading, comprovado com `*Male73`), `item.bmd` com criptografia distinta, mundos novos sem enum/definições. Importados já os **147 arquivos v10/v12** que faltavam (Item 131, Player 1, Monster 15) com boot validado. Documento em `docs/AUDIT_REALMU.md`.
+  - **Critérios de aceite:** DONE — relatório com contagens por pasta/versão BMD, diffs de mundos/itens e plano em fases (tasks 032–035).
+
+- [ ] `TASK-032` — Suportar BMD v15 no cliente (parser) ou conversor v15→v12
+  - **Status:** TODO
+  - **Prioridade:** P1
+  - **Descrição:** Destravar os modelos do RealMu: estudar o formato v15 vs v12 no loader (`ZzzBMD.cpp`/estruturas de mesh) e implementar suporte no parser **ou** um conversor offline v15→v12 validado em amostras (HelmMale173, armas RF) — sem travar o loading e com visual conferido em jogo. Assets só no staging local.
+  - **Critérios de aceite:** modelo v15 de amostra renderiza no cliente sem travar; regressão zero nos modelos v12 atuais (boot+login+personagens).
+
+- [ ] `TASK-033` — Itens além do Season 6 (definições servidor + `Item.bmd` + modelos)
+  - **Status:** TODO
+  - **Prioridade:** P2
+  - **Descrição:** Para itens do RealMu ainda não definidos no OpenMU/Item.bmd: criar definições no servidor (grupos/stats/opções), entradas compatíveis no nosso `Item.bmd` (XOR FC/CF/AB) e importar modelos (v12 direto ou via TASK-032). Começar pelos sets/armas por classe mais relevantes (ex.: Phoenix Soul #73 já tem definição no servidor — falta modelo v12).
+  - **Critérios de aceite:** item dropável/equipável/usável ponta-a-ponta (drop, inventário, aparência em jogo) sem erro de loader.
+
+- [ ] `TASK-034` — Mapas além do Season 6 (piloto: 1 mapa novo completo)
+  - **Status:** TODO
+  - **Prioridade:** P2
+  - **Descrição:** Escolher 1 mundo do RealMu ausente aqui (ex.: 92/94/95+) e fazê-lo jogável: enum/cena no cliente (`WD_*` + `LoadWorld`), terrain/modelos (via TASK-032 se v15), definição no OpenMU (gates, spawns, NPCs, safezone) e warp de entrada.
+  - **Critérios de aceite:** entrar no mapa via `/move`, andar/renderizar sem travar, sair pelo gate — validado em jogo.
+
+- [ ] `TASK-035` — Skills além do Season 6 (lógica no servidor + efeitos no cliente)
+  - **Status:** TODO
+  - **Prioridade:** P2
+  - **Descrição:** Para skills do RealMu fora das 387+172 do S6: definição + comportamento no OpenMU (`SkillsInitializer`/plugins), ações/efeitos no cliente (modelos v12 ou via TASK-032), aprendizado/uso validados por classe.
+  - **Critérios de aceite:** skill aprendível e usável em jogo com efeito correto, sem crash de animação/ação.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
