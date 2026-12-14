@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Gear RF correto na `mama` (modelos do exemplo `I:\RealMu`) (`TASK-030`)
+- **Tarefas:** `TASK-030` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** modelos `*Male173.bmd` do cliente exemplo copiados como `*Male73.bmd` p/ o `Data\Player` isolado do staging (junction substituída por cópia real); `AccessModel` p/ índice 73 registrado no bloco Monk do `ZzzOpenData` (nenhum range cobria #73 — causa da invisibilidade); gear da `mama` restaurado para Phoenix Soul/Phoenix Soul Star/Piercing Blade Glove/Cape of Overrule no initializer `Eusou`.
+- **Validação:** cliente MSBuild exit 0 (`Main.exe` `d6d63411…`, manifesto conferindo), servidor build exit 0 + restart limpo (36179). Confirmação visual na seleção de personagem pendente do utilizador.
+
 ## 2026-12-14 — `mama` refeita no template do BK/test0Full (`TASK-029` follow-up)
 - **Tarefas:** `TASK-029`
 - **Mudanças:** gear da `mama` (Fist Master) trocado de Phoenix Soul/RF weapons (invisíveis neste Data) + `AddAllSkills` (magias bugadas) para espelho exato do `test0Full`: Archangel Sword/Bone Blade, set Dragon Knight completo, Wing of Storm, mesmas joias/orbes/pots; servidor recompilado (`-p:ci=true`) e reiniciado íntegro.

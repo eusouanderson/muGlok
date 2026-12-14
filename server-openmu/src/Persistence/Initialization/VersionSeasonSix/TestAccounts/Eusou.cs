@@ -24,8 +24,9 @@ internal class Eusou : AccountInitializerBase
     {
         // NOTE: AddAllSkills stays false on purpose, mirroring LowLevel's
         // test0Full template. Granting every class skill broke RF skill
-        // visuals in-game, and Phoenix Soul items have no models in this
-        // client Data (invisible gear) — so the gear below mirrors test0Full.
+        // visuals in-game. Gear is the correct Rage Fighter set; its models
+        // were copied from the example client (TASK-030) because this client
+        // Data lacked the Phoenix Soul #73 pieces.
     }
 
     /// <inheritdoc />
@@ -58,36 +59,37 @@ internal class Eusou : AccountInitializerBase
         character.LevelUpPoints = 0;
         character.Inventory!.Money = 1_000_000_000;
 
-        // Gear mirrors test0Full (Blade Master) exactly: Phoenix Soul items
-        // are invisible in this client Data, Dragon Knight/Archangel/Bone
-        // Blade models are present and proven visible.
-        var leftWeapon = this.CreateWeapon(InventoryConstants.LeftHandSlot, 0, 19, 15, 4, true, true);
+        // Correct Rage Fighter gear (TASK-030): Phoenix Soul Star + Piercing
+        // Blade Glove, Phoenix Soul set. The #73 piece models were copied from
+        // the example client (I:\RealMu *Male173) into the staging Data/Player
+        // as *Male73 and registered in ZzzOpenData — without that they render
+        // invisible in this client.
+        var leftWeapon = this.CreateWeapon(InventoryConstants.LeftHandSlot, 0, 35, 15, 4, true, true);
         this.AddAllOptionsOfType(leftWeapon, ItemOptionTypes.Excellent);
         character.Inventory.Items.Add(leftWeapon);
 
-        var rightWeapon = this.CreateWeapon(InventoryConstants.RightHandSlot, 0, 22, 15, 4, true, true);
+        var rightWeapon = this.CreateWeapon(InventoryConstants.RightHandSlot, 0, 34, 15, 4, true, true);
         this.AddAllOptionsOfType(rightWeapon, ItemOptionTypes.Excellent);
         character.Inventory.Items.Add(rightWeapon);
 
-        // Best Season 6 Blade Master Set: Dragon Knight +15 +16 +Luck +Full Excellent
-        byte[] armorGroups = { 7, 8, 9, 10, 11 };
+        // Phoenix Soul set (no gloves piece exists): helm/armor/pants/boots
+        byte[] armorGroups = { 7, 8, 9, 11 };
         byte[] armorSlots =
         {
             InventoryConstants.HelmSlot,
             InventoryConstants.ArmorSlot,
             InventoryConstants.PantsSlot,
-            InventoryConstants.GlovesSlot,
             InventoryConstants.BootsSlot,
         };
         for (int i = 0; i < armorGroups.Length; i++)
         {
-            var piece = this.CreateArmorItem(armorSlots[i], 29, armorGroups[i], null, 15, 4, true);
+            var piece = this.CreateArmorItem(armorSlots[i], 73, armorGroups[i], null, 15, 4, true);
             this.AddAllOptionsOfType(piece, ItemOptionTypes.Excellent);
             character.Inventory.Items.Add(piece);
         }
 
-        // Best 3rd Wings: Wing of Storm +15 +16 +Luck +All Wing Options
-        var wings = this.CreateWings(InventoryConstants.WingsSlot, 36, 15);
+        // Rage Fighter 3rd wings: Cape of Overrule +15 +16 +Luck +All Wing Options
+        var wings = this.CreateWings(InventoryConstants.WingsSlot, 50, 15);
         this.AddAllOptionsOfType(wings, ItemOptionTypes.Wing);
         this.AddSingleOptionOfType(wings, ItemOptionTypes.Luck, 0);
         this.AddSingleOptionOfType(wings, ItemOptionTypes.Option, 4);
