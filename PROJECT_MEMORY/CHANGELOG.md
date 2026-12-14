@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Rebranding All Seasons no launcher e no cliente (`TASK-026`, release `v0.1.0-alpha.6`)
+- **Tarefas:** `TASK-026` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** imagens de `image/` aplicadas: launcher (fundo banner 1600px, logo com transparência, título `MuGlok All Seasons`, servidor `All Seasons` no catálogo/fallback) e cliente (janela `MuGlok All Seasons`; boot e loading de mapa em tela cheia com arte All Seasons via `Data\AllSeasons\` só no staging, sem tocar os junctions dos dados originais). Android pausado por decisão do utilizador.
+- **Validação:** screenshot do launcher conferido (fundo/logo novos, PLAY e servidor ONLINE); cliente abriu com título novo e chegou à seleção de personagens; servidores OpenMU+patch ativados (manifesto conferindo o `Main.exe` novo `3520aded…`); release `v0.1.0-alpha.6` publicada com Main.exe + launcher zip + sha256s. Pendente: logo prata da tela de login (sprite `.OZT` pré-vinculado) e nome `Mu Eclipse-1` (BD demo do servidor).
+
 ## 2026-12-14 — Release combinada `v0.1.0-alpha.5` (APK completo + EXEs PC)
 - **Mudanças:** sob pedido, release prerelease única com os três artefatos verificados por SHA-256: APK completo (`eca2eb60…`, mesmo da alpha.4), `MuGlok-PC-Client-Main.exe` (`63386bc9…`, build atual do staging — requer pasta `Data/` ao lado) e `MuGlok-Launcher.exe` (`83b0fc69…`), cada um com `.sha256`. Assets conferidos via `gh release view`. Pela regra da skill, futuras builds EXE/APK entram na release do seu ciclo.
 

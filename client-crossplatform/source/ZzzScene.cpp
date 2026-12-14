@@ -344,15 +344,16 @@ void WebzenScene(HDC hDC)
 
 	LoadBitmap("Interface\\New_lo_back_01.jpg", BITMAP_TITLE, GL_LINEAR);
 	LoadBitmap("Interface\\New_lo_back_02.jpg", BITMAP_TITLE+1, GL_LINEAR);
-	LoadBitmap("Interface\\MU_TITLE.tga", BITMAP_TITLE+2, GL_LINEAR);
-	LoadBitmap("Interface\\lo_121518.tga", BITMAP_TITLE+3, GL_LINEAR);
+	LoadBitmap("AllSeasons\\lo_logo_allseasons.jpg", BITMAP_TITLE+2, GL_LINEAR); // All Seasons login logo (TASK-026)
+	LoadBitmap("AllSeasons\\lo_logo_allseasons.jpg", BITMAP_TITLE+3, GL_LINEAR); // All Seasons title emblem (TASK-026)
 	LoadBitmap("Interface\\New_lo_webzen_logo.tga", BITMAP_TITLE+4, GL_LINEAR);
 	LoadBitmap("Interface\\lo_lo.jpg", BITMAP_TITLE+5, GL_LINEAR, GL_REPEAT);
 	LoadBitmap("Interface\\lo_back_s5_03.jpg", BITMAP_TITLE+6, GL_LINEAR);
 	LoadBitmap("Interface\\lo_back_s5_04.jpg", BITMAP_TITLE+7, GL_LINEAR);
+	LoadBitmap("AllSeasons\\lo_allseasons.jpg", BITMAP_TITLE+20, GL_LINEAR); // MuGlok All Seasons loading artwork (TASK-026)
 	if(rand()%100 <= 70)
 	{
-		LoadBitmap("Interface\\lo_back_im01.jpg", BITMAP_TITLE+8, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_allseasons.jpg", BITMAP_TITLE+8, GL_LINEAR); // All Seasons boot artwork (TASK-026)
 		LoadBitmap("Interface\\lo_back_im02.jpg", BITMAP_TITLE+9, GL_LINEAR);	
 		LoadBitmap("Interface\\lo_back_im03.jpg", BITMAP_TITLE+10, GL_LINEAR);
 		LoadBitmap("Interface\\lo_back_im04.jpg", BITMAP_TITLE+11, GL_LINEAR);
@@ -361,7 +362,7 @@ void WebzenScene(HDC hDC)
 	}
 	else
 	{
-		LoadBitmap("Interface\\lo_back_s5_im01.jpg", BITMAP_TITLE+8, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_allseasons.jpg", BITMAP_TITLE+8, GL_LINEAR); // All Seasons boot artwork (TASK-026)
 		LoadBitmap("Interface\\lo_back_s5_im02.jpg", BITMAP_TITLE+9, GL_LINEAR);	
 		LoadBitmap("Interface\\lo_back_s5_im03.jpg", BITMAP_TITLE+10, GL_LINEAR);
 		LoadBitmap("Interface\\lo_back_s5_im04.jpg", BITMAP_TITLE+11, GL_LINEAR);

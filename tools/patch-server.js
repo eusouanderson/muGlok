@@ -166,7 +166,7 @@ const buildManifestAndIndex = (opts) => {
         description: "Servidor OpenMU Season 6 Local (MuGlok)",
         id: "muglok-local",
         manifestUrl: `${baseUrl}/manifest.json`,
-        name: "MuGlok Season 6",
+        name: "All Seasons",
         region: "BR-Local",
       },
     ],

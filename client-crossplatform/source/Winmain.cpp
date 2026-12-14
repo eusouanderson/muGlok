@@ -932,6 +932,9 @@ HWND StartWindow(HINSTANCE hCurrentInst, int nCmdShow)
 	config.instance = hCurrentInst;
 	config.wnd_proc = WndProc;
 	config.window_name = gProtect->m_MainInfo.WindowName;
+	// Product branding (TASK-026): the game is "MuGlok All Seasons" regardless
+	// of the legacy WindowName carried in the protected MainInfo data.
+	config.window_name = "MuGlok All Seasons";
 	config.width = WindowWidth;
 	config.height = WindowHeight;
 	config.windowed = (g_bUseWindowMode == TRUE);

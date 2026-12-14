@@ -127,7 +127,7 @@ export const resolveLauncherRuntimeConfig = (
         description: "Independent local test server",
         id: "muglok-local",
         manifestUrl: manifestUrl || undefined,
-        name: "MuGlok Local Test",
+        name: "All Seasons",
         region: "Local",
       },
     ],
