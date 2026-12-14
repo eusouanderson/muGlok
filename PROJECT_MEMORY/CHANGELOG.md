@@ -2,7 +2,7 @@
 
 ## 2026-12-14 — Auditoria do cliente exemplo RealMu + plano em fases (`TASK-031`..`035`)
 - **Tarefas:** `TASK-031` (DONE), `TASK-032`–`035` (TODO, plano)
-- **Mudanças:** inventário RealMu vs staging em `docs/AUDIT_REALMU.md` — RealMu é geração IGC: modelos em maioria BMD v15 (nosso parser só v12; trava o loading), `item.bmd` com criptografia distinta, mundos até 200 sem enum/definições. Importados já os 147 arquivos v10/v12 que faltavam (Item 131, Player 1, Monster 15) só no staging local, boot validado. Assets proprietários fora do git.
+- **Mudanças:** inventário RealMu vs staging em `AUDITORIA_REALMU.md` — RealMu é geração IGC: modelos em maioria BMD v15 (nosso parser só v12; trava o loading), `item.bmd` com criptografia distinta, mundos até 200 sem enum/definições. Importados já os 147 arquivos v10/v12 que faltavam (Item 131, Player 1, Monster 15) só no staging local, boot validado. Assets proprietários fora do git.
 - **Validação:** contagens por script sobre os dois Datas (pastas, versões BMD, mundos); boot do cliente após a cópia OK.
 
 ## 2026-12-14 — `mama` com Piercing (set RF mais forte visível) + senha da conta via env (`TASK-029`)

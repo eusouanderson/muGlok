@@ -204,7 +204,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - [x] `TASK-031` — Auditoria do cliente exemplo `I:\RealMu` vs MuGlok (inventário + compatibilidade + plano)
   - **Status:** DONE
   - **Prioridade:** P1
-  - **Descrição:** Inventário completo RealMu (IGC, mundos até 200, Item 3543 arq.) vs staging: modelos são em maioria **BMD v15** (parser atual só v12 — trava o loading, comprovado com `*Male73`), `item.bmd` com criptografia distinta, mundos novos sem enum/definições. Importados já os **147 arquivos v10/v12** que faltavam (Item 131, Player 1, Monster 15) com boot validado. Documento em `docs/AUDIT_REALMU.md`.
+  - **Descrição:** Inventário completo RealMu (IGC, mundos até 200, Item 3543 arq.) vs staging: modelos são em maioria **BMD v15** (parser atual só v12 — trava o loading, comprovado com `*Male73`), `item.bmd` com criptografia distinta, mundos novos sem enum/definições. Importados já os **147 arquivos v10/v12** que faltavam (Item 131, Player 1, Monster 15) com boot validado. Documento em `AUDITORIA_REALMU.md`.
   - **Critérios de aceite:** DONE — relatório com contagens por pasta/versão BMD, diffs de mundos/itens e plano em fases (tasks 032–035).
 
 - [ ] `TASK-032` — Suportar BMD v15 no cliente (parser) ou conversor v15→v12
