@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Nível 2: Infraestrutura 16 classes + Piloto Classe #9 Rune Wizard (`TASK-039`, `v0.1.0-alpha.15`)
+- **Tarefas:** `TASK-039` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - **Protocolo & OpenMU (`server-openmu`):** bit 5 de `CharacterClass.Number` (`0x20`) transportado no bit livre `0x10` de `preview[17]` (`AppearanceSerializer.cs`) e bit `0x01` de `span[18]` em `CharacterCreationSuccessful` (`ShowCreatedCharacterPlugIn.cs`) sem mudar o tamanho de nenhum pacote; `CharacterClasses.All` corrigido de `0xFFFFFFFF` para `-1L` (64 bits); adicionadas `RuneWizard = 32` e `GrandRuneMaster = 33` (`ClassRuneWizard.cs`, `CharacterClassInitialization.cs`, `CharacterClassNumber.cs`, `CommonEnums.cs`, `CharacterClassHelper.cs`), spells/pergaminhos em `SkillsInitializer.cs`/`Scrolls.cs`, asas em `Wings.cs` e slot 2 `runewiz` (`GrandRuneMaster` Lv 400 full) em `Eusou.cs`.
+  - **Importador & Staging (`tools/import_realmu_items.py`):** leitura de todas as 16 colunas de classe (`rec[657:673]`), mapeamento de Rune Wizard, asas da Rune Wizard em `RealMuClassReq.tsv` e importação de 13 itens (`Elemental/Bloodangel Rune Mace`, `Bloodangel Rune Wizard Shield`, `Rune Padded #116`, `Bloodangel Rune Mage #122`) → `35` modelos / `CRC=0x5CCDB03B`. Assets `NewFace09.bmd`, `*Class09.bmd`, `*Class309.bmd` e texturas copiados apenas para o staging.
+  - **Cliente C++ (`client-crossplatform`, `3a7c70ca`):** codec `Platform/Class16Codec.h` + testes `Class16ProtocolTests.cpp`; `MUGLOK_EXTENDED_CLASSES_16`, `MUGLOK_ACTIVE_CLASS_COUNT = 9`, `MAX_CLASS = 16`, `MODEL_BODY_NUM = 48` (mantendo `MAX_BMD_CLASS = 7`); novo layout interno `0x0F`/`0x10`/`0x20` aplicado de ponta a ponta (`_enum.h`, `CharacterManager.*`, `LegacyCharacterSceneCompat.cpp`, `LegacyAndroidGameCompat.h`, `LuaUser.h`, `LuaCharacter.h`, `NewUIMasterLevel.cpp`, `WSclient.cpp`, `ZzzOpenData.cpp`, `ZzzObject.cpp`, `ZzzCharacter.cpp`, `ZzzInfomation.cpp`, `ZzzInventory.cpp`, `NewUIMyInventory.cpp`) + `CharMakeWin.cpp` em layout 2 colunas.
+- **Validação:**
+  - Testes C++ offline (`-Wall -Wextra -Werror`): `Class16ProtocolTests` `12/12 PASS` (C++14 e C++17), `RealMuModelRegistryTests` `13/13 PASS`, `BmdV15DecryptionTests` `9/9 PASS` (`34/34`).
+  - OpenMU `Startup` Release: `0 Error(s)`, portas `44405`/`45901`/`5080` ativas com `OPENMU_ZERO_ERRORS`.
+  - MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.524.352` bytes SHA-256 `08F372B48A329CC796B0189D549B8AED0EC454EF12D36ACB4073DB83AB94922D` no staging, patcher `8088` recarregado (`515` arquivos / `46.042.889` bytes).
+  - Smoke test 12s (`Main.exe`): `SMOKE_ALIVE_12S=True`, `[ITEM-BMD] Loaded ... Kris=1x2, Bless=1x1`, `> Loading ok.`, `> Login Scene init success.`, `Success Receive Server List.`.
+- **Pendências:** Validação visual ao vivo pelo usuário na conta `eusou` (`runewiz` + criação de Rune Wizard Lv 1).
+
 ## 2026-12-14 — Classe Piloto #8: Grow Lancer / Mirage Lancer (`TASK-037`, `v0.1.0-alpha.14`)
 - **Tarefas:** `TASK-037` (`DONE`), `TASK-038` (`TODO` — ajustes de sets aceitos pela Grow Lancer)
 - **Mudanças:**

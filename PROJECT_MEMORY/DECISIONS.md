@@ -48,3 +48,12 @@
 - **Consequências e trade-offs:** Clientes legados externos que leem o registo deixam de ser configurados por este launcher (aceitável: não são o cliente do projeto); índices `>8` e a nova taxa exigem recompilar o `Main.exe` (feito em `I:\MuGlok-Dev\run-pc-test\`, SHA-256 `b25c9e43…`).
 - **Impacto:** `launcher-pc/client-settings/`, `Window.ts`, `config.ts`, `ConfigPanel`, `GameClientRuntimeConfig.cpp`, `docs/CLIENT_RESOLUTION.md`.
 - **Emenda (2026-12-13):** tabela estendida só por acréscimo — `15`=3440×1440, `16`=3840×2160, `17`=2560×1080 (pedido do utilizador, monitor 3440×1440). Nenhum índice existente renumerado.
+
+## DEC-006 — Codificação de protocolo e bit-layout para 16 classes (`0..15`, OpenMU `0..63`)
+- **Data:** `2026-12-14`
+- **Status:** Aceita
+- **Contexto:** O protocolo Season 6 aloca apenas 5 bits em `preview[0]` (`Number << 3`) para `CharacterClass.Number` (limite `0..31` = classes `0..7`), e o byte interno `c->Class` no cliente usava bits `0..2` (`& 0x07`) para classe base e bits `3`/`4` para 2ª/3ª evolução — qualquer classe `#9+` (`base >= 8`) estouraria `preview[0]` e colidiria com evolução em `c->Class`.
+- **Opções consideradas:** (1) Alterar o tamanho de todos os pacotes de personagem (`CharacterList`, `CreatePlayerViewport`, `CharacterCreationSuccessful`); (2) Aproveitar o bit `0x10` (bit 4) ocioso em `preview[17]` (`Equipment[16]`) + bit `0x01` ocioso em `CharacterCreationSuccessful[18]`, mantendo todos os pacotes com o mesmo tamanho byte a byte e retrocompatibilidade total para classes `0..7`.
+- **Decisão:** Adotada Opção 2 (`Platform/Class16Codec.h` + `AppearanceSerializer.cs` + `ShowCreatedCharacterPlugIn.cs`), associada ao novo layout interno de `BYTE c->Class` (`0x0F` = base `0..15`, `0x10` = 2ª evolução, `0x20` = 3ª evolução), separando `MAX_BMD_CLASS = 7` (structs em disco) de `MAX_CLASS = 16` e `MUGLOK_ACTIVE_CLASS_COUNT` (atualmente `9`, ativando gradualmente as classes conforme assets existirem no staging).
+- **Justificativa:** Zero mudança de tamanho de pacotes de rede, zero impacto nos formatos `.bmd` legados e desbloqueio imediato de todas as 16 classes (`Rune Wizard` .. `Crusader`).
+- **Impacto:** `AppearanceSerializer.cs`, `ShowCreatedCharacterPlugIn.cs`, `CharacterClasses.cs` (`All = -1L`), `Platform/Class16Codec.h`, `_define.h`, `_enum.h`, `CharacterManager.*`, `WSclient.cpp`, `CharMakeWin.cpp`, `ZzzOpenData.cpp`.
