@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Platform/Class16Codec.h"
+
 #include "Lua.h"
 #include "Protocol.h"
 #include "ZzzOpenglUtil.h"
@@ -316,7 +318,7 @@ private:
 		{
 			auto lpObj = &CharactersClient[arrayIndex];
 
-			lua_pushnumber(lua, gCharacterManager.GetBaseClass(lpObj->Class));
+			lua_pushnumber(lua, muglok::classes16::GetBaseClass16(lpObj->Class));
 		}
 		return true;
 	};

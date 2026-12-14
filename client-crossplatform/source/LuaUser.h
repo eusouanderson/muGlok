@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Platform/Class16Codec.h"
+
 #include "Lua.h"
 #include "MapManager.h"
 #include "ZzzCharacter.h"
@@ -124,7 +126,7 @@ private:
 	static BOOL LuaUserGetClass(lua_State * Lua)
 	{
 		auto lpUser = Hero;
-		lua_pushnumber(Lua, gCharacterManager.GetBaseClass(lpUser->Class));
+		lua_pushnumber(Lua, muglok::classes16::GetBaseClass16(lpUser->Class));
 		return true;
 	};
 
