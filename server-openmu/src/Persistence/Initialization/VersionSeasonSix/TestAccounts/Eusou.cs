@@ -33,7 +33,11 @@ internal class Eusou : AccountInitializerBase
     {
         var account = this.Context.CreateNew<Account>();
         account.LoginName = this.AccountName;
-        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(this.AccountName);
+        // Password comes from the local env file (~/.config/muglok/admin.env,
+        // loaded by tools/run-openmu.sh) so no credential is committed; falls
+        // back to the account name (initializer convention) when unset.
+        var password = Environment.GetEnvironmentVariable("OPENMU_EUSOU_PASSWORD");
+        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(string.IsNullOrWhiteSpace(password) ? this.AccountName : password);
         account.Vault = this.Context.CreateNew<ItemStorage>();
 
         account.Characters.Add(this.CreateMamaFull());
@@ -58,36 +62,37 @@ internal class Eusou : AccountInitializerBase
         character.LevelUpPoints = 0;
         character.Inventory!.Money = 1_000_000_000;
 
-        // Gear mirrors test0Full (Blade Master) exactly: Phoenix Soul items
-        // are invisible in this client Data, Dragon Knight/Archangel/Bone
-        // Blade models are present and proven visible.
-        var leftWeapon = this.CreateWeapon(InventoryConstants.LeftHandSlot, 0, 19, 15, 4, true, true);
+        // Correct Rage Fighter gear, strongest set whose models exist in this
+        // client Data (TASK-029/030): Phoenix Soul (#73) models are BMD v15
+        // (loader only reads v12 -> hang/invisible), so use Piercing (#61),
+        // the strongest visible RF set, with Phoenix Soul Star / Piercing
+        // Blade Glove weapons (SwordL/R35 models present in Data).
+        var leftWeapon = this.CreateWeapon(InventoryConstants.LeftHandSlot, 0, 35, 15, 4, true, true);
         this.AddAllOptionsOfType(leftWeapon, ItemOptionTypes.Excellent);
         character.Inventory.Items.Add(leftWeapon);
 
-        var rightWeapon = this.CreateWeapon(InventoryConstants.RightHandSlot, 0, 22, 15, 4, true, true);
+        var rightWeapon = this.CreateWeapon(InventoryConstants.RightHandSlot, 0, 34, 15, 4, true, true);
         this.AddAllOptionsOfType(rightWeapon, ItemOptionTypes.Excellent);
         character.Inventory.Items.Add(rightWeapon);
 
-        // Best Season 6 Blade Master Set: Dragon Knight +15 +16 +Luck +Full Excellent
-        byte[] armorGroups = { 7, 8, 9, 10, 11 };
+        // Piercing set (#61, no gloves piece): helm/armor/pants/boots
+        byte[] armorGroups = { 7, 8, 9, 11 };
         byte[] armorSlots =
         {
             InventoryConstants.HelmSlot,
             InventoryConstants.ArmorSlot,
             InventoryConstants.PantsSlot,
-            InventoryConstants.GlovesSlot,
             InventoryConstants.BootsSlot,
         };
         for (int i = 0; i < armorGroups.Length; i++)
         {
-            var piece = this.CreateArmorItem(armorSlots[i], 29, armorGroups[i], null, 15, 4, true);
+            var piece = this.CreateArmorItem(armorSlots[i], 61, armorGroups[i], null, 15, 4, true);
             this.AddAllOptionsOfType(piece, ItemOptionTypes.Excellent);
             character.Inventory.Items.Add(piece);
         }
 
-        // Best 3rd Wings: Wing of Storm +15 +16 +Luck +All Wing Options
-        var wings = this.CreateWings(InventoryConstants.WingsSlot, 36, 15);
+        // Rage Fighter 3rd wings: Cape of Overrule +15 +16 +Luck +All Wing Options
+        var wings = this.CreateWings(InventoryConstants.WingsSlot, 50, 15);
         this.AddAllOptionsOfType(wings, ItemOptionTypes.Wing);
         this.AddSingleOptionOfType(wings, ItemOptionTypes.Luck, 0);
         this.AddSingleOptionOfType(wings, ItemOptionTypes.Option, 4);

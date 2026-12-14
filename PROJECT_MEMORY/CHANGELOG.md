@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — `mama` com Piercing (set RF mais forte visível) + senha da conta via env (`TASK-029`)
+- **Tarefas:** `TASK-029`, `TASK-028` (follow-up)
+- **Mudanças:** gear da `mama` Fist Master = set Piercing #61 +15+16 full exc (Phoenix Soul #73 é mais forte no papel mas invisível/travante: modelos BMD v15 do RealMu vs parser v12), Phoenix Soul Star/Piercing Blade Glove, Cape of Overrule; senha da conta `eusou` via `OPENMU_EUSOU_PASSWORD` no env file local (initializer lê env, sem segredo no repo). Servidor recompilado e reiniciado limpo.
+- **Validação:** builds exit 0, boot limpo (portas + bootstrap). Confirmação visual no jogo pendente do utilizador.
+
 ## 2026-12-14 — Modelos `*73` do RealMu travavam o carregamento (BMD v15); gear DK restaurado (`TASK-030`)
 - **Tarefas:** `TASK-030` (follow-up)
 - **Mudanças:** arquivos `*Male73.bmd` copiados do cliente exemplo travavam o cliente no loading (parser legado lê BMD v12; RealMu é v15 — confirmado empiricamente: sem os arquivos carrega até o login, com eles trava após `First Load Files OK` com CPU girando). Modelos movidos p/ `backups\player73\`; gear da `mama` revertido p/ Dragon Knight/test0Full (visível); servidor recompilado e reiniciado íntegro. Registros `AccessModel` +73 mantidos (inofensivos sem os arquivos).
