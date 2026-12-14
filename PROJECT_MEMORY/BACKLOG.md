@@ -75,7 +75,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** App inicia em `NativeActivity` sem crash, carrega `client_runtime.ini` e exibe UI inicial sem artefatos críticos.
   - **Dependências:** `TASK-004` e dispositivo/emulador em `adb devices`.
   - **Bloqueios:** `0` dispositivos em `adb devices`.
-  - **Próxima ação:** Conectar dispositivo/emulador Android e recompilar APK com `Data/` + checagem das últimas correções `ZzzCharacter`/`ZzzInfomation`.
+  - **Próxima ação:** APK completo via `TASK-024` (build com `Data/`) e instalação/teste no **MuMu emulator** do host via `adb` (processo `MuMuNxMain` presente no PC; confirmar `adb devices`). Atenção rede: o `client_runtime.ini` dos assets aponta `127.0.0.1:44405` — no emulador isso costuma ser o próprio guest; usar IP/gateway do host conforme o MuMu para alcançar o OpenMU local e ajustar só o runtime do aparelho de teste, sem mudar o asset padrão sem decisão.
 
 - [x] `TASK-017` — Resolução do cliente configurável no launcher (`client_runtime.ini`)
   - **Status:** IMPLEMENTED_PENDING_VALIDATION
@@ -132,6 +132,22 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Risco residual:** se ainda desligar sem BSOD com 2 jobs, suspeitar de temperatura/fonte (hardware); usar `-NativeJobs 1`.
   - **Pendente menor:** o script lança `InvokeMethodOnNull` após `BUILD SUCCESSFUL` ao ler o exit code (`$proc.Handle`/arquivo de saída) — o APK sai certo mas o exit do PowerShell fica `1`; corrigir a leitura do exit file.
   - **Relacionada:** `TASK-021` (gerar o APK novo) deve usar este script.
+
+- [x] `TASK-023` — Script seguro de build Android com opção de incluir `Data/` (`-WithClientData`)
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** `tools/build-android-apk-safe.ps1` hoje fixa `-PmuAutoSyncClientData=false`. Adicionar `-WithClientData` (+ `-ClientDataDir` padrão `I:\MuExemploComData\Data`) que passa `-PmuAutoSyncClientData=true -PmuClientDataDir=<dir>` ao Gradle, mantendo limites de jobs/RAM do `TASK-022`. Espelhar em `I:\MuGlok-Dev\build-android-apk-safe.ps1`.
+  - **Critérios de aceite:** build sem a opção continua alpha sem `Data/`; com a opção, `prepareMuClientDataAssets` copia o Data e o APK contém `assets/Data/**`.
+  - **Concluída (2026-12-14):** `-WithClientData`/`-ClientDataDir` em `tools/build-android-apk-safe.ps1` (espelhado em `I:\MuGlok-Dev\` e no `mu-glok`), validado no build da `TASK-024`.
+
+- [x] `TASK-024` — Build do APK completo com `Data/` (cliente jogável, `arm64-v8a`)
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** Gerar APK completo com o script seguro (`-WithClientData -NativeJobs 1`) a partir do espelho `I:\MuGlok-Dev\mu-glok` com fontes sincronizadas. APK esperado ~1 GB (Data 1.012 MB + `.so`).
+  - **Critérios de aceite:** Gradle `BUILD SUCCESSFUL`; `apksigner verify` OK; ZIP com `assets/Data/**` + `lib/arm64-v8a/libmu_android_bootstrap.so`; artefato nomeado em `I:\MuGlok-Dev\releases\` com `.sha256`; publicação em release só sob pedido explícito.
+  - **Dependências:** `TASK-023`.
+  - **Plano de validação:** apksigner + inspeção ZIP (contagem/tamanho `assets/Data`) + sha256; instalação/boot/teste no emulador/aparelho é a `TASK-007`.
+  - **Concluída (2026-12-14):** 1º build com `-ClientDataDir=I:\MuExemploComData\Data` gerou APK **sem** `Configs.xtm/CustomJewel.xtm` (gerados só no staging do PC; bootstrap Android exige `Data/Configs/Configs.xtm`) — refeito com `-ClientDataDir=I:\MuGlok-Dev\run-pc-test\Data` (staging com junctions p/ MuExemplo + `.xtm` gerados): `BUILD SUCCESSFUL in 5m 33s`, `MuGlok-android-full-arm64-v8a-debug.apk` em `I:\MuGlok-Dev\releases\` (`1.298.949.903` bytes, SHA-256 `c29eeda1912b3a6194cb9b8d090b14192b7713d5d051fc55c3b3f84c5cba833e` + `.sha256`), apksigner exit 0, ZIP: `19.183` entradas `assets/Data` (1,75 GB descompactado), `Configs.xtm`/`CustomJewel.xtm` presentes, `.so` arm64 presente. Publicação em release **não** feita (aguarda pedido explícito).
 
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging

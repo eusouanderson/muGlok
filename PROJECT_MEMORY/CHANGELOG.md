@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — APK Android completo com `Data/` gerado (`TASK-023`/`TASK-024`)
+- **Tarefas:** `TASK-023` (DONE), `TASK-024` (DONE); `TASK-007` (teste em aparelho) segue pendente — `adb devices` vazio (MuMu não expõe device)
+- **Mudanças:** script seguro ganha `-WithClientData`/`-ClientDataDir`; build completo usando o Data do staging do PC (`run-pc-test\Data`, com `Configs.xtm/CustomJewel.xtm` gerados — o Data de origem não os tem e o bootstrap Android os exige).
+- **Validação:** `BUILD SUCCESSFUL in 5m 33s` (`-NativeJobs 1`); APK `1.298.949.903` bytes SHA-256 `c29eeda1…` em `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk`, apksigner exit 0, ZIP com 19.183 entradas `assets/Data`. Não publicado em release (aguarda pedido).
+
 ## 2026-12-14 — Release Android `v0.1.0-alpha.2` publicada (`TASK-021`)
 - **Tarefas:** `TASK-021` (DONE), `TASK-022` (build seguro, validação avançada)
 - **Mudanças:** novo APK gerado com `tools/build-android-apk-safe.ps1` (`-NativeJobs 1`, `BUILD SUCCESSFUL in 9m 49s`; script ainda lança `InvokeMethodOnNull` ao ler o exit code — APK correto, exit do PS incorreto) e publicado como GitHub Release prerelease `v0.1.0-alpha.2` com APK + `.sha256`.

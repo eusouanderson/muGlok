@@ -17,7 +17,11 @@ param(
     [string]$Abis = "arm64-v8a",
     [int]$NativeJobs = 2,
     [int]$MinFreeRamGB = 5,
-    [int]$MinFreeDiskGB = 8
+    [int]$MinFreeDiskGB = 8,
+    # Include the full game Data/ in the APK (playable build, ~1 GB).
+    # Without it the APK is the small bootstrap-only alpha (no assets/Data).
+    [switch]$WithClientData,
+    [string]$ClientDataDir = "I:\MuExemploComData\Data"
 )
 
 $ErrorActionPreference = "Stop"
@@ -66,10 +70,20 @@ $gradleArgs = @(
     "--no-daemon",
     "--max-workers=2",
     "--console=plain",
-    "-PmuAutoSyncClientData=false",
     "-PmuAbis=$Abis",
     "-PmuNativeJobs=$NativeJobs"
 )
+
+if ($WithClientData) {
+    if (-not (Test-Path (Join-Path $ClientDataDir "World1"))) {
+        throw "Client Data dir not found or incomplete (expected World1 under it): $ClientDataDir"
+    }
+    Write-Host "Including client Data from: $ClientDataDir"
+    $gradleArgs += "-PmuAutoSyncClientData=true"
+    $gradleArgs += "-PmuClientDataDir=$ClientDataDir"
+} else {
+    $gradleArgs += "-PmuAutoSyncClientData=false"
+}
 
 # A tiny wrapper .cmd records the real gradlew exit code in a file: "start /wait" does not
 # propagate it reliably (a failed build used to be reported as GRADLE_EXIT=0).
