@@ -1340,6 +1340,12 @@ void OpenItems()
 
 		StartModelPatent++;
 	}
+
+#ifdef PBG_ADD_NEWCHAR_MONK_ITEM
+	gLoadData.AccessModel(MODEL_WING+49, "Data\\Item\\", "Wing", 50);
+	gLoadData.AccessModel(MODEL_WING+50, "Data\\Item\\", "Wing", 51);
+	g_CMonkSystem.LoadModelItem();
+#endif //PBG_ADD_NEWCHAR_MONK_ITEM
 }
 
 

@@ -9699,7 +9699,8 @@ void RenderObjectScreen(int Type,int ItemLevel,int Option1,int ExtOption,vec3_t 
 	}
 	else if(Type == MODEL_ARMORINVEN_60
 		|| Type ==  MODEL_ARMORINVEN_61
-		|| Type == MODEL_ARMORINVEN_62)
+		|| Type == MODEL_ARMORINVEN_62
+		|| Type == MODEL_ARMORINVEN_74)
 	{
 		Position[0] += 0.01f;
 		Position[1] += 0.08f;
@@ -9711,7 +9712,7 @@ void RenderObjectScreen(int Type,int ItemLevel,int Option1,int ExtOption,vec3_t 
 		Position[1] += 0.015f;
 		Vector(-90.f,0.f,0.f,ObjectSelect.Angle);
 	}
-	else if(Type >= MODEL_SWORD+33 && Type <= MODEL_SWORD+34)
+	else if(Type >= MODEL_SWORD+33 && Type <= MODEL_SWORD+35)
 	{
 		Position[0] += 0.002f;
 		Position[1] += 0.02f;
@@ -9861,6 +9862,7 @@ void RenderObjectScreen(int Type,int ItemLevel,int Option1,int ExtOption,vec3_t 
 		|| ObjectSelect.Type == MODEL_ARMORINVEN_60
 		|| ObjectSelect.Type == MODEL_ARMORINVEN_61
 		|| ObjectSelect.Type == MODEL_ARMORINVEN_62
+		|| ObjectSelect.Type == MODEL_ARMORINVEN_74
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 		)
 		ObjectSelect.Type = MODEL_PLAYER;
@@ -10654,7 +10656,7 @@ void RenderObjectScreen(int Type,int ItemLevel,int Option1,int ExtOption,vec3_t 
 		{
 			Scale = 0.0012f;
 		}
-		else if(Type >= MODEL_SWORD+32 && Type <= MODEL_SWORD+34)
+		else if(Type >= MODEL_SWORD+32 && Type <= MODEL_SWORD+35)
 		{
 			Scale = 0.0035f;
 		}
@@ -10662,7 +10664,7 @@ void RenderObjectScreen(int Type,int ItemLevel,int Option1,int ExtOption,vec3_t 
 		{
 			Scale = 0.0023f;
 		}
-		else if(Type == MODEL_ARMORINVEN_60 || Type == MODEL_ARMORINVEN_62 || Type == MODEL_ARMORINVEN_61)
+		else if(Type == MODEL_ARMORINVEN_60 || Type == MODEL_ARMORINVEN_62 || Type == MODEL_ARMORINVEN_61 || Type == MODEL_ARMORINVEN_74)
 		{
 			b->BodyHeight = -100.f;
 			Scale = 0.0039f;
@@ -11083,7 +11085,7 @@ void RenderItem3D(float sx,float sy,float Width,float Height,int Type,int Level,
 	}
 
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-	if(Type>=ITEM_SWORD+32 && Type<=ITEM_SWORD+34)
+	if(Type>=ITEM_SWORD+32 && Type<=ITEM_SWORD+35)
 	{
 		sx -= Width*0.25f;
 		sy -= Height*0.25f;
@@ -11286,6 +11288,10 @@ void RenderItem3D(float sx,float sy,float Width,float Height,int Type,int Level,
 	else if(Type == ITEM_ARMOR+61)
 	{
 		RenderObjectScreen(MODEL_ARMORINVEN_62,Level,Option1,ExtOption,Position,Success,PickUp);
+	}
+	else if(Type == ITEM_ARMOR+73)
+	{
+		RenderObjectScreen(MODEL_ARMORINVEN_74,Level,Option1,ExtOption,Position,Success,PickUp);
 	}
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 	else

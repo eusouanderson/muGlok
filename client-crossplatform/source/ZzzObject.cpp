@@ -6709,11 +6709,15 @@ void PartObjectColor(int Type,float Alpha,float Bright,vec3_t Light,bool ExtraMo
 		Color = 42;
 	else if(g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+34)
 		Color = 18;
+	else if(g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+35)
+		Color = 18;
 	else if(Type == MODEL_ARMORINVEN_60)
 		Color = 16;
 	else if(Type == MODEL_ARMORINVEN_61)
 		Color = 42;
 	else if(Type == MODEL_ARMORINVEN_62)
+		Color = 18;
+	else if(Type == MODEL_ARMORINVEN_74)
 		Color = 18;
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 	else//  if ( Type<MODEL_WING )
@@ -6854,7 +6858,8 @@ void PartObjectColor2(int Type,float Alpha,float Bright,vec3_t Light,bool ExtraM
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
 	else if(Type == MODEL_ARMORINVEN_60
 		|| Type == MODEL_ARMORINVEN_61
-		|| Type == MODEL_ARMORINVEN_62)
+		|| Type == MODEL_ARMORINVEN_62
+		|| Type == MODEL_ARMORINVEN_74)
 	{
 		Color = 0;
 	}
@@ -8910,7 +8915,8 @@ void RenderPartObjectBody(BMD *b,OBJECT *o,int Type,float Alpha,int RenderType)
 	}
 	else if((g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+32)
 		|| (g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+33)
-		|| (g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+34))
+		|| (g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+34)
+		|| (g_CMonkSystem.EqualItemModelType(Type) == MODEL_SWORD+35))
 	{
 		b->RenderBody(RENDER_TEXTURE,o->Alpha,o->BlendMesh,o->BlendMeshLight,o->BlendMeshTexCoordU,o->BlendMeshTexCoordV,o->HiddenMesh);
 	}
@@ -9113,7 +9119,7 @@ void RenderPartObjectBodyColor(BMD *b,OBJECT *o,int Type,float Alpha,int RenderT
 		b->RenderMesh( 0, RenderType, o->Alpha, o->BlendMesh, o->BlendMeshLight, o->BlendMeshTexCoordU, o->BlendMeshTexCoordV );
 	}
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-	else if(Type >= MODEL_SWORD+32 && Type <= MODEL_SWORD+34)
+	else if(Type >= MODEL_SWORD+32 && Type <= MODEL_SWORD+35)
 	{
 		b->RenderBody(RenderType,Alpha,o->BlendMesh,o->BlendMeshLight,o->BlendMeshTexCoordU,o->BlendMeshTexCoordV);
 	}
@@ -9213,7 +9219,7 @@ void RenderPartObjectBodyColor2(BMD *b,OBJECT *o,int Type,float Alpha,int Render
 		b->RenderMesh(2,RenderType,o->Alpha,o->BlendMesh,o->BlendMeshLight,o->BlendMeshTexCoordU,o->BlendMeshTexCoordV);
 	}
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-	else if(Type >= MODEL_SWORD+32 && Type <= MODEL_SWORD+34)
+	else if(Type >= MODEL_SWORD+32 && Type <= MODEL_SWORD+35)
 	{
 		b->RenderBody(RenderType,Alpha,o->BlendMesh,o->BlendMeshLight,o->BlendMeshTexCoordU,o->BlendMeshTexCoordV);
 	}

@@ -62,41 +62,21 @@ internal class Eusou : AccountInitializerBase
         character.LevelUpPoints = 0;
         character.Inventory!.Money = 1_000_000_000;
 
-        // Correct Rage Fighter gear, strongest set whose models exist in this
-        // client Data (TASK-029/030): Phoenix Soul (#73) models are BMD v15
-        // (loader only reads v12 -> hang/invisible), so use Piercing (#61),
-        // the strongest visible RF set, with Phoenix Soul Star / Piercing
-        // Blade Glove weapons (SwordL/R35 models present in Data).
-        var leftWeapon = this.CreateWeapon(InventoryConstants.LeftHandSlot, 0, 35, 15, 4, true, true);
-        this.AddAllOptionsOfType(leftWeapon, ItemOptionTypes.Excellent);
-        character.Inventory.Items.Add(leftWeapon);
-
-        var rightWeapon = this.CreateWeapon(InventoryConstants.RightHandSlot, 0, 34, 15, 4, true, true);
-        this.AddAllOptionsOfType(rightWeapon, ItemOptionTypes.Excellent);
-        character.Inventory.Items.Add(rightWeapon);
-
-        // Piercing set (#61, no gloves piece): helm/armor/pants/boots
-        byte[] armorGroups = { 7, 8, 9, 11 };
-        byte[] armorSlots =
-        {
-            InventoryConstants.HelmSlot,
-            InventoryConstants.ArmorSlot,
-            InventoryConstants.PantsSlot,
-            InventoryConstants.BootsSlot,
-        };
-        for (int i = 0; i < armorGroups.Length; i++)
-        {
-            var piece = this.CreateArmorItem(armorSlots[i], 61, armorGroups[i], null, 15, 4, true);
-            this.AddAllOptionsOfType(piece, ItemOptionTypes.Excellent);
-            character.Inventory.Items.Add(piece);
-        }
-
-        // Rage Fighter 3rd wings: Cape of Overrule +15 +16 +Luck +All Wing Options
-        var wings = this.CreateWings(InventoryConstants.WingsSlot, 50, 15);
-        this.AddAllOptionsOfType(wings, ItemOptionTypes.Wing);
-        this.AddSingleOptionOfType(wings, ItemOptionTypes.Luck, 0);
-        this.AddSingleOptionOfType(wings, ItemOptionTypes.Option, 4);
-        character.Inventory.Items.Add(wings);
+        // Equip Phoenix Soul (#73, BMD v15) + RF Weapons & Cape of Overrule.
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(InventoryConstants.LeftHandSlot, 0, 35));
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(InventoryConstants.RightHandSlot, 0, 34));
+        this.AddFullExcArmorSet(
+            character.Inventory,
+            73,
+            new byte[] { 7, 8, 9, 11 },
+            new byte[]
+            {
+                InventoryConstants.HelmSlot,
+                InventoryConstants.ArmorSlot,
+                InventoryConstants.PantsSlot,
+                InventoryConstants.BootsSlot,
+            });
+        character.Inventory.Items.Add(this.CreateFullWing(InventoryConstants.WingsSlot, 50));
 
         // Full Excellent Jewellery & Gold Fenrir
         character.Inventory.Items.Add(this.CreateFullOptionJewellery(InventoryConstants.PendantSlot, 13));
@@ -104,9 +84,62 @@ internal class Eusou : AccountInitializerBase
         character.Inventory.Items.Add(this.CreateFullOptionJewellery(InventoryConstants.Ring2Slot, 9));
         character.Inventory.Items.Add(this.CreateFenrir(InventoryConstants.PetSlot, ItemOptionTypes.GoldFenrir));
 
-        this.AddDarkKnightItems(character.Inventory);
-        this.AddTestJewelsAndPotions(character.Inventory);
+        // Inventory test grid (rows 0..5 = Piercing #61 BMD v15 + Cape of Fighter + all 4 RF claws; rows 6..7 = jewels/pots)
+        // Row 0..2: Armor (2x3 @ 12), Helm (2x2 @ 14), Pants (2x2 @ 16), Boots (2x2 @ 18)
+        this.AddFullExcArmorSet(
+            character.Inventory,
+            61,
+            new byte[] { 8, 7, 9, 11 },
+            new byte[] { 12, 14, 16, 18 });
+
+        // Row 3..5: Cape of Fighter (2x3 @ 36), Sacred Glove (38), Holy Storm Claw (39), Piercing Blade Glove (40), Phoenix Soul Star (41)
+        character.Inventory.Items.Add(this.CreateFullWing(36, 49));
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(38, 0, 32));
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(39, 0, 33));
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(40, 0, 34));
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(41, 0, 35));
+
+        // Row 6..7 (slots 60..71): Compact jewels & potions without colliding with rows 0..5
+        character.Inventory.Items.Add(this.CreateJewelOfBless(60));
+        character.Inventory.Items.Add(this.CreateJewelOfBless(61));
+        character.Inventory.Items.Add(this.CreateJewelOfSoul(62));
+        character.Inventory.Items.Add(this.CreateJewelOfSoul(63));
+        character.Inventory.Items.Add(this.CreateJewelOfLife(64));
+        character.Inventory.Items.Add(this.CreateJewelOfLife(65));
+        character.Inventory.Items.Add(this.CreateJewelOfChaos(66));
+        character.Inventory.Items.Add(this.CreateJewelOfChaos(67));
+        character.Inventory.Items.Add(this.CreateHealthPotion(68, 3));
+        character.Inventory.Items.Add(this.CreateHealthPotion(69, 3));
+        character.Inventory.Items.Add(this.CreateManaPotion(70, 2));
+        character.Inventory.Items.Add(this.CreateManaPotion(71, 2));
+
         return character;
+    }
+
+    private void AddFullExcArmorSet(ItemStorage storage, byte setNumber, byte[] groups, byte[] slots)
+    {
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var piece = this.CreateArmorItem(slots[i], setNumber, groups[i], null, 15, 4, true);
+            this.AddAllOptionsOfType(piece, ItemOptionTypes.Excellent);
+            storage.Items.Add(piece);
+        }
+    }
+
+    private Item CreateFullExcWeapon(byte slot, byte group, byte number)
+    {
+        var weapon = this.CreateWeapon(slot, group, number, 15, 4, true, true);
+        this.AddAllOptionsOfType(weapon, ItemOptionTypes.Excellent);
+        return weapon;
+    }
+
+    private Item CreateFullWing(byte slot, byte number)
+    {
+        var wings = this.CreateWings(slot, number, 15);
+        this.AddAllOptionsOfType(wings, ItemOptionTypes.Wing);
+        this.AddSingleOptionOfType(wings, ItemOptionTypes.Luck, 0);
+        this.AddSingleOptionOfType(wings, ItemOptionTypes.Option, 4);
+        return wings;
     }
 
     private void AddAllOptionsOfType(Item item, ItemOptionType optionType)

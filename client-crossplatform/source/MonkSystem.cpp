@@ -84,6 +84,9 @@ void CMonkSystem::RegistItem()
 
 	m_cItemEqualType.SetModelType(MODEL_SWORD+34, MODEL_SWORD_34_LEFT, MODEL_SWORD_34_RIGHT);
 	m_mapItemEqualType.insert(tm_ItemEqualType::value_type(m_cItemEqualType.GetModelType(), m_cItemEqualType));
+
+	m_cItemEqualType.SetModelType(MODEL_SWORD+35, MODEL_SWORD_35_LEFT, MODEL_SWORD_35_RIGHT);
+	m_mapItemEqualType.insert(tm_ItemEqualType::value_type(m_cItemEqualType.GetModelType(), m_cItemEqualType));
 }
 
 void CMonkSystem::LoadModelItem()
@@ -100,9 +103,14 @@ void CMonkSystem::LoadModelItem()
 	gLoadData.AccessModel(MODEL_SWORD_34_LEFT, "Data\\Item\\", "SwordL35");
 	gLoadData.AccessModel(MODEL_SWORD_34_RIGHT, "Data\\Item\\", "SwordR35");
 
+	gLoadData.AccessModel(MODEL_SWORD+35, "Data\\Item\\", "Sword36");
+	gLoadData.AccessModel(MODEL_SWORD_35_LEFT, "Data\\Item\\", "Sword36L");
+	gLoadData.AccessModel(MODEL_SWORD_35_RIGHT, "Data\\Item\\", "Sword36R");
+
 	gLoadData.AccessModel(MODEL_ARMORINVEN_60, "Data\\player\\", "Armor_inventory60");
 	gLoadData.AccessModel(MODEL_ARMORINVEN_61, "Data\\player\\", "ArmorMale61_inventory");
 	gLoadData.AccessModel(MODEL_ARMORINVEN_62, "Data\\player\\", "ArmorMale62_inventory");
+	gLoadData.AccessModel(MODEL_ARMORINVEN_74, "Data\\player\\", "ArmorMale74_inven");
 }
 
 void CMonkSystem::LoadModelItemTexture()
@@ -118,10 +126,15 @@ void CMonkSystem::LoadModelItemTexture()
 	gLoadData.OpenTexture(MODEL_SWORD+34, "player\\");
 	gLoadData.OpenTexture(MODEL_SWORD_34_LEFT, "player\\");
 	gLoadData.OpenTexture(MODEL_SWORD_34_RIGHT, "player\\");
+
+	gLoadData.OpenTexture(MODEL_SWORD+35, "Item\\");
+	gLoadData.OpenTexture(MODEL_SWORD_35_LEFT, "Item\\");
+	gLoadData.OpenTexture(MODEL_SWORD_35_RIGHT, "Item\\");
 	
 	gLoadData.OpenTexture(MODEL_ARMORINVEN_60, "player\\");
 	gLoadData.OpenTexture(MODEL_ARMORINVEN_61, "player\\");
 	gLoadData.OpenTexture(MODEL_ARMORINVEN_62, "player\\");
+	gLoadData.OpenTexture(MODEL_ARMORINVEN_74, "player\\");
 }
 
 int CMonkSystem::GetSubItemType(int _Type, int _Left)
