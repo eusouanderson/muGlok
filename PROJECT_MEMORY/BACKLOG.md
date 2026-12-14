@@ -115,18 +115,19 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos:** `client-crossplatform/source/NewUICharacterInfoWindow.cpp`.
   - **Implementado (2026-12-13, aguardando validação GUI):** `RenderButtons()` com `iCount=5` (Dark Lord) / `4` (demais), igual ao `BtnProcess()`. MSBuild exit 0; `Main.exe` SHA-256 `63386bc9482e3c5839e08f7f4ec0f2e8a8183333bc3eec6d22a1f7e6544f6081` no staging (backup `backups\Main-efd85180.exe`), manifesto conferindo; smoke test OK. **Falta:** utilizador confirmar os `+` com pontos disponíveis (personagem que acabou de subir de nível; nível 1 tem 0 pontos e os botões corretamente não aparecem).
 
-- [ ] `TASK-021` — Build Android: gerar novo APK com as mudanças atuais (resolução, classes base, HUD)
-  - **Status:** IN_PROGRESS
+- [x] `TASK-021` — Build Android: gerar novo APK com as mudanças atuais (resolução, classes base, HUD)
+  - **Status:** DONE
   - **Prioridade:** P1
   - **Descrição:** Recompilar o APK debug `arm64-v8a` no Windows (`I:\MuGlok-Dev\mu-glok`, modo leve `--max-workers=1`, `CMAKE_BUILD_PARALLEL_LEVEL=2`, `-PmuAutoSyncClientData=false` como no alpha `v0.1.0-alpha.1`) com as fontes atuais sincronizadas do monorepo (resolução 0..17, classes base MG/DL/Summoner habilitadas, botões `+` restaurados, HUD sem botões custom; Rage Fighter segue só Windows). Validar assinatura/conteúdo (`.so` arm64, sem `Data/`) e SHA-256.
   - **Critérios de aceite:** Gradle `exit 0`; `apksigner verify` OK; APK com `libmu_android_bootstrap.so` arm64; relatório com caminho/tamanho/hash. Instalação/teste em aparelho continua no `TASK-007` (sem device em `adb devices`); versão com `Data/` licenciados (1 GB) só sob pedido.
   - **Plano de validação:** mesmo do `TASK-004` (apksigner + inspeção ZIP + sha256).
+  - **Concluída (2026-12-14):** APK gerado às 08:38 via build seguro da `TASK-022` (`tools/build-android-apk-safe.ps1`, jobs limitados — builds anteriores travavam/desligavam o PC): `MuGlok-android-v0.1.0-alpha.2-arm64-v8a-debug.apk` em `I:\MuGlok-Dev\releases\` (`4.620.067` bytes, SHA-256 `2b91f7a1946ae25a017874bf806caffdb06e028d080cacbc08d90944f8ebf842` + `.sha256`), `apksigner verify` exit 0 (v2), conteúdo conferido: `lib/arm64-v8a/libmu_android_bootstrap.so` (`14.067.248` bytes), `classes.dex`, sem `assets/Data/` (modo alpha). Build interrompido por restart do servidor em 13/12 foi retomado sem repetir o trabalho já compilado.
 
 - [ ] `TASK-022` — Build do APK travando o PC no Windows: limitar carga, ABI padrão e JDK correto
   - **Status:** IMPLEMENTED_PENDING_VALIDATION
   - **Prioridade:** P1
   - **Descrição:** Causas: 2 ABIs (~838 compilações), Ninja sem limite (1 `clang++` por núcleo em 419 `.cpp`, alguns de 10–19 mil linhas), Gradle sem limite de workers, `java` do PATH = JDK 26 (`Unsupported class file major version 70`) e desligamentos súbitos (EventLog 6008 em 13/12 22:43/22:51/22:57). Correções: ABI padrão `arm64-v8a` (`-PmuAbis`), *job pools* do Ninja (compile=2/link=1, `-PmuNativeJobs`), `gradle.properties` (`workers.max=2`, `parallel=false`), CI com ABIs explícitas, e `tools/build-android-apk-safe.ps1` (checa RAM/disco, JDK 17–24 só no processo, `--no-daemon`, `BelowNormal`). Detalhes em `docs/ANDROID_BUILD_SAFE.md`.
-  - **Validação feita:** `configureCMakeDebug[arm64-v8a]` via script = `BUILD SUCCESSFUL`, `GRADLE_EXIT=0`; `rules.ninja` com `depth = 2`/`1`; só `arm64-v8a` gerado; java em `BelowNormal`. **Não** foi feito build completo (é o que trava o PC) — falta rodar `assembleDebug` pelo script e acompanhar.
+  - **Validação feita:** `configureCMakeDebug[arm64-v8a]` via script = `BUILD SUCCESSFUL`, `GRADLE_EXIT=0`; `rules.ninja` com `depth = 2`/`1`; só `arm64-v8a` gerado; java em `BelowNormal`. **Build completo depois executado:** `assembleDebug` pelo script seguro gerou o APK da `TASK-021` às 08:38 de 14/12 (apksigner OK), sem novo travamento relatado — pendente só a confirmação do utilizador em uso normal.
   - **Risco residual:** se ainda desligar sem BSOD com 2 jobs, suspeitar de temperatura/fonte (hardware); usar `-NativeJobs 1`.
   - **Relacionada:** `TASK-021` (gerar o APK novo) deve usar este script.
 

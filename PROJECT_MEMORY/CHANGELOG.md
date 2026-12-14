@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — APK Android alpha.2 gerado (`TASK-021` DONE) + build seguro (`TASK-022`)
+- **Tarefas:** `TASK-021` (DONE), `TASK-022` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** `tools/build-android-apk-safe.ps1` + limites de jobs do Ninja/Gradle e ABI padrão `arm64-v8a` (builds completos travavam/desligavam o PC — 2 ABIs, 8 `clang++` simultâneos, JDK 26 incompatível; detalhes em `docs/ANDROID_BUILD_SAFE.md`); stub `IsChild` p/ Android em `Win32SecondaryStubs.h` (correção compilada no APK).
+- **Validação:** APK `MuGlok-android-v0.1.0-alpha.2-arm64-v8a-debug.apk` (`4.620.067` bytes, SHA-256 `2b91f7a1…`) em `I:\MuGlok-Dev\releases\`, `apksigner verify` exit 0 (v2), `.so` arm64 (`14.067.248` bytes), sem `Data/` (alpha). Teste em aparelho segue no `TASK-007`.
+
 ## 2026-12-13 — Botões `+` de distribuir pontos restaurados na janela do personagem (`TASK-020`)
 - **Tarefas:** `TASK-020` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** `CNewUICharacterInfoWindow::RenderButtons()` tinha `iCount=0` nos dois branches — os botões originais de stats nunca eram desenhados no caminho sem texturas custom (ausentes neste Data). Restaurado 5 (Dark Lord) / 4 (demais), igual ao `BtnProcess()`.
