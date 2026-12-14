@@ -208,10 +208,11 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** DONE — relatório com contagens por pasta/versão BMD, diffs de mundos/itens e plano em fases (tasks 032–035).
 
 - [ ] `TASK-032` — Suportar BMD v15 no cliente (parser) ou conversor v15→v12
-  - **Status:** TODO
+  - **Status:** IN_PROGRESS
   - **Prioridade:** P1
   - **Descrição:** Destravar os modelos do RealMu: estudar o formato v15 vs v12 no loader (`ZzzBMD.cpp`/estruturas de mesh) e implementar suporte no parser **ou** um conversor offline v15→v12 validado em amostras (HelmMale173, armas RF) — sem travar o loading e com visual conferido em jogo. Assets só no staging local.
   - **Critérios de aceite:** modelo v15 de amostra renderiza no cliente sem travar; regressão zero nos modelos v12 atuais (boot+login+personagens).
+  - **Investigação (2026-12-14):** loader em jogo é `BMD::Open2` (`ZzzBMD.cpp:2908`) — só decripta payload (`MapFileDecrypt`, chave rolante `ZzzLodTerrain.h:150`) quando `Version==12`; v15 cai no caminho cifrado → contagens lixo → loop gigante/`FindNearTriangle` (trava observada). Decriptar v15 com o mesmo algoritmo **não** produz header válido (criptografia/layout diferentes na geração IGC) e o layout v12 em Python não alinhou com tamanhos compilados óbvios — é reverse engineering dedicado, não troca de uma condição. Detalhes em `AUDITORIA_REALMU.md` §6.5. Próximo passo: amostras pareadas v12/v15 do mesmo modelo p/ mapear o delta.
 
 - [ ] `TASK-033` — Itens além do Season 6 (definições servidor + `Item.bmd` + modelos)
   - **Status:** TODO

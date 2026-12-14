@@ -117,6 +117,23 @@ Ordem recomendada: **032 → 033/035 → 034**. Sem a 032, as demais só aprovei
 - **Releases**: `v0.1.0-alpha.1` … `alpha.8` publicadas (toda build verificada vira release
   pela regra da skill `mu-wsl-windows-build`).
 
+## 6.5 Investigação TASK-032 (parser BMD) — achados de 2026-12-14
+
+- O loader usado em jogo é `BMD::Open2` (`ZzzBMD.cpp:2908`): ele lê `Version` e **só decripta o payload se `Version==12`**
+  (payload = `int32 encSize` + bytes cifrados com `MapFileDecrypt`, chave rolante em `ZzzLodTerrain.h:150`).
+  Arquivo v15 cai no caminho sem decriptação → contadores de mesh/vertex/triângulo viram lixo →
+  alocações/cópias gigantes e loop de `FindNearTriangle` = travamento observado no loading.
+- Tentativa de decriptar o payload v15 com o mesmo algoritmo **não** produz header válido
+  (nome/contagens lixo), ou seja: o v15 usa **criptografia e/ou layout diferentes** (provavelmente
+  compressão + chaves novas da geração IGC) — não é só trocar a condição `Version==12` para aceitar 15.
+- Nem o layout v12 foi trivialmente reproduzível em Python (`Vertex_t`/`Triangle_t2` com tamanhos
+  compilados 16/60 não alinham os nomes de textura nos offsets esperados), então um conversor
+  v15→v12 exige primeiro mapear o formato v15 com amostras pareadas v12/v15 do mesmo modelo
+  (ideal: mesmo item nas duas versões) — trabalho de reverse engineering dedicado, não um patch rápido.
+- Próximo passo sugerido da TASK-032: (1) conseguir amostras do **mesmo modelo** em v12 e v15;
+  (2) decodificar o header v15 (localizar onde nome/contagens ficam legíveis sob alguma chave);
+  (3) só então decidir parser vs. conversor. Até lá, modelos v15 **não** devem voltar ao staging.
+
 ## 7. Regras de execução para as próximas fases
 
 1. Asset só no **staging local**; nada de `Data/` proprietário no git.
