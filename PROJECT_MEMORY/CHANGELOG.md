@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Relação de magias e mapas do MuGlok (`docs/MAGIAS_E_MAPAS.md`)
+- **Mudanças:** levantamento extraído das definições reais (OpenMU Season 6 `SkillsInitializer`/`SkillNames.resx`/`SkillNumber` + `GameMapsInitializer`/`MapNames.resx`, cruzados com enum `WD_*` do cliente e pastas `Data/World*` do staging): 387 magias/habilidades definidas (+172 master skills), 73 mapas de servidor × pasta no cliente. Achados: `Exile` (World6) e Devil Square 5–7 (World33) estão no servidor mas sem pasta neste Data; `World0`/`World83+` são conteúdo de Data mais novo sem mapa S6.
+- **Validação:** contagens conferidas por script sobre as fontes (73/73 mapas com número resolvido; amostragem de skills/classes conferida nos arquivos-fonte).
+
 ## 2026-12-13 — Presets ultrawide/4K `15..17` (3440×1440, 3840×2160, 2560×1080) (`TASK-017`)
 - **Tarefas:** `TASK-017` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** acrescidos os índices `15..17` à tabela canónica nos dois lados (sem renumerar), testes C++ (`7/7`, incl. canvas virtual ~1147×480 p/ 3440×1440) e TS (novo caso `fitsDisplay` ultrawide).
