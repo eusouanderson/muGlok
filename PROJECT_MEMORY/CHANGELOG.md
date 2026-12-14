@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Personagem `mama` full persistente na conta `eusou` (`TASK-029`)
+- **Tarefas:** `TASK-029` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** novo initializer `TestAccounts/Eusou.cs` (conta `eusou` só com a `mama` Fist Master full estilo test0Full: lvl 400/master 200, stats 32767, Phoenix Soul +15+16 full exc, armas RF full exc, Cape of Overrule full, joias/fenrir/orbes, 1B zen, todas as skills; classes base desbloqueadas) registrado no `TestAccountsInitialization`. Servidor recompilado (`-p:ci=true` p/ pular codegen npx/dotnet do PreBuild no WSL) e reiniciado íntegro (gloves do Phoenix Soul não existe — boot crashou 1x, corrigido).
+- **Validação:** build exit 0; boot sem `[Fatal]`, portas 44405/45901/5080 ativas, bootstrap admin mantido. Confirmação visual no jogo pendente do utilizador (senha da conta passa a ser `eusou`).
+
 ## 2026-12-14 — Bootstrap admin do Admin Panel via env (`TASK-028`)
 - **Tarefas:** `TASK-028` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** primeiro usuário do painel não criava pelo modal (falha silenciosa, sem erros no log — hipótese: senha <12 no `UserCreationParameters`). Contorno oficial: bootstrap por `OPENMU_ADMIN_USER/PASSWORD` via env file local fora do repo (`~/.config/muglok/admin.env`) carregado pelo `tools/run-openmu.sh`; OpenMU reiniciado com o bootstrap ativo (log confirma), portas 44405/45901/5080 ativas.

@@ -183,6 +183,14 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos:** `tools/run-openmu.sh`, env local fora do repo.
   - **Implementado (2026-12-14, aguardando confirmação do utilizador):** env file `~/.config/muglok/admin.env` (600, fora do repo) com `OPENMU_ADMIN_USER=admin` + senha local; `tools/run-openmu.sh` carrega o arquivo se existir; OpenMU reiniciado (novo PID 12069) com log confirmando `A bootstrap admin panel user '"admin"' is configured` e portas 44405/45901/5080 ativas. Utilizador loga em http://127.0.0.1:5080/login com `admin` — modal de criação com senha <12 chars segue como hipótese da falha original (não investigada a fundo após o contorno).
 
+- [ ] `TASK-029` — Personagem `mama` full (Fist Master) persistente na conta `eusou`
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Conta `eusou` (criada pelo Admin Panel em 2026-12-14, só em memória no demo) com personagem `mama` recém-criada (Rage Fighter). Pedido: deixá-la full total estilo `test0Full` — nível 400, Master 200, stats 32767, set Phoenix Soul +15+16 full exc, Phoenix Soul Star/Piercing Blade Glove, Cape of Overrule full opções, joias full exc, Gold Fenrir, 1B zen, todas as skills da classe — **persistente via initializer** (`TestAccounts/Eusou.cs`, pois o demo recria os dados a cada boot; a conta do initializer tem senha = nome da conta, `eusou`).
+  - **Critérios de aceite:** build do servidor OK; restart do OpenMU sobe sem erro de initializer; login `eusou`/`eusou` mostra `mama` Fist Master 400 com gear completo no inventário.
+  - **Área/arquivos:** `server-openmu/src/Persistence/Initialization/VersionSeasonSix/TestAccounts/Eusou.cs` (novo), `TestAccountsInitialization.cs`.
+  - **Implementado (2026-12-14, aguardando confirmação no jogo):** initializer `Eusou` registrado no `TestAccountsInitialization` — conta `eusou` (senha = `eusou`, convenção dos initializers; substitui a senha criada pelo painel na sessão demo anterior) só com a `mama` Fist Master: nível 400, Master 200, stats base 32767, Phoenix Soul Star + Piercing Blade Glove +15+16+Full Exc, set Phoenix Soul (helm/armor/pants/boots — set não tem gloves) +15+16+Luck+Full Exc, Cape of Overrule full opções, joias full exc, Gold Fenrir, orbes/jewels/pots do template, 1B zen, todas as skills da classe (`AddAllSkills`), classes base desbloqueadas. Build com `-p:ci=true` (pula codegen/docs do PreBuild que exigem `npx`) exit 0; 1º boot crashou por gloves inexistente no set (corrigido); servidor reiniciado íntegro (bootstrap admin + portas OK). Servidor é demo em memória — o initializer recria a `mama` idêntica a cada boot.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
