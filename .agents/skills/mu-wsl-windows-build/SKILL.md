@@ -64,6 +64,25 @@ Sempre reportar:
 - **Status de validação:** apenas compilado ou testado/instalado.
 - **Erros e próximos passos.**
 
+## Publicação obrigatória em Release (regra permanente)
+
+**Toda build concluída e verificada é publicada em GitHub Release** — não basta deixar o artefato local. Fluxo:
+
+1. **Verificar antes de publicar:** exit code do build, assinatura/integridade do artefato (`apksigner verify` p/ APK, existência + tamanho) e gerar o `.sha256` ao lado (`sha256sum <artefato> > <artefato>.sha256`).
+2. **Versionar como prerelease alpha incremental:** tag `v0.1.0-alpha.N` (N = último alpha + 1; conferir com `gh release list`), título descritivo curto, `--prerelease` para builds debug/alpha. Release (não-prerelease) só para build nomeado como estável pelo utilizador.
+3. **Publicar com `gh` a partir da raiz do monorepo** (nunca de dentro de `/mnt/...`, senão o git discovery falha):
+   ```bash
+   gh release create v0.1.0-alpha.N <artefato> <artefato>.sha256 \
+     --prerelease --title "..." --notes "..."
+   ```
+   Notas da release: o que mudou, como foi validado, tamanho + SHA-256 do artefato e pendências conhecidas (ex.: teste em aparelho, visual não confirmado).
+4. **Conferir a publicação** com `gh release view v0.1.0-alpha.N --json tagName,isPrerelease,assets` (nomes/tamanhos dos assets) e reportar a **URL da release** ao utilizador junto do relatório de build.
+5. **Registrar** a release no `PROJECT_MEMORY/` (CHANGELOG/BACKLOG da task) e commitar.
+
+Exceções (registrar o motivo no relatório em vez de publicar): build falhou ou não foi verificável; utilizador pediu explicitamente para **não** publicar aquela build; artefato contém segredos/assets sem direito de distribuição confirmado (vale a regra 8 de Assets acima — nesse caso publicar só o tipo de build que o utilizador já autorizou, ex. APK com `Data/` nas releases full já aprovadas).
+
+Histórico: `v0.1.0-alpha.1` (bootstrap sem Data), `v0.1.0-alpha.2` (bootstrap recompilado), `v0.1.0-alpha.3` (completo com Data), `v0.1.0-alpha.4` (fix visual Android).
+
 ## Referências detalhadas
 
 - **Comandos prontos (detecção, PowerShell, `vswhere`/MSBuild, CMake Windows, Electron, Gradle Android), Fases A–C e prompt inicial:** [comandos-build.md](./references/comandos-build.md)
