@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Texturas All Seasons em formato OZJ (fix tela branca no login)
+- **Tarefas:** `TASK-026` (follow-up)
+- **Mudanças:** loader legado de JPG só lê `.OZJ` (header 24B + JPEG) — as `.jpg` novas falhavam e geravam quads brancos (`LoadBitmap Failed` no `MuError.log`). Convertidos os 8 arquivos de `Data\AllSeasons\` para `.OZJ` no staging (sem rebuild) e `Data/AllSeasons` incluído no manifesto do patcher (512 arquivos).
+- **Validação:** log da sessão seguinte sem falhas `AllSeasons`; confirmação visual final pendente do utilizador (login/boot).
+
 ## 2026-12-14 — Arte de boot/loading All Seasons nos 6 tiles do título (`TASK-026`, release `v0.1.0-alpha.7`)
 - **Tarefas:** `TASK-026` (follow-up)
 - **Mudanças:** tela de título do cliente é mosaico de 6 tiles (`BITMAP_TITLE+8..13`); os loads dos tiles (dois branches) agora apontam para recortes `AllSeasons\lo_as_back4..9.jpg` (canvas 1280×854 fatiado da `bg_glok`), substituindo as artes Eclipse/S5. Publicado como prerelease `v0.1.0-alpha.7` (Main.exe `604f6f2c…` + sha256, conferidos).

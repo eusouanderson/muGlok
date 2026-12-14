@@ -62,6 +62,7 @@ const CORE_ROOT_FILES = [
 
 const MANAGED_DATA_SUBDIRS = [
   "Data/Local",
+  "Data/AllSeasons",
 ];
 
 const sha256File = (filePath) => {
