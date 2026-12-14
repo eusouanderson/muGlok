@@ -8,6 +8,7 @@
 #include "NewUISystem.h"
 #include "NewUIChatLogWindow.h"
 #include "Platform/RenderColorCompat.h"
+#include "Platform/ProtocolProfile.h"
 
 CTradeX gTradeX;
 
@@ -1025,6 +1026,14 @@ void CTradeX::TradeXOpenWindow()
 
 void CTradeX::GCTradeResponseRecv(PMSG_TRADE_RESPONSE_RECV * lpMsg)
 {
+	if (lpMsg == NULL
+		|| platform::GetActiveProtocolProfile().id == platform::ProtocolProfileId::OpenMuSeason6
+		|| lpMsg->header.size < sizeof(PMSG_TRADE_RESPONSE_RECV))
+	{
+		this->m_isVisible = 0;
+		return;
+	}
+
 	if (lpMsg->TradeX) 
 	{
 		std::memcpy(this->NameTarget, lpMsg->name, sizeof(this->NameTarget));
@@ -1138,6 +1147,13 @@ void CTradeX::TradeXDelItemTarget(PMSG_TRADEX_ITEM_DEL_RECV * lpMsg)
 
 void CTradeX::TradeXOkButtonRecv(PMSG_TRADE_OK_BUTTON_RECV * lpMsg)
 {
+	if (lpMsg == NULL
+		|| platform::GetActiveProtocolProfile().id == platform::ProtocolProfileId::OpenMuSeason6
+		|| lpMsg->header.size < sizeof(PMSG_TRADE_OK_BUTTON_RECV))
+	{
+		return;
+	}
+
 	if (lpMsg->tradeX == 1) 
 	{
 		if (lpMsg->flag == 0) 

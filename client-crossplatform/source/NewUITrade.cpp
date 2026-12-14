@@ -259,19 +259,23 @@ void CNewUITrade::RenderBackImage()
 	RenderImage(IMAGE_TRADE_RIGHT, m_Pos.x + TRADE_WIDTH - 21, m_Pos.y + 64, 21.f, 320.f);
 	RenderImage(IMAGE_TRADE_BOTTOM, m_Pos.x, m_Pos.y + TRADE_HEIGHT - 45, float(TRADE_WIDTH), 45.f);
 
-	RenderImage(IMAGE_TRADE_MONEY, m_Pos.x + 52, m_Pos.y + 150, 170.f, 26.f);
-	RenderImage(IMAGE_TRADE_MONEY, m_Pos.x + 52, m_Pos.y + 356, 170.f, 26.f);
+	RenderImage(IMAGE_TRADE_NICK_BACK, float(m_Pos.x + 11), float(m_Pos.y + 37), 170.f, 28.f);
+	RenderImage(IMAGE_TRADE_LINE, float(m_Pos.x + 1), float(m_Pos.y + 225), 188.f, 21.f);
+	RenderImage(IMAGE_TRADE_NICK_BACK, float(m_Pos.x + 11), float(m_Pos.y + 242), 170.f, 28.f);
 
-	float fSrcY = m_bYourConfirm ? 24.f : 0.f;
-	RenderImage(IMAGE_TRADE_CONFIRM, m_Pos.x + 146, m_Pos.y + 186, 24, 24, 0.0f, fSrcY, 0);
+	RenderImage(IMAGE_TRADE_MONEY, float(m_Pos.x + 11), float(m_Pos.y + 150), 170.f, 26.f);
+	RenderImage(IMAGE_TRADE_MONEY, float(m_Pos.x + 11), float(m_Pos.y + 356), 170.f, 26.f);
+
+	float fSrcY = m_bYourConfirm ? float(CONFIRM_HEIGHT) : 0.f;
+	RenderImage(IMAGE_TRADE_CONFIRM, float(m_Pos.x + 144), float(m_Pos.y + 186), float(CONFIRM_WIDTH), float(CONFIRM_HEIGHT), 0.f, fSrcY);
 	
-	if (CheckMouseIn(m_Pos.x + 146, m_Pos.y + 390, 24, 24))
+	if (CheckMouseIn(m_posMyConfirm.x, m_posMyConfirm.y, CONFIRM_WIDTH, CONFIRM_HEIGHT))
 	{
-		RenderTipText(m_Pos.x + 149, m_Pos.y + 378, GlobalText[228]);
+		RenderTipText(m_posMyConfirm.x, m_posMyConfirm.y - 12, GlobalText[228]);
 	}
 
-	float sSrcY = m_bMyConfirm ? 24.f : 0.f;
-	RenderImage(IMAGE_TRADE_CONFIRM, m_Pos.x + 146, m_Pos.y + 390, 24, 24, 0.0f, sSrcY, 0);
+	float sSrcY = m_bMyConfirm ? float(CONFIRM_HEIGHT) : 0.f;
+	RenderImage(IMAGE_TRADE_CONFIRM, float(m_posMyConfirm.x), float(m_posMyConfirm.y), float(CONFIRM_WIDTH), float(CONFIRM_HEIGHT), 0.f, sSrcY);
 }
 
 void CNewUITrade::RenderText()
@@ -310,15 +314,11 @@ void CNewUITrade::RenderText()
 
     ::ConvertGold(m_nYourTradeGold, szTemp);
 	g_pRenderText->SetTextColor(::getGoldColor(m_nYourTradeGold));
-	g_pRenderText->RenderText(m_Pos.x + 110, m_Pos.y + 150 + 8, szTemp, 0, 0, RT3_WRITE_CENTER);
+	g_pRenderText->RenderText(m_Pos.x + 50, m_Pos.y + 157, szTemp);
 
 	::ConvertGold(m_nMyTradeGold, szTemp);
 	g_pRenderText->SetTextColor(::getGoldColor(m_nMyTradeGold));
-	g_pRenderText->RenderText(m_Pos.x + 110, m_Pos.y + 356 + 8, szTemp, 0, 0, RT3_WRITE_CENTER);
-
-	g_pRenderText->SetTextColor(255, 220, 150, 255);
-	g_pRenderText->RenderText(m_Pos.x + 28, m_Pos.y + 150 + 6, GlobalText[100], 0, 0, RT3_WRITE_CENTER);
-	g_pRenderText->RenderText(m_Pos.x + 28, m_Pos.y + 356 + 6, GlobalText[100], 0, 0, RT3_WRITE_CENTER);
+	g_pRenderText->RenderText(m_Pos.x + 50, m_Pos.y + 363, szTemp);
 
 	g_pRenderText->SetTextColor(255, 220, 150, 255);
     g_pRenderText->RenderText(m_Pos.x+20,m_Pos.y+185,GlobalText[365]);
@@ -412,7 +412,6 @@ void CNewUITrade::LoadImages()
 	LoadBitmap("Interface\\CursorSitDown.tga", IMAGE_TRADE_WARNING_ARROW, GL_LINEAR, GL_CLAMP);
 	LoadBitmap("Interface\\newui_exit_00.tga", IMAGE_TRADE_BTN_CLOSE, GL_LINEAR);
 	LoadBitmap("Interface\\newui_Bt_money01.tga", IMAGE_TRADE_BTN_ZEN_INPUT, GL_LINEAR);
-	LoadBitmap("Custom\\NewInterface\\btn_medium.jpg", 150000);
 }
 
 void CNewUITrade::UnloadImages()
@@ -429,7 +428,6 @@ void CNewUITrade::UnloadImages()
 	DeleteBitmap(IMAGE_TRADE_LEFT);
 	DeleteBitmap(IMAGE_TRADE_TOP);
 	DeleteBitmap(IMAGE_TRADE_BACK);
-	DeleteBitmap(150000);
 }
 
 void CNewUITrade::ProcessClosing()
@@ -561,7 +559,7 @@ bool CNewUITrade::ProcessBtns()
 		::PlayBuffer(SOUND_CLICK01);
 		return true;
 	}
-	else if (SEASON3B::IsRelease(VK_LBUTTON) && CheckMouseIn(m_Pos.x + 146, m_Pos.y + 390, 24, 24))
+	else if (SEASON3B::IsRelease(VK_LBUTTON) && CheckMouseIn(m_posMyConfirm.x, m_posMyConfirm.y, CONFIRM_WIDTH, CONFIRM_HEIGHT))
 	{
 		if (0 == m_nMyTradeWait && CNewUIInventoryCtrl::GetPickedItem() == NULL)
 		{
@@ -627,9 +625,6 @@ void CNewUITrade::ProcessToReceiveTradeResult(LPPTRADE pTradeData)
 		g_pNewUISystem->Show(SEASON3B::INTERFACE_TRADE);
 
 		InitTradeInfo();
-
-		int x = 260*MouseX/640;
-		::SetCursorPos(x*WindowWidth/640, MouseY*WindowHeight/480);
 
 		char szTempID[MAX_ID_SIZE+1];
 		::memcpy(szTempID, pTradeData->ID, MAX_ID_SIZE);

@@ -511,7 +511,7 @@ bool SEASON3B::CNewUICommandWindow::CommandTradeX(CHARACTER* pSelectedCha)
 		return false;
 	}
 
-	SendRequestTrade(pSelectedCha->Key, 1);
+	SendRequestTrade(pSelectedCha->Key, 0);
 
 	return true;
 }

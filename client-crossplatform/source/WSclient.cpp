@@ -13604,7 +13604,14 @@ BOOL TranslateProtocol(int HeadCode, BYTE* ReceiveBuffer, int Size, BOOL bEncryp
 	case 0x37:
 		//AddDebugText(ReceiveBuffer,Size);
 		ReceiveTradeResult(ReceiveBuffer);
-		gTradeX.GCTradeResponseRecv((PMSG_TRADE_RESPONSE_RECV*)ReceiveBuffer);
+		if (!IsOpenMuSeason6Profile() && ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] >= sizeof(PMSG_TRADE_RESPONSE_RECV))
+		{
+			gTradeX.GCTradeResponseRecv((PMSG_TRADE_RESPONSE_RECV*)ReceiveBuffer);
+		}
+		else
+		{
+			gTradeX.ClearTradeX();
+		}
 		break;
 	case 0x38:
 		//AddDebugText(ReceiveBuffer,Size);
@@ -13625,7 +13632,10 @@ BOOL TranslateProtocol(int HeadCode, BYTE* ReceiveBuffer, int Size, BOOL bEncryp
 	case 0x3C:
 		//AddDebugText(ReceiveBuffer,Size);
 		ReceiveTradeYourResult(ReceiveBuffer);
-		gTradeX.TradeXOkButtonRecv((PMSG_TRADE_OK_BUTTON_RECV*)ReceiveBuffer);
+		if (!IsOpenMuSeason6Profile() && ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] >= sizeof(PMSG_TRADE_OK_BUTTON_RECV))
+		{
+			gTradeX.TradeXOkButtonRecv((PMSG_TRADE_OK_BUTTON_RECV*)ReceiveBuffer);
+		}
 		break;
 	case 0x3D:
 		//AddDebugText(ReceiveBuffer,Size);

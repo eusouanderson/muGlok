@@ -9,6 +9,7 @@
 #include "zzzMixInventory.h"
 #include "SimpleModulus.h"
 #include "WSclient.h"
+#include "Platform/ProtocolProfile.h"
 #include "SocketSystem.h"
 #include "ItemAddOptioninfo.h"
 extern ItemAddOptioninfo*			g_pItemAddOptioninfo;
@@ -1235,7 +1236,10 @@ extern int SendDropItem;
 		CStreamPacketEngine spe;\
 		spe.Init( 0xC1, 0x36);\
 		spe << ( BYTE)( ( p_Key)>>8) << ( BYTE)( ( p_Key)&0xff);\
-		spe << (BYTE)istradex;\
+		if (platform::GetActiveProtocolProfile().id != platform::ProtocolProfileId::OpenMuSeason6)\
+		{\
+			spe << (BYTE)istradex;\
+		}\
 		spe.Send( TRUE);\
 \
 		char Text[100];\
