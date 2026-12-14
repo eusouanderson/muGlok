@@ -175,6 +175,14 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos:** `client-crossplatform/source/ZzzScene.cpp` (`NewRenderLogInScene`).
   - **Concluída (2026-12-14):** backdrop desenhado após o `BeginBitmap()` da cena de login (crop cover da arte 800×600 sobre o canvas virtual) + faixa `BITMAP_TITLE` estendida de 13→21 slots no `_TextureIndex.h` (o slot +20 colidia com `BITMAP_MSG_WIN_INPUT`/delete_secret_number e a textura era descarregada — por isso o 1º build do backdrop não aparecia). Build: 2 tentativas abortadas por restart do servidor + erro C1033 de PDB travado (resolvido removendo `vc143.pdb` no espelho); final **MSBUILD_EXIT=0**, `Main.exe` SHA-256 `df35e311…` no staging, manifesto conferindo. Screenshots conferidos: boot com mosaico All Seasons e seleção/login com backdrop (sem preto/branco). OpenMU reativado (PID 2894, portas 44405/45901/5080 + admin 200) e patch 8088 ativos. Release prerelease **`v0.1.0-alpha.8`** publicada (Main.exe + sha256, assets conferidos).
 
+- [ ] `TASK-028` — Primeiro usuário do Admin Panel não cria pelo modal: bootstrap admin via `OPENMU_ADMIN_USER/PASSWORD`
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Utilizador não consegue criar o primeiro usuário em http://127.0.0.1:5080 (setup mode sem admin; modal de criação em `/users` falha silenciosamente — sem erros no log do servidor; hipótese principal: senha < 12 chars, mínimo de `UserCreationParameters`, ou JS do modal). Contorno suportado pelo OpenMU: bootstrap admin por env vars `OPENMU_ADMIN_USER`/`OPENMU_ADMIN_PASSWORD` (`AdminPanelAuthExtensions.ApplyEnvironmentVariables`) ou seção `AdminPanel:Auth`. Implementação: env file fora do repo (`~/.config/muglok/admin.env`, sem segredo commitado) carregado por `tools/run-openmu.sh`; restart do OpenMU com o bootstrap; utilizador loga em `/login` e cria contas de jogo em `/accounts`.
+  - **Critérios de aceite:** log de boot mostra bootstrap user configurado; login no painel com `admin` funciona (confirmado pelo utilizador); contas de jogo criadas pelo painel entram no cliente.
+  - **Área/arquivos:** `tools/run-openmu.sh`, env local fora do repo.
+  - **Implementado (2026-12-14, aguardando confirmação do utilizador):** env file `~/.config/muglok/admin.env` (600, fora do repo) com `OPENMU_ADMIN_USER=admin` + senha local; `tools/run-openmu.sh` carrega o arquivo se existir; OpenMU reiniciado (novo PID 12069) com log confirmando `A bootstrap admin panel user '"admin"' is configured` e portas 44405/45901/5080 ativas. Utilizador loga em http://127.0.0.1:5080/login com `admin` — modal de criação com senha <12 chars segue como hipótese da falha original (não investigada a fundo após o contorno).
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE

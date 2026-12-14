@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Bootstrap admin do Admin Panel via env (`TASK-028`)
+- **Tarefas:** `TASK-028` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** primeiro usuário do painel não criava pelo modal (falha silenciosa, sem erros no log — hipótese: senha <12 no `UserCreationParameters`). Contorno oficial: bootstrap por `OPENMU_ADMIN_USER/PASSWORD` via env file local fora do repo (`~/.config/muglok/admin.env`) carregado pelo `tools/run-openmu.sh`; OpenMU reiniciado com o bootstrap ativo (log confirma), portas 44405/45901/5080 ativas.
+
 ## 2026-12-14 — Backdrop All Seasons na seleção de servidor/login (`TASK-027`, release `v0.1.0-alpha.8`)
 - **Tarefas:** `TASK-027` (DONE)
 - **Mudanças:** arte All Seasons desenhada em tela cheia atrás da UI de login/seleção de servidor (resolve fundo preto do mundo WD_73 neste Data); faixa `BITMAP_TITLE` estendida 13→21 no `_TextureIndex.h` (slot +20 colidia com `BITMAP_MSG_WIN_INPUT` e era descarregado). Servidor OpenMU reativado (44405/45901/5080) + patch 8088.

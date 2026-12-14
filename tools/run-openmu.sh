@@ -19,6 +19,17 @@ export PATH="$(dirname "$DOTNET_BIN"):$PATH"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export ASPNETCORE_URLS="${OPENMU_ADMIN_URL:-http://127.0.0.1:5080}"
 
+# Optional local secrets (Admin Panel bootstrap user): ~/.config/muglok/admin.env
+# may define OPENMU_ADMIN_USER / OPENMU_ADMIN_PASSWORD. Kept OUTSIDE the repo so
+# no credentials are committed; see TASK-028.
+ADMIN_ENV_FILE="${MUGLOK_ADMIN_ENV:-$HOME/.config/muglok/admin.env}"
+if [ -f "$ADMIN_ENV_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$ADMIN_ENV_FILE"
+  set +a
+fi
+
 RESOLVE_IP="${OPENMU_RESOLVE_IP:-127.0.0.1}"
 EXTRA_ARGS="${OPENMU_EXTRA_ARGS:-}"
 
