@@ -1,7 +1,7 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
 ## 2026-12-14 — Classe Piloto #8: Grow Lancer / Mirage Lancer (`TASK-037`, `v0.1.0-alpha.14`)
-- **Tarefas:** `TASK-037` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Tarefas:** `TASK-037` (`DONE`), `TASK-038` (`TODO` — ajustes de sets aceitos pela Grow Lancer)
 - **Mudanças:**
   - **OpenMU (`server-openmu`):** adicionadas classes `GrowLancer = 28` e `MirageLancer = 29` (`CharacterClassNumber`, `CommonEnums`, `CharacterClasses` `AllLancers`, `CharacterClassHelper`, `ClassGrowLancer.cs`, `CharacterClassInitialization.cs`), habilidades melee/escudo em `SkillsInitializer.cs`, suporte em `Wings.cs` (`WingsOfSatan`, `WingsOfDragon`, `WingOfStorm`) e personagem pronta `lancer` (`MirageLancer` Lv 400 full com `Bloodangel Lance`, `Lapid Shield`, set `Bloodangel Lancer #105`, `Wing of Storm` + set `Robust #91` e `Lapid Lance` no inventário) em `Eusou.cs`.
   - **Importador & Staging:** isolado `Data\Logo` (removida junction), copiados `NewFace08.bmd` + `*Class08`/`*Class308` + texturas do `I:\RealMu` apenas para o staging; atualizado `tools/import_realmu_items.py` para suportar coluna `7` (`Grow Lancer`), escudos Grupo `6` (`CreateShield`) e gerar `Data\Local\RealMuClassReq.tsv` (22 itens importados ao todo, `CRC=0x1E029F38`).
