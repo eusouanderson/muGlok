@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Botões custom do topo esquerdo removidos do HUD (`TASK-019`)
+- **Tarefas:** `TASK-019` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** `NewUIHeroPositionInfo` não desenha mais Menu/Settings/Discord (nem Helper/Macro, já desligados), handlers de clique/tooltips removidos, imagens `btn_*` não são mais carregadas e a faixa do topo esquerdo não engole mais eventos de mouse. Opções seguem no ESC.
+- **Validação:** MSBuild exit 0; `Main.exe` SHA-256 `efd85180…` em `run-pc-test\` (backup `backups\Main-f0546693.exe`), manifesto conferindo; smoke test OK. Validação visual pendente do utilizador.
+
 ## 2026-12-13 — Doc de inclusão de personagens/classes (`INCLUSAO_PERSONAGENS.md`)
 - **Mudanças:** documento na raiz registrando como as 7 classes base foram habilitadas na criação (`TASK-018`, commit `6581cc61`) e a receita passo-a-passo (servidor OpenMU: definição/`CanGetCreated`/skills/itens iniciais; cliente: enum/`MAX_CLASS`/tela de criação/protocolo `(idx<<4)`→definição/dados `Data/Player`; build sem `/MP2`, deploy + reload do patcher; variantes p/ classe evoluída criável direto) + armadilhas (C1061, `GetBaseClass`, `hanguo_check3`, Android `_WIN32`, sessão fantasma). Link no `README.md`.
 
