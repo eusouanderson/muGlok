@@ -1,6 +1,6 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
-## 2026-12-13 — Relação de magias e mapas do MuGlok (`docs/MAGIAS_E_MAPAS.md`)
+## 2026-12-13 — Relação de magias e mapas do MuGlok (`MAGIAS_E_MAPAS.md` na raiz)
 - **Mudanças:** levantamento extraído das definições reais (OpenMU Season 6 `SkillsInitializer`/`SkillNames.resx`/`SkillNumber` + `GameMapsInitializer`/`MapNames.resx`, cruzados com enum `WD_*` do cliente e pastas `Data/World*` do staging): 387 magias/habilidades definidas (+172 master skills), 73 mapas de servidor × pasta no cliente. Achados: `Exile` (World6) e Devil Square 5–7 (World33) estão no servidor mas sem pasta neste Data; `World0`/`World83+` são conteúdo de Data mais novo sem mapa S6.
 - **Validação:** contagens conferidas por script sobre as fontes (73/73 mapas com número resolvido; amostragem de skills/classes conferida nos arquivos-fonte).
 

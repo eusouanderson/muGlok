@@ -9,6 +9,7 @@ Projeto multiplataforma independente de MU Online (PC + Android + Launcher + Ser
 - [`client-crossplatform/`](./client-crossplatform/) — Cliente C++ cross-platform (PC Windows / Android OpenGL ES + NDK), implementação portável `CSimpleModulus` e suítes em `test/client-network/`.
 - [`launcher-pc/`](./launcher-pc/) — Launcher Electron/TypeScript com domínios `patcher/`, `server-directory/` e `client-settings/` (resolução/modo gravados em `client_runtime.ini`, ver [`docs/CLIENT_RESOLUTION.md`](./docs/CLIENT_RESOLUTION.md)), `preload.ts` com `contextIsolation: true` e suíte automatizada (`npm test`).
 - [`docs/`](./docs/) — Baseline técnico, mapa de domínios, arquitetura, ambiente de build, gate de protocolo OpenMU e roadmap por fases.
+- [`MAGIAS_E_MAPAS.md`](./MAGIAS_E_MAPAS.md) — Relação completa de magias/master skills e mapas (servidor Season 6 × cliente).
 - [`PROJECT_MEMORY/`](./PROJECT_MEMORY/) — Memória operacional persistente (`PROJECT.md`, `STATUS.md`, `BACKLOG.md`, `DECISIONS.md`, `CHANGELOG.md`, `SESSION_HANDOFF.md`).
 - [`.github/workflows/android-apk-release.yml`](./.github/workflows/android-apk-release.yml) — Pipeline CI/CD para testar o domínio `client-network`, compilar o APK Android (via Gradle + NDK + CMake `3.22.1`) e anexar o APK + `.sha256` em Releases do GitHub.
 - [`tools/run-openmu.sh`](./tools/run-openmu.sh) — Script para iniciar o servidor OpenMU local no WSL (`127.0.0.1:44405` / `45901`, Admin Panel `http://127.0.0.1:5080`).
