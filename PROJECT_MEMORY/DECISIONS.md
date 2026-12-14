@@ -38,3 +38,12 @@
 - **Decisão:** Adotada Opção 2 (`I:\MuGlok-Dev\` como raiz oficial de desenvolvimento/cache Windows, registrada em `AGENTS.md` e `.agents/skills/mu-wsl-windows-build/`).
 - **Consequências e trade-offs:** `C:\` liberou `7,10 GB` (subindo para `16,34 GB` livres) e `I:\` ficou com `458,39 GB` livres; futuros rebuilds NDK de `mu-glok` no novo caminho exigirão atualizar/limpar `app\.cxx` se houver paths antigos em caches CMake.
 - **Impacto:** `AGENTS.md`, `.agents/skills/mu-wsl-windows-build/`, `docs/BUILD_ENVIRONMENT.md`, `PROJECT_MEMORY/`, `I:\MuGlok-Dev\`.
+
+## DEC-005 — `client_runtime.ini` como fonte de verdade da resolução (não o registo)
+- **Data:** `2026-12-13`
+- **Status:** Aceita
+- **Contexto:** O painel de opções do launcher gravava `DisplayDeviceModeIndex` em `HKCU\Software\WEBZEN\Mu\Config` com tabela própria (`0..15`, `0`=800×600), mas o cliente atual lê primeiro `client_runtime.ini` (`Resolution=`/`WindowMode=`) e só cai para o registo com outras chaves — escolher resolução no launcher não tinha efeito. A tabela C++ tinha ainda taxa fixa `1.6` para índices `>3`.
+- **Opções consideradas:** (1) Manter registo e ensinar o cliente a ler `DisplayDeviceModeIndex`; (2) Launcher escrever no `client_runtime.ini` que o cliente já lê em PC e Android.
+- **Decisão:** Opção 2. Tabela canónica única `0..14` espelhada em `client-settings/ResolutionPresets.ts` e `kResolutionPresets` (C++), nunca renumerar; escrita atómica preservando chaves de servidor/protocolo; escala da UI por `altura/480`; painel só oferece resoluções que cabem no monitor no modo selecionado.
+- **Consequências e trade-offs:** Clientes legados externos que leem o registo deixam de ser configurados por este launcher (aceitável: não são o cliente do projeto); índices `>8` e a nova taxa exigem recompilar o `Main.exe` (feito em `I:\MuGlok-Dev\run-pc-test\`, SHA-256 `b25c9e43…`).
+- **Impacto:** `launcher-pc/client-settings/`, `Window.ts`, `config.ts`, `ConfigPanel`, `GameClientRuntimeConfig.cpp`, `docs/CLIENT_RESOLUTION.md`.

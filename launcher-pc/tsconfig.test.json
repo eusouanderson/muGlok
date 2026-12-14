@@ -5,5 +5,5 @@
     "outDir": ".tmp-test-dist",
     "rootDir": "."
   },
-  "include": ["patcher/src/**/*", "patcher/test/**/*", "server-directory/src/**/*", "server-directory/test/**/*"]
+  "include": ["patcher/src/**/*", "patcher/test/**/*", "server-directory/src/**/*", "server-directory/test/**/*", "client-settings/src/**/*", "client-settings/test/**/*"]
 }

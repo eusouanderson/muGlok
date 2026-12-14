@@ -77,6 +77,16 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Bloqueios:** `0` dispositivos em `adb devices`.
   - **Próxima ação:** Conectar dispositivo/emulador Android e recompilar APK com `Data/` + checagem das últimas correções `ZzzCharacter`/`ZzzInfomation`.
 
+- [ ] `TASK-017` — Resolução do cliente configurável no launcher (`client_runtime.ini`)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Escolher a resolução (e modo janela/fullscreen) no painel de opções do launcher deve adaptar a janela do `Main.exe` para esse tamanho na próxima abertura. O cliente C++ já lê `Resolution=`/`WindowMode=` de `client_runtime.ini` ao lado do `Main.exe` (`GameClientRuntimeConfig.cpp`, `ApplyResolutionMetrics`, presets `0..14`) e cria a janela com `window_width/window_height` (`Winmain.cpp`, `Win32PlatformWindow.cpp`); faltava ligar o launcher: o painel ainda gravava no registo (`DisplayDeviceModeIndex`, tabela divergente `0..15`) que este cliente não lê. Ligar o domínio `client-settings/` (`ResolutionPresets` canónico idêntico ao C++, `ClientRuntimeIniStore` atómico que preserva chaves de servidor/protocolo) aos handlers `get/save-client-config` em `Window.ts`, filtrar presets que não cabem no monitor atual (modo janela usa a área útil sem taskbar; fullscreen usa o ecrã) e remover a escrita no registo.
+  - **Critérios de aceite:** (1) UI do launcher lista apenas resoluções que cabem no monitor para o modo selecionado (a atual nunca desaparece); (2) Save grava `Resolution=<idx>`/`WindowMode=<0|1>` em `client_runtime.ini` no diretório do cliente, preservando `ProtocolProfile`/`ConnectServerHost`/etc.; (3) testes `client-settings` + C++ `client-config` verdes; (4) validação GUI ao vivo no Windows (Play abre o MU no tamanho escolhido) antes de marcar `DONE`.
+  - **Dependências:** `TASK-008`.
+  - **Área/arquivos:** `launcher-pc/client-settings/`, `launcher-pc/src/main/app/Window.ts`, `launcher-pc/src/main/config.ts`, `launcher-pc/src/renderer/components/config-panel/`, `client-crossplatform/source/Platform/GameClientRuntimeConfig.cpp`, `client-crossplatform/test/client-config/`.
+  - **Próxima ação:** Utilizador abrir `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`, Opções → resolução/modo → **Save** → **Play** e confirmar o tamanho da janela do MU (e que `client_runtime.ini` ficou com `Resolution=`/`WindowMode=` escolhidos).
+  - **Implementado (2026-12-13, aguardando validação GUI):** ligação completa launcher→INI (handlers em `Window.ts` via `ClientRuntimeIniStore`, UI filtrada por monitor/modo em `ConfigPanel`, removida escrita no registo e `utils.ts` de registry), tabela C++ `0..14` com taxa `altura/480`, testes C++ `6/6`, launcher `npm test` `30/30` (13 patcher + 6 server-directory + 11 client-settings) + `lint` 0 + `tsc --noEmit` 0, `npm run package` exit 0 (com `--openssl-legacy-provider`) e `Main.exe` recompilado via MSBuild (`exit 0`, `7.266.304` bytes, SHA-256 `b25c9e434926d367826576fd3d7c98691bf8430bcbf5ea7a98505966dd4c6f5d`) instalado em `I:\MuGlok-Dev\run-pc-test\` (anterior `3bf2bba` em `I:\MuGlok-Dev\backups\Main-3bf2bba.exe`). Ver `DEC-005` e `docs/CLIENT_RESOLUTION.md`.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
@@ -99,6 +109,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
+- `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 
 ## Concluídas

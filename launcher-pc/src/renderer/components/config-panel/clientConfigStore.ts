@@ -8,7 +8,7 @@ class ClientConfig {
   @observable sound: number = 1;
   @observable music: number = 1;
   @observable language: string = "Eng";
-  @observable availableResolution: string[] = [];
+  @observable availableResolution: IResolutionOptionData[] = [];
   @observable availableLanguages: [string, string][] = [];
 
   @action

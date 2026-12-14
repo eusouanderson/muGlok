@@ -21,6 +21,7 @@ Ser a fonte operacional de continuidade do projeto. Preserve decisões, requisit
 8. **Retome com segurança.** Em nova sessão, reconstrua o contexto lendo os arquivos e inspecionando o estado do código. Informe brevemente o estado e prossiga com a próxima tarefa acordada.
 9. **Registre bloqueios.** Para cada tarefa bloqueada, anote motivo, dependência, decisão ou informação necessária e como desbloquear.
 10. **Não declare o projeto finalizado** enquanto houver tarefas obrigatórias abertas, testes essenciais falhando, riscos relevantes sem decisão ou documentação de entrega incompleta.
+11. **Garanta que tudo seja versionado no git** todos os arquivos criados devem a todo momento ser commitados e enviados ao github no seu repositorio.
 
 ## Fluxo de trabalho
 

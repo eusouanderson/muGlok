@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Resolução do MU configurável no launcher via `client_runtime.ini` (`TASK-017`, `DEC-005`)
+- **Tarefas:** `TASK-017` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:**
+  - Novo domínio `launcher-pc/client-settings/` (tipos por domínio, `ResolutionPresets` canónico `0..14`, `RuntimeIniDocument` que preserva chaves/comentários, `ClientRuntimeIniStore` atómico) ligado aos handlers `get/save-client-config` em `Window.ts`; removidas escrita/leitura no registo (`DisplayDeviceModeIndex` etc.), tabela divergente `0..15` e `src/main/app/utils.ts`.
+  - `ConfigPanel` lista só resoluções que cabem no monitor primário no modo selecionado (janela: área útil + chrome; fullscreen: ecrã), mantendo sempre a atual; ao trocar de modo a lista refiltra na hora.
+  - Cliente C++: `kResolutionPresets` `0..14` + escala da UI `altura/480` (antes taxa fixa `1.6` p/ idx>3 e só `0..8`), centragem com clamp em `Win32PlatformWindow`.
+  - Docs: `docs/CLIENT_RESOLUTION.md`, `README.md` (domínio + contagens), `DEC-005`.
+- **Validação:**
+  - C++ (WSL): `g++ -std=c++17 -Wall -Wextra` `RuntimeConfigResolutionTests.cpp` → `6/6`, `exit 0`.
+  - Launcher (Windows `I:\MuGlok-Dev\mu-launcher`, Node `v20.11.1`): `npm test` `30/30` (13+6+11), `npm run lint` 0, `tsc --noEmit` `exit 0`, `npm run package` `exit 0` (`NODE_OPTIONS=--openssl-legacy-provider`).
+  - Cliente (Windows, MSBuild `Release|x86`, `/m:1`, `CL=/MP2`): `exit 0`, `Main.exe` `7.266.304` bytes SHA-256 `b25c9e43…`, instalado em `I:\MuGlok-Dev\run-pc-test\` (backup do `3bf2bba` em `backups\`); launcher novo também implantado em `run-pc-test\launcher\`.
+- **Pendências:** Validação GUI ao vivo pelo utilizador (Opções → Save → Play, confirmar tamanho da janela).
+
 ## 2026-12-07 — Monorepo, SDK Android, Ativação de `PROJECT_MEMORY` e Release `v0.1.0-alpha.1`
 - **Tarefas:** `TASK-001` (DONE), `TASK-002` (DONE), `TASK-003` (DONE), `TASK-004` (DONE)
 - **Mudanças:**

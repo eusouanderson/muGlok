@@ -111,6 +111,36 @@ namespace platform
 			return parsed != 0;
 		}
 
+		// Canonical resolution table shared with launcher-pc
+		// (launcher-pc/client-settings/src/domain/ResolutionPresets.ts). Indices 0..8 are
+		// legacy-compatible and must never be renumbered; new presets go at the end.
+		struct ResolutionPreset
+		{
+			unsigned int width;
+			unsigned int height;
+		};
+
+		const ResolutionPreset kResolutionPresets[] = {
+			{ 640, 480 },   // 0
+			{ 800, 600 },   // 1
+			{ 1024, 768 },  // 2
+			{ 1280, 960 },  // 3
+			{ 1360, 768 },  // 4
+			{ 1440, 900 },  // 5
+			{ 1600, 900 },  // 6
+			{ 1680, 1050 }, // 7
+			{ 1920, 1080 }, // 8
+			{ 1280, 720 },  // 9
+			{ 1366, 768 },  // 10
+			{ 1280, 1024 }, // 11
+			{ 1600, 1200 }, // 12
+			{ 1920, 1200 }, // 13
+			{ 2560, 1440 }, // 14
+		};
+
+		const int kResolutionPresetCount = static_cast<int>(sizeof(kResolutionPresets) / sizeof(kResolutionPresets[0]));
+		const int kDefaultResolutionIndex = 1;
+
 		void ApplyResolutionMetrics(ClientRuntimeConfigState* state)
 		{
 			if (state == NULL)
@@ -118,40 +148,21 @@ namespace platform
 				return;
 			}
 
-			if (state->resolution < 0)
+			if (state->resolution < 0 || state->resolution >= kResolutionPresetCount)
 			{
-				state->resolution = 1;
+				state->resolution = kDefaultResolutionIndex;
 			}
 
-			switch (state->resolution)
-			{
-			case 0: state->window_width = 640; state->window_height = 480; break;
-			case 1: state->window_width = 800; state->window_height = 600; break;
-			case 2: state->window_width = 1024; state->window_height = 768; break;
-			case 3: state->window_width = 1280; state->window_height = 960; break;
-			case 4: state->window_width = 1360; state->window_height = 768; break;
-			case 5: state->window_width = 1440; state->window_height = 900; break;
-			case 6: state->window_width = 1600; state->window_height = 900; break;
-			case 7: state->window_width = 1680; state->window_height = 1050; break;
-			case 8: state->window_width = 1920; state->window_height = 1080; break;
-			default:
-				state->resolution = 1;
-				state->window_width = 800;
-				state->window_height = 600;
-				break;
-			}
+			state->window_width = kResolutionPresets[state->resolution].width;
+			state->window_height = kResolutionPresets[state->resolution].height;
 
-			if (state->resolution > 3)
-			{
-				state->screen_rate_x = 1.6f;
-				state->screen_rate_y = 1.6f;
-			}
-			else
-			{
-				const float rate = static_cast<float>(state->window_height) / 480.0f;
-				state->screen_rate_x = rate;
-				state->screen_rate_y = rate;
-			}
+			// The legacy UI is authored for a 480px-tall virtual canvas. Scaling by
+			// height keeps every HUD/window proportional to the chosen window size,
+			// while wider aspect ratios simply get a wider virtual canvas
+			// (GetWindowsX = width / rate), which CWideScreen already handles.
+			const float rate = static_cast<float>(state->window_height) / 480.0f;
+			state->screen_rate_x = rate;
+			state->screen_rate_y = rate;
 		}
 
 		void ApplyIniValues(const std::map<std::string, std::map<std::string, std::string> >& values, ClientRuntimeConfigState* state)

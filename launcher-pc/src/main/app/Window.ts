@@ -15,9 +15,15 @@ import {
   LoadLauncherFeedUseCase,
   TcpServerStatusProbe,
 } from "../../../server-directory/src";
-import { clientConfig, height, resolveLauncherRuntimeConfig, width } from "../config";
+import {
+  ClientRuntimeIniStore,
+  fitsDisplay,
+  IDisplayBounds,
+  RESOLUTION_PRESETS,
+  toOption,
+} from "../../../client-settings/src";
+import { availableLanguages, height, resolveLauncherRuntimeConfig, width } from "../config";
 import { start } from "./GameClient";
-import { getRegistryValue, setRegistryValue } from "./utils";
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
@@ -187,28 +193,59 @@ export const createWindow = () => {
     }
   });
 
-  ipcMain.handle("get-client-config", async () => {
+  // Screen settings live in client_runtime.ini next to Main.exe: that is the
+  // file the C++ client reads at startup (GameClientRuntimeConfig.cpp), so the
+  // resolution/mode chosen here resize the game window on the next Play.
+  const clientSettingsStore = new ClientRuntimeIniStore(runtimeConfig.clientDirectory);
+
+  const getDisplayBounds = (): IDisplayBounds => {
+    const display = screen.getPrimaryDisplay();
     return {
-      resolution: await getRegistryValue(clientConfig.resolution, 0),
-      screenMode: await getRegistryValue(clientConfig.screenMode, 0),
-      colorDeph: await getRegistryValue(clientConfig.colorDeph, 0),
-      sound: await getRegistryValue(clientConfig.sound, 1),
-      music: await getRegistryValue(clientConfig.music, 1),
-      language: await getRegistryValue(clientConfig.language, "Eng"),
-      user: await getRegistryValue(clientConfig.user, ""),
-      availableResolution: clientConfig.availableResolution,
-      availableLanguages: clientConfig.availableLanguages,
+      screenWidth: display.size.width,
+      screenHeight: display.size.height,
+      workAreaWidth: display.workAreaSize.width,
+      workAreaHeight: display.workAreaSize.height,
+    };
+  };
+
+  ipcMain.handle("get-client-config", async () => {
+    const settings = await clientSettingsStore.load();
+    const display = getDisplayBounds();
+    return {
+      resolution: settings.resolution,
+      // Legacy renderer flags: screenMode 1 = fullscreen, 0 = windowed.
+      screenMode: settings.screenMode === "fullscreen" ? 1 : 0,
+      colorDeph: settings.colorDepth,
+      sound: settings.soundOn ? 1 : 0,
+      music: settings.musicOn ? 1 : 0,
+      language: settings.language,
+      availableResolution: RESOLUTION_PRESETS.map((preset) => ({
+        ...toOption(preset),
+        fitsFullscreen: fitsDisplay(preset, display, "fullscreen"),
+        fitsWindowed: fitsDisplay(preset, display, "windowed"),
+      })),
+      availableLanguages,
     };
   });
 
-  ipcMain.handle("save-client-config", async (event, config: IClientConfigData) => {
-    setRegistryValue(clientConfig.resolution, config.resolution);
-    setRegistryValue(clientConfig.screenMode, config.screenMode);
-    setRegistryValue(clientConfig.colorDeph, config.colorDeph);
-    setRegistryValue(clientConfig.sound, config.sound);
-    setRegistryValue(clientConfig.music, config.music);
-    setRegistryValue(clientConfig.language, config.language);
-    setRegistryValue(clientConfig.user, config.user);
-    return true;
-  });
+  ipcMain.handle(
+    "save-client-config",
+    async (_event, config: { colorDeph: number; language: string; music: number; resolution: number; screenMode: number; sound: number }) => {
+      try {
+        await clientSettingsStore.save({
+          colorDepth: config.colorDeph === 0 ? 0 : 1,
+          language: config.language,
+          musicOn: config.music !== 0,
+          resolution: config.resolution,
+          screenMode: config.screenMode === 1 ? "fullscreen" : "windowed",
+          soundOn: config.sound !== 0,
+        });
+        return true;
+      } catch (err) {
+        // tslint:disable-next-line:no-console
+        console.error("Failed to save client settings:", err);
+        return false;
+      }
+    },
+  );
 };

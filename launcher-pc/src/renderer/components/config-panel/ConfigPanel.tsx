@@ -85,6 +85,19 @@ const ConfigDescription = styled.p`
 `;
 
 export const ConfigPanel = observer(() => {
+  // Only offer resolutions that fit the current monitor in the selected mode
+  // (windowed uses the work area, so a 1920x1080 window is not offered on a
+  // 1080p screen with a taskbar). The selected resolution is always kept.
+  const isFullscreen = clientConfig.screenMode === 1;
+  const visibleResolutions = clientConfig.availableResolution
+    .filter(
+      (option) =>
+        option.index === clientConfig.resolution ||
+        (isFullscreen ? option.fitsFullscreen : option.fitsWindowed),
+    )
+    .slice()
+    .sort((a, b) => a.width * a.height - b.width * b.height || a.width - b.width);
+
   return (
     <ConfigModal
       show={store.showOptions}
@@ -105,9 +118,9 @@ export const ConfigPanel = observer(() => {
               clientConfig.resolution = Number(e.target.value);
             }}
           >
-            {clientConfig.availableResolution.map((resolution, index) => (
-              <Option key={`resolution-${index}`} value={index}>
-                {resolution}
+            {visibleResolutions.map((resolution) => (
+              <Option key={`resolution-${resolution.index}`} value={resolution.index}>
+                {resolution.label}
               </Option>
             ))}
           </Select>

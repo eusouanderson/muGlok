@@ -11,7 +11,7 @@
     "make": "electron-forge make -- --role=production",
     "publish": "electron-forge publish",
     "lint": "tslint -p tsconfig.json",
-    "test": "tsc -p tsconfig.test.json && node .tmp-test-dist/patcher/test/run-tests.js && node .tmp-test-dist/server-directory/test/run-tests.js"
+    "test": "tsc -p tsconfig.test.json && node .tmp-test-dist/patcher/test/run-tests.js && node .tmp-test-dist/server-directory/test/run-tests.js && node .tmp-test-dist/client-settings/test/run-tests.js"
   },
   "keywords": [],
   "author": {

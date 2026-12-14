@@ -1,3 +1,13 @@
+interface IResolutionOptionData {
+  index: number;
+  width: number;
+  height: number;
+  label: string;
+  aspect: string;
+  fitsWindowed: boolean;
+  fitsFullscreen: boolean;
+}
+
 interface IClientConfigResponse {
   resolution: number;
   screenMode: number;
@@ -5,6 +15,6 @@ interface IClientConfigResponse {
   sound: number;
   music: number;
   language: string;
-  availableResolution: string[];
+  availableResolution: IResolutionOptionData[];
   availableLanguages: [string, string][];
 }

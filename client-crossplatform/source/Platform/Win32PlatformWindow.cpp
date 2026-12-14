@@ -57,13 +57,15 @@ namespace platform
 
 			const int window_width = client_rect.right - client_rect.left;
 			const int window_height = client_rect.bottom - client_rect.top;
+			const int centered_x = (GetSystemMetrics(SM_CXSCREEN) - window_width) / 2;
+			const int centered_y = (GetSystemMetrics(SM_CYSCREEN) - window_height) / 2;
 
 			handle = CreateWindowA(
 				config.window_name,
 				config.window_name,
 				window_style,
-				(GetSystemMetrics(SM_CXSCREEN) - window_width) / 2,
-				(GetSystemMetrics(SM_CYSCREEN) - window_height) / 2,
+				centered_x > 0 ? centered_x : 0,
+				centered_y > 0 ? centered_y : 0,
 				window_width,
 				window_height,
 				NULL,

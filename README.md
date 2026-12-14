@@ -7,7 +7,7 @@ Projeto multiplataforma independente de MU Online (PC + Android + Launcher + Ser
 ## Estrutura do Repositório
 
 - [`client-crossplatform/`](./client-crossplatform/) — Cliente C++ cross-platform (PC Windows / Android OpenGL ES + NDK), implementação portável `CSimpleModulus` e suítes em `test/client-network/`.
-- [`launcher-pc/`](./launcher-pc/) — Launcher Electron/TypeScript com domínios `patcher/` e `server-directory/`, `preload.ts` com `contextIsolation: true` e suíte automatizada (`npm test`).
+- [`launcher-pc/`](./launcher-pc/) — Launcher Electron/TypeScript com domínios `patcher/`, `server-directory/` e `client-settings/` (resolução/modo gravados em `client_runtime.ini`, ver [`docs/CLIENT_RESOLUTION.md`](./docs/CLIENT_RESOLUTION.md)), `preload.ts` com `contextIsolation: true` e suíte automatizada (`npm test`).
 - [`docs/`](./docs/) — Baseline técnico, mapa de domínios, arquitetura, ambiente de build, gate de protocolo OpenMU e roadmap por fases.
 - [`PROJECT_MEMORY/`](./PROJECT_MEMORY/) — Memória operacional persistente (`PROJECT.md`, `STATUS.md`, `BACKLOG.md`, `DECISIONS.md`, `CHANGELOG.md`, `SESSION_HANDOFF.md`).
 - [`.github/workflows/android-apk-release.yml`](./.github/workflows/android-apk-release.yml) — Pipeline CI/CD para testar o domínio `client-network`, compilar o APK Android (via Gradle + NDK + CMake `3.22.1`) e anexar o APK + `.sha256` em Releases do GitHub.
@@ -41,7 +41,7 @@ O workflow [`.github/workflows/android-apk-release.yml`](./.github/workflows/and
     -o test/client-network/build/network_tests \
     && ./test/client-network/build/network_tests
   ```
-- **Launcher Electron (Windows PowerShell em `I:\MuGlok-Dev\mu-launcher` — 19 casos):**
+- **Launcher Electron (Windows PowerShell em `I:\MuGlok-Dev\mu-launcher` — 30 casos):**
   ```powershell
   $env:npm_config_cache = "I:\MuGlok-Dev\caches\npm"
   npm test
