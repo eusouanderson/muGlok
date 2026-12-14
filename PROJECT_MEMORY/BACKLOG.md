@@ -207,12 +207,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Inventário completo RealMu (IGC, mundos até 200, Item 3543 arq.) vs staging: modelos são em maioria **BMD v15** (parser atual só v12 — trava o loading, comprovado com `*Male73`), `item.bmd` com criptografia distinta, mundos novos sem enum/definições. Importados já os **147 arquivos v10/v12** que faltavam (Item 131, Player 1, Monster 15) com boot validado. Documento em `AUDITORIA_REALMU.md`.
   - **Critérios de aceite:** DONE — relatório com contagens por pasta/versão BMD, diffs de mundos/itens e plano em fases (tasks 032–035).
 
-- [ ] `TASK-032` — Suportar BMD v15 no cliente (parser) ou conversor v15→v12
-  - **Status:** IN_PROGRESS
+- [ ] `TASK-032` — Suportar BMD v15 no cliente (parser nativo LEA-256 ECB)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
   - **Prioridade:** P1
-  - **Descrição:** Destravar os modelos do RealMu: estudar o formato v15 vs v12 no loader (`ZzzBMD.cpp`/estruturas de mesh) e implementar suporte no parser **ou** um conversor offline v15→v12 validado em amostras (HelmMale173, armas RF) — sem travar o loading e com visual conferido em jogo. Assets só no staging local.
-  - **Critérios de aceite:** modelo v15 de amostra renderiza no cliente sem travar; regressão zero nos modelos v12 atuais (boot+login+personagens).
-  - **Investigação (2026-12-14):** loader em jogo é `BMD::Open2` (`ZzzBMD.cpp:2908`) — só decripta payload (`MapFileDecrypt`, chave rolante `ZzzLodTerrain.h:150`) quando `Version==12`; v15 cai no caminho cifrado → contagens lixo → loop gigante/`FindNearTriangle` (trava observada). Decriptar v15 com o mesmo algoritmo **não** produz header válido (criptografia/layout diferentes na geração IGC) e o layout v12 em Python não alinhou com tamanhos compilados óbvios — é reverse engineering dedicado, não troca de uma condição. Detalhes em `AUDITORIA_REALMU.md` §6.5. Próximo passo: amostras pareadas v12/v15 do mesmo modelo p/ mapear o delta.
+  - **Descrição:** Implementado suporte nativo a BMD `Version == 15` (`BMD\x0F`) com decodificação **LEA-256 ECB** (`source/Platform/BmdLea256.h/.cpp` integrado em `BMD::Open`/`BMD::Open2` do `ZzzBMD.cpp`, `Main.vcxproj`, `Main.vcxproj.filters` e `CMakeLists.txt`). Validado em todos os 3.555 modelos v15 do RealMu (paridade byte a byte em `Angel.bmd` v15×v12) + fix de índice 1-based do Phoenix Soul (`#73` → `*Male74.bmd` e `OpenTexture` em `ZzzOpenData.cpp`).
+  - **Critérios de aceite:** Modelo v15 renderiza no cliente sem travar; regressão zero nos modelos v12 atuais.
+  - **Validação atual (`d6f792ca`, 2026-12-14):** Testes C++ offline (`test/client-assets/BmdV15DecryptionTests.cpp`) = `9/9 PASS` (`-Wall -Wextra`); MSBuild Win32 sequencial `exit 0` (`Main.exe` `7.507.456` bytes, SHA-256 `7A525C2DACA75DB6D6271B714B3714D9004122757F192544C5D8814A18116873` em `I:\MuGlok-Dev\run-pc-test\`); smoke test com os 4 `*Male74.bmd` (`VER=15`) reais em `Data\Player` carregou sem travar até o login (`> Loading ok.`); patcher recarregado (`512` arquivos). Falta confirmação visual do set em jogo pelo utilizador (`mama` em `eusou`).
 
 - [ ] `TASK-033` — Itens além do Season 6 (definições servidor + `Item.bmd` + modelos)
   - **Status:** TODO
@@ -254,6 +254,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
+- `TASK-032` — Suporte nativo BMD v15 (LEA-256 ECB) + fix Phoenix Soul (`#73` → `*Male74.bmd` `VER=15`) compilado (`Main.exe` SHA-256 `7A525C2D...`, `v0.1.0-alpha.10`) e aprovado no smoke test de boot/login. Aguardando validação visual in-game pelo usuário (`mama` / modelos v15).
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 

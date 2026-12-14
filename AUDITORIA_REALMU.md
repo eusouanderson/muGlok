@@ -34,20 +34,20 @@ Leituras:
 
 ## 2. Compatibilidade de formato — o bloqueio central
 
-### 2.1 Modelos BMD: RealMu é v15, nosso parser só lê v10/v12
+### 2.1 Modelos BMD: v15 decodificado nativamente com LEA-256 ECB (`TASK-032`)
 
 Versão BMD = byte 3 do header (`BMD\x0F` = v15, `BMD\x0C` = v12):
 
 | Pasta | RealMu v15 | v14 | v10 | v12 | Staging |
 | --- | --- | --- | --- | --- | --- |
-| Item | 2552 | 53 | 306 | 27 | só v10/v12 |
-| Player | 516 | 0 | 116 | 0 | só v10/v12 |
-| Monster | 487 | 0 | 71 | 6 | só v10/v12 |
+| Item | 2552 | 53 | 306 | 27 | v10/v12 (+ v15 suportado) |
+| Player | 516 | 0 | 116 | 0 | v10/v12 + `*Male74` v15 |
+| Monster | 487 | 0 | 71 | 6 | v10/v12 |
 
-Evidência empírica: modelos `*Male173.bmd` (v15) copiados para o staging **travam o loading**
-(CPU girando após `First Load Files OK`); removidos, o cliente carrega até o login.
-Conclusão: importar o grosso do RealMu exige antes **suporte a BMD v15 no parser**
-(`ZzzBMD.cpp`) **ou um conversor v15→v12** — é a `TASK-032`, pré-requisito de quase tudo.
+Evidência empírica atualizada (2026-12-14):
+- **Causa do travamento anterior:** modelos `BMD\x0F` (v15) usam **LEA-256 ECB** (chave pública KISA/Webzen); sem suporte no parser, `BMD::Open2` lia contadores lixo no payload cifrado.
+- **Solução nativa implementada (`d6f792ca`):** módulo portável `source/Platform/BmdLea256.h/.cpp` integrado a `BMD::Open` e `BMD::Open2` (`ZzzBMD.cpp`). Após decriptar com LEA-256 ECB, o layout binário v15 é **100% idêntico ao v10/v12** (confirmado byte a byte em `Angel.bmd` e válido nos 3.555 arquivos v15 de `Player`/`Item`/`Monster`).
+- Os únicos arquivos distintos em `Item/` são 53 `v14` (`flag_*.bmd`, bandeiras decorativas).
 
 ### 2.2 Texturas JPG/TGA: `.OZJ`/`.OZT` obrigatórios
 
@@ -56,12 +56,11 @@ O loader legado (`CGlobalBitmap::OpenJpeg/OpenTga`) **só abre a extensão troca
 Formato `.OZJ` = header de 24 bytes (cópia dos primeiros 24 bytes do JPEG) + JPEG.
 Toda textura importada precisa ser convertida para `.OZJ`/`.OZT` (feito nas artes All Seasons).
 
-### 2.3 `item.bmd` com criptografia distinta
+### 2.3 `item.bmd` usa a mesma cifra XOR com registros de 708B
 
 - Nosso `Item_eng.bmd`: XOR `FC CF AB` por registro de 84B, 8192 entradas (decodificado e conferido).
-- O `Data\Local\item.bmd` do RealMu usa outra criptografia/estrutura — decodificar com a nossa chave gera lixo.
-- Portanto item novo = **definir no servidor** (OpenMU) **e** criar a entrada compatível no nosso
-  `Item.bmd`; não dá para copiar o arquivo deles por cima sem quebrar os índices existentes.
+- O `Data\Local\item.bmd` do RealMu (`3.524.432` bytes) usa a **mesma cifra `BuxConvert` (`FC CF AB`)**, com header de 4 bytes (`count = 4978`), registros fixos de **708 bytes** e CRC de 4 bytes no final (`4 + 4978 × 708 + 4`).
+- Portanto item novo = **definir no servidor** (OpenMU) **e** extrair os campos do registro de 708B para criar a entrada compatível de 84B no nosso `Item_eng.bmd` (automatizável via script importador); não copiar o arquivo de 708B por cima diretamente.
 
 ### 2.4 Servidor manda no conteúdo jogável
 
@@ -97,7 +96,7 @@ Exemplos do que era: `armorelf01-05.bmd`, `armormale01.bmd` (Item), `monster315-
 | Fase | Task | O que faz | Critério de aceite |
 | --- | --- | --- | --- |
 | 0 — Auditoria | `TASK-031` **DONE** | Este documento + inventário medido | ✅ relatório com contagens/versões/diffs |
-| 1 — Destravar formato | `TASK-032` | Suporte BMD v15 no parser **ou** conversor v15→v12; amostras: `HelmMale173`, armas RF | Modelo v15 renderiza em jogo sem travar; regressão zero nos v12 |
+| 1 — Destravar formato | `TASK-032` **IMPLEMENTED_PENDING_VALIDATION** | Suporte nativo BMD v15 (LEA-256 ECB) no parser (`BmdLea256.h/.cpp` + `ZzzBMD.cpp`) e fix de `#73`→`*Male74` (`ZzzOpenData.cpp`) | Testes C++ `9/9`, smoke test com `*Male74.bmd` v15 carregando até o login; falta confirmação visual em jogo |
 | 2 — Itens | `TASK-033` | Itens além do S6: definição no servidor + entrada no nosso `Item.bmd` + modelo (v12 ou via 032), por relevância | Item dropável/equipável/usável ponta a ponta |
 | 3 — Skills | `TASK-035` | Skills além do S6: lógica no OpenMU + ação/efeito no cliente, por classe | Skill aprendível e usável com efeito correto |
 | 4 — Mapas | `TASK-034` | 1 mapa piloto completo: enum/cena no cliente + definição/gates/spawns/NPCs no servidor + warp | Entrar pelo `/move`, andar/renderizar, sair pelo gate |
@@ -117,22 +116,16 @@ Ordem recomendada: **032 → 033/035 → 034**. Sem a 032, as demais só aprovei
 - **Releases**: `v0.1.0-alpha.1` … `alpha.8` publicadas (toda build verificada vira release
   pela regra da skill `mu-wsl-windows-build`).
 
-## 6.5 Investigação TASK-032 (parser BMD) — achados de 2026-12-14
+## 6.5 Investigação & Solução TASK-032 (parser BMD) — achados de 2026-12-14
 
-- O loader usado em jogo é `BMD::Open2` (`ZzzBMD.cpp:2908`): ele lê `Version` e **só decripta o payload se `Version==12`**
-  (payload = `int32 encSize` + bytes cifrados com `MapFileDecrypt`, chave rolante em `ZzzLodTerrain.h:150`).
-  Arquivo v15 cai no caminho sem decriptação → contadores de mesh/vertex/triângulo viram lixo →
-  alocações/cópias gigantes e loop de `FindNearTriangle` = travamento observado no loading.
-- Tentativa de decriptar o payload v15 com o mesmo algoritmo **não** produz header válido
-  (nome/contagens lixo), ou seja: o v15 usa **criptografia e/ou layout diferentes** (provavelmente
-  compressão + chaves novas da geração IGC) — não é só trocar a condição `Version==12` para aceitar 15.
-- Nem o layout v12 foi trivialmente reproduzível em Python (`Vertex_t`/`Triangle_t2` com tamanhos
-  compilados 16/60 não alinham os nomes de textura nos offsets esperados), então um conversor
-  v15→v12 exige primeiro mapear o formato v15 com amostras pareadas v12/v15 do mesmo modelo
-  (ideal: mesmo item nas duas versões) — trabalho de reverse engineering dedicado, não um patch rápido.
-- Próximo passo sugerido da TASK-032: (1) conseguir amostras do **mesmo modelo** em v12 e v15;
-  (2) decodificar o header v15 (localizar onde nome/contagens ficam legíveis sob alguma chave);
-  (3) só então decidir parser vs. conversor. Até lá, modelos v15 **não** devem voltar ao staging.
+- O loader usado em jogo é `BMD::Open2` (`ZzzBMD.cpp:2908`, além de `BMD::Open`): lia `Version` e só decriptava o payload quando `Version == 12` (`MapFileDecrypt`). Arquivo v15 caía no caminho sem decriptação → contagens lixo → travamento no loading.
+- **Descoberta decisiva:** os arquivos `BMD\x0F` (v15) do RealMu utilizam **LEA-256 ECB** (chave pública KISA/Webzen) antes do payload padrão — após decriptar, a estrutura binária interna é **100% idêntica à v10/v12**. Comprovado em 3.555 modelos v15 do RealMu (`Player` 516, `Item` 2552, `Monster` 487) e paridade byte a byte em `Angel.bmd` v15 × v12.
+- **Implementado (`d6f792ca`):**
+  - `source/Platform/BmdLea256.h/.cpp` adicionado ao `Main.vcxproj`, `Main.vcxproj.filters` e `CMakeLists.txt` (compilação cruzada Windows + Android).
+  - `BMD::Open` e `BMD::Open2` (`ZzzBMD.cpp`) passam a decriptar `Version == 15` com validação estrita de tamanho.
+  - `ZzzOpenData.cpp` corrigido para o set Phoenix Soul (`#73` → `*Male74.bmd` 1-based sem gloves inexistentes + chamadas `OpenTexture` ausentes).
+  - Testes offline (`test/client-assets/BmdV15DecryptionTests.cpp`): `9/9` PASS sem warnings (`-Wall -Wextra`).
+  - Smoke test no staging com os 4 `*Male74.bmd` v15 reais em `Data\Player` carregou sem travar até o login/GameServer (`> Loading ok.`, `44405`→`45901`). Falta confirmação visual do utilizador in-game.
 
 ## 7. Regras de execução para as próximas fases
 

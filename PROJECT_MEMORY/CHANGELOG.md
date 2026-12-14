@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Suporte nativo BMD v15 (LEA-256 ECB) + fix Phoenix Soul `#73` (`TASK-032`, `v0.1.0-alpha.10`)
+- **Tarefas:** `TASK-032` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:**
+  - Implementado decodificador LEA-256 ECB puro em C++17 (`source/Platform/BmdLea256.h/.cpp`) e conectado aos caminhos `BMD::Open` e `BMD::Open2` em `ZzzBMD.cpp` para `Version == 15` (`BMD\x0F`), com checagem estrita de tamanho/bloco (16B) e registrado em `Main.vcxproj`, `Main.vcxproj.filters` e `CMakeLists.txt`.
+  - Corrigido o índice off-by-one do set Phoenix Soul no `ZzzOpenData.cpp` (`#73` → `*Male74.bmd` 1-based, removendo referência inexistente `GloveMale73` e adicionando chamadas `OpenTexture` ausentes em `OpenPlayerTextures`).
+  - Criada suíte unitária offline `test/client-assets/BmdV15DecryptionTests.cpp` (`9/9` casos).
+  - Atualizada `AUDITORIA_REALMU.md` com as descobertas do formato BMD v15 e `item.bmd` (708B XOR `FC CF AB`).
+- **Validação:**
+  - `g++ -std=c++17 -Wall -Wextra` (`BmdV15DecryptionTests.cpp`): `Total: 9, Passed: 9, Failed: 0` (inclui paridade byte a byte `Angel.bmd` v15×v12 e `HelmMale74.bmd`).
+  - MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.507.456` bytes SHA-256 `7A525C2DACA75DB6D6271B714B3714D9004122757F192544C5D8814A18116873` implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` (backup `Main-d6d63411.exe`), manifesto do patcher (`8088`) recarregado (`512` arquivos).
+  - Smoke test no staging com os 4 `*Male74.bmd` `VER=15` copiados para `Data\Player\` isolado (backup v12 em `backups\bmd-v12-player74\`) carregou sem travar até `> Loading ok.` e conexão `44405`→`45901`.
+- **Pendências:** Validação visual em jogo pelo utilizador (`mama` / modelos v15) e `TASK-033` (importador `item.bmd`).
+
 ## 2026-12-14 — Auditoria do cliente exemplo RealMu + plano em fases (`TASK-031`..`035`)
 - **Tarefas:** `TASK-031` (DONE), `TASK-032`–`035` (TODO, plano)
 - **Mudanças:** inventário RealMu vs staging em `AUDITORIA_REALMU.md` — RealMu é geração IGC: modelos em maioria BMD v15 (nosso parser só v12; trava o loading), `item.bmd` com criptografia distinta, mundos até 200 sem enum/definições. Importados já os 147 arquivos v10/v12 que faltavam (Item 131, Player 1, Monster 15) só no staging local, boot validado. Assets proprietários fora do git.
