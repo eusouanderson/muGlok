@@ -100,20 +100,29 @@ internal class Eusou : AccountInitializerBase
         character.Inventory.Items.Add(this.CreateFullExcWeapon(41, 0, 35));
 
         // Row 6..7 (slots 60..71): Compact jewels & potions without colliding with rows 0..5
-        character.Inventory.Items.Add(this.CreateJewelOfBless(60));
-        character.Inventory.Items.Add(this.CreateJewelOfBless(61));
-        character.Inventory.Items.Add(this.CreateJewelOfSoul(62));
-        character.Inventory.Items.Add(this.CreateJewelOfSoul(63));
-        character.Inventory.Items.Add(this.CreateJewelOfLife(64));
-        character.Inventory.Items.Add(this.CreateJewelOfLife(65));
-        character.Inventory.Items.Add(this.CreateJewelOfChaos(66));
-        character.Inventory.Items.Add(this.CreateJewelOfChaos(67));
-        character.Inventory.Items.Add(this.CreateHealthPotion(68, 3));
-        character.Inventory.Items.Add(this.CreateHealthPotion(69, 3));
-        character.Inventory.Items.Add(this.CreateManaPotion(70, 2));
-        character.Inventory.Items.Add(this.CreateManaPotion(71, 2));
+        character.Inventory.Items.Add(this.CreateSimpleItem(60, 14, 13)); // Jewel of Bless
+        character.Inventory.Items.Add(this.CreateSimpleItem(61, 14, 13));
+        character.Inventory.Items.Add(this.CreateSimpleItem(62, 14, 14)); // Jewel of Soul
+        character.Inventory.Items.Add(this.CreateSimpleItem(63, 14, 14));
+        character.Inventory.Items.Add(this.CreateSimpleItem(64, 14, 16)); // Jewel of Life
+        character.Inventory.Items.Add(this.CreateSimpleItem(65, 14, 16));
+        character.Inventory.Items.Add(this.CreateSimpleItem(66, 12, 15)); // Jewel of Chaos
+        character.Inventory.Items.Add(this.CreateSimpleItem(67, 12, 15));
+        character.Inventory.Items.Add(this.CreateSimpleItem(68, 14, 3, 3)); // Large Healing Potion
+        character.Inventory.Items.Add(this.CreateSimpleItem(69, 14, 3, 3));
+        character.Inventory.Items.Add(this.CreateSimpleItem(70, 14, 6, 3)); // Large Mana Potion
+        character.Inventory.Items.Add(this.CreateSimpleItem(71, 14, 6, 3));
 
         return character;
+    }
+
+    private Item CreateSimpleItem(byte slot, byte group, byte number, double durability = 1)
+    {
+        var item = this.Context.CreateNew<Item>();
+        item.Definition = this.GameConfiguration.Items.First(def => def.Group == group && def.Number == number);
+        item.Durability = durability;
+        item.ItemSlot = slot;
+        return item;
     }
 
     private void AddFullExcArmorSet(ItemStorage storage, byte setNumber, byte[] groups, byte[] slots)

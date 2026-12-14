@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Correção de inventário RF (Armaduras/Garras/Capas) + itens BMD v15 na `mama` (`v0.1.0-alpha.11`)
+- **Tarefas:** `TASK-032` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:**
+  - Corrigido o carregamento ausente dos modelos de inventário do Rage Fighter (`49fbacb0c`): `ZzzOpenData::OpenItems()` agora carrega `MODEL_WING+49` (`Wing50`), `MODEL_WING+50` (`Wing51`) e chama `g_CMonkSystem.LoadModelItem()`.
+  - Adicionados `MODEL_SWORD_35_LEFT/RIGHT` (`Phoenix Soul Star` — `Sword36`/`L`/`R`) e `MODEL_ARMORINVEN_74` (`ArmorMale74_inven`) em `_enum.h`, `MonkSystem.cpp`, `ZzzInventory.cpp` (`RenderItem3D`/ângulos/escala) e `ZzzObject.cpp`.
+  - Copiados `ArmorMale74_inven.bmd` e o set Piercing `*Male62*.bmd` em **BMD v15** (`VER=15`) para `Data\Player\` isolado (backup v12 em `backups\bmd-v12-player62-74inven\`), conferindo todas as texturas `.OZJ`/`.OZT`.
+  - Atualizada a conta `eusou` (`Eusou.cs`): `mama` veste **Phoenix Soul `#73` (v15)** + **Cape of Overrule** + **Phoenix Soul Star / Piercing Blade Glove**, e carrega no inventário o set **Piercing `#61` (v15)**, `Cape of Fighter` e todas as 4 garras RF + joias/poções sem colisão de slots.
+- **Validação:**
+  - Cliente MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.508.480` bytes SHA-256 `6B54E36A0CAF9D4AD78B51B9111F51E42011D204C781EC11C927B8678ACCA4F5` (backup `Main-7a525c2d.exe`).
+  - OpenMU `Persistence.Initialization` build `0 Error(s)`, daemon reiniciado (`44405`/`45901`/`5080`) e patcher (`8088`) online (`512` arquivos); smoke test `Main.exe` OK (`> Loading ok.`).
+- **Pendências:** Validação visual in-game do utilizador (`eusou`/`eusou2026`).
+
 ## 2026-12-14 — Suporte nativo BMD v15 (LEA-256 ECB) + fix Phoenix Soul `#73` (`TASK-032`, `v0.1.0-alpha.10`)
 - **Tarefas:** `TASK-032` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:**
