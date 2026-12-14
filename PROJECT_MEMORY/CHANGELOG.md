@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Modelos `*73` do RealMu travavam o carregamento (BMD v15); gear DK restaurado (`TASK-030`)
+- **Tarefas:** `TASK-030` (follow-up)
+- **Mudanças:** arquivos `*Male73.bmd` copiados do cliente exemplo travavam o cliente no loading (parser legado lê BMD v12; RealMu é v15 — confirmado empiricamente: sem os arquivos carrega até o login, com eles trava após `First Load Files OK` com CPU girando). Modelos movidos p/ `backups\player73\`; gear da `mama` revertido p/ Dragon Knight/test0Full (visível); servidor recompilado e reiniciado íntegro. Registros `AccessModel` +73 mantidos (inofensivos sem os arquivos).
+- **Validação:** build servidor exit 0, portas/boot limpos; jogo aberto pelo agente carregando até o login. Confirmação visual do gear DK pendente do utilizador.
+
 ## 2026-12-14 — Gear RF correto na `mama` (modelos do exemplo `I:\RealMu`) (`TASK-030`)
 - **Tarefas:** `TASK-030` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** modelos `*Male173.bmd` do cliente exemplo copiados como `*Male73.bmd` p/ o `Data\Player` isolado do staging (junction substituída por cópia real); `AccessModel` p/ índice 73 registrado no bloco Monk do `ZzzOpenData` (nenhum range cobria #73 — causa da invisibilidade); gear da `mama` restaurado para Phoenix Soul/Phoenix Soul Star/Piercing Blade Glove/Cape of Overrule no initializer `Eusou`.
