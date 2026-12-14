@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Skill de build: publicar toda build verificada em Release + `v0.1.0-alpha.4` publicada
+- **Tarefas:** `TASK-025` (publicação), skill `mu-wsl-windows-build`
+- **Mudanças:** regra permanente na skill — toda build concluída e verificada vira **GitHub Release prerelease** `v0.1.0-alpha.N` incremental com artefato + `.sha256`, conferida via `gh release view`, URL reportada e registrada na memória (exceções: build falho/não-verificável, pedido explícito contrário, artefato com asset sem direito confirmado). Aplicada de imediato: release `v0.1.0-alpha.4` com o APK do fix visual (`eca2eb60…`, 1.303.562.879 bytes), assets conferidos.
+
 ## 2026-12-14 — Fix visual Android: sincronizar taxas SEASON3B + taxa uniforme (`TASK-025`)
 - **Tarefas:** `TASK-025` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** helper `SyncSeason3BScreenRates()` nos pontos de escrita de `g_fScreenRate_x/y` (config, superfície EGL, cena de personagem save/restore) — as cópias `SEASON3B::` lidas pela NewUI ficavam em `1.0` no Clang/Android; `AndroidGameInit` agora usa taxa uniforme `altura/480` (antes por eixo, esticando a imagem).
