@@ -2695,6 +2695,9 @@ bool SEASON3B::CNewUIMyInventory::InventoryProcess()
 #ifdef PBG_ADD_NEWCHAR_MONK
 					32, 27, 25, 20, 0,
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+					30, 30, 25, 24, 0,
+#endif //MUGLOK_ADD_GROWLANCER
 				};
 				point[pItem->Type - (ITEM_HELPER + 54)] -= nStat[gCharacterManager.GetBaseClass(Hero->Class)][pItem->Type - (ITEM_HELPER + 54)];
 

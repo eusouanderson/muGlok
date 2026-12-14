@@ -26,6 +26,8 @@
 #include "CustomWing.h"
 #include "CustomItemForce.h"
 #include "CustomJewel.h"
+#include "Platform/GameAssetPath.h"
+#include "Platform/RealMuModelRegistry.h"
 
 CLASS_ATTRIBUTE     ClassAttribute[MAX_CLASS];
 MONSTER_SCRIPT      MonsterScript [MAX_MONSTER];
@@ -413,7 +415,7 @@ void OpenItemScript(char *FileName)
 	FILE *fp = fopen(FileName,"rb");
 	if(fp != NULL)
 	{
-		int Size = sizeof(ITEM_ATTRIBUTE);
+		const int Size = 84;
 		BYTE *Buffer = new BYTE [Size*MAX_ITEM];
 		fread(Buffer,Size*MAX_ITEM,1,fp);
 		// crc
@@ -458,7 +460,7 @@ void OpenItemScript(char *FileName)
 			pSeek = Buffer;
 			for(int i=0;i<MAX_ITEM;i++)
 			{
-				if (isSeason6SkillWordLayout)
+				if (isSeason6SkillWordLayout || Size != static_cast<int>(sizeof(ITEM_ATTRIBUTE)))
 				{
 					ITEM_ATTRIBUTE& dst = ItemAttribute[i];
 					memset(&dst, 0, sizeof(ITEM_ATTRIBUTE));
@@ -494,7 +496,22 @@ void OpenItemScript(char *FileName)
 					dst.Value = pSeek[62];
 					memcpy(&dst.iZen, pSeek + 64, sizeof(int));
 					dst.AttType = pSeek[68];
-					memcpy(dst.RequireClass, pSeek + 69, MAX_CLASS);
+					memcpy(dst.RequireClass, pSeek + 69, MAX_BMD_CLASS);
+#ifdef MUGLOK_ADD_GROWLANCER
+					bool allBaseClasses = true;
+					for (int ci = 0; ci < MAX_BMD_CLASS; ++ci)
+					{
+						if (dst.RequireClass[ci] != 1)
+						{
+							allBaseClasses = false;
+							break;
+						}
+					}
+					if (allBaseClasses)
+					{
+						dst.RequireClass[CLASS_GROWLANCER] = 1;
+					}
+#endif
 					memcpy(dst.Resistance, pSeek + 76, MAX_RESISTANCE);
 				}
 				else
@@ -503,6 +520,24 @@ void OpenItemScript(char *FileName)
 				}
 				pSeek += Size;
 			}
+#ifdef MUGLOK_ADD_GROWLANCER
+			{
+				std::vector<platform::RealMuClassReqEntry> classReqs;
+				const std::string classReqPath = platform::ResolveGameAssetPath("Data\\Local\\RealMuClassReq.tsv");
+				if (platform::LoadRealMuClassReqFile(classReqPath.c_str(), &classReqs))
+				{
+					for (std::size_t r = 0; r < classReqs.size(); ++r)
+					{
+						const platform::RealMuClassReqEntry& e = classReqs[r];
+						const int itemIdx = e.group * MAX_ITEM_INDEX + e.index;
+						if (itemIdx >= 0 && itemIdx < MAX_ITEM && e.class_index >= 0 && e.class_index < MAX_CLASS)
+						{
+							ItemAttribute[itemIdx].RequireClass[e.class_index] = static_cast<BYTE>(e.req_step);
+						}
+					}
+				}
+			}
+#endif
 			g_ErrorReport.Write("[ITEM-BMD] Loaded %s (size=%d, s6Layout=%d, Kris=%dx%d, Bless=%dx%d)\r\n",
 				FileName, Size, isSeason6SkillWordLayout ? 1 : 0,
 				(int)ItemAttribute[0].Width, (int)ItemAttribute[0].Height,
@@ -2858,6 +2893,14 @@ void CHARACTER_MACHINE::CalculateDamage()
 			}
 			break;
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		case CLASS_GROWLANCER:
+			Character.AttackDamageMinRight = Strength/8 + Dexterity/10;
+			Character.AttackDamageMaxRight = Strength/4 + Dexterity/6;
+			Character.AttackDamageMinLeft  = Strength/8 + Dexterity/10;
+			Character.AttackDamageMaxLeft  = Strength/4 + Dexterity/6;
+			break;
+#endif //MUGLOK_ADD_GROWLANCER
         default :
 			Character.AttackDamageMinRight = Strength/8;
 			Character.AttackDamageMaxRight = Strength/4;
@@ -3361,6 +3404,12 @@ void CHARACTER_MACHINE::CalculateAttackRating()
 		Character.AttackRating = ((Character.Level*3)+(Dexterity*5)/4)+(Strength/6);
 	}
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	else if(gCharacterManager.GetBaseClass( Character.Class )==CLASS_GROWLANCER)
+	{
+		Character.AttackRating = ((Character.Level*3)+(Dexterity*5)/4)+(Strength/6);
+	}
+#endif //MUGLOK_ADD_GROWLANCER
     else
 	    Character.AttackRating  = static_cast<WORD>((((Character.Level*5)+(Dexterity*3)/2)+(Strength/4)) & 0xFFFF);
 
@@ -3399,6 +3448,11 @@ void CHARACTER_MACHINE::CalculateAttackRatingPK()
 			tmpf = (float)Character.Level * 2.6f + (float)Dexterity * 3.6f;
 			break;
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		case CLASS_GROWLANCER:
+			tmpf = (float)Character.Level * 2.5f + (float)Dexterity * 3.5f;
+			break;
+#endif //MUGLOK_ADD_GROWLANCER
 	}
 
 	Character.AttackRatingPK = (WORD)tmpf;
@@ -3440,6 +3494,13 @@ void CHARACTER_MACHINE::CalculateAttackSpeed()
         Character.MagicSpeed = Dexterity/9;
 	}
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	else if(CharacterClass == CLASS_GROWLANCER)
+	{
+		Character.AttackSpeed = Dexterity/15;
+        Character.MagicSpeed = Dexterity/20;
+	}
+#endif //MUGLOK_ADD_GROWLANCER
 	else
     {
         Character.AttackSpeed = Dexterity/20;
@@ -3706,6 +3767,11 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
 			tmpf = (float)Character.Level * 1.5f + (float)Dexterity * 0.2f;
 			break;
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		case CLASS_GROWLANCER:
+			tmpf = (float)Character.Level * 1.5f + (float)Dexterity * 0.25f;
+			break;
+#endif //MUGLOK_ADD_GROWLANCER
 	}
 	Character.SuccessfulBlockingPK = (WORD)tmpf;
 }
@@ -3732,6 +3798,12 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlocking()
 		Character.SuccessfulBlocking = Dexterity/10;
 	}
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	else if(CharacterClass==CLASS_GROWLANCER)
+	{
+		Character.SuccessfulBlocking = Dexterity/4;
+	}
+#endif //MUGLOK_ADD_GROWLANCER
 	else
 	{
       	Character.SuccessfulBlocking = Dexterity/3;
@@ -3798,6 +3870,12 @@ void CHARACTER_MACHINE::CalculateDefense()
         Character.Defense  = Dexterity/8;
     }
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	else if ( CharacterClass==CLASS_GROWLANCER )
+    {
+        Character.Defense  = Dexterity/7;
+    }
+#endif //MUGLOK_ADD_GROWLANCER
 	else
     {
         Character.Defense  = Dexterity/5;

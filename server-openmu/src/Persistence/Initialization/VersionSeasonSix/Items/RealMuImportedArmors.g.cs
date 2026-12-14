@@ -16,5 +16,16 @@ public partial class Armors
         this.CreateArmor(98, 4, 2, 2, "Bloodangel Knight Pants", 150, 75, 100, 400, 969, 270, 0, 0, 0, CharacterClasses.BladeMaster);
         this.CreateGloves(98, "Bloodangel Knight Gloves", 150, 58, 6, 100, 400, 812, 232, CharacterClasses.BladeMaster);
         this.CreateBoots(98, "Bloodangel Knight Boots", 150, 60, 0, 100, 400, 844, 233, 0, 0, 0, CharacterClasses.BladeMaster);
+        this.CreateShield(29, 1, 18, 2, 2, "Lapid Shield", 13, 11, 33, 31, 0, 66, 72, 0, 0, 0, CharacterClasses.AllLancers);
+        this.CreateArmor(91, 2, 2, 2, "Robust Helm", 20, 13, 28, 0, 96, 72, 0, 0, 0, CharacterClasses.AllLancers);
+        this.CreateArmor(91, 3, 2, 2, "Robust Armor", 30, 20, 36, 0, 137, 101, 0, 0, 0, CharacterClasses.AllLancers);
+        this.CreateArmor(91, 4, 2, 2, "Robust Pants", 24, 16, 30, 0, 119, 88, 0, 0, 0, CharacterClasses.AllLancers);
+        this.CreateGloves(91, "Robust Gloves", 10, 10, 5, 24, 0, 71, 57, CharacterClasses.AllLancers);
+        this.CreateBoots(91, "Robust Boots", 14, 11, 0, 26, 0, 80, 64, 0, 0, 0, CharacterClasses.AllLancers);
+        this.CreateArmor(105, 2, 2, 2, "Bloodangel Lancer Helm", 150, 37, 100, 400, 370, 370, 0, 0, 0, CharacterClasses.MirageLancer);
+        this.CreateArmor(105, 3, 2, 2, "Bloodangel Lancer Armor", 150, 47, 100, 400, 395, 395, 0, 0, 0, CharacterClasses.MirageLancer);
+        this.CreateArmor(105, 4, 2, 2, "Bloodangel Lancer Pants", 150, 38, 100, 400, 383, 383, 0, 0, 0, CharacterClasses.MirageLancer);
+        this.CreateGloves(105, "Bloodangel Lancer Gloves", 150, 45, 8, 100, 400, 320, 320, CharacterClasses.MirageLancer);
+        this.CreateBoots(105, "Bloodangel Lancer Boots", 150, 41, 0, 100, 400, 350, 350, 0, 0, 0, CharacterClasses.MirageLancer);
     }
 }

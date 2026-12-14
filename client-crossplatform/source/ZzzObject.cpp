@@ -994,7 +994,9 @@ void Draw_RenderObject(OBJECT *o,bool Translate,int Select, int ExtraMon)
 			}
 		}
 		else if ( o->Type >= MODEL_FACE && 
-#ifdef PBG_ADD_NEWCHAR_MONK
+#if defined(MUGLOK_ADD_GROWLANCER)
+			o->Type <= MODEL_FACE+7
+#elif defined(PBG_ADD_NEWCHAR_MONK)
 			o->Type <= MODEL_FACE+6
 #else //PBG_ADD_NEWCHAR_MONK
 			o->Type <= MODEL_FACE+5 

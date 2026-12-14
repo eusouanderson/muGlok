@@ -111,6 +111,16 @@ public enum CharacterClasses : long
     FistMaster = 0b0010_0000_0000_0000_0000_0000_0000,
 
     /// <summary>
+    /// The grow lancer.
+    /// </summary>
+    GrowLancer = 1L << 28,
+
+    /// <summary>
+    /// The mirage lancer.
+    /// </summary>
+    MirageLancer = 1L << 29,
+
+    /// <summary>
     /// All wizards.
     /// </summary>
     AllWizards = DarkWizard | SoulMaster | GrandMaster,
@@ -146,6 +156,11 @@ public enum CharacterClasses : long
     AllFighters = RageFighter | FistMaster,
 
     /// <summary>
+    /// All lancers.
+    /// </summary>
+    AllLancers = GrowLancer | MirageLancer,
+
+    /// <summary>
     /// All magicians (wizards and magic gladiators).
     /// </summary>
     AllMagicians = AllWizards | AllMGs,
@@ -178,7 +193,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All masters.
     /// </summary>
-    AllMasters = GrandMaster | BladeMaster | HighElf | DimensionMaster | DuelMaster | LordEmperor | FistMaster,
+    AllMasters = GrandMaster | BladeMaster | HighElf | DimensionMaster | DuelMaster | LordEmperor | FistMaster | MirageLancer,
 
     /// <summary>
     /// All masters except fist master.
@@ -188,7 +203,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All second classes.
     /// </summary>
-    AllSecondClass = SoulMaster | BladeKnight | MuseElf | BloodySummoner | MagicGladiator | DarkLord | RageFighter,
+    AllSecondClass = SoulMaster | BladeKnight | MuseElf | BloodySummoner | MagicGladiator | DarkLord | RageFighter | GrowLancer,
 
     /// <summary>
     /// All masters and second classes.

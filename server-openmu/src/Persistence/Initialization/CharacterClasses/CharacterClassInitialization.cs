@@ -63,6 +63,9 @@ internal partial class CharacterClassInitialization : InitializerBase
 
         var fistMaster = this.CreateFistMaster();
         this.CreateRageFighter(CharacterClassNumber.RageFighter, LocalizedString.FromResource(() => CharacterClassNames.RageFighter), false, fistMaster, true);
+
+        var mirageLancer = this.CreateMirageLancer();
+        this.CreateGrowLancer(CharacterClassNumber.GrowLancer, "Grow Lancer", false, mirageLancer, true);
     }
 
     private StatAttributeDefinition CreateStatAttributeDefinition(AttributeDefinition attribute, int value, bool increasableByPlayer)

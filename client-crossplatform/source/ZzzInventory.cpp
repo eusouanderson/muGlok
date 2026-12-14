@@ -733,6 +733,23 @@ void RequireClass(ITEM_ATTRIBUTE* pItem)
 			}
 			break;
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		case CLASS_GROWLANCER:
+			{
+				if(byRequireClass==1)
+				{
+					sprintf(TextList[TextNum], GlobalText[61], "Grow Lancer");
+					TextListColor[TextNum] = iTextColor;
+				}
+				else if(byRequireClass==3)
+				{
+					sprintf(TextList[TextNum], GlobalText[61], "Mirage Lancer");
+					TextListColor[TextNum] = iTextColor;
+				}
+				TextBold[TextNum] = false;	TextNum++;
+			}
+			break;
+#endif //MUGLOK_ADD_GROWLANCER
 		}
 	}
 }

@@ -224,6 +224,16 @@ using static System.Buffers.Binary.BinaryPrimitives;    /// <summary>
         /// Value for the fist master character class.
         /// </summary>
             FistMaster = 25,
+
+        /// <summary>
+        /// Value for the grow lancer character class.
+        /// </summary>
+            GrowLancer = 28,
+
+        /// <summary>
+        /// Value for the mirage lancer character class.
+        /// </summary>
+            MirageLancer = 29,
     }
 
     /// <summary>

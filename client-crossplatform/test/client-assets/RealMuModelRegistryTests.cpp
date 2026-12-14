@@ -80,6 +80,21 @@ int main()
 	}
 	Check(file_ok, "Loads valid registry TSV from disk");
 
+	std::vector<platform::RealMuClassReqEntry> reqs;
+	const std::string valid_reqs =
+		"# Comment\n"
+		"3\t13\t7\t1\n"
+		"7\t105\t7\t3\n";
+	Check(platform::ParseRealMuClassReqLines(valid_reqs, &reqs)
+		&& reqs.size() == 2
+		&& reqs[0].group == 3 && reqs[0].index == 13 && reqs[0].class_index == 7 && reqs[0].req_step == 1
+		&& reqs[1].group == 7 && reqs[1].index == 105 && reqs[1].req_step == 3,
+		"Parses valid RealMuClassReq TSV lines");
+	Check(!platform::ParseRealMuClassReqLines("3\t13\t7\t4\n", &reqs),
+		"Rejects req_step > 3 in RealMuClassReq");
+	Check(!platform::ParseRealMuClassReqLines("3\t13\t16\t1\n", &reqs),
+		"Rejects class_index >= 16 in RealMuClassReq");
+
 	std::printf("\nTotal: %d, Passed: %d, Failed: %d\n", g_passed + g_failed, g_passed, g_failed);
 	return g_failed == 0 ? 0 : 1;
 }

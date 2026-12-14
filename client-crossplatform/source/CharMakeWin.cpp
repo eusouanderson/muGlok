@@ -96,13 +96,26 @@ void CCharMakeWin::Create()
 	for (i = 0; i < MAX_CLASS; ++i)
 	{
 		m_abtnJob[i].Create(108, 26, BITMAP_LOG_IN+1, 4, 2, 1, 0, 3, 3, 3, 0);
-#ifdef PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		if (i == CLASS_GROWLANCER)
+		{
+			m_abtnJob[i].SetText("Grow Lancer", adwJobBtnClr);
+		}
+		else
+		{
+			int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687, 3150, 0};
+			nText = _btn_classname[i];
+			m_abtnJob[i].SetText(GlobalText[nText], adwJobBtnClr);
+		}
+#elif defined(PBG_ADD_NEWCHAR_MONK)
 		int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687, 3150};
-#else //PBG_ADD_NEWCHAR_MONK
-		int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687};
-#endif //PBG_ADD_NEWCHAR_MONK
 		nText = _btn_classname[i];
 		m_abtnJob[i].SetText(GlobalText[nText], adwJobBtnClr);
+#else //PBG_ADD_NEWCHAR_MONK
+		int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687};
+		nText = _btn_classname[i];
+		m_abtnJob[i].SetText(GlobalText[nText], adwJobBtnClr);
+#endif //PBG_ADD_NEWCHAR_MONK
 		CWin::RegisterButton(&m_abtnJob[i]);
 	}
 
@@ -137,6 +150,23 @@ void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
 	m_asprBack[CMW_SPR_STAT].SetPosition(nBaseX, nYCoord + 24);
 
 	int i;
+#ifdef MUGLOK_ADD_GROWLANCER
+	const int kBtnOrder[MAX_CLASS] = {
+		CLASS_WIZARD,
+		CLASS_KNIGHT,
+		CLASS_ELF,
+		CLASS_SUMMONER,
+		CLASS_RAGEFIGHTER,
+		CLASS_DARK,
+		CLASS_DARK_LORD,
+		CLASS_GROWLANCER
+	};
+	int nBaseY = nYCoord + 121;
+	for (i = 0; i < MAX_CLASS; ++i)
+	{
+		m_abtnJob[kBtnOrder[i]].SetPosition(nBaseX, nBaseY + i * 25);
+	}
+#else
 	int nBaseY = nYCoord + 131;
 	int nBtnHeight = m_abtnJob[0].GetHeight();
 	for (i = 0; i < 3; ++i)
@@ -153,6 +183,7 @@ void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
 	for (; i <= CLASS_DARK_LORD; ++i)
 		m_abtnJob[i].SetPosition(nBaseX, nBaseY + (i - 3) * nBtnHeight);
 #endif //PBG_ADD_NEWCHAR_MONK
+#endif //MUGLOK_ADD_GROWLANCER
 
 	nBaseY = nYCoord + 325;
 	m_aBtn[CMW_OK].SetPosition(nBaseX, nBaseY);
@@ -255,7 +286,18 @@ void CCharMakeWin::UpdateDisplay()
 	if(m_nSelJob == CLASS_RAGEFIGHTER)
 		nText = 3152;
 #endif //PBG_ADD_NEWCHAR_MONK
-	m_nDescLine = ::SeparateTextIntoLines(GlobalText[nText], m_aszJobDesc[0],CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
+#ifdef MUGLOK_ADD_GROWLANCER
+	if (m_nSelJob == CLASS_GROWLANCER)
+	{
+		m_nDescLine = ::SeparateTextIntoLines(
+			"Grow Lancer: agile melee warrior specialized in lances and shields.",
+			m_aszJobDesc[0], CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
+	}
+	else
+#endif //MUGLOK_ADD_GROWLANCER
+	{
+		m_nDescLine = ::SeparateTextIntoLines(GlobalText[nText], m_aszJobDesc[0], CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
+	}
 
 	SelectCreateCharacter();
 }
@@ -353,6 +395,9 @@ void CCharMakeWin::RenderControls()
 #ifdef PBG_ADD_NEWCHAR_MONK
 		"32", "27", "25", "20",
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		"30", "30", "25", "24",
+#endif //MUGLOK_ADD_GROWLANCER
 	};
 	int nStatBaseX = m_asprBack[CMW_SPR_STAT].GetXPos() + 22;
 	int nStatY;
@@ -468,6 +513,13 @@ void CCharMakeWin::RenderCreateCharacter()
 		CharacterView.Object.Position[2] -= 7.5f;
 	}
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	else if (CharacterView.Class == CLASS_GROWLANCER)
+	{
+		Vector(0.f, 0.f, -15.0f, o->Angle);
+		o->Scale = 6.2f;
+	}
+#endif //MUGLOK_ADD_GROWLANCER
 
 	RenderCharacter(&CharacterView,o);
 

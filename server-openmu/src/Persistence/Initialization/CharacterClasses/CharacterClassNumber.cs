@@ -98,4 +98,14 @@ public enum CharacterClassNumber : byte
     /// The fist master.
     /// </summary>
     FistMaster = 25,
+
+    /// <summary>
+    /// The grow lancer.
+    /// </summary>
+    GrowLancer = 28,
+
+    /// <summary>
+    /// The mirage lancer.
+    /// </summary>
+    MirageLancer = 29,
 }

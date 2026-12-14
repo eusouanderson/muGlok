@@ -32,6 +32,8 @@ public static class CharacterClassHelper
         (CharacterClasses.Summoner, CharacterClassNumber.Summoner),
         (CharacterClasses.FistMaster, CharacterClassNumber.FistMaster),
         (CharacterClasses.RageFighter, CharacterClassNumber.RageFighter),
+        (CharacterClasses.MirageLancer, CharacterClassNumber.MirageLancer),
+        (CharacterClasses.GrowLancer, CharacterClassNumber.GrowLancer),
     };
 
     /// <summary>

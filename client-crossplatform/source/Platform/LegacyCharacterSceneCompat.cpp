@@ -121,6 +121,9 @@ BYTE CCharacterManager::GetCharacterClass(const BYTE byClass)
 #ifdef PBG_ADD_NEWCHAR_MONK
 	case 6: return byThirdClass ? CLASS_TEMPLENIGHT : CLASS_RAGEFIGHTER;
 #endif
+#ifdef MUGLOK_ADD_GROWLANCER
+	case 7: return byThirdClass ? CLASS_MIRAGELANCER : CLASS_GROWLANCER;
+#endif
 	default: return byFirstClass;
 	}
 }

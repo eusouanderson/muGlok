@@ -2415,6 +2415,9 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
 #ifdef PBG_ADD_NEWCHAR_MONK
 			case MODEL_FACE+6:
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+			case MODEL_FACE+7:
+#endif //MUGLOK_ADD_GROWLANCER
 				PlaySpeed *= powf(2.0f, FPS_ANIMATION_FACTOR);
 				break;
 			}
@@ -3455,6 +3458,9 @@ void EtcStopAnimationSetting ( CHARACTER* c, OBJECT* o )
 #ifdef PBG_ADD_NEWCHAR_MONK
 		case MODEL_FACE+6:
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+		case MODEL_FACE+7:
+#endif //MUGLOK_ADD_GROWLANCER
 			break;
 		case MODEL_ELBELAND_SILVIA:
 		case MODEL_ELBELAND_RHEA:
@@ -8559,7 +8565,9 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 
             if ( o->Type!=MODEL_MONSTER01+60 && o->Type!=MODEL_MONSTER01+61
 				&& !( o->Type >= MODEL_FACE 
-#ifdef PBG_ADD_NEWCHAR_MONK
+#if defined(MUGLOK_ADD_GROWLANCER)
+				&& o->Type <= MODEL_FACE+7) )
+#elif defined(PBG_ADD_NEWCHAR_MONK)
 				&& o->Type <= MODEL_FACE+6) )
 #else //PBG_ADD_NEWCHAR_MONK
 				&& o->Type <= MODEL_FACE+5) )

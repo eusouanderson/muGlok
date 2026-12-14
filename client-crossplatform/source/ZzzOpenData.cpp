@@ -144,6 +144,9 @@ void OpenPlayers()
 #ifdef PBG_ADD_NEWCHAR_MONK
 			&& (CLASS_RAGEFIGHTER != i)
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+			&& (CLASS_GROWLANCER != i)
+#endif //MUGLOK_ADD_GROWLANCER
 			)
 		{
 			gLoadData.AccessModel(MODEL_BODY_HELM  +MAX_CLASS+i, "Data\\Player\\", "HelmClass2" , i+1);
@@ -501,6 +504,9 @@ void OpenPlayerTextures()
 #ifdef PBG_ADD_NEWCHAR_MONK
 				|| (CLASS_RAGEFIGHTER == i)
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+				|| (CLASS_GROWLANCER == i)
+#endif //MUGLOK_ADD_GROWLANCER
 				))
 				continue;
 

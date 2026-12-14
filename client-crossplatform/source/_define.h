@@ -395,7 +395,11 @@ typedef unsigned __int64 QWORD;
 
 #define MAX_RESISTANCE		7
 
-#ifdef PBG_ADD_NEWCHAR_MONK
+#define MAX_BMD_CLASS		7
+
+#ifdef MUGLOK_ADD_GROWLANCER
+#define MAX_CLASS			8
+#elif defined(PBG_ADD_NEWCHAR_MONK)
 #define MAX_CLASS			7
 #else //PBG_ADD_NEWCHAR_MONK
 #define MAX_CLASS			6
@@ -527,7 +531,7 @@ typedef unsigned __int64 QWORD;
 #define MAX_MAGIC					64
 
 //----------------------------------------------------------------------------
-// ���׷� ��ȣ
+// ÀúÇ×·Â ¹øÈ£
 #define RESISTANCE_COLD				0
 #define RESISTANCE_POISON			1
 #define RESISTANCE_THUNDER			2

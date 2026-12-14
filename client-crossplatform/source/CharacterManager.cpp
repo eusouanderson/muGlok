@@ -159,7 +159,22 @@ BYTE CCharacterManager::GetCharacterClass(const BYTE byClass)
 				byCharacterClass = CLASS_RAGEFIGHTER;
 			}
 		}
+		break;
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	case 7:
+		{
+			if(byThirdClass)
+			{
+				byCharacterClass = CLASS_MIRAGELANCER;
+			}
+			else
+			{
+				byCharacterClass = CLASS_GROWLANCER;
+			}
+		}
+		break;
+#endif //MUGLOK_ADD_GROWLANCER
 	}
 
 	return byCharacterClass;
@@ -267,6 +282,12 @@ const char* CCharacterManager::GetCharacterClassText(const BYTE byClass)
 	else if(byCharacterClass == CLASS_TEMPLENIGHT)
 		return GlobalText[3151];	// 3151 "���ó���Ʈ"
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_ADD_GROWLANCER
+	else if(byCharacterClass == CLASS_GROWLANCER)
+		return "Grow Lancer";
+	else if(byCharacterClass == CLASS_MIRAGELANCER)
+		return "Mirage Lancer";
+#endif //MUGLOK_ADD_GROWLANCER
 	return GlobalText[2305];
 }
 

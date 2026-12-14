@@ -47,7 +47,7 @@ namespace info
 		BYTE Value;
 		int  iZen;
 		BYTE  AttType;
-		BYTE RequireClass[MAX_CLASS];
+		BYTE RequireClass[MAX_BMD_CLASS];
 		BYTE Resistance[MAX_RESISTANCE];
 	};
 	
@@ -92,7 +92,7 @@ namespace info
 		BYTE	byItemLevel;
 		BYTE    byItemNum;
 		BYTE    byRequestType;
-		BYTE    byRequestClass[MAX_CLASS];
+		BYTE    byRequestClass[MAX_BMD_CLASS];
 		short   shQuestStartText[4];
 	};
 
@@ -316,7 +316,7 @@ typedef struct
 	BYTE SkillBrand;
 	BYTE KillCount;
 	BYTE RequireDutyClass[MAX_DUTY_CLASS];
-	BYTE RequireClass[MAX_CLASS];
+	BYTE RequireClass[MAX_BMD_CLASS];
 	WORD Magic_Icon;
 	
 	BYTE TypeSkill;
@@ -607,7 +607,7 @@ typedef struct
 	BYTE	byItemLevel;
 	BYTE    byItemNum;
 	BYTE    byRequestType;
-	BYTE    byRequestClass[MAX_CLASS];
+	BYTE    byRequestClass[MAX_BMD_CLASS];
 	short   shQuestStartText[4];
 } QUEST_CLASS_ACT;
 
@@ -685,7 +685,7 @@ typedef struct
 	BYTE	byOptionCount;
 	BYTE	byFullOption[5];
 	BYTE	byFullOptionValue[5];
-	BYTE	byRequireClass[MAX_CLASS];
+	BYTE	byRequireClass[MAX_BMD_CLASS];
 }ITEM_SET_OPTION;
 //csitemsetoption end
 

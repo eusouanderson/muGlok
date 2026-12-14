@@ -166,7 +166,7 @@ def parse_realmu_items(item_bmd_path):
         magic_power = struct.unpack_from("<H", rec, 628)[0]
         req_str, req_dex, req_ene, req_vit, req_cmd, req_lvl = struct.unpack_from("<HHHHHH", rec, 636)
         zen = struct.unpack_from("<I", rec, 648)[0]
-        req_classes = list(rec[657:664])  # DW, DK, Elf, MG, DL, Sum, RF
+        req_classes = list(rec[657:665])  # DW, DK, Elf, MG, DL, Sum, RF, GrowLancer
         items[(grp, idx)] = {
             "id": iid,
             "group": grp,
@@ -269,6 +269,7 @@ def class_flags_expr(req_classes):
         (4, "CharacterClasses.AllLords", "CharacterClasses.AllLords", "CharacterClasses.LordEmperor"),
         (5, "CharacterClasses.AllSummoners", "CharacterClasses.BloodySummonerAndDimensionMaster", "CharacterClasses.DimensionMaster"),
         (6, "CharacterClasses.AllFighters", "CharacterClasses.AllFighters", "CharacterClasses.FistMaster"),
+        (7, "CharacterClasses.AllLancers", "CharacterClasses.AllLancers", "CharacterClasses.MirageLancer"),
     ]
     for ci, all_flag, tier2_flag, tier3_flag in mappings:
         val = req_classes[ci]
@@ -288,7 +289,7 @@ def cs_escape(text):
 
 
 def emit_openmu_files(imported, openmu_items_dir):
-    armors = [it for it in imported if 7 <= it["group"] <= 11]
+    armors = [it for it in imported if (7 <= it["group"] <= 11) or it["group"] == 6]
     weapons = [it for it in imported if 0 <= it["group"] <= 5]
 
     armors_path = os.path.join(openmu_items_dir, "RealMuImportedArmors.g.cs")
@@ -315,7 +316,12 @@ def emit_openmu_files(imported, openmu_items_dir):
         dur = min(max(it["durability"], 1), 255)
         req_lvl = min(it["req_lvl"], 400)
         cls_expr = class_flags_expr(it["req_classes"])
-        if grp == 10:
+        if grp == 6:
+            skill = 18 if it["skill_idx"] > 0 else 0
+            lines.append(
+                f'        this.CreateShield({num}, 1, {skill}, {it["width"]}, {it["height"]}, "{name}", {drop_lvl}, {it["defense"]}, {it["def_rate"]}, {dur}, {req_lvl}, {it["req_str"]}, {it["req_dex"]}, {it["req_ene"]}, {it["req_vit"]}, {it["req_cmd"]}, {cls_expr});'
+            )
+        elif grp == 10:
             lines.append(
                 f'        this.CreateGloves({num}, "{name}", {drop_lvl}, {it["defense"]}, {it["atk_speed"]}, {dur}, {req_lvl}, {it["req_str"]}, {it["req_dex"]}, {cls_expr});'
             )
@@ -354,7 +360,7 @@ def emit_openmu_files(imported, openmu_items_dir):
         drop_lvl = min(it["drop_level"], 255)
         dur = min(max(it["durability"], 1), 255)
         req_lvl = min(it["req_lvl"], 400)
-        skill = it["skill_idx"] if it["skill_idx"] in (0, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
+        skill = it["skill_idx"] if it["skill_idx"] in (0, 18, 20, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
         cls_expr = class_flags_expr(it["req_classes"])
         wlines.append(
             f'        this.CreateWeapon({it["group"]}, {num}, 0, {skill}, {it["width"]}, {it["height"]}, false, "{name}", {drop_lvl}, {it["dmg_min"]}, {it["dmg_max"]}, {it["atk_speed"]}, {dur}, {it["magic_power"]}, {req_lvl}, {it["req_str"]}, {it["req_dex"]}, {it["req_ene"]}, {it["req_vit"]}, {cls_expr});'
@@ -424,6 +430,22 @@ def run_import(args):
     for i in range(MAX_ITEM):
         s6_buf[i * S6_REC_SIZE:(i + 1) * S6_REC_SIZE] = bux_convert(s6_raw[i * S6_REC_SIZE:(i + 1) * S6_REC_SIZE])
 
+    class_req_entries = {
+        (12, 2, 7): 1,   # Wings of Satan -> Grow Lancer
+        (12, 5, 7): 1,   # Wings of Dragon -> Grow Lancer
+        (12, 36, 7): 3,  # Wing of Storm -> Mirage Lancer
+    }
+    class_req_path = os.path.join(staging_data, "Local", "RealMuClassReq.tsv")
+    if os.path.isfile(class_req_path):
+        with open(class_req_path, "r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                parts = s.split("\t")
+                if len(parts) == 4:
+                    class_req_entries[(int(parts[0]), int(parts[1]), int(parts[2]))] = int(parts[3])
+
     for it in targets:
         grp, idx = it["group"], it["index"]
         model_path = None
@@ -459,6 +481,10 @@ def run_import(args):
         base_name = os.path.splitext(os.path.basename(model_path))[0]
         tsv_entries[(grp, idx)] = f"{grp}\t{idx}\t{model_dir_tag}\t{base_name}\t{tex_dir_tag}"
 
+        for ci in range(7, len(it["req_classes"])):
+            if it["req_classes"][ci] > 0:
+                class_req_entries[(grp, idx, ci)] = min(it["req_classes"][ci], 3)
+
         slot_idx = grp * 512 + idx
         s6_buf[slot_idx * S6_REC_SIZE:(slot_idx + 1) * S6_REC_SIZE] = pack_s6_item_record(it)
         print(f"IMPORTED ({grp:2d},{idx:3d}) {it['name']!r:38s} | bmd={os.path.basename(model_path)} (v{ver}) | texs={copied_texs}")
@@ -488,8 +514,13 @@ def run_import(args):
         for key in sorted(tsv_entries.keys()):
             f.write(tsv_entries[key] + "\n")
 
+    with open(class_req_path, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write("# MuGlok RealMu Extended Class Requirements (group\\tindex\\tclassIdx\\treqStep)\n")
+        for key in sorted(class_req_entries.keys()):
+            f.write(f"{key[0]}\t{key[1]}\t{key[2]}\t{class_req_entries[key]}\n")
+
     armors_cs, weapons_cs = emit_openmu_files(targets, args.openmu_items)
-    print(f"OK: Item_Eng.bmd CRC=0x{crc:08X} verified | RealMuModels.tsv ({len(tsv_entries)} entries)")
+    print(f"OK: Item_Eng.bmd CRC=0x{crc:08X} verified | RealMuModels.tsv ({len(tsv_entries)} entries) | RealMuClassReq.tsv ({len(class_req_entries)} entries)")
     print(f"OK: Generated {armors_cs}")
     print(f"OK: Generated {weapons_cs}")
 

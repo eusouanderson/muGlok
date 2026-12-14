@@ -465,7 +465,7 @@ void	CSItemOption::calcSetOptionList(BYTE* optionList)
 					}
 					else
 					{
-						if (itemOption.byRequireClass[Class] && ExClass >= itemOption.byRequireClass[Class] - 1)
+						if (Class < MAX_BMD_CLASS && itemOption.byRequireClass[Class] && ExClass >= itemOption.byRequireClass[Class] - 1)
 						{
 							arruiSetItemTypeSequence[setType][optionCount[setType]] = iCurrentSetItemTypeSequence;
 							bySetOptionListTmp[setType][optionCount[setType]] = option[0];
@@ -487,7 +487,7 @@ void	CSItemOption::calcSetOptionList(BYTE* optionList)
 					}
 					else
 					{
-						if (itemOption.byRequireClass[Class] && ExClass >= itemOption.byRequireClass[Class] - 1)
+						if (Class < MAX_BMD_CLASS && itemOption.byRequireClass[Class] && ExClass >= itemOption.byRequireClass[Class] - 1)
 						{
 							arruiSetItemTypeSequence[setType][optionCount[setType]] = iCurrentSetItemTypeSequence;
 							bySetOptionListTmp[setType][optionCount[setType]] = option[1];
@@ -519,7 +519,7 @@ void	CSItemOption::calcSetOptionList(BYTE* optionList)
 						}
 						else
 						{
-							if (itemOption.byRequireClass[Class] && ExClass >= itemOption.byRequireClass[Class] - 1)
+							if (Class < MAX_BMD_CLASS && itemOption.byRequireClass[Class] && ExClass >= itemOption.byRequireClass[Class] - 1)
 							{
 								arruiSetItemTypeSequence[setType][optionCount[setType]] = iCurrentSetItemTypeSequence;
 								bySetOptionListTmp[setType][optionCount[setType]] = option[0];

@@ -15,5 +15,7 @@ internal partial class Weapons
         this.CreateWeapon(0, 51, 0, 22, 1, 4, false, "Blessed Divine Sword of the Archangel", 200, 265, 275, 45, 170, 70, 0, 461, 240, 0, 0, CharacterClasses.AllKnights | CharacterClasses.AllMGs | CharacterClasses.AllLords);
         this.CreateWeapon(0, 54, 0, 22, 1, 4, false, "Darkangel Sword", 160, 302, 313, 40, 100, 47, 400, 1074, 328, 1015, 0, CharacterClasses.BladeMaster);
         this.CreateWeapon(0, 57, 0, 22, 1, 4, false, "Holyangel Sword", 180, 365, 376, 40, 100, 57, 400, 1080, 330, 1023, 0, CharacterClasses.BladeMaster);
+        this.CreateWeapon(3, 13, 0, 20, 1, 4, false, "Lapid Lance", 15, 32, 41, 40, 34, 0, 0, 66, 75, 0, 0, CharacterClasses.AllLancers);
+        this.CreateWeapon(3, 19, 0, 20, 1, 4, false, "Bloodangel Lance", 150, 134, 145, 40, 100, 42, 400, 431, 307, 0, 0, CharacterClasses.MirageLancer);
     }
 }
