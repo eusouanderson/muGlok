@@ -1081,6 +1081,9 @@ inline uintptr_t _beginthreadex(void* security, unsigned stack_size,
 #endif
 
 // Anti-cheat/hackshield stubs (hanguo_check family)
+#ifndef MU_HANGUO_CHECK3_DEFINED
+#define MU_HANGUO_CHECK3_DEFINED
 inline void hanguo_check3() {}
+#endif
 
 #endif

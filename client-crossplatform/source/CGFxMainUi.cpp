@@ -3510,7 +3510,7 @@ bool CGFxMainUi::GetAttackDamage ( int* iMinDamage, int* iMaxDamage )
 	}
 
 	bool Alpha = false;
-	if ( GetBaseClass(Hero->Class)==CLASS_KNIGHT || GetBaseClass(Hero->Class)==CLASS_DARK )
+	if ( gCharacterManager.GetBaseClass(Hero->Class)==CLASS_KNIGHT || gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK )
 	{
 		if ( l->Type>=ITEM_SWORD && l->Type<ITEM_STAFF+MAX_ITEM_INDEX && r->Type>=ITEM_SWORD && r->Type<ITEM_STAFF+MAX_ITEM_INDEX )
 		{
@@ -3519,7 +3519,7 @@ bool CGFxMainUi::GetAttackDamage ( int* iMinDamage, int* iMaxDamage )
 			AttackDamageMax = ((CharacterAttribute->AttackDamageMaxRight*55)/100+(CharacterAttribute->AttackDamageMaxLeft*55)/100);
 		}
 	}
-	else if(GetBaseClass(Hero->Class) == CLASS_ELF )
+	else if(gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF )
 	{
 		if ( ( r->Type>=ITEM_BOW && r->Type<ITEM_BOW+MAX_ITEM_INDEX ) &&
 			( l->Type>=ITEM_BOW && l->Type<ITEM_BOW+MAX_ITEM_INDEX ) )
@@ -3532,7 +3532,7 @@ bool CGFxMainUi::GetAttackDamage ( int* iMinDamage, int* iMaxDamage )
 		}
 	}
 #ifdef PBG_ADD_NEWCHAR_MONK
-	else if(GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+	else if(gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
 	{
 		if(l->Type>=ITEM_SWORD && l->Type<ITEM_MACE+MAX_ITEM_INDEX && r->Type>=ITEM_SWORD && r->Type<ITEM_MACE+MAX_ITEM_INDEX)
 		{
@@ -3572,7 +3572,7 @@ void CGFxMainUi::SetSkillInfo(int Type)
 	//  팻 명령어 설명을 한다.
 	if ( AT_PET_COMMAND_DEFAULT <= Type && Type < AT_PET_COMMAND_END )
 	{
-		if ( GetBaseClass(Hero->Class)==CLASS_DARK_LORD )
+		if ( gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK_LORD )
 		{
 			int cmdType = Type-AT_PET_COMMAND_DEFAULT;
 
@@ -3893,7 +3893,7 @@ void CGFxMainUi::SetSkillInfo(int Type)
 			_info += "\n\n";
 		}
 
-		if(GetBaseClass(Hero->Class) == CLASS_ELF)
+		if(gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF)
 		{
 			bool Success = true;
 			switch(CharacterAttribute->Skill[Type])
@@ -4033,7 +4033,7 @@ void CGFxMainUi::SetSkillInfo(int Type)
 			_info += temp;
 			_info += "\n\n";
 		}
-		if ( GetBaseClass(Hero->Class) == CLASS_KNIGHT )
+		if ( gCharacterManager.GetBaseClass(Hero->Class) == CLASS_KNIGHT )
 		{
 			if ( CharacterAttribute->Skill[Type]==AT_SKILL_SPEAR )
 			{
@@ -4100,7 +4100,7 @@ void CGFxMainUi::SetSkillInfo(int Type)
 			_caution += temp;
 		}
 
-		if ( GetBaseClass(Hero->Class)==CLASS_DARK_LORD )
+		if ( gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK_LORD )
 		{
 			if ( CharacterAttribute->Skill[Type]==AT_SKILL_PARTY_TELEPORT && PartyNumber<=0 )
 			{
@@ -4720,7 +4720,7 @@ bool CGFxMainUi::GetSkillDisable(int slotNum, int* _array)
 	ITEM* pRightRing = &CharacterMachine->Equipment[EQUIPMENT_RING_RIGHT];
 
 	if(g_CMonkSystem.IsChangeringNotUseSkill(pLeftRing->Type, pRightRing->Type, pLeftRing->Level, pRightRing->Level)
-		&& (GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER))
+		&& (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER))
 	{
 		bCantSkill = true;
 	}

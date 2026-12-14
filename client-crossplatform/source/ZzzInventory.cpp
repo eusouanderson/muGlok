@@ -4514,7 +4514,7 @@ void RenderItemInfo(int sx,int sy,ITEM *ip,bool Sell, int Inventype, bool bItemT
         int startIndex = 0;
         if ( gCharacterManager.GetBaseClass( Hero->Class )==CLASS_DARK || gCharacterManager.GetBaseClass( Hero->Class )==CLASS_DARK_LORD 
 #ifdef PBG_ADD_NEWCHAR_MONK
-			|| GetBaseClass( Hero->Class )==CLASS_RAGEFIGHTER
+			|| gCharacterManager.GetBaseClass( Hero->Class )==CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK
 			)
 		{
@@ -6072,7 +6072,7 @@ bool GetAttackDamage ( int* iMinDamage, int* iMaxDamage )
         }
     }
 #ifdef PBG_ADD_NEWCHAR_MONK
-	else if(GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+	else if(gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
 	{
 		if(l->Type>=ITEM_SWORD && l->Type<ITEM_MACE+MAX_ITEM_INDEX && r->Type>=ITEM_SWORD && r->Type<ITEM_MACE+MAX_ITEM_INDEX)
 		{
@@ -11359,7 +11359,7 @@ void RenderEqiupmentBox()
     InventoryColor(&CharacterMachine->Equipment[EQUIPMENT_ARMOR]);
     RenderBitmap(BITMAP_INVENTORY+4,x+StartX,y+StartY,Width,Height,0.f,0.f,Width/64.f,Height/64.f);
     //armor lower
-	//if(GetBaseClass(CharacterAttribute->Class) != CLASS_ELF)
+	//if(gCharacterManager.GetBaseClass(CharacterAttribute->Class) != CLASS_ELF)
 	{
 		Width=40.f;Height=40.f;x=75.f;y=152.f;
 		InventoryColor(&CharacterMachine->Equipment[EQUIPMENT_PANTS]);
@@ -11375,7 +11375,7 @@ void RenderEqiupmentBox()
     RenderBitmap(BITMAP_INVENTORY+16,x+StartX,y+StartY,Width,Height,0.f,0.f,Width/64.f,Height/64.f);
     //glove
 #ifdef PBG_ADD_NEWCHAR_MONK
-	if(GetBaseClass(CharacterAttribute->Class)!=CLASS_RAGEFIGHTER)
+	if(gCharacterManager.GetBaseClass(CharacterAttribute->Class)!=CLASS_RAGEFIGHTER)
 	{
 #endif //PBG_ADD_NEWCHAR_MONK
 	Width=40.f;Height=40.f;x=15.f;y=152.f;
@@ -11435,7 +11435,7 @@ void RenderEqiupment3D()
     InventoryColor(&CharacterMachine->Equipment[EQUIPMENT_ARMOR]);
 	RenderEqiupmentPart3D(EQUIPMENT_ARMOR,StartX+x,StartY+y-10,Width,Height);
     //armor lower
-	//if(GetBaseClass(CharacterAttribute->Class) != CLASS_ELF)
+	//if(gCharacterManager.GetBaseClass(CharacterAttribute->Class) != CLASS_ELF)
 	{
 		Width=40.f;Height=40.f;x=75.f;y=152.f;
 		InventoryColor(&CharacterMachine->Equipment[EQUIPMENT_PANTS]);

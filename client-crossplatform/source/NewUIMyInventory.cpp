@@ -339,7 +339,7 @@ bool SEASON3B::CNewUIMyInventory::IsEquipable(int iIndex, ITEM* pItem)
 	{
 		if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_KNIGHT || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK
 #ifdef PBG_ADD_NEWCHAR_MONK
-			|| GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER
+			|| gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK
 			)
 		{
@@ -387,7 +387,7 @@ bool SEASON3B::CNewUIMyInventory::IsEquipable(int iIndex, ITEM* pItem)
 		}
 	}
 #ifdef PBG_ADD_NEWCHAR_MONK
-	if(GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+	if(gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
 	{
 		if(iIndex == EQUIPMENT_GLOVES)
 			bEquipable = false;
@@ -2997,7 +2997,7 @@ bool SEASON3B::CNewUIMyInventory::InventoryProcess()
 						{
 							if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_KNIGHT || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK
 #ifdef PBG_ADD_NEWCHAR_MONK
-								|| GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER
+								|| gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK
 								)
 							{

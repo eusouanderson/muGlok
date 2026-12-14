@@ -292,7 +292,7 @@ void SetPlayerStop(CHARACTER *c)
 					else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER && !gMapManager.InChaosCastle())	// ĽŇČŻĽú»ç´Â Ä«żŔ˝şÄł˝˝żˇĽ± ł˛ŔÚ ľÖ´Ď¸ŢŔĚĽÇ.
 						SetAction(&c->Object, PLAYER_STOP_SUMMONER);
 #ifdef PBG_ADD_NEWCHAR_MONK_ANI
-					else if (GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+					else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
 						SetAction(&c->Object, PLAYER_STOP_RAGEFIGHTER);
 #endif //PBG_ADD_NEWCHAR_MONK_ANI
 					else
@@ -356,7 +356,7 @@ void SetPlayerStop(CHARACTER *c)
 						else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER)
 							SetAction(&c->Object, PLAYER_STOP_SUMMONER);
 #ifdef PBG_ADD_NEWCHAR_MONK_ANI
-						else if (GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+						else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
 							SetAction(&c->Object, PLAYER_STOP_RAGEFIGHTER);
 #endif //PBG_ADD_NEWCHAR_MONK_ANI
 						else
@@ -463,7 +463,7 @@ void SetPlayerWalk(CHARACTER *c)
 		for(int i=PLAYER_RUN;i<=PLAYER_RUN_RIDE_WEAPON;i++)
 		{
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
-			if(GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+			if(gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
 				Models[MODEL_PLAYER].Actions[i].PlaySpeed = 0.28f;
 			else
 #endif //PBG_ADD_NEWCHAR_MONK_SKILL
@@ -647,7 +647,7 @@ void SetPlayerWalk(CHARACTER *c)
 							if(c->Weapon[1].Type>=MODEL_SWORD && c->Weapon[1].Type<MODEL_MACE+MAX_ITEM_INDEX)
 							{
 #ifdef PBG_ADD_NEWCHAR_MONK_ANI
-								if(GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+								if(gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
 								{
 									SetAction(&c->Object,PLAYER_RUN);
 								}
@@ -984,7 +984,7 @@ void SetPlayerAttack(CHARACTER *c)
 				if(c->Weapon[0].Type == -1)
 				{
 #ifdef PBG_ADD_NEWCHAR_MONK_ANI
-					if(GetBaseClass(c->Class)==CLASS_RAGEFIGHTER)
+					if(gCharacterManager.GetBaseClass(c->Class)==CLASS_RAGEFIGHTER)
 						SetAction(&c->Object,PLAYER_RAGE_UNI_ATTACK);
 					else
 #endif //PBG_ADD_NEWCHAR_MONK_ANI
@@ -993,7 +993,7 @@ void SetPlayerAttack(CHARACTER *c)
 				else
 				{
 #ifdef PBG_ADD_NEWCHAR_MONK_ANI
-					if(GetBaseClass(c->Class)==CLASS_RAGEFIGHTER)
+					if(gCharacterManager.GetBaseClass(c->Class)==CLASS_RAGEFIGHTER)
 					{
 						if(!ItemAttribute[c->Weapon[0].Type-MODEL_ITEM].TwoHand)
 							SetAction(&c->Object,PLAYER_RAGE_UNI_ATTACK);
@@ -9042,7 +9042,7 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 
 	if((gCharacterManager.GetCharacterClass(c->Class)==CLASS_DARK || gCharacterManager.GetBaseClass(c->Class)==CLASS_DARK_LORD || gCustomWing.CheckCustomWingIsCape(c->Wing.Type) > 0
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-		|| GetBaseClass(c->Class)==CLASS_RAGEFIGHTER
+		|| gCharacterManager.GetBaseClass(c->Class)==CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 		) && o->Type==MODEL_PLAYER)
 	{
@@ -9228,7 +9228,7 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
         RenderPartObject(&c->Object,o->SubType,NULL,c->Light,o->Alpha,c->Level<<3,0,0,false,false,Translate,Select);
     }
 #ifdef PBG_MOD_RAGEFIGHTERSOUND
-	else if(o->Kind==KIND_PLAYER && o->Type==MODEL_PLAYER && GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+	else if(o->Kind==KIND_PLAYER && o->Type==MODEL_PLAYER && gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
 		&& (o->SubType==MODEL_SKELETON_PCBANG || o->SubType == MODEL_HALLOWEEN
 		|| o->SubType == MODEL_PANDA || o->SubType == MODEL_SKELETON_CHANGED
 		|| o->SubType == MODEL_XMAS_EVENT_CHANGE_GIRL || o->SubType == MODEL_SKELETON1))
@@ -9429,12 +9429,12 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
                 RenderType |= RENDER_CHROME;
             }
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
-			if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+			if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
 			{
 				p->Type = MODEL_ANGEL;
 				RenderCharacter_AfterImage(c, p, Translate, Select, 2.5f, 1.0f);
 			}
-			else if((GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+			else if((gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
 			{
 				OBJECT* pObj = &c->Object;
 				if(pObj->m_sTargetIndex<0 || c->JumpTime > 0)
@@ -9473,15 +9473,15 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 						}
 					}
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-					else if(CLASS_RAGEFIGHTER == GetBaseClass(c->Class))
+					else if(CLASS_RAGEFIGHTER == gCharacterManager.GetBaseClass(c->Class))
 						Type = g_CMonkSystem.ModifyTypeCommonItemMonk(Type);
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 
 					BMD *b = &Models[Type];
 #ifdef PBG_ADD_NEWCHAR_MONK
-					if(CLASS_RAGEFIGHTER == GetBaseClass(c->Class))
+					if(CLASS_RAGEFIGHTER == gCharacterManager.GetBaseClass(c->Class))
 					{
-						b->Skin = GetBaseClass(c->Class)*2 + IsThirdClass(c->Class);
+						b->Skin = gCharacterManager.GetBaseClass(c->Class)*2 + gCharacterManager.IsThirdClass(c->Class);
 					}
 					else
 #endif //PBG_ADD_NEWCHAR_MONK
@@ -9515,12 +9515,12 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 					else
 					{
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
-						if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+						if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
 						{
 							RenderCharacter_AfterImage(c, p, Translate, Select, 2.5f, 1.0f);
 						}
 						else
-						if((o->CurrentAction == PLAYER_SKILL_DARKSIDE_READY) && (GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+						if((o->CurrentAction == PLAYER_SKILL_DARKSIDE_READY) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
 						{
 #ifdef PBG_MOD_RAGEFIGHTERSOUND
 							if(o->m_sTargetIndex<0 || c->JumpTime>0)
@@ -9548,7 +9548,7 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 			{
 				CreateGuildMark(c->GuildMarkIndex);
 #ifdef PBG_ADD_NEWCHAR_MONK
-				if(GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+				if(gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
 				{
 					vec3_t vPos;
 					if(c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+59
@@ -9815,7 +9815,7 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 					}
                 }
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-				if(GetBaseClass( c->Class )==CLASS_RAGEFIGHTER)
+				if(gCharacterManager.GetBaseClass( c->Class )==CLASS_RAGEFIGHTER)
 				{
 					if(i==0 && ((c->Wing.Type!=MODEL_WING+49
 						&& c->Wing.Type!=MODEL_WING+50
@@ -15272,7 +15272,7 @@ bool RenderCharacterBackItem(CHARACTER *c, OBJECT* o, bool bTranslate)
 				w->PlaySpeed = 0.5f;
 				iOption1 = w->Option1;
 #ifdef PBG_ADD_NEWCHAR_MONK
-				if(GetBaseClass(c->Class) == CLASS_RAGEFIGHTER 
+				if(gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER 
 					&& (c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+59
 					|| c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+60
 					|| c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+61))
@@ -15283,7 +15283,7 @@ bool RenderCharacterBackItem(CHARACTER *c, OBJECT* o, bool bTranslate)
 				vec3_t vRelativePos, vPos, vLight;
 				Vector(20.f, 0.f, 15.f, vRelativePos);
 #ifdef PBG_ADD_NEWCHAR_MONK
-				if(GetBaseClass(c->Class) == CLASS_RAGEFIGHTER 
+				if(gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER 
 					&& (c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+59
 					|| c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+60
 					|| c->BodyPart[BODYPART_ARMOR].Type == MODEL_ARMOR+61))

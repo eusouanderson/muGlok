@@ -3,6 +3,16 @@
 	#define KWAK_FIX_ALT_KEYDOWN_MENU_BLOCK
 #endif // _DEBUG
 
+// Rage Fighter (monk) base class enabled on the Windows client so it appears
+// on the character creation screen (MAX_CLASS=7). Android stays at 6 classes
+// until its creation UI is ported and tested. The ITEM/SKILL companion defines
+// provide the monk model/action/skill enum blocks MonkSystem.cpp needs.
+#if defined(_WIN32)
+	#define PBG_ADD_NEWCHAR_MONK
+	#define PBG_ADD_NEWCHAR_MONK_ITEM
+	#define PBG_ADD_NEWCHAR_MONK_SKILL
+#endif
+
 //#define NEW_PROTOCOL_SYSTEM
 
 #define PJH_NEW_SERVER_SELECT_MAP

@@ -24,6 +24,14 @@ extern ItemAddOptioninfo*			g_pItemAddOptioninfo;
 #include "ProtocolSend.h" 
 #include "Utilities/Log/DebugAngel.h"
 
+// The monk SendRequestMagic/SendRequestRageAtt macros call the legacy
+// anti-cheat hook hanguo_check3(); provide the no-op stub on Windows too
+// (Android already gets it from Win32SecondaryStubs.h).
+#ifndef MU_HANGUO_CHECK3_DEFINED
+#define MU_HANGUO_CHECK3_DEFINED
+inline void hanguo_check3() {}
+#endif
+
 #if defined(__ANDROID__)
 #define MU_ANDROID_SYSTEM_CHAT(message_index) do { (void)(message_index); } while (0)
 #else

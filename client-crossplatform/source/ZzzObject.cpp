@@ -3536,7 +3536,7 @@ void RenderObjects()
 									int Level;
 									if ( gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK_LORD 
 #ifdef PBG_ADD_NEWCHAR_MONK
-										|| GetBaseClass(Hero->Class)==CLASS_RAGEFIGHTER
+										|| gCharacterManager.GetBaseClass(Hero->Class)==CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK
 										)
 										Level = 50*2/3;
@@ -3742,7 +3742,7 @@ void RenderObjects_AfterCharacter()
 
 									if ( gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class)==CLASS_DARK_LORD 
 #ifdef PBG_ADD_NEWCHAR_MONK
-										|| GetBaseClass(Hero->Class)==CLASS_RAGEFIGHTER
+										|| gCharacterManager.GetBaseClass(Hero->Class)==CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK
 										)
 										Level = 80*2/3;
@@ -5482,6 +5482,27 @@ void ItemObjectAttribute(OBJECT *o)
 	}
 }
 
+#ifdef PBG_ADD_NEWCHAR_MONK_ITEM
+// Monk item angles kept out of ItemAngle's huge else-if chain: adding those
+// branches inline pushes MSVC past its nested-block limit (C1061).
+static bool MonkItemAngle(OBJECT *o)
+{
+	if(o->Type >= MODEL_HELM+59 && o->Type <= MODEL_HELM+59+2)
+	{
+		o->Scale = 1.0f;
+		o->Angle[2] = 45.0f;
+		return true;
+	}
+	if(o->Type>=MODEL_ETC+30 && o->Type<=MODEL_ETC+36)
+	{
+		o->Angle[0] = 270.f;
+		o->Scale = 0.8f;
+		return true;
+	}
+	return false;
+}
+#endif // PBG_ADD_NEWCHAR_MONK_ITEM
+
 void ItemAngle(OBJECT *o)
 {
 	Vector(0.f,0.f,-45.f,o->Angle);
@@ -6114,23 +6135,14 @@ void ItemAngle(OBJECT *o)
 		o->Angle[0] = 30.f;
 	}
 #ifdef PBG_ADD_NEWCHAR_MONK_ITEM
-	else if(o->Type >= MODEL_HELM+59 && o->Type <= MODEL_HELM+59+2)
+	else if(MonkItemAngle(o))
 	{
-		o->Scale = 1.0f;
-		o->Angle[2] = 45.0f;
-	}
-	else if(o->Type>=MODEL_ETC+30 && o->Type<=MODEL_ETC+36)
-	{
-		o->Angle[0] = 270.f;
-		o->Scale = 0.8f;
 	}
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 	else if(o->Type>=MODEL_WING && o->Type<MODEL_WING+MAX_ITEM_INDEX)
 	{
-		{
-			o->Angle[0] = 270.f;
-			o->Angle[2] = 90.f - 45.f;
-		}
+		o->Angle[0] = 270.f;
+		o->Angle[2] = 90.f - 45.f;
 	}
 #ifdef LEM_ADD_LUCKYITEM
 	else if( o->Type >= MODEL_HELPER+135 && o->Type <= MODEL_HELPER+145 )

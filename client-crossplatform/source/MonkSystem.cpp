@@ -15,6 +15,7 @@
 #include "LoadData.h"
 #include "SkillManager.h"
 #include "MapManager.h"
+#include "CharacterManager.h"
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -195,7 +196,7 @@ int CMonkSystem::ModifyTypeCommonItemMonk(int _OrginalType)
 
 bool CMonkSystem::IsRagefighterCommonWeapon(BYTE _Class, int _Type)
 {
-	if((GetBaseClass(_Class) ==  CLASS_RAGEFIGHTER) && 
+	if((gCharacterManager.GetBaseClass(_Class) ==  CLASS_RAGEFIGHTER) && 
 	((_Type == MODEL_SWORD+0) || (_Type == MODEL_SWORD+1)
 	|| (_Type == MODEL_AXE+0) || (_Type == MODEL_AXE+1) || (_Type == MODEL_AXE+3)
 	|| (_Type == MODEL_MACE+0) || (_Type == MODEL_MACE+1) || (_Type == MODEL_MACE+2)

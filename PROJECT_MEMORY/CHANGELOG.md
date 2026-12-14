@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Classes base faltantes na criação de personagem (`TASK-018`)
+- **Tarefas:** `TASK-018` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** cliente Windows passa a mostrar as 7 classes base na criação: MG/Dark Lord/Summoner destravados (fim do gate de character card em `CharMakeWin::UpdateDisplay`) e Rage Fighter ligado (`PBG_ADD_NEWCHAR_MONK`/`_ITEM`/`_SKILL` só em `_WIN32`); correções de compilação do bloco Monk (`GetBaseClass` qualificado, `hanguo_check3` stub Win32, helper `MonkItemAngle` p/ C1061, include no `MonkSystem.cpp`). Servidor sem mudança (já aceitava as 7 bases).
+- **Validação:** MSBuild `Release|x86` exit 0 após 2 rodadas de correções (1ª travou com `/MP2`); `Main.exe` SHA-256 `f0546693…` no staging + manifesto conferindo; smoke test de abertura/fechamento OK. Criação dos 4 personagens pendente de validação GUI do utilizador.
+
 ## 2026-12-13 — Relação de magias e mapas do MuGlok (`MAGIAS_E_MAPAS.md` na raiz)
 - **Mudanças:** levantamento extraído das definições reais (OpenMU Season 6 `SkillsInitializer`/`SkillNames.resx`/`SkillNumber` + `GameMapsInitializer`/`MapNames.resx`, cruzados com enum `WD_*` do cliente e pastas `Data/World*` do staging): 387 magias/habilidades definidas (+172 master skills), 73 mapas de servidor × pasta no cliente. Achados: `Exile` (World6) e Devil Square 5–7 (World33) estão no servidor mas sem pasta neste Data; `World0`/`World83+` são conteúdo de Data mais novo sem mapa S6.
 - **Validação:** contagens conferidas por script sobre as fontes (73/73 mapas com número resolvido; amostragem de skills/classes conferida nos arquivos-fonte).

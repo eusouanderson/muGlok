@@ -234,15 +234,16 @@ void CCharMakeWin::UpdateDisplay()
 		m_abtnJob[i].SetEnable(true); 
 	}
 
-#ifdef PBG_ADD_CHARACTERCARD
-	for(i=0; i<CLASS_CHARACTERCARD_TOTALCNT; ++i)
+	// All base classes are creatable on this server (the OpenMU Season 6
+	// config has CanGetCreated=true for every base class, and its creation
+	// handler does not consult character cards). The legacy card gate only
+	// greyed out Magic Gladiator/Dark Lord/Summoner for accounts without
+	// UnlockedCharacterClasses, so it is not applied here anymore; the
+	// 0xDE unlock packet is still received/harmless when sent.
+	for(i=0; i<MAX_CLASS; ++i)
 	{
-		if(!g_CharCardEnable.bCharacterEnable[i])
-			m_abtnJob[i+CLASS_DARK].SetEnable(false);
+		m_abtnJob[i].SetEnable(true);
 	}
-#else //PBG_ADD_CHARACTERCARD
-	m_abtnJob[CLASS_SUMMONER].SetEnable(true);
-#endif //PBG_ADD_CHARACTERCARD
 
 	if (m_nSelJob == CLASS_DARK_LORD)
 		m_asprBack[CMW_SPR_STAT].SetSize(0, 96, Y);
