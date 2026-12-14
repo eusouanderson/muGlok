@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Arte de boot/loading All Seasons nos 6 tiles do título (`TASK-026`, release `v0.1.0-alpha.7`)
+- **Tarefas:** `TASK-026` (follow-up)
+- **Mudanças:** tela de título do cliente é mosaico de 6 tiles (`BITMAP_TITLE+8..13`); os loads dos tiles (dois branches) agora apontam para recortes `AllSeasons\lo_as_back4..9.jpg` (canvas 1280×854 fatiado da `bg_glok`), substituindo as artes Eclipse/S5. Publicado como prerelease `v0.1.0-alpha.7` (Main.exe `604f6f2c…` + sha256, conferidos).
+- **Pendências visuais:** logo prata MU no login (sprite `.OZT` pré-vinculado) e nome `Mu Eclipse-1` do BD demo do OpenMU.
+
 ## 2026-12-14 — Rebranding All Seasons no launcher e no cliente (`TASK-026`, release `v0.1.0-alpha.6`)
 - **Tarefas:** `TASK-026` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** imagens de `image/` aplicadas: launcher (fundo banner 1600px, logo com transparência, título `MuGlok All Seasons`, servidor `All Seasons` no catálogo/fallback) e cliente (janela `MuGlok All Seasons`; boot e loading de mapa em tela cheia com arte All Seasons via `Data\AllSeasons\` só no staging, sem tocar os junctions dos dados originais). Android pausado por decisão do utilizador.

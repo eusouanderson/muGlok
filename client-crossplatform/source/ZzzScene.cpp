@@ -353,21 +353,21 @@ void WebzenScene(HDC hDC)
 	LoadBitmap("AllSeasons\\lo_allseasons.jpg", BITMAP_TITLE+20, GL_LINEAR); // MuGlok All Seasons loading artwork (TASK-026)
 	if(rand()%100 <= 70)
 	{
-		LoadBitmap("AllSeasons\\lo_allseasons.jpg", BITMAP_TITLE+8, GL_LINEAR); // All Seasons boot artwork (TASK-026)
-		LoadBitmap("Interface\\lo_back_im02.jpg", BITMAP_TITLE+9, GL_LINEAR);	
-		LoadBitmap("Interface\\lo_back_im03.jpg", BITMAP_TITLE+10, GL_LINEAR);
-		LoadBitmap("Interface\\lo_back_im04.jpg", BITMAP_TITLE+11, GL_LINEAR);
-		LoadBitmap("Interface\\lo_back_im05.jpg", BITMAP_TITLE+12, GL_LINEAR);
-		LoadBitmap("Interface\\lo_back_im06.jpg", BITMAP_TITLE+13, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back4.jpg", BITMAP_TITLE+8, GL_LINEAR); // All Seasons boot artwork (TASK-026)
+		LoadBitmap("AllSeasons\\lo_as_back5.jpg", BITMAP_TITLE+9, GL_LINEAR);	
+		LoadBitmap("AllSeasons\\lo_as_back6.jpg", BITMAP_TITLE+10, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back7.jpg", BITMAP_TITLE+11, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back8.jpg", BITMAP_TITLE+12, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back9.jpg", BITMAP_TITLE+13, GL_LINEAR);
 	}
 	else
 	{
-		LoadBitmap("AllSeasons\\lo_allseasons.jpg", BITMAP_TITLE+8, GL_LINEAR); // All Seasons boot artwork (TASK-026)
-		LoadBitmap("Interface\\lo_back_s5_im02.jpg", BITMAP_TITLE+9, GL_LINEAR);	
-		LoadBitmap("Interface\\lo_back_s5_im03.jpg", BITMAP_TITLE+10, GL_LINEAR);
-		LoadBitmap("Interface\\lo_back_s5_im04.jpg", BITMAP_TITLE+11, GL_LINEAR);
-		LoadBitmap("Interface\\lo_back_s5_im05.jpg", BITMAP_TITLE+12, GL_LINEAR);
-		LoadBitmap("Interface\\lo_back_s5_im06.jpg", BITMAP_TITLE+13, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back4.jpg", BITMAP_TITLE+8, GL_LINEAR); // All Seasons boot artwork (TASK-026)
+		LoadBitmap("AllSeasons\\lo_as_back5.jpg", BITMAP_TITLE+9, GL_LINEAR);	
+		LoadBitmap("AllSeasons\\lo_as_back6.jpg", BITMAP_TITLE+10, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back7.jpg", BITMAP_TITLE+11, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back8.jpg", BITMAP_TITLE+12, GL_LINEAR);
+		LoadBitmap("AllSeasons\\lo_as_back9.jpg", BITMAP_TITLE+13, GL_LINEAR);
 	}
 
 	rUIMng.CreateTitleSceneUI();
