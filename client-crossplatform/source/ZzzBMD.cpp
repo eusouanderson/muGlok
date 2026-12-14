@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Platform/BmdLea256.h"
 #include "Platform/RenderColorCompat.h"
 #include "ZzzOpenglUtil.h"
 #include "ZzzInfomation.h"
@@ -2713,6 +2714,66 @@ void BMD::FindTriangleForEdge(int iMesh, int iTri1, int iIndex11)
 }
 //#endif //USE_SHADOWVOLUME
 
+namespace
+{
+	bool DecodeBmdPayloadByVersion(unsigned char*& data, int dataBytes, char& outVersion, int& outDataPtr)
+	{
+		if (data == NULL || dataBytes < 4)
+		{
+			return false;
+		}
+
+		int dataPtr = 3;
+		outVersion = *((char*)(data + dataPtr));
+		dataPtr += 1;
+
+		if (outVersion == 12)
+		{
+			if (dataPtr + static_cast<int>(sizeof(int32_t)) > dataBytes)
+			{
+				return false;
+			}
+			int32_t lSize = *((int32_t*)(data + dataPtr));
+			dataPtr += sizeof(int32_t);
+			if (lSize <= 0 || dataPtr + lSize > dataBytes)
+			{
+				return false;
+			}
+			int32_t lDecSize = MapFileDecrypt(NULL, data + dataPtr, lSize);
+			BYTE* pbyDec = new BYTE[lDecSize];
+			MapFileDecrypt(pbyDec, data + dataPtr, lSize);
+			delete[] data;
+			data = pbyDec;
+			dataPtr = 0;
+		}
+		else if (outVersion == 15)
+		{
+			if (dataPtr + static_cast<int>(sizeof(int32_t)) > dataBytes)
+			{
+				return false;
+			}
+			int32_t lSize = *((int32_t*)(data + dataPtr));
+			dataPtr += sizeof(int32_t);
+			if (lSize <= 0 || (lSize % static_cast<int32_t>(platform::kBmdV15BlockSize)) != 0 || dataPtr + lSize > dataBytes)
+			{
+				return false;
+			}
+			BYTE* pbyDec = new BYTE[lSize];
+			if (!platform::DecryptBmdV15Payload(data + dataPtr, static_cast<std::size_t>(lSize), pbyDec))
+			{
+				delete[] pbyDec;
+				return false;
+			}
+			delete[] data;
+			data = pbyDec;
+			dataPtr = 0;
+		}
+
+		outDataPtr = dataPtr;
+		return true;
+	}
+}
+
 bool BMD::Open(char* DirName, char* ModelFileName)
 {
     std::string model_name = platform::ResolveGameAssetPath((std::string(DirName) + ModelFileName).c_str());
@@ -2724,13 +2785,22 @@ bool BMD::Open(char* DirName, char* ModelFileName)
     fseek(fp, 0, SEEK_END);
     int DataBytes = ftell(fp);
     fseek(fp, 0, SEEK_SET);
+    if (DataBytes < 4)
+    {
+        fclose(fp);
+        return false;
+    }
     unsigned char* Data = new unsigned char[DataBytes];
     fread(Data, 1, DataBytes, fp);
     fclose(fp);
 
     int Size;
-    int DataPtr = 3;
-    Version = *((char*)(Data + DataPtr)); DataPtr += 1;
+    int DataPtr = 0;
+    if (!DecodeBmdPayloadByVersion(Data, DataBytes, Version, DataPtr))
+    {
+        delete[] Data;
+        return false;
+    }
     memcpy(Name, Data + DataPtr, 32); DataPtr += 32;
     NumMeshs = *((short*)(Data + DataPtr)); DataPtr += 2;
     NumBones = *((short*)(Data + DataPtr)); DataPtr += 2;
@@ -2931,22 +3001,23 @@ bool BMD::Open2(char* DirName, char* ModelFileName, bool bReAlloc)
     fseek(fp, 0, SEEK_END);
     int DataBytes = ftell(fp);
     fseek(fp, 0, SEEK_SET);
+    if (DataBytes < 4)
+    {
+        fclose(fp);
+        m_bCompletedAlloc = false;
+        return false;
+    }
     unsigned char* Data = new unsigned char[DataBytes];
     fread(Data, 1, DataBytes, fp);
     fclose(fp);
 
     int Size;
-    int DataPtr = 3;
-    Version = *((char*)(Data + DataPtr)); DataPtr += 1;
-    if (Version == 12)
+    int DataPtr = 0;
+    if (!DecodeBmdPayloadByVersion(Data, DataBytes, Version, DataPtr))
     {
-        int32_t lSize = *((int32_t*)(Data + DataPtr)); DataPtr += sizeof(int32_t);
-        int32_t lDecSize = MapFileDecrypt(NULL, Data + DataPtr, lSize);
-        BYTE* pbyDec = new BYTE[lDecSize];
-        MapFileDecrypt(pbyDec, Data + DataPtr, lSize);
         delete[] Data;
-        Data = pbyDec;
-        DataPtr = 0;
+        m_bCompletedAlloc = false;
+        return false;
     }
 
     memcpy(Name, Data + DataPtr, 32); DataPtr += 32;

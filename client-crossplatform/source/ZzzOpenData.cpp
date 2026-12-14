@@ -317,13 +317,11 @@ void OpenPlayers()
 		gLoadData.AccessModel(MODEL_BOOTS +59+i, "Data\\Player\\", "BootMale", 60+i);
 	}
 
-	// Phoenix Soul set (#73) models copied from the example client (TASK-030);
-	// no load range covered index 73 before, so the set rendered invisible.
-	gLoadData.AccessModel(MODEL_HELM  +73, "Data\\Player\\", "HelmMale", 73);
-	gLoadData.AccessModel(MODEL_ARMOR +73, "Data\\Player\\", "ArmorMale", 73);
-	gLoadData.AccessModel(MODEL_PANTS +73, "Data\\Player\\", "PantMale", 73);
-	gLoadData.AccessModel(MODEL_GLOVES+73, "Data\\Player\\", "GloveMale", 73);
-	gLoadData.AccessModel(MODEL_BOOTS +73, "Data\\Player\\", "BootMale", 73);
+	// Phoenix Soul set (#73 -> 1-based *Male74.bmd, Rage Fighter has no gloves).
+	gLoadData.AccessModel(MODEL_HELM  +73, "Data\\Player\\", "HelmMale", 74);
+	gLoadData.AccessModel(MODEL_ARMOR +73, "Data\\Player\\", "ArmorMale", 74);
+	gLoadData.AccessModel(MODEL_PANTS +73, "Data\\Player\\", "PantMale", 74);
+	gLoadData.AccessModel(MODEL_BOOTS +73, "Data\\Player\\", "BootMale", 74);
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 
 	{
@@ -655,6 +653,11 @@ void OpenPlayerTextures()
 		gLoadData.OpenTexture(MODEL_PANTS +59+i, "Player\\");
 		gLoadData.OpenTexture(MODEL_BOOTS +59+i, "Player\\");
 	}
+
+	gLoadData.OpenTexture(MODEL_HELM  +73, "Player\\");
+	gLoadData.OpenTexture(MODEL_ARMOR +73, "Player\\");
+	gLoadData.OpenTexture(MODEL_PANTS +73, "Player\\");
+	gLoadData.OpenTexture(MODEL_BOOTS +73, "Player\\");
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 }
 
