@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Classe Piloto #8: Grow Lancer / Mirage Lancer (`TASK-037`, `v0.1.0-alpha.14`)
+- **Tarefas:** `TASK-037` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - **OpenMU (`server-openmu`):** adicionadas classes `GrowLancer = 28` e `MirageLancer = 29` (`CharacterClassNumber`, `CommonEnums`, `CharacterClasses` `AllLancers`, `CharacterClassHelper`, `ClassGrowLancer.cs`, `CharacterClassInitialization.cs`), habilidades melee/escudo em `SkillsInitializer.cs`, suporte em `Wings.cs` (`WingsOfSatan`, `WingsOfDragon`, `WingOfStorm`) e personagem pronta `lancer` (`MirageLancer` Lv 400 full com `Bloodangel Lance`, `Lapid Shield`, set `Bloodangel Lancer #105`, `Wing of Storm` + set `Robust #91` e `Lapid Lance` no inventário) em `Eusou.cs`.
+  - **Importador & Staging:** isolado `Data\Logo` (removida junction), copiados `NewFace08.bmd` + `*Class08`/`*Class308` + texturas do `I:\RealMu` apenas para o staging; atualizado `tools/import_realmu_items.py` para suportar coluna `7` (`Grow Lancer`), escudos Grupo `6` (`CreateShield`) e gerar `Data\Local\RealMuClassReq.tsv` (22 itens importados ao todo, `CRC=0x1E029F38`).
+  - **Cliente C++ (`client-crossplatform`, `9c42d3e2`):** adicionada `MUGLOK_ADD_GROWLANCER` em `_WIN32` separando `MAX_BMD_CLASS = 7` (structs de disco em `_struct.h`, `OpenItemScript` 84B + `LoadRealMuClassReqFile` em `Platform/RealMuModelRegistry.{h,cpp}`) de `MAX_CLASS = 8` em runtime; atualizados `_define.h`, `_enum.h`, `CharacterManager.cpp`, `LegacyCharacterSceneCompat.cpp`, `ZzzOpenData.cpp`, `ZzzCharacter.cpp`, `ZzzObject.cpp`, `ZzzInfomation.cpp`, `ZzzInventory.cpp`, `NewUIMyInventory.cpp`, `CSItemOption.cpp` e `CharMakeWin.cpp` (8 botões empilhados sem sobreposição + preview 3D `NewFace08`).
+- **Validação:**
+  - Testes C++ offline (`g++ -std=c++17 -Wall -Wextra`): `RealMuModelRegistryTests` `13/13 PASS`, `BmdV15DecryptionTests` `9/9 PASS`.
+  - Build OpenMU `Startup` Release: `0 Error(s)`, daemon reiniciado ouvindo em `44405`/`45901`/`5080` (`OPENMU_LOG_CLEAN`).
+  - MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.520.768` bytes SHA-256 `9FB331616E85AEF7086DAA6AD50FCF9F2F3A02754E01F186FE5CB40942651D27` implantado no staging (backup `Main.exe.pre-alpha14.bak`), patcher `8088` recarregado (`515` arquivos / `46.038.606` bytes).
+  - Smoke test `Main.exe`: `[ITEM-BMD] Loaded ... Kris=1x2, Bless=1x1`, `> Loading ok.`, `> Login Scene init success.`, `Success Receive Server List.`.
+- **Pendências:** Validação visual ao vivo pelo usuário na conta `eusou` (`lancer` + criação de Grow Lancer Lv 1).
+
 ## 2026-12-14 — Correção do painel de Trade (`TradeX` hijack + layout `CNewUITrade`, `v0.1.0-alpha.13`)
 - **Tarefas:** `TASK-036` (`DONE`), `TASK-033` (`DONE`)
 - **Mudanças:**

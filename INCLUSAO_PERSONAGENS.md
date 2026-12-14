@@ -169,3 +169,4 @@ Servidor (OpenMU)
   `VersionSeasonSix/TestAccounts/Unlocked.cs`).
 - **Sessão fantasma**: fechar o cliente à força (`Stop-Process -Force`) logo após login pode deixar
   a conta ocupada no servidor ("já conectada"); reiniciar o OpenMU limpa.
+- **Structs binárias `.bmd` vs `MAX_CLASS` (`TASK-037`, 2026-12-14)**: ao passar de `7` para `8` classes (`MUGLOK_ADD_GROWLANCER`, **Grow Lancer = 28 / Mirage Lancer = 29**), manter `MAX_BMD_CLASS = 7` nas structs em disco (`_struct.h`: `Script_Item`, `Script_Quest_Class_Act`, `SKILL_ATTRIBUTE`, `QUEST_CLASS_ACT`, `ITEM_SET_OPTION`) e fazer unpack explícito de 84B no `OpenItemScript`, carregando requisitos da 8ª+ classe via `Data\Local\RealMuClassReq.tsv` (`Platform/RealMuModelRegistry`). Assim nenhum `.bmd` legado corrompe nem desloca `sizeof`.

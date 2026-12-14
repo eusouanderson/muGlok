@@ -240,6 +240,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Solicitar/aceitar Trade entre dois jogadores no OpenMU abre o painel clássico Season 6 alinhado (nomes, Zen, botão Confirm, barras, sem telas azuladas/arco-íris do `TradeX`), troca itens/Zen e confirma ponta a ponta.
   - **Validação (`2026-12-14`):** Validado ao vivo pelo usuário entre personagens no `Main.exe` (`v0.1.0-alpha.13`).
 
+- [x] `TASK-037` — Classe piloto #8: Grow Lancer / Mirage Lancer (`Class08`, índice `7`, `Number 28/29`) ponta a ponta
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Implementada a 8ª classe base **Grow Lancer** (e evolução Master **Mirage Lancer**) aproveitando nativamente o espaço de 5 bits do protocolo Season 6 (`28` = `0xE0`, `29` = `0xE8`, sem mudar formato de pacotes). No OpenMU: `CharacterClassNumber`, `CommonEnums`, `CharacterClasses` (`AllLancers`), `CharacterClassHelper`, `ClassGrowLancer.cs`, `CharacterClassInitialization`, skills core (`Defense`, `FallingSlash`, `Lunge`, `Uppercut`, `Cyclone`, `Slash`, `TwistingSlash`, `RagefulBlow`, `DeathStab`), asas compatíveis (`Wings.cs`) e personagem pronta `lancer` (`MirageLancer` Lv 400 full com `Bloodangel Lance`, `Lapid Shield`, set `Bloodangel Lancer #105`, `Wing of Storm` e set `Robust #91` + `Lapid Lance` no inventário) na conta `eusou` (`Eusou.cs`). No cliente C++ (`_WIN32`, `MUGLOK_ADD_GROWLANCER`): separado `MAX_BMD_CLASS = 7` (structs binárias em disco no `_struct.h`, `OpenItemScript` 84B + loader dinâmico `Data\Local\RealMuClassReq.tsv` em `Platform/RealMuModelRegistry.{h,cpp}`) de `MAX_CLASS = 8` em runtime (`_define.h`, `_enum.h`, `CharacterManager.cpp`, `CharMakeWin.cpp` com 8 botões alinhados e preview `NewFace08.bmd`, `ZzzOpenData.cpp`, `ZzzCharacter.cpp`, `ZzzObject.cpp`, `ZzzInfomation.cpp`, `ZzzInventory.cpp`, `NewUIMyInventory.cpp`, `CSItemOption.cpp`). `Data\Logo` isolado de junction e assets `NewFace08`/`*Class08`/`*Class308` + 13 itens exclusivos Grow Lancer importados no staging via `tools/import_realmu_items.py` (`22` itens no total).
+  - **Critérios de aceite:** (1) Entrar na `lancer` (`eusou`) e ver set `Bloodangel Lancer #105`, `Bloodangel Lance`, `Lapid Shield`, skills e combate funcionando; (2) Criar uma nova `Grow Lancer` Lv 1 na tela de criação (botão + preview 3D `NewFace08`) e entrar em Lorencia. Aguardando validação visual in-game pelo usuário (`v0.1.0-alpha.14`).
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
@@ -262,6 +268,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
+- `TASK-037` — Classe piloto #8 **Grow Lancer / Mirage Lancer** (`Class08`, `Number 28/29`, `MAX_CLASS=8` / `MAX_BMD_CLASS=7`, `RealMuClassReq.tsv`, 13 itens exclusivos + personagem pronta `lancer` em `eusou`, `Main.exe` `v0.1.0-alpha.14`). Aguardando validação em jogo pelo usuário (`lancer` + criação de Grow Lancer Lv 1).
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 

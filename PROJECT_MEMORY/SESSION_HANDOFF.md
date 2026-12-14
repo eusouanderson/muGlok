@@ -1,11 +1,14 @@
 # Handoff de Sessão — MuGlok
 
 - **Data:** `2026-12-14`
-- **Estado geral:** `TASK-036` (painel clássico de Trade + bloqueio do hijack `TradeX`) e `TASK-033` (pipeline automatizado RealMu → cliente + OpenMU com piloto Bloodangel Knight `#98` + 4 espadas) validadas ao vivo pelo usuário e marcadas como **DONE**. Binário `Main.exe` (`26e6feba`, `v0.1.0-alpha.13`, SHA-256 `B5E7CE34...`) ativo no staging e sincronizado no bundle Windows.
+- **Estado geral:** Classe piloto #8 **Grow Lancer / Mirage Lancer** (`TASK-037`, `9c42d3e2`, `v0.1.0-alpha.14`) implementada e verificada por testes C++ (`13/13` + `9/9`), build OpenMU (`0 Error(s)`), MSBuild (`exit 0`) e smoke test (`> Loading ok.` / `Success Receive Server List.`).
 - **Serviços ativos no ambiente local:**
-  - OpenMU Season 6: portas `44405` (ConnectServer), `45901` (GameServer), `5080` (Admin Web).
-  - Patch & Catalog HTTP Server (`tools/patch-server.js`): `http://127.0.0.1:8088` (`514` arquivos / `46.033.756` bytes).
-- **Próximos passos imediatos (escolher conforme prioridade do usuário):**
-  1. Importar mais sets/armas/itens do `I:\RealMu` para outras classes com `tools/import_realmu_items.py` (`TASK-033` em lote).
-  2. Iniciar `TASK-035` (skills além do Season 6) ou `TASK-034` (mapa piloto além do Season 6).
+  - OpenMU Season 6: portas `44405` (ConnectServer), `45901` (GameServer), `5080` (Admin Web) — `OPENMU_LOG_CLEAN`.
+  - Patch & Catalog HTTP Server (`tools/patch-server.js`): `http://127.0.0.1:8088` (`515` arquivos / `46.038.606` bytes).
+- **Backups desta etapa:**
+  - `Main.exe` anterior: `I:\MuGlok-Dev\backups\Main.exe.pre-alpha14.bak`
+  - `Data\Logo` original antes do isolamento: `I:\MuGlok-Dev\backups\Logo-pre-isolate\`
+- **Próximos passos imediatos:**
+  1. Usuário validar ao vivo na conta `eusou`: entrar na personagem `lancer` (`MirageLancer` Lv 400 full) e criar uma `Grow Lancer` Lv 1 via tela de criação, encerrando `TASK-037`.
+  2. Se aprovado, planejar o **Nível 2** (evolução do protocolo para suportar 16 classes: Rune Wizard, Slayer, Gun Crusher, White Wizard, Lemuria, Illusion Knight, Alchemist e Crusader) ou avançar em `TASK-035` / `TASK-034`.
   3. Validar GUI do launcher + resolução em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd` (`TASK-008` / `TASK-017`).
