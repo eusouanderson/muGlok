@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Backdrop All Seasons na seleção de servidor/login (`TASK-027`, release `v0.1.0-alpha.8`)
+- **Tarefas:** `TASK-027` (DONE)
+- **Mudanças:** arte All Seasons desenhada em tela cheia atrás da UI de login/seleção de servidor (resolve fundo preto do mundo WD_73 neste Data); faixa `BITMAP_TITLE` estendida 13→21 no `_TextureIndex.h` (slot +20 colidia com `BITMAP_MSG_WIN_INPUT` e era descarregado). Servidor OpenMU reativado (44405/45901/5080) + patch 8088.
+- **Validação:** MSBuild exit 0 (após remover PDB travado do build abortado); screenshots: boot com mosaico All Seasons e login com backdrop (sem preto/branco); manifesto conferindo (`df35e311…`); release `v0.1.0-alpha.8` publicada e conferida.
+
 ## 2026-12-14 — Nome do servidor "All Seasons" no cliente (`ServerList.bmd`)
 - **Tarefas:** `TASK-026` (follow-up)
 - **Mudanças:** grupo `Mu Eclipse`→`All Seasons` em `Data\Local\ServerList.bmd` (decode XOR FC/CF/AB, campo nome 32B; flags Gold dos servidores 1–3 mantidas). A edição inicial vazou pelo junction p/ `I:\Cliente ME - Medium\...` (arquivo original também renomeado — reversível, alinhado ao pedido "de tudo"); depois o `Local` do staging virou cópia real isolada. Patcher reiniciado (manifesto 512 arquivos inclui o novo `ServerList.bmd`).

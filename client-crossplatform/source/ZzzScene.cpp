@@ -1405,6 +1405,31 @@ bool NewRenderLogInScene(HDC hDC)
 	EndSprite();
 	BeginBitmap();
 
+	// All Seasons backdrop (TASK-027): the WD_73 login world renders black in
+	// this Data (no visible geometry from the tour camera), so draw the key
+	// artwork full-screen behind the login/server-select UI. Texture
+	// BITMAP_TITLE+20 is loaded in WebzenScene and never unloaded.
+	{
+		const float canvas_w = (float)GetWindowsX;
+		const float canvas_h = (float)GetWindowsY;
+		const float img_w = 800.f, img_h = 600.f;
+		float su = 0.f, sv = 0.f, uw = img_w, vh = img_h;
+		const float canvas_ar = canvas_w / canvas_h;
+		const float img_ar = img_w / img_h;
+		if (canvas_ar > img_ar)
+		{
+			vh = img_w / canvas_ar;
+			sv = (img_h - vh) * 0.5f;
+		}
+		else
+		{
+			uw = img_h * canvas_ar;
+			su = (img_w - uw) * 0.5f;
+		}
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+		GWidescreen.RenderImages(BITMAP_TITLE+20, 0.f, 0.f, canvas_w, canvas_h, su, sv, uw, vh);
+	}
+
 	if (CCameraMove::GetInstancePtr()->IsTourMode())
 	{
 #ifndef PJH_NEW_SERVER_SELECT_MAP
