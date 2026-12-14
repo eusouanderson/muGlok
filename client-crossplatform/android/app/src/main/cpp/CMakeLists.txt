@@ -5,6 +5,16 @@ project(mu_android_bootstrap LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Cap parallel native jobs. The legacy client has 400+ translation units, several with
+# 10k-19k lines; an unbounded Ninja run (one clang++ per CPU core) can exhaust RAM and
+# freeze the host. Override with: -PmuNativeJobs=N (Gradle) or -DMU_NATIVE_BUILD_JOBS=N.
+if(NOT DEFINED MU_NATIVE_BUILD_JOBS OR MU_NATIVE_BUILD_JOBS LESS 1)
+    set(MU_NATIVE_BUILD_JOBS 2)
+endif()
+set_property(GLOBAL PROPERTY JOB_POOLS mu_compile_pool=${MU_NATIVE_BUILD_JOBS} mu_link_pool=1)
+set(CMAKE_JOB_POOL_COMPILE mu_compile_pool)
+set(CMAKE_JOB_POOL_LINK mu_link_pool)
+
 set(MU_ROOT_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../../../)
 
 add_library(mu_android_bootstrap SHARED

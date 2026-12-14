@@ -47,7 +47,10 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags "-std=c++17"
-                abiFilters "arm64-v8a", "armeabi-v7a"
+                // Default: arm64-v8a only (halves native compile time/RAM).
+                // Full build: ./gradlew assembleDebug -PmuAbis=arm64-v8a,armeabi-v7a
+                abiFilters(*(project.findProperty("muAbis") ?: "arm64-v8a").toString().split(",")*.trim().findAll { it })
+                arguments "-DMU_NATIVE_BUILD_JOBS=${project.findProperty('muNativeJobs') ?: '2'}"
             }
         }
     }
