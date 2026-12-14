@@ -96,19 +96,30 @@ int CCharacterManager::GetCharacterIndex(CHARACTER* pChar)
 	return static_cast<int>(pChar - &CharactersClient[0]);
 }
 
-BYTE CCharacterManager::ChangeServerClassTypeToClientClassType(const BYTE byServerClassType)
+BYTE CCharacterManager::ChangeServerClassTypeToClientClassType(const BYTE byServerClassType, const BYTE byExtendedPreviewByte)
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	return muglok::classes16::DecodeServerClassTypeToClient16(byServerClassType, byExtendedPreviewByte);
+#else
+	(void)byExtendedPreviewByte;
 	return static_cast<BYTE>(
 		(((byServerClassType >> 4) & 0x01) << 3) |
 		(byServerClassType >> 5) |
 		(((byServerClassType >> 3) & 0x01) << 4));
+#endif
 }
 
 BYTE CCharacterManager::GetCharacterClass(const BYTE byClass)
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	const BYTE byFirstClass = static_cast<BYTE>(muglok::classes16::GetBaseClass16(byClass));
+	const BYTE bySecondClass = muglok::classes16::IsSecondClass16(byClass) ? 1 : 0;
+	const BYTE byThirdClass = muglok::classes16::IsThirdClass16(byClass) ? 1 : 0;
+#else
 	const BYTE byFirstClass = byClass & 0x7;
 	const BYTE bySecondClass = (byClass >> 3) & 0x01;
 	const BYTE byThirdClass = (byClass >> 4) & 0x01;
+#endif
 
 	switch (byFirstClass)
 	{
@@ -124,18 +135,31 @@ BYTE CCharacterManager::GetCharacterClass(const BYTE byClass)
 #ifdef MUGLOK_ADD_GROWLANCER
 	case 7: return byThirdClass ? CLASS_MIRAGELANCER : CLASS_GROWLANCER;
 #endif
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	case 8: return byThirdClass ? CLASS_GRANDRUNEMASTER : CLASS_RUNEWIZARD;
+	default: return byThirdClass ? static_cast<BYTE>(0x20 | byFirstClass) : byFirstClass;
+#else
 	default: return byFirstClass;
+#endif
 	}
 }
 
 bool CCharacterManager::IsSecondClass(const BYTE byClass)
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	return muglok::classes16::IsSecondClass16(byClass);
+#else
 	return (((signed int)byClass >> 3) & 1) != 0;
+#endif
 }
 
 bool CCharacterManager::IsThirdClass(const BYTE byClass)
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	return muglok::classes16::IsThirdClass16(byClass);
+#else
 	return (((signed int)byClass >> 4) & 1) != 0;
+#endif
 }
 
 bool CCharacterManager::IsMasterLevel(const BYTE byClass)
@@ -156,6 +180,9 @@ const char* CCharacterManager::GetCharacterClassText(const BYTE byClass)
 
 BYTE CCharacterManager::GetSkinModelIndex(const BYTE byClass)
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	return muglok::classes16::GetSkinModelIndex16(byClass, MAX_CLASS);
+#else
 	BYTE bySkinIndex = 0;
 	BYTE byFirstClass = byClass & 0x7;
 	BYTE bySecondClass = (byClass >> 3) & 0x01;
@@ -171,6 +198,7 @@ BYTE CCharacterManager::GetSkinModelIndex(const BYTE byClass)
 	}
 
 	return bySkinIndex;
+#endif
 }
 
 BYTE CCharacterManager::GetStepClass(const BYTE byClass)

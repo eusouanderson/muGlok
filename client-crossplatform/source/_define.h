@@ -114,7 +114,9 @@ typedef unsigned __int64 QWORD;
 #define MODEL_MONSTER01		MODEL_SKILL_END+1
 #define MODEL_MONSTER_END	MODEL_MONSTER01+MAX_MODEL_MONSTER
 
-#ifdef PBG_ADD_NEWCHAR_MONK
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+#define MODEL_BODY_NUM               48
+#elif defined(PBG_ADD_NEWCHAR_MONK)
 #define MODEL_BODY_NUM               24
 #else //PBG_ADD_NEWCHAR_MONK
 #define MODEL_BODY_NUM               20
@@ -397,13 +399,21 @@ typedef unsigned __int64 QWORD;
 
 #define MAX_BMD_CLASS		7
 
-#ifdef MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+#define MAX_CLASS			16
+#ifndef MUGLOK_ACTIVE_CLASS_COUNT
+#define MUGLOK_ACTIVE_CLASS_COUNT	9
+#endif
+#elif defined(MUGLOK_ADD_GROWLANCER)
 #define MAX_CLASS			8
 #elif defined(PBG_ADD_NEWCHAR_MONK)
 #define MAX_CLASS			7
 #else //PBG_ADD_NEWCHAR_MONK
 #define MAX_CLASS			6
 #endif //PBG_ADD_NEWCHAR_MONK
+#ifndef MUGLOK_ACTIVE_CLASS_COUNT
+#define MUGLOK_ACTIVE_CLASS_COUNT	MAX_CLASS
+#endif
 
 #define MAX_MONSTER			1024
 

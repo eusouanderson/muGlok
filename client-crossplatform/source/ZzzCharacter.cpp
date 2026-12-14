@@ -2418,6 +2418,16 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
 #ifdef MUGLOK_ADD_GROWLANCER
 			case MODEL_FACE+7:
 #endif //MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+			case MODEL_FACE+8:
+			case MODEL_FACE+9:
+			case MODEL_FACE+10:
+			case MODEL_FACE+11:
+			case MODEL_FACE+12:
+			case MODEL_FACE+13:
+			case MODEL_FACE+14:
+			case MODEL_FACE+15:
+#endif //MUGLOK_EXTENDED_CLASSES_16
 				PlaySpeed *= powf(2.0f, FPS_ANIMATION_FACTOR);
 				break;
 			}
@@ -3461,6 +3471,16 @@ void EtcStopAnimationSetting ( CHARACTER* c, OBJECT* o )
 #ifdef MUGLOK_ADD_GROWLANCER
 		case MODEL_FACE+7:
 #endif //MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		case MODEL_FACE+8:
+		case MODEL_FACE+9:
+		case MODEL_FACE+10:
+		case MODEL_FACE+11:
+		case MODEL_FACE+12:
+		case MODEL_FACE+13:
+		case MODEL_FACE+14:
+		case MODEL_FACE+15:
+#endif //MUGLOK_EXTENDED_CLASSES_16
 			break;
 		case MODEL_ELBELAND_SILVIA:
 		case MODEL_ELBELAND_RHEA:
@@ -8564,14 +8584,7 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
                 o->HiddenMesh = 2;
 
             if ( o->Type!=MODEL_MONSTER01+60 && o->Type!=MODEL_MONSTER01+61
-				&& !( o->Type >= MODEL_FACE 
-#if defined(MUGLOK_ADD_GROWLANCER)
-				&& o->Type <= MODEL_FACE+7) )
-#elif defined(PBG_ADD_NEWCHAR_MONK)
-				&& o->Type <= MODEL_FACE+6) )
-#else //PBG_ADD_NEWCHAR_MONK
-				&& o->Type <= MODEL_FACE+5) )
-#endif //PBG_ADD_NEWCHAR_MONK
+				&& !( o->Type >= MODEL_FACE && o->Type < MODEL_FACE + MAX_CLASS ) )
             {
                 o->EnableShadow = true;
 				RenderPartObject(&c->Object,o->Type,NULL,c->Light,o->Alpha,0,0,0,false,false,Translate);
@@ -11568,13 +11581,7 @@ void CreateCharacterPointer(CHARACTER *c,int Type,unsigned char PositionX,unsign
 	c->m_CursedTempleCurSkill = AT_SKILL_CURSED_TEMPLE_PRODECTION;
 	c->m_CursedTempleCurSkillPacket = false;
 
-	if(Type<MODEL_FACE 
-#ifdef PBG_ADD_NEWCHAR_MONK
-		|| Type>MODEL_FACE+6
-#else //PBG_ADD_NEWCHAR_MONK
-		|| Type>MODEL_FACE+5
-#endif //PBG_ADD_NEWCHAR_MONK
-		)
+	if(Type<MODEL_FACE || Type >= MODEL_FACE + MAX_CLASS)
      	c->Class = 0;
 
 	if(Type==MODEL_PLAYER)

@@ -316,7 +316,7 @@ private:
 		{
 			auto lpObj = &CharactersClient[arrayIndex];
 
-			lua_pushnumber(lua, (lpObj->Class & 7));
+			lua_pushnumber(lua, gCharacterManager.GetBaseClass(lpObj->Class));
 		}
 		return true;
 	};

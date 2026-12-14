@@ -566,7 +566,7 @@ void ReceiveCharacterList(PMSG_CHARACTER_LIST_RECV* ReceiveBuffer)
 
 		auto lpInfo = reinterpret_cast<const PMSG_CHARACTER_LIST*>(raw + entry_offset);
 
-		int iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(lpInfo->CharSet[0]);
+		int iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(lpInfo->CharSet[0], lpInfo->CharSet[17]);
 
 		float fPos[2], fAngle = 0.0f;
 
@@ -656,7 +656,9 @@ void ReceiveCreateCharacter(BYTE* ReceiveBuffer)
 		CreateHero(Data->Index, CharacterView.Class, CharacterView.Skin, fPos[0], fPos[1], fAngle);
 		CharactersClient[Data->Index].Level = Data->Level;
 
-		int iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(Data->Class);
+		int iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(
+			Data->Class,
+			(Data->Class & 0x01) ? muglok::classes16::kPreviewExtendedBit : 0x00);
 
 		CharactersClient[Data->Index].Class = iClass;
 		memcpy(CharactersClient[Data->Index].ID, Data->ID, MAX_ID_SIZE);
@@ -2425,7 +2427,7 @@ void ReceiveCreatePlayerViewport(BYTE* ReceiveBuffer, int Size)
 			DeleteCloth(c, &c->Object);
 
 			OBJECT* o = &c->Object;
-			c->Class = gCharacterManager.ChangeServerClassTypeToClientClassType(Data2->Class);
+			c->Class = gCharacterManager.ChangeServerClassTypeToClientClassType(Data2->Class, Data2->Equipment[16]);
 			c->Skin = 0;
 			c->PK = Data2->Path & 0xf;
 			o->Kind = KIND_PLAYER;
@@ -2616,7 +2618,7 @@ void ReceiveCreateTransformViewport(BYTE* ReceiveBuffer)
 
 		if (FindText(Temp, "webzen") == false)
 		{
-			int Class = gCharacterManager.ChangeServerClassTypeToClientClassType(Data2->Class);
+			int Class = gCharacterManager.ChangeServerClassTypeToClientClassType(Data2->Class, Data2->Equipment[16]);
 
 			WORD Type = ((WORD)(Data2->TypeH) << 8) + Data2->TypeL;
 
@@ -9434,7 +9436,7 @@ void ReceiveLetterText(BYTE* ReceiveBuffer)
 	}
 	else
 	{
-		pWindow->m_Photo.SetClass(gCharacterManager.ChangeServerClassTypeToClientClassType(Data->Class));
+		pWindow->m_Photo.SetClass(gCharacterManager.ChangeServerClassTypeToClientClassType(Data->Class, Data->Equipment[16]));
 		pWindow->m_Photo.SetEquipmentPacket(Data->Equipment);
 		pWindow->m_Photo.SetAnimation(Data->PhotoAction + AT_ATTACK1);
 		int iAngle = Data->PhotoDir & 0x3F;
@@ -11483,7 +11485,7 @@ void ReceivePreviewPort(BYTE* ReceiveBuffer)
 			CHARACTER* c = CreateCharacter(Key, MODEL_PLAYER, pData2->m_byPosX, pData2->m_byPosY, 0);
 			OBJECT* o = &c->Object;
 
-			c->Class = gCharacterManager.ChangeServerClassTypeToClientClassType(pData2->m_byTypeH);
+			c->Class = gCharacterManager.ChangeServerClassTypeToClientClassType(pData2->m_byTypeH, pData2->m_byEquipment[16]);
 			c->Skin = 0;
 			c->PK = 0;
 			o->Kind = KIND_TMP;

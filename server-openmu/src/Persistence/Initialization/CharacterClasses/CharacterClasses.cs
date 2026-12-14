@@ -1,4 +1,4 @@
-﻿// <copyright file="CharacterClasses.cs" company="MUnique">
+// <copyright file="CharacterClasses.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -18,7 +18,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All of the classes.
     /// </summary>
-    All = 0xFFFFFFFF,
+    All = -1L,
 
     /// <summary>
     /// The dark wizard.
@@ -121,6 +121,16 @@ public enum CharacterClasses : long
     MirageLancer = 1L << 29,
 
     /// <summary>
+    /// The rune wizard.
+    /// </summary>
+    RuneWizard = 1L << 32,
+
+    /// <summary>
+    /// The grand rune master.
+    /// </summary>
+    GrandRuneMaster = 1L << 33,
+
+    /// <summary>
     /// All wizards.
     /// </summary>
     AllWizards = DarkWizard | SoulMaster | GrandMaster,
@@ -161,6 +171,11 @@ public enum CharacterClasses : long
     AllLancers = GrowLancer | MirageLancer,
 
     /// <summary>
+    /// All rune wizards.
+    /// </summary>
+    AllRuneWizards = RuneWizard | GrandRuneMaster,
+
+    /// <summary>
     /// All magicians (wizards and magic gladiators).
     /// </summary>
     AllMagicians = AllWizards | AllMGs,
@@ -193,7 +208,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All masters.
     /// </summary>
-    AllMasters = GrandMaster | BladeMaster | HighElf | DimensionMaster | DuelMaster | LordEmperor | FistMaster | MirageLancer,
+    AllMasters = GrandMaster | BladeMaster | HighElf | DimensionMaster | DuelMaster | LordEmperor | FistMaster | MirageLancer | GrandRuneMaster,
 
     /// <summary>
     /// All masters except fist master.
@@ -203,7 +218,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All second classes.
     /// </summary>
-    AllSecondClass = SoulMaster | BladeKnight | MuseElf | BloodySummoner | MagicGladiator | DarkLord | RageFighter | GrowLancer,
+    AllSecondClass = SoulMaster | BladeKnight | MuseElf | BloodySummoner | MagicGladiator | DarkLord | RageFighter | GrowLancer | RuneWizard,
 
     /// <summary>
     /// All masters and second classes.

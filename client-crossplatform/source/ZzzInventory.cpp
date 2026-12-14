@@ -750,6 +750,31 @@ void RequireClass(ITEM_ATTRIBUTE* pItem)
 			}
 			break;
 #endif //MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		case CLASS_RUNEWIZARD:
+			{
+				const char* clsName = (byRequireClass >= 2) ? "Grand Rune Master" : "Rune Wizard";
+				sprintf(TextList[TextNum], GlobalText[61], clsName);
+				TextListColor[TextNum] = iTextColor;
+				TextBold[TextNum] = false;
+				TextNum++;
+			}
+			break;
+		case CLASS_SLAYER:
+		case CLASS_GUNCRUSHER:
+		case CLASS_WHITEWIZARD:
+		case CLASS_MAGE_LEMURIA:
+		case CLASS_ILLUSIONKNIGHT:
+		case CLASS_ALCHEMIST:
+		case CLASS_CRUSADER:
+			{
+				sprintf(TextList[TextNum], GlobalText[61], gCharacterManager.GetCharacterClassText(static_cast<BYTE>(i)));
+				TextListColor[TextNum] = iTextColor;
+				TextBold[TextNum] = false;
+				TextNum++;
+			}
+			break;
+#endif //MUGLOK_EXTENDED_CLASSES_16
 		}
 	}
 }

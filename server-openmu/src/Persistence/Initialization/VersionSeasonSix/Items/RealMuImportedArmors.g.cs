@@ -27,5 +27,16 @@ public partial class Armors
         this.CreateArmor(105, 4, 2, 2, "Bloodangel Lancer Pants", 150, 38, 100, 400, 383, 383, 0, 0, 0, CharacterClasses.MirageLancer);
         this.CreateGloves(105, "Bloodangel Lancer Gloves", 150, 45, 8, 100, 400, 320, 320, CharacterClasses.MirageLancer);
         this.CreateBoots(105, "Bloodangel Lancer Boots", 150, 41, 0, 100, 400, 350, 350, 0, 0, 0, CharacterClasses.MirageLancer);
+        this.CreateShield(87, 1, 0, 2, 2, "Bloodangel Rune Wizard Shield", 150, 30, 92, 100, 400, 119, 38, 0, 0, 0, CharacterClasses.GrandRuneMaster);
+        this.CreateArmor(116, 2, 2, 2, "Rune Padded Helm", 4, 4, 28, 0, 27, 0, 0, 0, 0, CharacterClasses.AllRuneWizards);
+        this.CreateArmor(116, 3, 2, 2, "Rune Padded Armor", 9, 7, 28, 0, 36, 0, 0, 0, 0, CharacterClasses.AllRuneWizards);
+        this.CreateArmor(116, 4, 2, 2, "Rune Padded Pants", 7, 5, 28, 0, 34, 0, 0, 0, 0, CharacterClasses.AllRuneWizards);
+        this.CreateGloves(116, "Rune Padded Gloves", 2, 2, 5, 28, 0, 26, 0, CharacterClasses.AllRuneWizards);
+        this.CreateBoots(116, "Rune Padded Boots", 3, 3, 0, 28, 0, 27, 0, 0, 0, 0, CharacterClasses.AllRuneWizards);
+        this.CreateArmor(122, 2, 2, 2, "Bloodangel Rune Mage Helm", 150, 68, 100, 400, 214, 71, 996, 0, 0, CharacterClasses.GrandRuneMaster);
+        this.CreateArmor(122, 3, 2, 2, "Bloodangel Rune Mage Armor", 150, 75, 100, 400, 239, 77, 1030, 0, 0, CharacterClasses.GrandRuneMaster);
+        this.CreateArmor(122, 4, 2, 2, "Bloodangel Rune Mage Pants", 150, 71, 100, 400, 227, 71, 1013, 0, 0, CharacterClasses.GrandRuneMaster);
+        this.CreateGloves(122, "Bloodangel Rune Mage Gloves", 150, 62, 9, 100, 400, 158, 52, CharacterClasses.GrandRuneMaster);
+        this.CreateBoots(122, "Bloodangel Rune Mage Boots", 150, 53, 0, 100, 400, 182, 63, 985, 0, 0, CharacterClasses.GrandRuneMaster);
     }
 }

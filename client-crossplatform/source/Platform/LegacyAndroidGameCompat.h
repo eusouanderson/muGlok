@@ -10,8 +10,13 @@ extern WORD TerrainWall[];
 
 // Freestanding wrappers for CCharacterManager member functions
 // used unqualified in PBG_ADD_NEWCHAR_MONK code paths
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+inline int GetBaseClass(int iClass) { return (0x0F & iClass); }
+inline bool IsThirdClass(int iClass) { return ((iClass >> 5) & 1) != 0; }
+#else
 inline int GetBaseClass(int iClass) { return (0x7 & iClass); }
 inline bool IsThirdClass(int iClass) { return ((iClass >> 4) & 1) != 0; }
+#endif
 
 #ifndef VK_LCONTROL
 #define VK_LCONTROL 0xA2

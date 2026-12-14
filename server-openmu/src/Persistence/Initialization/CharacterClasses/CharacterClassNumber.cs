@@ -1,4 +1,4 @@
-﻿// <copyright file="CharacterClassNumber.cs" company="MUnique">
+// <copyright file="CharacterClassNumber.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -108,4 +108,14 @@ public enum CharacterClassNumber : byte
     /// The mirage lancer.
     /// </summary>
     MirageLancer = 29,
+
+    /// <summary>
+    /// The rune wizard.
+    /// </summary>
+    RuneWizard = 32,
+
+    /// <summary>
+    /// The grand rune master.
+    /// </summary>
+    GrandRuneMaster = 33,
 }

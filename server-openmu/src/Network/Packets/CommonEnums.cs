@@ -1,4 +1,4 @@
-﻿// <copyright file="CommonEnums.cs" company="MUnique">
+// <copyright file="CommonEnums.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -226,14 +226,14 @@ using static System.Buffers.Binary.BinaryPrimitives;    /// <summary>
             FistMaster = 25,
 
         /// <summary>
-        /// Value for the grow lancer character class.
+        /// Value for the rune wizard character class.
         /// </summary>
-            GrowLancer = 28,
+            RuneWizard = 32,
 
         /// <summary>
-        /// Value for the mirage lancer character class.
+        /// Value for the grand rune master character class.
         /// </summary>
-            MirageLancer = 29,
+            GrandRuneMaster = 33,
     }
 
     /// <summary>

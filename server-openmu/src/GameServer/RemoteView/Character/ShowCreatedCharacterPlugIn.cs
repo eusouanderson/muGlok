@@ -1,4 +1,4 @@
-﻿// <copyright file="ShowCreatedCharacterPlugIn.cs" company="MUnique">
+// <copyright file="ShowCreatedCharacterPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -52,6 +52,11 @@ public class ShowCreatedCharacterPlugIn : IShowCreatedCharacterPlugIn
             };
 
             packet.PreviewData.Fill(0xFF);
+            if ((character.CharacterClass!.Number & 0x20) != 0)
+            {
+                span[18] |= 0x01;
+            }
+
             return size;
         }
 

@@ -166,7 +166,7 @@ def parse_realmu_items(item_bmd_path):
         magic_power = struct.unpack_from("<H", rec, 628)[0]
         req_str, req_dex, req_ene, req_vit, req_cmd, req_lvl = struct.unpack_from("<HHHHHH", rec, 636)
         zen = struct.unpack_from("<I", rec, 648)[0]
-        req_classes = list(rec[657:665])  # DW, DK, Elf, MG, DL, Sum, RF, GrowLancer
+        req_classes = list(rec[657:673])  # 16 classes: DW..GrowLancer, RuneWiz..Crusader
         items[(grp, idx)] = {
             "id": iid,
             "group": grp,
@@ -242,7 +242,7 @@ def pack_s6_item_record(item):
     rec[44] = min(item["magic_def"], 255)
     rec[45] = min(item["atk_speed"], 255)
     rec[46] = min(item["walk_speed"], 255)
-    rec[47] = min(max(item["durability"], 1), 255)
+    rec[47] = 80 if item["durability"] == 0 else min(item["durability"], 255)
     rec[48] = 0
     rec[49] = min(item["magic_power"], 255)
 
@@ -259,7 +259,7 @@ def pack_s6_item_record(item):
 
 
 def class_flags_expr(req_classes):
-    # Indices: 0=DW, 1=DK, 2=Elf, 3=MG, 4=DL, 5=Sum, 6=RF
+    # Indices: 0=DW, 1=DK, 2=Elf, 3=MG, 4=DL, 5=Sum, 6=RF, 7=GrowLancer, 8=RuneWizard, 9..15 reserved
     parts = []
     mappings = [
         (0, "CharacterClasses.AllWizards", "CharacterClasses.SoulMaster | CharacterClasses.GrandMaster", "CharacterClasses.GrandMaster"),
@@ -270,8 +270,11 @@ def class_flags_expr(req_classes):
         (5, "CharacterClasses.AllSummoners", "CharacterClasses.BloodySummonerAndDimensionMaster", "CharacterClasses.DimensionMaster"),
         (6, "CharacterClasses.AllFighters", "CharacterClasses.AllFighters", "CharacterClasses.FistMaster"),
         (7, "CharacterClasses.AllLancers", "CharacterClasses.AllLancers", "CharacterClasses.MirageLancer"),
+        (8, "CharacterClasses.AllRuneWizards", "CharacterClasses.AllRuneWizards", "CharacterClasses.GrandRuneMaster"),
     ]
     for ci, all_flag, tier2_flag, tier3_flag in mappings:
+        if ci >= len(req_classes):
+            continue
         val = req_classes[ci]
         if val <= 0:
             continue
@@ -313,7 +316,7 @@ def emit_openmu_files(imported, openmu_items_dir):
         num = it["index"]
         name = cs_escape(it["name"])
         drop_lvl = min(it["drop_level"], 255)
-        dur = min(max(it["durability"], 1), 255)
+        dur = 80 if it["durability"] == 0 else min(it["durability"], 255)
         req_lvl = min(it["req_lvl"], 400)
         cls_expr = class_flags_expr(it["req_classes"])
         if grp == 6:
@@ -358,7 +361,7 @@ def emit_openmu_files(imported, openmu_items_dir):
         num = it["index"]
         name = cs_escape(it["name"])
         drop_lvl = min(it["drop_level"], 255)
-        dur = min(max(it["durability"], 1), 255)
+        dur = 80 if it["durability"] == 0 else min(it["durability"], 255)
         req_lvl = min(it["req_lvl"], 400)
         skill = it["skill_idx"] if it["skill_idx"] in (0, 18, 20, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
         cls_expr = class_flags_expr(it["req_classes"])
@@ -434,6 +437,9 @@ def run_import(args):
         (12, 2, 7): 1,   # Wings of Satan -> Grow Lancer
         (12, 5, 7): 1,   # Wings of Dragon -> Grow Lancer
         (12, 36, 7): 3,  # Wing of Storm -> Mirage Lancer
+        (12, 1, 8): 1,   # Wings of Heaven -> Rune Wizard
+        (12, 4, 8): 1,   # Wings of Soul -> Rune Wizard
+        (12, 37, 8): 3,  # Wing of Eternal -> Grand Rune Master
     }
     class_req_path = os.path.join(staging_data, "Local", "RealMuClassReq.tsv")
     if os.path.isfile(class_req_path):

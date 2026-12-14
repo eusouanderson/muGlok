@@ -1,4 +1,4 @@
-﻿// <copyright file="AppearanceSerializer.cs" company="MUnique">
+// <copyright file="AppearanceSerializer.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -147,6 +147,12 @@ public class AppearanceSerializer : IAppearanceSerializer
         this.AddWing(target, itemArray[InventoryConstants.WingsSlot]);
 
         this.AddPet(target, itemArray[InventoryConstants.PetSlot]);
+
+        target[17] &= 0xEF;
+        if (appearanceData.CharacterClass is not null && (appearanceData.CharacterClass.Number & 0x20) != 0)
+        {
+            target[17] |= 0x10;
+        }
     }
 
     private void SetHand(Span<byte> preview, ItemAppearance? item, int indexIndex, int groupIndex)

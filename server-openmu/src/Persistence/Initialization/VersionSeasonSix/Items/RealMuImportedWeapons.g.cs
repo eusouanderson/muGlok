@@ -17,5 +17,7 @@ internal partial class Weapons
         this.CreateWeapon(0, 57, 0, 22, 1, 4, false, "Holyangel Sword", 180, 365, 376, 40, 100, 57, 400, 1080, 330, 1023, 0, CharacterClasses.BladeMaster);
         this.CreateWeapon(3, 13, 0, 20, 1, 4, false, "Lapid Lance", 15, 32, 41, 40, 34, 0, 0, 66, 75, 0, 0, CharacterClasses.AllLancers);
         this.CreateWeapon(3, 19, 0, 20, 1, 4, false, "Bloodangel Lance", 150, 134, 145, 40, 100, 42, 400, 431, 307, 0, 0, CharacterClasses.MirageLancer);
+        this.CreateWeapon(2, 28, 0, 0, 1, 3, false, "Elemental Rune Mace", 52, 22, 23, 50, 80, 0, 0, 38, 30, 0, 0, CharacterClasses.AllRuneWizards);
+        this.CreateWeapon(2, 32, 0, 0, 1, 3, false, "Bloodangel Rune Mace", 150, 95, 101, 50, 80, 0, 400, 257, 82, 1068, 0, CharacterClasses.GrandRuneMaster);
     }
 }

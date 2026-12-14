@@ -1,4 +1,4 @@
-﻿// <copyright file="Scrolls.cs" company="MUnique">
+// <copyright file="Scrolls.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -40,22 +40,22 @@ public class Scrolls : InitializerBase
     {
         this.CreateScroll(0, 1, LocalizedString.FromResource(() => ItemNames.ScrollOfPoison), 30, 0, 100, 17000, CharacterClasses.AllMagicians);
         this.CreateScroll(1, 2, LocalizedString.FromResource(() => ItemNames.ScrollOfMeteorite), 21, 0, 100, 11000, CharacterClasses.AllMagicians | CharacterClasses.AllSummoners);
-        this.CreateScroll(2, 3, LocalizedString.FromResource(() => ItemNames.ScrollOfLighting), 13, 0, 100, 3000, CharacterClasses.AllMagicians);
+        this.CreateScroll(2, 3, LocalizedString.FromResource(() => ItemNames.ScrollOfLighting), 13, 0, 100, 3000, CharacterClasses.AllMagicians | CharacterClasses.AllRuneWizards);
         this.CreateScroll(3, 4, LocalizedString.FromResource(() => ItemNames.ScrollOfFireBall), 5, 0, 100, 300, CharacterClasses.AllMagicians | CharacterClasses.AllSummoners);
         this.CreateScroll(4, 5, LocalizedString.FromResource(() => ItemNames.ScrollOfFlame), 35, 0, 100, 21000, CharacterClasses.AllMagicians);
-        this.CreateScroll(5, 6, LocalizedString.FromResource(() => ItemNames.ScrollOfTeleport), 17, 0, 100, 5000, CharacterClasses.AllWizards);
+        this.CreateScroll(5, 6, LocalizedString.FromResource(() => ItemNames.ScrollOfTeleport), 17, 0, 100, 5000, CharacterClasses.AllWizards | CharacterClasses.AllRuneWizards);
         this.CreateScroll(6, 7, LocalizedString.FromResource(() => ItemNames.ScrollOfIce), 25, 0, 100, 14000, CharacterClasses.AllMagicians | CharacterClasses.AllSummoners);
         this.CreateScroll(7, 8, LocalizedString.FromResource(() => ItemNames.ScrollOfTwister), 40, 0, 100, 25000, CharacterClasses.AllMagicians);
-        this.CreateScroll(8, 9, LocalizedString.FromResource(() => ItemNames.ScrollOfEvilSpirit), 50, 0, 100, 35000, CharacterClasses.AllMagicians);
-        this.CreateScroll(9, 10, LocalizedString.FromResource(() => ItemNames.ScrollOfHellfire), 60, 0, 100, 60000, CharacterClasses.AllMagicians);
-        this.CreateScroll(10, 11, LocalizedString.FromResource(() => ItemNames.ScrollOfPowerWave), 9, 0, 100, 1100, CharacterClasses.AllMagicians | CharacterClasses.AllSummoners);
-        this.CreateScroll(11, 12, LocalizedString.FromResource(() => ItemNames.ScrollOfAquaBeam), 74, 0, 110, 100000, CharacterClasses.AllMagicians);
+        this.CreateScroll(8, 9, LocalizedString.FromResource(() => ItemNames.ScrollOfEvilSpirit), 50, 0, 100, 35000, CharacterClasses.AllMagicians | CharacterClasses.AllRuneWizards);
+        this.CreateScroll(9, 10, LocalizedString.FromResource(() => ItemNames.ScrollOfHellfire), 60, 0, 100, 60000, CharacterClasses.AllMagicians | CharacterClasses.AllRuneWizards);
+        this.CreateScroll(10, 11, LocalizedString.FromResource(() => ItemNames.ScrollOfPowerWave), 9, 0, 100, 1100, CharacterClasses.AllMagicians | CharacterClasses.AllSummoners | CharacterClasses.AllRuneWizards);
+        this.CreateScroll(11, 12, LocalizedString.FromResource(() => ItemNames.ScrollOfAquaBeam), 74, 0, 110, 100000, CharacterClasses.AllMagicians | CharacterClasses.AllRuneWizards);
         this.CreateScroll(12, 13, LocalizedString.FromResource(() => ItemNames.ScrollOfCometfall), 80, 0, 150, 175000, CharacterClasses.AllMagicians);
         this.CreateScroll(13, 14, LocalizedString.FromResource(() => ItemNames.ScrollOfInferno), 88, 0, 200, 265000, CharacterClasses.AllMagicians);
         this.CreateScroll(14, 15, LocalizedString.FromResource(() => ItemNames.ScrollOfTeleportAlly), 83, 0, 188, 245000, CharacterClasses.SoulMasterAndGrandMaster);
-        this.CreateScroll(15, 16, LocalizedString.FromResource(() => ItemNames.ScrollOfSoulBarrier), 77, 0, 126, 135000, CharacterClasses.AllWizards);
-        this.CreateScroll(16, 38, LocalizedString.FromResource(() => ItemNames.ScrollOfDecay), 96, 0, 243, 345000, CharacterClasses.SoulMasterAndGrandMaster);
-        this.CreateScroll(17, 39, LocalizedString.FromResource(() => ItemNames.ScrollOfIceStorm), 93, 0, 223, 315000, CharacterClasses.SoulMasterAndGrandMaster);
+        this.CreateScroll(15, 16, LocalizedString.FromResource(() => ItemNames.ScrollOfSoulBarrier), 77, 0, 126, 135000, CharacterClasses.AllWizards | CharacterClasses.AllRuneWizards);
+        this.CreateScroll(16, 38, LocalizedString.FromResource(() => ItemNames.ScrollOfDecay), 96, 0, 243, 345000, CharacterClasses.SoulMasterAndGrandMaster | CharacterClasses.AllRuneWizards);
+        this.CreateScroll(17, 39, LocalizedString.FromResource(() => ItemNames.ScrollOfIceStorm), 93, 0, 223, 315000, CharacterClasses.SoulMasterAndGrandMaster | CharacterClasses.AllRuneWizards);
         this.CreateScroll(18, 40, LocalizedString.FromResource(() => ItemNames.ScrollOfNova), 100, 0, 258, 410000, CharacterClasses.SoulMasterAndGrandMaster);
         this.CreateScroll(19, 215, LocalizedString.FromResource(() => ItemNames.ChainLightningParchment), 75, 0, 75, 175000, CharacterClasses.AllSummoners);
         this.CreateScroll(20, 214, LocalizedString.FromResource(() => ItemNames.DrainLifeParchment), 35, 0, 93, 100000, CharacterClasses.AllSummoners);

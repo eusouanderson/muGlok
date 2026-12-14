@@ -124,7 +124,7 @@ private:
 	static BOOL LuaUserGetClass(lua_State * Lua)
 	{
 		auto lpUser = Hero;
-		lua_pushnumber(Lua, (lpUser->Class & 7));
+		lua_pushnumber(Lua, gCharacterManager.GetBaseClass(lpUser->Class));
 		return true;
 	};
 

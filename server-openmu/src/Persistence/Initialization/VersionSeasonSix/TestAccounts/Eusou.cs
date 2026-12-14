@@ -42,6 +42,7 @@ internal class Eusou : AccountInitializerBase
 
         account.Characters.Add(this.CreateMamaFull());
         account.Characters.Add(this.CreateLancerFull());
+        account.Characters.Add(this.CreateRuneWizFull());
 
         foreach (var unlockableClass in this.GameConfiguration.CharacterClasses.Where(c => c.CanGetCreated && c.CreationAllowedFlag > 0))
         {
@@ -172,6 +173,74 @@ internal class Eusou : AccountInitializerBase
         character.Inventory.Items.Add(this.CreateSimpleItem(75, 14, 6, 3));
 
         foreach (short skillId in new short[] { 41, 42, 43 }) // Twisting Slash, Rageful Blow, Death Stab
+        {
+            var skillDef = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == skillId);
+            if (skillDef is not null)
+            {
+                var entry = this.Context.CreateNew<SkillEntry>();
+                entry.Skill = skillDef;
+                character.LearnedSkills.Add(entry);
+            }
+        }
+
+        return character;
+    }
+
+    private Character CreateRuneWizFull()
+    {
+        var character = this.CreateCharacter("runewiz", CharacterClassNumber.GrandRuneMaster, 400, 2);
+        character.Attributes.First(a => a.Definition == Stats.BaseStrength).Value = 32767;
+        character.Attributes.First(a => a.Definition == Stats.BaseAgility).Value = 32767;
+        character.Attributes.First(a => a.Definition == Stats.BaseVitality).Value = 32767;
+        character.Attributes.First(a => a.Definition == Stats.BaseEnergy).Value = 32767;
+        character.Attributes.First(a => a.Definition == Stats.MasterLevel).Value = 200;
+        character.MasterLevelUpPoints = 200;
+        character.LevelUpPoints = 0;
+        character.Inventory!.Money = 1_000_000_000;
+
+        // Bloodangel Rune Mace (2:32) + Bloodangel Rune Wizard Shield (6:87) + Bloodangel Rune Mage Set (#122) + Wing of Eternal (12:37)
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(InventoryConstants.LeftHandSlot, 2, 32));
+        var shield = this.CreateArmorItem(InventoryConstants.RightHandSlot, 87, 6, null, 15, 4, true);
+        this.AddAllOptionsOfType(shield, ItemOptionTypes.Excellent);
+        character.Inventory.Items.Add(shield);
+        this.AddFullExcArmorSet(
+            character.Inventory,
+            122,
+            new byte[] { 7, 8, 9, 10, 11 },
+            new byte[]
+            {
+                InventoryConstants.HelmSlot,
+                InventoryConstants.ArmorSlot,
+                InventoryConstants.PantsSlot,
+                InventoryConstants.GlovesSlot,
+                InventoryConstants.BootsSlot,
+            });
+        character.Inventory.Items.Add(this.CreateFullWing(InventoryConstants.WingsSlot, 37));
+
+        character.Inventory.Items.Add(this.CreateFullOptionJewellery(InventoryConstants.PendantSlot, 12));
+        character.Inventory.Items.Add(this.CreateFullOptionJewellery(InventoryConstants.Ring1Slot, 8));
+        character.Inventory.Items.Add(this.CreateFullOptionJewellery(InventoryConstants.Ring2Slot, 9));
+        character.Inventory.Items.Add(this.CreateFenrir(InventoryConstants.PetSlot, ItemOptionTypes.GoldFenrir));
+
+        // Bag rows 0..3: Rune Padded starter set (#116, 2x2 each) + Elemental Rune Mace (2:28, 1x3 @ 30)
+        this.AddFullExcArmorSet(
+            character.Inventory,
+            116,
+            new byte[] { 7, 8, 9, 10, 11 },
+            new byte[] { 12, 14, 16, 18, 28 });
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(30, 2, 28));
+
+        // Bag row 7 (slots 68..75): Compact jewels & potions
+        character.Inventory.Items.Add(this.CreateSimpleItem(68, 14, 13)); // Jewel of Bless
+        character.Inventory.Items.Add(this.CreateSimpleItem(69, 14, 14)); // Jewel of Soul
+        character.Inventory.Items.Add(this.CreateSimpleItem(70, 14, 16)); // Jewel of Life
+        character.Inventory.Items.Add(this.CreateSimpleItem(71, 12, 15)); // Jewel of Chaos
+        character.Inventory.Items.Add(this.CreateSimpleItem(72, 14, 3, 3)); // Large Healing Potion
+        character.Inventory.Items.Add(this.CreateSimpleItem(73, 14, 3, 3));
+        character.Inventory.Items.Add(this.CreateSimpleItem(74, 14, 6, 3)); // Large Mana Potion
+        character.Inventory.Items.Add(this.CreateSimpleItem(75, 14, 6, 3));
+
+        foreach (short skillId in new short[] { 17, 6, 9, 39 }) // EnergyBall, Teleport, EvilSpirit, IceStorm
         {
             var skillDef = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == skillId);
             if (skillDef is not null)

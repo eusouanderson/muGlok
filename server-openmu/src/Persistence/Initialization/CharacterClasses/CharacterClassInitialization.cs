@@ -1,4 +1,4 @@
-﻿// <copyright file="CharacterClassInitialization.cs" company="MUnique">
+// <copyright file="CharacterClassInitialization.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -66,6 +66,9 @@ internal partial class CharacterClassInitialization : InitializerBase
 
         var mirageLancer = this.CreateMirageLancer();
         this.CreateGrowLancer(CharacterClassNumber.GrowLancer, "Grow Lancer", false, mirageLancer, true);
+
+        var grandRuneMaster = this.CreateGrandRuneMaster();
+        this.CreateRuneWizard(CharacterClassNumber.RuneWizard, "Rune Wizard", false, grandRuneMaster, true);
     }
 
     private StatAttributeDefinition CreateStatAttributeDefinition(AttributeDefinition attribute, int value, bool increasableByPlayer)

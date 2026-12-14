@@ -93,29 +93,34 @@ void CCharMakeWin::Create()
 	};
 
 	int nText;
-	for (i = 0; i < MAX_CLASS; ++i)
+	const int _btn_classname[16] = {
+		20, 21, 22, 23, 24, 1687, 3150,
+		0, 0, 0, 0, 0, 0, 0, 0, 0
+	};
+	const char* kExtendedClassNames[16] = {
+		NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+		"Grow Lancer",
+		"Rune Wizard",
+		"Slayer",
+		"Gun Crusher",
+		"White Wizard",
+		"Mage",
+		"Illusion Knight",
+		"Alchemist",
+		"Crusader"
+	};
+	for (i = 0; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 	{
 		m_abtnJob[i].Create(108, 26, BITMAP_LOG_IN+1, 4, 2, 1, 0, 3, 3, 3, 0);
-#ifdef MUGLOK_ADD_GROWLANCER
-		if (i == CLASS_GROWLANCER)
+		if (i < 7 && _btn_classname[i] > 0)
 		{
-			m_abtnJob[i].SetText("Grow Lancer", adwJobBtnClr);
-		}
-		else
-		{
-			int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687, 3150, 0};
 			nText = _btn_classname[i];
 			m_abtnJob[i].SetText(GlobalText[nText], adwJobBtnClr);
 		}
-#elif defined(PBG_ADD_NEWCHAR_MONK)
-		int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687, 3150};
-		nText = _btn_classname[i];
-		m_abtnJob[i].SetText(GlobalText[nText], adwJobBtnClr);
-#else //PBG_ADD_NEWCHAR_MONK
-		int _btn_classname[MAX_CLASS] = {20, 21, 22, 23, 24, 1687};
-		nText = _btn_classname[i];
-		m_abtnJob[i].SetText(GlobalText[nText], adwJobBtnClr);
-#endif //PBG_ADD_NEWCHAR_MONK
+		else if (kExtendedClassNames[i] != NULL)
+		{
+			m_abtnJob[i].SetText(kExtendedClassNames[i], adwJobBtnClr);
+		}
 		CWin::RegisterButton(&m_abtnJob[i]);
 	}
 
@@ -151,7 +156,7 @@ void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
 
 	int i;
 #ifdef MUGLOK_ADD_GROWLANCER
-	const int kBtnOrder[MAX_CLASS] = {
+	const int kRightColOrder[8] = {
 		CLASS_WIZARD,
 		CLASS_KNIGHT,
 		CLASS_ELF,
@@ -162,9 +167,14 @@ void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
 		CLASS_GROWLANCER
 	};
 	int nBaseY = nYCoord + 121;
-	for (i = 0; i < MAX_CLASS; ++i)
+	for (i = 0; i < 8 && i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 	{
-		m_abtnJob[kBtnOrder[i]].SetPosition(nBaseX, nBaseY + i * 25);
+		m_abtnJob[kRightColOrder[i]].SetPosition(nBaseX, nBaseY + i * 24);
+	}
+	int nLeftX = nXCoord + 8;
+	for (i = 8; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
+	{
+		m_abtnJob[i].SetPosition(nLeftX, nBaseY + (i - 8) * 24);
 	}
 #else
 	int nBaseY = nYCoord + 131;
@@ -209,7 +219,7 @@ void CCharMakeWin::Show(bool bShow)
 	for (i = 0; i < CMW_SPR_MAX; ++i)
 		m_asprBack[i].Show(bShow);
 
-	for (i = 0; i < MAX_CLASS; ++i)
+	for (i = 0; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 		m_abtnJob[i].Show(bShow);
 	for (i = 0; i < 2; ++i)
 		m_aBtn[i].Show(bShow);
@@ -260,7 +270,7 @@ void CCharMakeWin::UpdateDisplay()
 
 	const int _SecondClassCnt = 3;
 
-	for(i=0; i<=(MAX_CLASS-1); ++i)
+	for(i=0; i<MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 	{
 		m_abtnJob[i].SetEnable(true); 
 	}
@@ -271,7 +281,7 @@ void CCharMakeWin::UpdateDisplay()
 	// greyed out Magic Gladiator/Dark Lord/Summoner for accounts without
 	// UnlockedCharacterClasses, so it is not applied here anymore; the
 	// 0xDE unlock packet is still received/harmless when sent.
-	for(i=0; i<MAX_CLASS; ++i)
+	for(i=0; i<MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 	{
 		m_abtnJob[i].SetEnable(true);
 	}
@@ -293,6 +303,14 @@ void CCharMakeWin::UpdateDisplay()
 			"Grow Lancer: agile melee warrior specialized in lances and shields.",
 			m_aszJobDesc[0], CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
 	}
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	else if (m_nSelJob == CLASS_RUNEWIZARD)
+	{
+		m_nDescLine = ::SeparateTextIntoLines(
+			"Rune Wizard: arcane spellcaster wielding rune maces and shields.",
+			m_aszJobDesc[0], CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
+	}
+#endif //MUGLOK_EXTENDED_CLASSES_16
 	else
 #endif //MUGLOK_ADD_GROWLANCER
 	{
@@ -306,11 +324,11 @@ void CCharMakeWin::UpdateWhileActive(double dDeltaTick)
 {
 	int i, j;
 	{
-		for (i = 0; i < MAX_CLASS; ++i)
+		for (i = 0; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 		{
 			if (m_abtnJob[i].IsClick())
 			{
-				for (j = 0; j < MAX_CLASS; ++j)
+				for (j = 0; j < MUGLOK_ACTIVE_CLASS_COUNT; ++j)
 					m_abtnJob[j].SetCheck(false);
 				m_abtnJob[i].SetCheck(true);
 
@@ -398,6 +416,16 @@ void CCharMakeWin::RenderControls()
 #ifdef MUGLOK_ADD_GROWLANCER
 		"30", "30", "25", "24",
 #endif //MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		"13", "18", "14", "40", // Rune Wizard
+		"28", "30", "20", "15", // Slayer
+		"28", "28", "22", "16", // Gun Crusher
+		"18", "20", "18", "35", // White Wizard
+		"15", "20", "15", "35", // Mage
+		"28", "30", "22", "18", // Illusion Knight
+		"16", "20", "16", "35", // Alchemist
+		"30", "25", "25", "20", // Crusader
+#endif //MUGLOK_EXTENDED_CLASSES_16
 	};
 	int nStatBaseX = m_asprBack[CMW_SPR_STAT].GetXPos() + 22;
 	int nStatY;
@@ -520,6 +548,13 @@ void CCharMakeWin::RenderCreateCharacter()
 		o->Scale = 6.2f;
 	}
 #endif //MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	else if (CharacterView.Class >= CLASS_RUNEWIZARD && CharacterView.Class < MAX_CLASS)
+	{
+		Vector(0.f, 0.f, -15.0f, o->Angle);
+		o->Scale = 6.2f;
+	}
+#endif //MUGLOK_EXTENDED_CLASSES_16
 
 	RenderCharacter(&CharacterView,o);
 

@@ -178,7 +178,7 @@ void SEASON3B::CNewUIMasterLevel::Render_Icon()
 	int Skill_Num = -1;
 	float nx = 43.f;
 	float ny = 42.f;
-	BYTE Job = (Hero->Class >> 4) & 0x01;
+	BYTE Job = gCharacterManager.IsThirdClass(Hero->Class) ? 1 : 0;
 	int GetJob = -1;
 
 	if (Job == 1)
@@ -1000,7 +1000,7 @@ bool SEASON3B::CNewUIMasterLevel::Check_Btn()
 
 	int Skill_Num = -1;
 
-	BYTE Job = (Hero->Class >> 4) & 0x01;
+	BYTE Job = gCharacterManager.IsThirdClass(Hero->Class) ? 1 : 0;
 	int GetJob = -1;
 
 	if (Job == 1)

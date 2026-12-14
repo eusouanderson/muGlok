@@ -509,7 +509,10 @@ void OpenItemScript(char *FileName)
 					}
 					if (allBaseClasses)
 					{
-						dst.RequireClass[CLASS_GROWLANCER] = 1;
+						for (int ci = MAX_BMD_CLASS; ci < MAX_CLASS; ++ci)
+						{
+							dst.RequireClass[ci] = 1;
+						}
 					}
 #endif
 					memcpy(dst.Resistance, pSeek + 76, MAX_RESISTANCE);
@@ -3441,6 +3444,9 @@ void CHARACTER_MACHINE::CalculateAttackRatingPK()
 			tmpf = (float)Character.Level * 3 + (float)Dexterity * 3.5f;
 			break;
 		case CLASS_WIZARD:
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		case CLASS_RUNEWIZARD:
+#endif
 			tmpf = (float)Character.Level * 3 + (float)Dexterity * 4.f;
 			break;
 #ifdef PBG_ADD_NEWCHAR_MONK
@@ -3757,6 +3763,9 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
 			tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.25f;
 			break;
 		case CLASS_WIZARD:
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		case CLASS_RUNEWIZARD:
+#endif
 			tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.25f;
 			break;
 		case CLASS_SUMMONER:
@@ -3856,7 +3865,11 @@ void CHARACTER_MACHINE::CalculateDefense()
     {
         Character.Defense  = Dexterity/3;
     }
-	else if ( CharacterClass==CLASS_WIZARD )
+	else if ( CharacterClass==CLASS_WIZARD
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		|| CharacterClass==CLASS_RUNEWIZARD
+#endif
+		)
     {
         Character.Defense  = Dexterity/4;
     }

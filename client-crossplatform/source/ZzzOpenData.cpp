@@ -132,7 +132,7 @@ void OpenPlayers()
 		SendMessage(g_hWnd,WM_DESTROY,0,0);
 	}
 
-	for (int i = 0; i < MAX_CLASS; ++i)
+	for (int i = 0; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 	{
 		gLoadData.AccessModel(MODEL_BODY_HELM  +i, "Data\\Player\\", "HelmClass" , i+1);
 		gLoadData.AccessModel(MODEL_BODY_ARMOR +i, "Data\\Player\\", "ArmorClass", i+1);
@@ -140,14 +140,7 @@ void OpenPlayers()
 		gLoadData.AccessModel(MODEL_BODY_GLOVES+i, "Data\\Player\\", "GloveClass", i+1);
 		gLoadData.AccessModel(MODEL_BODY_BOOTS +i, "Data\\Player\\", "BootClass" , i+1);
 
-		if (CLASS_DARK != i && CLASS_DARK_LORD != i
-#ifdef PBG_ADD_NEWCHAR_MONK
-			&& (CLASS_RAGEFIGHTER != i)
-#endif //PBG_ADD_NEWCHAR_MONK
-#ifdef MUGLOK_ADD_GROWLANCER
-			&& (CLASS_GROWLANCER != i)
-#endif //MUGLOK_ADD_GROWLANCER
-			)
+		if (i == CLASS_WIZARD || i == CLASS_KNIGHT || i == CLASS_ELF || i == CLASS_SUMMONER)
 		{
 			gLoadData.AccessModel(MODEL_BODY_HELM  +MAX_CLASS+i, "Data\\Player\\", "HelmClass2" , i+1);
     		gLoadData.AccessModel(MODEL_BODY_ARMOR +MAX_CLASS+i, "Data\\Player\\", "ArmorClass2", i+1);
@@ -497,17 +490,10 @@ void OpenPlayerTextures()
 
 	for (int j = 0; j < 3; ++j)
 	{
-		for (int i = 0; i < MAX_CLASS; ++i)
+		for (int i = 0; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
 		{
 			nIndex = MAX_CLASS*j+i;
-			if (1 == j && (CLASS_DARK == i || CLASS_DARK_LORD == i
-#ifdef PBG_ADD_NEWCHAR_MONK
-				|| (CLASS_RAGEFIGHTER == i)
-#endif //PBG_ADD_NEWCHAR_MONK
-#ifdef MUGLOK_ADD_GROWLANCER
-				|| (CLASS_GROWLANCER == i)
-#endif //MUGLOK_ADD_GROWLANCER
-				))
+			if (1 == j && !(i == CLASS_WIZARD || i == CLASS_KNIGHT || i == CLASS_ELF || i == CLASS_SUMMONER))
 				continue;
 
 			gLoadData.OpenTexture(MODEL_BODY_HELM  +nIndex, "Player\\");
@@ -5113,7 +5099,7 @@ void OpenCharacterSceneData()
 	LoadBitmap("Effect\\Impack03.jpg"			, BITMAP_EXT_LOG_IN+2);
 	LoadBitmap("Logo\\chasellight.jpg"		, BITMAP_EFFECT);
     
-	int Class = MAX_CLASS;
+	int Class = MUGLOK_ACTIVE_CLASS_COUNT;
 
 	for(int i=4;i<5;i++)
       	gLoadData.AccessModel(MODEL_LOGO+i,"Data\\Logo\\","Logo",i+1);
@@ -5145,7 +5131,7 @@ void ReleaseCharacterSceneData()
 
 	gMapManager.DeleteObjects();
 
-	for(int i=0;i<MAX_CLASS;i++)
+	for(int i=0;i<MUGLOK_ACTIVE_CLASS_COUNT;i++)
 		Models[MODEL_FACE+i].Release();
 
 	ClearCharacters();

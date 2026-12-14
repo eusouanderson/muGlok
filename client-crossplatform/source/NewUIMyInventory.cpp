@@ -2698,6 +2698,16 @@ bool SEASON3B::CNewUIMyInventory::InventoryProcess()
 #ifdef MUGLOK_ADD_GROWLANCER
 					30, 30, 25, 24, 0,
 #endif //MUGLOK_ADD_GROWLANCER
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+					13, 18, 14, 40, 0, // Rune Wizard
+					28, 30, 20, 15, 0, // Slayer
+					28, 28, 22, 16, 0, // Gun Crusher
+					18, 20, 18, 35, 0, // White Wizard
+					15, 20, 15, 35, 0, // Mage
+					28, 30, 22, 18, 0, // Illusion Knight
+					16, 20, 16, 35, 0, // Alchemist
+					30, 25, 25, 20, 0, // Crusader
+#endif //MUGLOK_EXTENDED_CLASSES_16
 				};
 				point[pItem->Type - (ITEM_HELPER + 54)] -= nStat[gCharacterManager.GetBaseClass(Hero->Class)][pItem->Type - (ITEM_HELPER + 54)];
 

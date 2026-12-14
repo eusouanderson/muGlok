@@ -1,4 +1,4 @@
-﻿// <copyright file="CharacterClassHelper.cs" company="MUnique">
+// <copyright file="CharacterClassHelper.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -34,6 +34,8 @@ public static class CharacterClassHelper
         (CharacterClasses.RageFighter, CharacterClassNumber.RageFighter),
         (CharacterClasses.MirageLancer, CharacterClassNumber.MirageLancer),
         (CharacterClasses.GrowLancer, CharacterClassNumber.GrowLancer),
+        (CharacterClasses.GrandRuneMaster, CharacterClassNumber.GrandRuneMaster),
+        (CharacterClasses.RuneWizard, CharacterClassNumber.RuneWizard),
     };
 
     /// <summary>
