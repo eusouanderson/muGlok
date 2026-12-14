@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Nome do servidor "All Seasons" no cliente (`ServerList.bmd`)
+- **Tarefas:** `TASK-026` (follow-up)
+- **Mudanças:** grupo `Mu Eclipse`→`All Seasons` em `Data\Local\ServerList.bmd` (decode XOR FC/CF/AB, campo nome 32B; flags Gold dos servidores 1–3 mantidas). A edição inicial vazou pelo junction p/ `I:\Cliente ME - Medium\...` (arquivo original também renomeado — reversível, alinhado ao pedido "de tudo"); depois o `Local` do staging virou cópia real isolada. Patcher reiniciado (manifesto 512 arquivos inclui o novo `ServerList.bmd`).
+- **Validação:** screenshot da tela de login conferido mostrando `All Seasons-2`.
+
 ## 2026-12-14 — Texturas All Seasons em formato OZJ (fix tela branca no login)
 - **Tarefas:** `TASK-026` (follow-up)
 - **Mudanças:** loader legado de JPG só lê `.OZJ` (header 24B + JPEG) — as `.jpg` novas falhavam e geravam quads brancos (`LoadBitmap Failed` no `MuError.log`). Convertidos os 8 arquivos de `Data\AllSeasons\` para `.OZJ` no staging (sem rebuild) e `Data/AllSeasons` incluído no manifesto do patcher (512 arquivos).
