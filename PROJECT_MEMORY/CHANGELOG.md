@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Release Android `v0.1.0-alpha.2` publicada (`TASK-021`)
+- **Tarefas:** `TASK-021` (DONE), `TASK-022` (build seguro, validação avançada)
+- **Mudanças:** novo APK gerado com `tools/build-android-apk-safe.ps1` (`-NativeJobs 1`, `BUILD SUCCESSFUL in 9m 49s`; script ainda lança `InvokeMethodOnNull` ao ler o exit code — APK correto, exit do PS incorreto) e publicado como GitHub Release prerelease `v0.1.0-alpha.2` com APK + `.sha256`.
+- **Validação:** `apksigner verify` exit 0 (v2); APK `4.620.063` bytes SHA-256 `78ab7b63…`; release conferida via `gh release view` (2 assets). Sem `Data/` embutido (modo alpha, como o alpha.1); teste em aparelho segue no `TASK-007`.
+
 ## 2026-12-14 — APK Android alpha.2 gerado (`TASK-021` DONE) + build seguro (`TASK-022`)
 - **Tarefas:** `TASK-021` (DONE), `TASK-022` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** `tools/build-android-apk-safe.ps1` + limites de jobs do Ninja/Gradle e ABI padrão `arm64-v8a` (builds completos travavam/desligavam o PC — 2 ABIs, 8 `clang++` simultâneos, JDK 26 incompatível; detalhes em `docs/ANDROID_BUILD_SAFE.md`); stub `IsChild` p/ Android em `Win32SecondaryStubs.h` (correção compilada no APK).
