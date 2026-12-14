@@ -232,6 +232,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Para skills do RealMu fora das 387+172 do S6: definição + comportamento no OpenMU (`SkillsInitializer`/plugins), ações/efeitos no cliente (modelos v12 ou via TASK-032), aprendizado/uso validados por classe.
   - **Critérios de aceite:** skill aprendível e usável em jogo com efeito correto, sem crash de animação/ação.
 
+- [x] `TASK-036` — Corrigir hijack do painel `TradeX` ("Extended exchange system") e bugs visuais do `CNewUITrade`
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Ao receber respostas padrão do OpenMU (`0x37` de 20B e `0x3C` de 4B), `WSclient.cpp` repassava sem checar o perfil/tamanho para `gTradeX.GCTradeResponseRecv`/`TradeXOkButtonRecv`, que liam bytes fora do pacote (`lpMsg->TradeX`/`tradeX`), abrindo por engano o painel RoxGaming quebrado `Extended exchange system` (`TradeX`) com texturas ausentes. Além disso, `SendRequestTrade` (`wsclientinline.h`) enviava 1 byte extra para o OpenMU e `NewUICommandWindow.cpp` passava `istradex = 1`. Corrigidos os guards `IsOpenMuSeason6Profile()`/tamanho (`WSclient.cpp`, `TradeX.cpp`, `wsclientinline.h`, `NewUICommandWindow.cpp`) e restaurado o layout clássico do `CNewUITrade` em `NewUITrade.cpp` (`IMAGE_TRADE_NICK_BACK`, `IMAGE_TRADE_LINE`, `IMAGE_TRADE_MONEY` alinhado em `m_Pos.x+11`, botão `IMAGE_TRADE_CONFIRM` 36×29 com alpha correto sem parâmetro extra `0`, texto de Zen alinhado sem sobrepor ícone, remoção de `Custom\NewInterface\btn_medium.jpg` ausente e do warp `SetCursorPos`).
+  - **Critérios de aceite:** Solicitar/aceitar Trade entre dois jogadores no OpenMU abre o painel clássico Season 6 alinhado (nomes, Zen, botão Confirm, barras, sem telas azuladas/arco-íris do `TradeX`), troca itens/Zen e confirma ponta a ponta. Aguardando validação ao vivo pelo usuário (`v0.1.0-alpha.13`).
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
@@ -254,6 +260,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
+- `TASK-036` — Correção do hijack `TradeX` ("Extended exchange system") no protocolo OpenMU + layout/texturas do `CNewUITrade` clássico (`Main.exe` `v0.1.0-alpha.13`). Aguardando teste de trade entre 2 jogadores pelo usuário.
 - `TASK-033` — Pipeline automatizado RealMu → cliente + OpenMU (`Platform/RealMuModelRegistry` + `tools/import_realmu_items.py`) com piloto de 9 itens (set Bloodangel Knight `#98` + 4 espadas Bloodangel/Archangel/Darkangel/Holyangel) na conta `test0`/`test0` (`test0Full`), `Main.exe` `v0.1.0-alpha.12`. Aguardando validação visual em jogo pelo usuário.
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.

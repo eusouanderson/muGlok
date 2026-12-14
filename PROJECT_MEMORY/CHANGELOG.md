@@ -1,5 +1,13 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-14 — Correção do painel de Trade (`TradeX` hijack + layout `CNewUITrade`, `v0.1.0-alpha.13`)
+- **Tarefas:** `TASK-036` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - Bloqueado o disparo indevido do painel quebrado `Extended exchange system` (`TradeX`) no perfil `OpenMuSeason6`: `WSclient.cpp` (`0x37` / `0x3C`) e `TradeX.cpp` (`GCTradeResponseRecv` / `TradeXOkButtonRecv`) agora checam perfil + tamanho mínimo da struct antes de ler `TradeX`/`tradeX` fora dos 20B/4B enviados pelo OpenMU.
+  - Removido o byte extra `istradex` no `SendRequestTrade` (`wsclientinline.h`) sob `OpenMuSeason6` (alinhando com o pacote `0xC3 0x05 0x36` de 5 bytes do OpenMU) e alterado `NewUICommandWindow.cpp` de `1` para `0`.
+  - Corrigido o layout visual do `CNewUITrade` (`NewUITrade.cpp`): adicionados `IMAGE_TRADE_NICK_BACK` (170×28) e divisória `IMAGE_TRADE_LINE` (188×21), alinhada caixa de Zen (`IMAGE_TRADE_MONEY` em `m_Pos.x + 11`), corrigido `RenderImage(IMAGE_TRADE_CONFIRM, ...)` para `36×29` (`CONFIRM_WIDTH`/`CONFIRM_HEIGHT`) com `fSrcY = 29.f` e 7 argumentos (removido o `0` final que zera `color`/alpha deixando o botão preto/invisível), ajustada hitbox em `ProcessBtns()`, realinhado texto de Zen em `RenderText()`, removido bitmap inexistente `btn_medium.jpg` (`150000`) e removido o `SetCursorPos` legado `640×480`.
+- **Validação:** MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.516.672` bytes implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`, patcher (`8088`) recarregado e smoke test aprovado.
+
 ## 2026-12-14 — Pipeline automatizado RealMu → cliente + OpenMU & piloto de 9 itens (`v0.1.0-alpha.12`)
 - **Tarefas:** `TASK-032` (`DONE`), `TASK-033` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Mudanças:**
