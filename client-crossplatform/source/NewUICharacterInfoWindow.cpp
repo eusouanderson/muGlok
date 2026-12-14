@@ -1675,11 +1675,11 @@ void SEASON3B::CNewUICharacterInfoWindow::RenderButtons()
 	int iCount = 0;
 	if(iBaseClass == CLASS_DARK_LORD)
 	{
-		iCount = 0;
+		iCount = 5;
 	}
 	else
 	{
-		iCount = 0;
+		iCount = 4;
 	}
 
 	if(CharacterAttribute->LevelUpPoint > 0)

@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Botões `+` de distribuir pontos restaurados na janela do personagem (`TASK-020`)
+- **Tarefas:** `TASK-020` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** `CNewUICharacterInfoWindow::RenderButtons()` tinha `iCount=0` nos dois branches — os botões originais de stats nunca eram desenhados no caminho sem texturas custom (ausentes neste Data). Restaurado 5 (Dark Lord) / 4 (demais), igual ao `BtnProcess()`.
+- **Validação:** MSBuild exit 0; `Main.exe` SHA-256 `63386bc9…` no staging (backup `backups\Main-efd85180.exe`), manifesto conferindo; smoke test OK. Validação GUI pendente.
+
 ## 2026-12-13 — Botões custom do topo esquerdo removidos do HUD (`TASK-019`)
 - **Tarefas:** `TASK-019` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** `NewUIHeroPositionInfo` não desenha mais Menu/Settings/Discord (nem Helper/Macro, já desligados), handlers de clique/tooltips removidos, imagens `btn_*` não são mais carregadas e a faixa do topo esquerdo não engole mais eventos de mouse. Opções seguem no ESC.

@@ -107,6 +107,14 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos:** `client-crossplatform/source/NewUIHeroPositionInfo.cpp`.
   - **Implementado (2026-12-13, aguardando validação GUI):** removidos render/handlers/tooltips e loads das imagens dos botões em `NewUIHeroPositionInfo` (classe segue registrada e atualizando posição; `UpdateMouseEvent` não engole mais a faixa do topo esquerdo; include `iexplorer.h` removido). MSBuild exit 0; `Main.exe` SHA-256 `efd85180fbf5034ead5a9dc85dbab2ed3b6702a6aabc3960bd774c0b4c66d723` no staging (backup `backups\Main-f0546693.exe`), manifesto conferindo; smoke test de abertura OK.
 
+- [ ] `TASK-020` — Botões `+` de distribuir pontos não aparecem na janela do personagem (tecla C)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Ao apertar C, os botões de adicionar pontos (Strength/Agility/Vitality/Energy/+Command) não aparecem mesmo com pontos disponíveis. Causa: o caminho custom (`HasCustomCharInfoTextures`) exige `Data\Custom\NewInterface\stats_v2.jpg`, ausente neste Data; no caminho original, `CNewUICharacterInfoWindow::RenderButtons()` força `iCount=0` nos dois branches (Dark Lord e demais), enquanto `BtnProcess()` usa corretamente 4/5 — botões invisíveis mas clicáveis.
+  - **Critérios de aceite:** com pontos disponíveis, os `+` aparecem nas 4 linhas (5 no Dark Lord) e o clique distribui o ponto; build exit 0 + validação GUI.
+  - **Área/arquivos:** `client-crossplatform/source/NewUICharacterInfoWindow.cpp`.
+  - **Implementado (2026-12-13, aguardando validação GUI):** `RenderButtons()` com `iCount=5` (Dark Lord) / `4` (demais), igual ao `BtnProcess()`. MSBuild exit 0; `Main.exe` SHA-256 `63386bc9482e3c5839e08f7f4ec0f2e8a8183333bc3eec6d22a1f7e6544f6081` no staging (backup `backups\Main-efd85180.exe`), manifesto conferindo; smoke test OK. **Falta:** utilizador confirmar os `+` com pontos disponíveis (personagem que acabou de subir de nível; nível 1 tem 0 pontos e os botões corretamente não aparecem).
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
