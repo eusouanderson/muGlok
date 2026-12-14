@@ -136,6 +136,9 @@ namespace platform
 			{ 1600, 1200 }, // 12
 			{ 1920, 1200 }, // 13
 			{ 2560, 1440 }, // 14
+			{ 3440, 1440 }, // 15
+			{ 3840, 2160 }, // 16
+			{ 2560, 1080 }, // 17
 		};
 
 		const int kResolutionPresetCount = static_cast<int>(sizeof(kResolutionPresets) / sizeof(kResolutionPresets[0]));

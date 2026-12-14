@@ -47,3 +47,4 @@
 - **Decisão:** Opção 2. Tabela canónica única `0..14` espelhada em `client-settings/ResolutionPresets.ts` e `kResolutionPresets` (C++), nunca renumerar; escrita atómica preservando chaves de servidor/protocolo; escala da UI por `altura/480`; painel só oferece resoluções que cabem no monitor no modo selecionado.
 - **Consequências e trade-offs:** Clientes legados externos que leem o registo deixam de ser configurados por este launcher (aceitável: não são o cliente do projeto); índices `>8` e a nova taxa exigem recompilar o `Main.exe` (feito em `I:\MuGlok-Dev\run-pc-test\`, SHA-256 `b25c9e43…`).
 - **Impacto:** `launcher-pc/client-settings/`, `Window.ts`, `config.ts`, `ConfigPanel`, `GameClientRuntimeConfig.cpp`, `docs/CLIENT_RESOLUTION.md`.
+- **Emenda (2026-12-13):** tabela estendida só por acréscimo — `15`=3440×1440, `16`=3840×2160, `17`=2560×1080 (pedido do utilizador, monitor 3440×1440). Nenhum índice existente renumerado.

@@ -63,6 +63,7 @@ namespace
 		{ 4, 1360, 768 },  { 5, 1440, 900 },  { 6, 1600, 900 },  { 7, 1680, 1050 },
 		{ 8, 1920, 1080 }, { 9, 1280, 720 },  { 10, 1366, 768 }, { 11, 1280, 1024 },
 		{ 12, 1600, 1200 }, { 13, 1920, 1200 }, { 14, 2560, 1440 },
+		{ 15, 3440, 1440 }, { 16, 3840, 2160 }, { 17, 2560, 1080 },
 	};
 }
 
@@ -88,7 +89,7 @@ int main()
 			allRatesFromHeight = false;
 		}
 	}
-	Check(allPresetsMatch, "Resolution presets 0..14 map to the canonical width/height table");
+	Check(allPresetsMatch, "Resolution presets 0..17 map to the canonical width/height table");
 	Check(allRatesFromHeight, "Screen rate always equals height/480 (virtual canvas stays 480px tall)");
 
 	const platform::ClientRuntimeConfigState fullHd = LoadWithResolution(path, "Resolution=8");
@@ -96,6 +97,12 @@ int main()
 	const float virtualHeight = static_cast<float>(fullHd.window_height) / fullHd.screen_rate_y;
 	Check(NearlyEqual(virtualHeight, 480.0f) && virtualWidth > 850.0f && virtualWidth < 856.0f,
 		"1920x1080 yields a 853x480 widescreen virtual canvas");
+
+	const platform::ClientRuntimeConfigState ultrawide = LoadWithResolution(path, "Resolution=15");
+	const float uwVirtualWidth = static_cast<float>(ultrawide.window_width) / ultrawide.screen_rate_x;
+	Check(ultrawide.window_width == 3440 && ultrawide.window_height == 1440 && NearlyEqual(ultrawide.screen_rate_x, 3.0f) &&
+			uwVirtualWidth > 1146.0f && uwVirtualWidth < 1148.0f,
+		"3440x1440 ultrawide yields a ~1147x480 virtual canvas (rate 3.0)");
 
 	const platform::ClientRuntimeConfigState outOfRange = LoadWithResolution(path, "Resolution=99");
 	Check(outOfRange.resolution == 1 && outOfRange.window_width == 800 && outOfRange.window_height == 600,

@@ -22,11 +22,12 @@ const fullHdDisplay: IDisplayBounds = {
 
 export const resolutionPresetsTests: ITestCase[] = [
   {
-    name: "Resolution presets match the C++ client table (indices 0..14, stable order)",
+    name: "Resolution presets match the C++ client table (indices 0..17, stable order)",
     run: () => {
       const expected: Array<[number, number]> = [
         [640, 480], [800, 600], [1024, 768], [1280, 960], [1360, 768], [1440, 900], [1600, 900], [1680, 1050],
         [1920, 1080], [1280, 720], [1366, 768], [1280, 1024], [1600, 1200], [1920, 1200], [2560, 1440],
+        [3440, 1440], [3840, 2160], [2560, 1080],
       ];
       assert.strictEqual(RESOLUTION_PRESETS.length, expected.length);
       RESOLUTION_PRESETS.forEach((preset, i) => {
@@ -55,6 +56,18 @@ export const resolutionPresetsTests: ITestCase[] = [
       assert.ok(windowed.indexOf(8) < 0, "1920x1080 should not be offered windowed on a 1080p monitor");
       assert.ok(windowed.indexOf(14) < 0, "2560x1440 should not be offered on a 1080p monitor");
       assert.ok(windowed.indexOf(6) >= 0, "1600x900 fits windowed on 1080p");
+    },
+  },
+  {
+    name: "Ultrawide 3440x1440 fits fullscreen on a 3440x1440 monitor but not windowed (chrome exceeds work area)",
+    run: () => {
+      const ultrawide: IDisplayBounds = { screenHeight: 1440, screenWidth: 3440, workAreaHeight: 1401, workAreaWidth: 3440 };
+      const preset = RESOLUTION_PRESETS[15];
+      assert.deepStrictEqual([preset.width, preset.height], [3440, 1440]);
+      assert.strictEqual(fitsDisplay(preset, ultrawide, "fullscreen"), true);
+      assert.strictEqual(fitsDisplay(preset, ultrawide, "windowed"), false);
+      assert.ok(listResolutionOptions(ultrawide, "fullscreen").some((o) => o.index === 15));
+      assert.ok(!listResolutionOptions(ultrawide, "windowed").some((o) => o.index === 15));
     },
   },
   {

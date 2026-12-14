@@ -1,5 +1,11 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-13 — Presets ultrawide/4K `15..17` (3440×1440, 3840×2160, 2560×1080) (`TASK-017`)
+- **Tarefas:** `TASK-017` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** acrescidos os índices `15..17` à tabela canónica nos dois lados (sem renumerar), testes C++ (`7/7`, incl. canvas virtual ~1147×480 p/ 3440×1440) e TS (novo caso `fitsDisplay` ultrawide).
+- **Validação:** launcher `npm test` `31/31` + `lint` 0 + `package` exit 0; `Main.exe` MSBuild exit 0 (`7.266.304` bytes, SHA-256 `3f315b2b504720f953ae3404b851ad2311673a4bf772b0e69a88cd970a337b46`) instalado em `I:\MuGlok-Dev\run-pc-test\` (anterior `b25c9e43…` em `backups\Main-b25c9e43.exe`); manifesto recarregado (`POST /reload`) conferindo com o disco.
+- **Pendências:** Validação GUI ao vivo em 3440×1440 fullscreen pelo utilizador.
+
 ## 2026-12-13 — Resolução do MU configurável no launcher via `client_runtime.ini` (`TASK-017`, `DEC-005`)
 - **Tarefas:** `TASK-017` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:**

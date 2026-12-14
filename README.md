@@ -41,7 +41,7 @@ O workflow [`.github/workflows/android-apk-release.yml`](./.github/workflows/and
     -o test/client-network/build/network_tests \
     && ./test/client-network/build/network_tests
   ```
-- **Launcher Electron (Windows PowerShell em `I:\MuGlok-Dev\mu-launcher` — 30 casos):**
+- **Launcher Electron (Windows PowerShell em `I:\MuGlok-Dev\mu-launcher` — 31 casos):**
   ```powershell
   $env:npm_config_cache = "I:\MuGlok-Dev\caches\npm"
   npm test

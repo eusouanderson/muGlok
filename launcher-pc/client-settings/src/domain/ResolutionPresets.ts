@@ -21,6 +21,9 @@ export const RESOLUTION_PRESETS: ReadonlyArray<IResolutionPreset> = [
   { index: 12, width: 1600, height: 1200 },
   { index: 13, width: 1920, height: 1200 },
   { index: 14, width: 2560, height: 1440 },
+  { index: 15, width: 3440, height: 1440 },
+  { index: 16, width: 3840, height: 2160 },
+  { index: 17, width: 2560, height: 1080 },
 ];
 
 export const DEFAULT_RESOLUTION_INDEX = 1;
