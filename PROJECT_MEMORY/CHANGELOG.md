@@ -1,7 +1,7 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
 ## 2026-12-14 — Correção do painel de Trade (`TradeX` hijack + layout `CNewUITrade`, `v0.1.0-alpha.13`)
-- **Tarefas:** `TASK-036` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Tarefas:** `TASK-036` (`DONE`), `TASK-033` (`DONE`)
 - **Mudanças:**
   - Bloqueado o disparo indevido do painel quebrado `Extended exchange system` (`TradeX`) no perfil `OpenMuSeason6`: `WSclient.cpp` (`0x37` / `0x3C`) e `TradeX.cpp` (`GCTradeResponseRecv` / `TradeXOkButtonRecv`) agora checam perfil + tamanho mínimo da struct antes de ler `TradeX`/`tradeX` fora dos 20B/4B enviados pelo OpenMU.
   - Removido o byte extra `istradex` no `SendRequestTrade` (`wsclientinline.h`) sob `OpenMuSeason6` (alinhando com o pacote `0xC3 0x05 0x36` de 5 bytes do OpenMU) e alterado `NewUICommandWindow.cpp` de `1` para `0`.

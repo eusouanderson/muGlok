@@ -215,10 +215,11 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Validação (`2026-12-14`):** Validado ao vivo pelo usuário na conta `eusou` (`mama` com Phoenix Soul `#73` equipado + Piercing `#61` v15, Cape of Fighter e 4 garras RF visíveis no inventário; testes C++ `9/9 PASS`).
 
 - [x] `TASK-033` — Itens além do Season 6 (pipeline automatizado RealMu → cliente + OpenMU)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Status:** DONE
   - **Prioridade:** P2
   - **Descrição:** Implementado pipeline data-driven de importação de itens pós-Season 6 do `I:\RealMu`: módulo C++ `Platform/RealMuModelRegistry.{h,cpp}` integrado em `ZzzOpenData.cpp` (lê `Data\Local\RealMuModels.tsv` dinamicamente via `AccessModel`/`OpenTexture`, sem precisar editar C++ para próximos itens) e gerador `tools/import_realmu_items.py` que decodifica `I:\RealMu\Data\Local\item.bmd` (708B XOR `FC CF AB`), extrai `.bmd` v15 + todas as texturas `.OZJ`/`.OZT` referenciadas (incluindo subpastas `texture/`), grava `RealMuModels.tsv`, atualiza `Data\Local\Eng\Item_Eng.bmd` (84B com CRC `GenerateCheckSum2(..., 0xE2F1)` e sentinela `Kris=1x2, Bless=1x1`) e gera os parciais C# `RealMuImportedArmors.g.cs` + `RealMuImportedWeapons.g.cs` integrados em `Armors.cs` e `Weapons.cs`. Piloto de **9 itens** importado e estocado na conta `test0`/`test0` (`test0Full` em `LowLevel.cs`, slots disjuntos `12..35` e `68..75`): **Bloodangel Knight** (`7:98`, `8:98`, `9:98`, `10:98`, `11:98`) + **Bloodangel Sword** (`0:42`), **Blessed Divine Sword of the Archangel** (`0:51`), **Darkangel Sword** (`0:54`) e **Holyangel Sword** (`0:57`).
-  - **Critérios de aceite:** item dropável/equipável/usável ponta-a-ponta (ícone, tooltip, inventário, aparência equipada, combate no servidor) sem erro de loader ou colisão de slots. Aguardando validação visual in-game pelo usuário em `test0Full`.
+  - **Critérios de aceite:** item dropável/equipável/usável ponta-a-ponta (ícone, tooltip, inventário, aparência equipada, combate no servidor) sem erro de loader ou colisão de slots.
+  - **Validação (`2026-12-14`):** Validado ao vivo pelo usuário na conta `test0` (`test0Full`, `v0.1.0-alpha.12`/`alpha.13`; testes C++ `10/10 PASS`, importador `exit 0`).
 
 - [ ] `TASK-034` — Mapas além do Season 6 (piloto: 1 mapa novo completo)
   - **Status:** TODO
@@ -233,10 +234,11 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** skill aprendível e usável em jogo com efeito correto, sem crash de animação/ação.
 
 - [x] `TASK-036` — Corrigir hijack do painel `TradeX` ("Extended exchange system") e bugs visuais do `CNewUITrade`
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Status:** DONE
   - **Prioridade:** P1
   - **Descrição:** Ao receber respostas padrão do OpenMU (`0x37` de 20B e `0x3C` de 4B), `WSclient.cpp` repassava sem checar o perfil/tamanho para `gTradeX.GCTradeResponseRecv`/`TradeXOkButtonRecv`, que liam bytes fora do pacote (`lpMsg->TradeX`/`tradeX`), abrindo por engano o painel RoxGaming quebrado `Extended exchange system` (`TradeX`) com texturas ausentes. Além disso, `SendRequestTrade` (`wsclientinline.h`) enviava 1 byte extra para o OpenMU e `NewUICommandWindow.cpp` passava `istradex = 1`. Corrigidos os guards `IsOpenMuSeason6Profile()`/tamanho (`WSclient.cpp`, `TradeX.cpp`, `wsclientinline.h`, `NewUICommandWindow.cpp`) e restaurado o layout clássico do `CNewUITrade` em `NewUITrade.cpp` (`IMAGE_TRADE_NICK_BACK`, `IMAGE_TRADE_LINE`, `IMAGE_TRADE_MONEY` alinhado em `m_Pos.x+11`, botão `IMAGE_TRADE_CONFIRM` 36×29 com alpha correto sem parâmetro extra `0`, texto de Zen alinhado sem sobrepor ícone, remoção de `Custom\NewInterface\btn_medium.jpg` ausente e do warp `SetCursorPos`).
-  - **Critérios de aceite:** Solicitar/aceitar Trade entre dois jogadores no OpenMU abre o painel clássico Season 6 alinhado (nomes, Zen, botão Confirm, barras, sem telas azuladas/arco-íris do `TradeX`), troca itens/Zen e confirma ponta a ponta. Aguardando validação ao vivo pelo usuário (`v0.1.0-alpha.13`).
+  - **Critérios de aceite:** Solicitar/aceitar Trade entre dois jogadores no OpenMU abre o painel clássico Season 6 alinhado (nomes, Zen, botão Confirm, barras, sem telas azuladas/arco-íris do `TradeX`), troca itens/Zen e confirma ponta a ponta.
+  - **Validação (`2026-12-14`):** Validado ao vivo pelo usuário entre personagens no `Main.exe` (`v0.1.0-alpha.13`).
 
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
@@ -260,12 +262,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `TASK-036` — Correção do hijack `TradeX` ("Extended exchange system") no protocolo OpenMU + layout/texturas do `CNewUITrade` clássico (`Main.exe` `v0.1.0-alpha.13`). Aguardando teste de trade entre 2 jogadores pelo usuário.
-- `TASK-033` — Pipeline automatizado RealMu → cliente + OpenMU (`Platform/RealMuModelRegistry` + `tools/import_realmu_items.py`) com piloto de 9 itens (set Bloodangel Knight `#98` + 4 espadas Bloodangel/Archangel/Darkangel/Holyangel) na conta `test0`/`test0` (`test0Full`), `Main.exe` `v0.1.0-alpha.12`. Aguardando validação visual em jogo pelo usuário.
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 
 ## Concluídas
+- [x] `TASK-036` — Correção do hijack `TradeX` ("Extended exchange system") no protocolo OpenMU + layout/texturas do `CNewUITrade` (`v0.1.0-alpha.13`), validado ao vivo em `2026-12-14`.
+- [x] `TASK-033` — Pipeline automatizado RealMu → cliente + OpenMU (`Platform/RealMuModelRegistry` + `tools/import_realmu_items.py`) + piloto de 9 itens (Bloodangel Knight `#98` + 4 espadas) em `test0Full` (`v0.1.0-alpha.12`), validado ao vivo em `2026-12-14`.
 - [x] `TASK-032` — Suporte nativo BMD v15 (LEA-256 ECB) + fix de modelos de inventário RF (`v0.1.0-alpha.11`), validado ao vivo na conta `eusou` (`mama`) em `2026-12-14`.
 - [x] `TASK-001` — Auditoria inicial, persistência de `AGENTS.md` + 4 skills MU e documentação baseline (`docs/BASELINE.md`, `BUILD_ENVIRONMENT.md`, `ARCHITECTURE.md`, `DOMAIN_MAP.md`, `PROTOCOL_GATE_OPENMU.md`, `ROADMAP.md`) — concluída em `2026-12-07`.
 - [x] `TASK-002` — Fase 4 (`launcher-pc`): domínios `patcher/` (`13/13` testes) e `server-directory/` (`6/6` testes), `preload.ts` com `contextIsolation: true`, UI `ServerNewsPanel`/`RepairButton`, `lint`/`package`/`make` `exit 0` em `C:\dev\mu-launcher` (`cd7893f`) — concluída em `2026-12-07` (validação GUI registrada separadamente em `TASK-008`).
