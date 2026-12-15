@@ -131,6 +131,76 @@ public enum CharacterClasses : long
     GrandRuneMaster = 1L << 33,
 
     /// <summary>
+    /// The slayer.
+    /// </summary>
+    Slayer = 1L << 36,
+
+    /// <summary>
+    /// The master slayer.
+    /// </summary>
+    MasterSlayer = 1L << 37,
+
+    /// <summary>
+    /// The gun crusher.
+    /// </summary>
+    GunCrusher = 1L << 40,
+
+    /// <summary>
+    /// The master gun crusher.
+    /// </summary>
+    MasterGunCrusher = 1L << 41,
+
+    /// <summary>
+    /// The white wizard.
+    /// </summary>
+    WhiteWizard = 1L << 44,
+
+    /// <summary>
+    /// The master white wizard.
+    /// </summary>
+    MasterWhiteWizard = 1L << 45,
+
+    /// <summary>
+    /// The mage (Lemuria).
+    /// </summary>
+    Mage = 1L << 48,
+
+    /// <summary>
+    /// The master mage (Lemuria).
+    /// </summary>
+    MasterMage = 1L << 49,
+
+    /// <summary>
+    /// The illusion knight.
+    /// </summary>
+    IllusionKnight = 1L << 52,
+
+    /// <summary>
+    /// The master illusion knight.
+    /// </summary>
+    MasterIllusionKnight = 1L << 53,
+
+    /// <summary>
+    /// The alchemist.
+    /// </summary>
+    Alchemist = 1L << 56,
+
+    /// <summary>
+    /// The master alchemist.
+    /// </summary>
+    MasterAlchemist = 1L << 57,
+
+    /// <summary>
+    /// The crusader.
+    /// </summary>
+    Crusader = 1L << 60,
+
+    /// <summary>
+    /// The master crusader.
+    /// </summary>
+    MasterCrusader = 1L << 61,
+
+    /// <summary>
     /// All wizards.
     /// </summary>
     AllWizards = DarkWizard | SoulMaster | GrandMaster,
@@ -176,6 +246,41 @@ public enum CharacterClasses : long
     AllRuneWizards = RuneWizard | GrandRuneMaster,
 
     /// <summary>
+    /// All slayers.
+    /// </summary>
+    AllSlayers = Slayer | MasterSlayer,
+
+    /// <summary>
+    /// All gun crushers.
+    /// </summary>
+    AllGunCrushers = GunCrusher | MasterGunCrusher,
+
+    /// <summary>
+    /// All white wizards.
+    /// </summary>
+    AllWhiteWizards = WhiteWizard | MasterWhiteWizard,
+
+    /// <summary>
+    /// All mages (Lemuria).
+    /// </summary>
+    AllMages = Mage | MasterMage,
+
+    /// <summary>
+    /// All illusion knights.
+    /// </summary>
+    AllIllusionKnights = IllusionKnight | MasterIllusionKnight,
+
+    /// <summary>
+    /// All alchemists.
+    /// </summary>
+    AllAlchemists = Alchemist | MasterAlchemist,
+
+    /// <summary>
+    /// All crusaders.
+    /// </summary>
+    AllCrusaders = Crusader | MasterCrusader,
+
+    /// <summary>
     /// All magicians (wizards and magic gladiators).
     /// </summary>
     AllMagicians = AllWizards | AllMGs,
@@ -208,7 +313,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All masters.
     /// </summary>
-    AllMasters = GrandMaster | BladeMaster | HighElf | DimensionMaster | DuelMaster | LordEmperor | FistMaster | MirageLancer | GrandRuneMaster,
+    AllMasters = GrandMaster | BladeMaster | HighElf | DimensionMaster | DuelMaster | LordEmperor | FistMaster | MirageLancer | GrandRuneMaster | MasterSlayer | MasterGunCrusher | MasterWhiteWizard | MasterMage | MasterIllusionKnight | MasterAlchemist | MasterCrusader,
 
     /// <summary>
     /// All masters except fist master.
@@ -218,7 +323,7 @@ public enum CharacterClasses : long
     /// <summary>
     /// All second classes.
     /// </summary>
-    AllSecondClass = SoulMaster | BladeKnight | MuseElf | BloodySummoner | MagicGladiator | DarkLord | RageFighter | GrowLancer | RuneWizard,
+    AllSecondClass = SoulMaster | BladeKnight | MuseElf | BloodySummoner | MagicGladiator | DarkLord | RageFighter | GrowLancer | RuneWizard | Slayer | GunCrusher | WhiteWizard | Mage | IllusionKnight | Alchemist | Crusader,
 
     /// <summary>
     /// All masters and second classes.

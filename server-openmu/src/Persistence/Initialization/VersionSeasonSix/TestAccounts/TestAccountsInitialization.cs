@@ -1,4 +1,4 @@
-﻿// <copyright file="TestAccountsInitialization.cs" company="MUnique">
+// <copyright file="TestAccountsInitialization.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -41,5 +41,7 @@ public class TestAccountsInitialization : InitializerBase
         new TestAccounts.GameMaster2(this.Context, this.GameConfiguration).Initialize();
         new TestAccounts.Unlocked(this.Context, this.GameConfiguration).Initialize();
         new TestAccounts.Eusou(this.Context, this.GameConfiguration).Initialize();
+        new TestAccounts.Herois(this.Context, this.GameConfiguration).Initialize();
+        new TestAccounts.Herois2(this.Context, this.GameConfiguration).Initialize();
     }
 }

@@ -263,6 +263,13 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** (1) Entrar em `runewiz` (`eusou`) e validar visual do corpo `Class309`, `Bloodangel Rune Mage #122`, `Bloodangel Rune Mace`, escudo, `Wing of Eternal` e spells; (2) Criar nova **Rune Wizard** Lv 1 na coluna esquerda da criação (`NewFace09`) e entrar no jogo sem regressão nas classes `0..7`.
   - **Validação parcial (`2026-12-14`):** Testes C++ `34/34 PASS` (`Class16ProtocolTests` 12/12, `RealMuModelRegistryTests` 13/13, `BmdV15DecryptionTests` 9/9); OpenMU Release `0 Error(s)` + portas `44405`/`45901`/`5080`; MSBuild `MSBUILD_EXIT=0` (`Main.exe` `7.524.352` bytes, `v0.1.0-alpha.15`); smoke test 12s aprovado (`> Loading ok.`, `Success Receive Server List.`). **Falta:** validação visual ao vivo pelo usuário.
 
+- [ ] `TASK-040` — NPC "Skill Master" em Lorencia (perto do bar) vendendo todas as skills do jogo
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Nova_loja em Lorencia junto ao bar (Lumen/Julia ~139–145,130–145): reaproveitada a definição 231 (Thompson, sem spawn em nenhum mapa S6) como "Skill Master" com `MerchantStore` gerado de **todos os itens que ensinam skill** (`Items.Where(Skill != null)` — orbs, livros/pergaminhos e armas-livro), spawn #28 em (143,142) no `Lorencia.cs` S6. Sem restart da sessão atual do utilizador até o build ficar pronto; restart derruba a sessão demo (contas recriadas pelos initializers, `eusou` mantida).
+  - **Critérios de aceite:** servidor recompila (0 erros) e sobe limpo; NPC visível perto do bar em Lorencia; loja lista os itens de skill e comprar/aprender funciona em jogo (validação do utilizador).
+  - **Implementado (2026-12-15, aguardando validação no jogo):** def 231 (Thompson, sem spawn em nenhum mapa S6) reaproveitada como "Skill Master" com `CreateAllSkillsStore` em `MerchantStores.cs` (1 item de cada definição com `Skill != null`, slots sequenciais); spawn #28 em Lorencia (143,142) ao lado do bar (Lumen/Julia). Build Release `-p:ci=true` exit 0; servidor reiniciado limpo (PID 12378, bootstrap admin OK, portas ativas); jogo aberto p/ o utilizador logar `eusou` e conferir o NPC/loja.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE

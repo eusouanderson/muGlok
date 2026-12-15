@@ -585,4 +585,32 @@ internal partial class NpcInitialization
         storage.SetGuid(number);
         return storage;
     }
+    private ItemStorage CreateAllSkillsStore(short number)
+    {
+        // One of every skill-teaching item defined in the configuration
+        // (orbs, spell books/scrolls and skill weapons), so the Skill Master
+        // near the Lorencia bar sells every learnable skill in the game.
+        var itemList = new List<Item>();
+        byte slot = 0;
+        foreach (var definition in this.GameConfiguration.Items
+                     .Where(i => i.Skill is not null)
+                     .OrderBy(i => i.Group)
+                     .ThenBy(i => i.Number))
+        {
+            var item = this.Context.CreateNew<Item>();
+            item.Definition = definition;
+            item.Durability = definition.Durability;
+            item.ItemSlot = slot++;
+            itemList.Add(item);
+            if (slot == byte.MaxValue)
+            {
+                break;
+            }
+        }
+
+        var storage = this.CreateMerchantStore(itemList);
+        storage.SetGuid(number);
+        return storage;
+    }
+
 }

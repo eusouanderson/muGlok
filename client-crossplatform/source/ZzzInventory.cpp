@@ -768,7 +768,8 @@ void RequireClass(ITEM_ATTRIBUTE* pItem)
 		case CLASS_ALCHEMIST:
 		case CLASS_CRUSADER:
 			{
-				sprintf(TextList[TextNum], GlobalText[61], gCharacterManager.GetCharacterClassText(static_cast<BYTE>(i)));
+				const BYTE clsCode = static_cast<BYTE>((byRequireClass >= 2 ? 0x20 : 0) | i);
+				sprintf(TextList[TextNum], GlobalText[61], gCharacterManager.GetCharacterClassText(clsCode));
 				TextListColor[TextNum] = iTextColor;
 				TextBold[TextNum] = false;
 				TextNum++;

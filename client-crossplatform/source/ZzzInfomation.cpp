@@ -3446,6 +3446,10 @@ void CHARACTER_MACHINE::CalculateAttackRatingPK()
 		case CLASS_WIZARD:
 #ifdef MUGLOK_EXTENDED_CLASSES_16
 		case CLASS_RUNEWIZARD:
+		case CLASS_GUNCRUSHER:
+		case CLASS_WHITEWIZARD:
+		case CLASS_MAGE_LEMURIA:
+		case CLASS_ALCHEMIST:
 #endif
 			tmpf = (float)Character.Level * 3 + (float)Dexterity * 4.f;
 			break;
@@ -3456,6 +3460,11 @@ void CHARACTER_MACHINE::CalculateAttackRatingPK()
 #endif //PBG_ADD_NEWCHAR_MONK
 #ifdef MUGLOK_ADD_GROWLANCER
 		case CLASS_GROWLANCER:
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		case CLASS_SLAYER:
+		case CLASS_ILLUSIONKNIGHT:
+		case CLASS_CRUSADER:
+#endif
 			tmpf = (float)Character.Level * 2.5f + (float)Dexterity * 3.5f;
 			break;
 #endif //MUGLOK_ADD_GROWLANCER
@@ -3765,6 +3774,10 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
 		case CLASS_WIZARD:
 #ifdef MUGLOK_EXTENDED_CLASSES_16
 		case CLASS_RUNEWIZARD:
+		case CLASS_GUNCRUSHER:
+		case CLASS_WHITEWIZARD:
+		case CLASS_MAGE_LEMURIA:
+		case CLASS_ALCHEMIST:
 #endif
 			tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.25f;
 			break;
@@ -3778,6 +3791,11 @@ void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
 #endif //PBG_ADD_NEWCHAR_MONK
 #ifdef MUGLOK_ADD_GROWLANCER
 		case CLASS_GROWLANCER:
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		case CLASS_SLAYER:
+		case CLASS_ILLUSIONKNIGHT:
+		case CLASS_CRUSADER:
+#endif
 			tmpf = (float)Character.Level * 1.5f + (float)Dexterity * 0.25f;
 			break;
 #endif //MUGLOK_ADD_GROWLANCER
@@ -3868,6 +3886,10 @@ void CHARACTER_MACHINE::CalculateDefense()
 	else if ( CharacterClass==CLASS_WIZARD
 #ifdef MUGLOK_EXTENDED_CLASSES_16
 		|| CharacterClass==CLASS_RUNEWIZARD
+		|| CharacterClass==CLASS_GUNCRUSHER
+		|| CharacterClass==CLASS_WHITEWIZARD
+		|| CharacterClass==CLASS_MAGE_LEMURIA
+		|| CharacterClass==CLASS_ALCHEMIST
 #endif
 		)
     {

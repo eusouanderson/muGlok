@@ -69,6 +69,8 @@ internal partial class CharacterClassInitialization : InitializerBase
 
         var grandRuneMaster = this.CreateGrandRuneMaster();
         this.CreateRuneWizard(CharacterClassNumber.RuneWizard, "Rune Wizard", false, grandRuneMaster, true);
+
+        this.InitializeExtendedHeroes();
     }
 
     private StatAttributeDefinition CreateStatAttributeDefinition(AttributeDefinition attribute, int value, bool increasableByPlayer)

@@ -36,6 +36,20 @@ public static class CharacterClassHelper
         (CharacterClasses.GrowLancer, CharacterClassNumber.GrowLancer),
         (CharacterClasses.GrandRuneMaster, CharacterClassNumber.GrandRuneMaster),
         (CharacterClasses.RuneWizard, CharacterClassNumber.RuneWizard),
+        (CharacterClasses.MasterSlayer, CharacterClassNumber.MasterSlayer),
+        (CharacterClasses.Slayer, CharacterClassNumber.Slayer),
+        (CharacterClasses.MasterGunCrusher, CharacterClassNumber.MasterGunCrusher),
+        (CharacterClasses.GunCrusher, CharacterClassNumber.GunCrusher),
+        (CharacterClasses.MasterWhiteWizard, CharacterClassNumber.MasterWhiteWizard),
+        (CharacterClasses.WhiteWizard, CharacterClassNumber.WhiteWizard),
+        (CharacterClasses.MasterMage, CharacterClassNumber.MasterMage),
+        (CharacterClasses.Mage, CharacterClassNumber.Mage),
+        (CharacterClasses.MasterIllusionKnight, CharacterClassNumber.MasterIllusionKnight),
+        (CharacterClasses.IllusionKnight, CharacterClassNumber.IllusionKnight),
+        (CharacterClasses.MasterAlchemist, CharacterClassNumber.MasterAlchemist),
+        (CharacterClasses.Alchemist, CharacterClassNumber.Alchemist),
+        (CharacterClasses.MasterCrusader, CharacterClassNumber.MasterCrusader),
+        (CharacterClasses.Crusader, CharacterClassNumber.Crusader),
     };
 
     /// <summary>

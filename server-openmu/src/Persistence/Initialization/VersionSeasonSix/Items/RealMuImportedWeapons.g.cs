@@ -19,5 +19,20 @@ internal partial class Weapons
         this.CreateWeapon(3, 19, 0, 20, 1, 4, false, "Bloodangel Lance", 150, 134, 145, 40, 100, 42, 400, 431, 307, 0, 0, CharacterClasses.MirageLancer);
         this.CreateWeapon(2, 28, 0, 0, 1, 3, false, "Elemental Rune Mace", 52, 22, 23, 50, 80, 0, 0, 38, 30, 0, 0, CharacterClasses.AllRuneWizards);
         this.CreateWeapon(2, 32, 0, 0, 1, 3, false, "Bloodangel Rune Mace", 150, 95, 101, 50, 80, 0, 400, 257, 82, 1068, 0, CharacterClasses.GrandRuneMaster);
+        this.CreateWeapon(0, 66, 0, 22, 1, 3, false, "Flat Short Sword", 1, 1, 6, 20, 20, 0, 0, 21, 0, 0, 0, CharacterClasses.AllSlayers);
+        this.CreateWeapon(0, 71, 0, 22, 1, 3, false, "Bloodangel Short Sword", 150, 250, 260, 45, 100, 35, 400, 325, 1087, 0, 0, CharacterClasses.MasterSlayer);
+        this.CreateWeapon(4, 42, 0, 0, 1, 3, false, "Entropy Magic Gun", 43, 24, 30, 35, 80, 0, 0, 20, 0, 0, 0, CharacterClasses.AllGunCrushers);
+        this.CreateWeapon(4, 48, 0, 0, 1, 3, false, "Bloodangel Magic Gun", 150, 78, 88, 50, 80, 0, 400, 369, 307, 910, 0, CharacterClasses.MasterGunCrusher);
+        this.CreateWeapon(5, 41, 0, 0, 1, 4, false, "Bloodangel Staff", 150, 90, 96, 30, 80, 0, 400, 288, 82, 0, 0, CharacterClasses.GrandMaster | CharacterClasses.MasterWhiteWizard);
+        this.CreateWeapon(5, 68, 1, 0, 1, 2, false, "Basic Magic Book", 28, 24, 25, 25, 80, 0, 0, 0, 31, 34, 0, CharacterClasses.AllWhiteWizards);
+        this.CreateWeapon(5, 73, 1, 0, 1, 2, false, "Bloodangel Magic Book", 150, 43, 44, 30, 80, 0, 400, 0, 88, 291, 0, CharacterClasses.MasterWhiteWizard);
+        this.CreateWeapon(5, 81, 0, 0, 2, 2, false, "Royal Orb", 30, 17, 18, 25, 80, 0, 0, 31, 0, 21, 0, CharacterClasses.AllMages);
+        this.CreateWeapon(5, 86, 0, 0, 2, 2, false, "Bloodangel Orb", 150, 210, 220, 30, 80, 0, 400, 82, 13, 277, 0, CharacterClasses.MasterMage);
+        this.CreateWeapon(0, 101, 0, 0, 1, 4, false, "Silver Blade", 45, 55, 65, 35, 45, 0, 0, 84, 149, 0, 0, CharacterClasses.AllIllusionKnights);
+        this.CreateWeapon(0, 105, 0, 0, 1, 4, false, "Bloodangel Blade", 150, 275, 280, 45, 100, 108, 400, 307, 1055, 0, 0, CharacterClasses.MasterIllusionKnight);
+        this.CreateWeapon(5, 109, 0, 0, 1, 3, false, "Red Eye Wand", 30, 16, 17, 30, 80, 0, 0, 25, 0, 32, 0, CharacterClasses.AllAlchemists);
+        this.CreateWeapon(5, 114, 0, 0, 1, 3, false, "Bloodangel Wand", 150, 67, 69, 35, 80, 0, 400, 82, 13, 327, 0, CharacterClasses.MasterAlchemist);
+        this.CreateWeapon(2, 54, 0, 19, 1, 3, false, "Floor Hammer", 10, 45, 65, 40, 45, 0, 0, 24, 0, 0, 0, CharacterClasses.AllCrusaders);
+        this.CreateWeapon(2, 60, 0, 19, 1, 3, false, "Blood Angel Hammer", 150, 242, 253, 40, 100, 65, 400, 756, 294, 0, 0, CharacterClasses.MasterCrusader);
     }
 }

@@ -326,18 +326,32 @@ const char* CCharacterManager::GetCharacterClassText(const BYTE byClass)
 		return "Grand Rune Master";
 	else if(byCharacterClass == CLASS_SLAYER)
 		return "Slayer";
+	else if(byCharacterClass == CLASS_MASTERSLAYER)
+		return "Master Slayer";
 	else if(byCharacterClass == CLASS_GUNCRUSHER)
 		return "Gun Crusher";
+	else if(byCharacterClass == CLASS_MASTERGUNCRUSHER)
+		return "Master Gun Crusher";
 	else if(byCharacterClass == CLASS_WHITEWIZARD)
 		return "White Wizard";
+	else if(byCharacterClass == CLASS_MASTERWHITEWIZARD)
+		return "Master White Wizard";
 	else if(byCharacterClass == CLASS_MAGE_LEMURIA)
 		return "Mage";
+	else if(byCharacterClass == CLASS_MASTERMAGE)
+		return "Master Mage";
 	else if(byCharacterClass == CLASS_ILLUSIONKNIGHT)
 		return "Illusion Knight";
+	else if(byCharacterClass == CLASS_MASTERILLUSIONKNIGHT)
+		return "Master Illusion Knight";
 	else if(byCharacterClass == CLASS_ALCHEMIST)
 		return "Alchemist";
+	else if(byCharacterClass == CLASS_MASTERALCHEMIST)
+		return "Master Alchemist";
 	else if(byCharacterClass == CLASS_CRUSADER)
 		return "Crusader";
+	else if(byCharacterClass == CLASS_MASTERCRUSADER)
+		return "Master Crusader";
 #endif //MUGLOK_EXTENDED_CLASSES_16
 	return GlobalText[2305];
 }

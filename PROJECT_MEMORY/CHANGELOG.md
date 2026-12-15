@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — NPC Skill Master em Lorencia vendendo todas as skills (`TASK-040`)
+- **Tarefas:** `TASK-040` (IMPLEMENTED_PENDING_VALIDATION)
+- **Mudanças:** definição 231 (Thompson, sem spawn em mapas S6) reaproveitada como "Skill Master" com loja gerada de todos os itens que ensinam skill (`Skill != null`: orbs, livros/pergaminhos e armas-livro) via novo `CreateAllSkillsStore`; spawn em Lorencia (143,142) junto ao bar (Lumen/Julia). Servidor recompilado (`-p:ci=true`, 0 erros) e reiniciado limpo.
+- **Validação:** boot/portas/bootstrap OK; visibilidade do NPC e compra/aprendizado pendentes de confirmação do utilizador no jogo.
+
 ## 2026-12-14 — Nível 2: Infraestrutura 16 classes + Piloto Classe #9 Rune Wizard (`TASK-039`, `v0.1.0-alpha.15`)
 - **Tarefas:** `TASK-039` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Mudanças:**

@@ -74,10 +74,12 @@ internal partial class NpcInitialization : Version095d.NpcInitialization
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 231;
-            def.Designation = LocalizedString.FromResource(() => MerchantNames.ThompsonTheMerchant);
+            // Repurposed (TASK-040): this definition never spawns in any S6 map,
+            // so it becomes the all-skills merchant near the Lorencia bar.
+            def.Designation = new LocalizedString("Skill Master");
             def.NpcWindow = NpcWindow.Merchant;
             def.ObjectKind = NpcObjectKind.PassiveNpc;
-            def.MerchantStore = this.CreatePotionGirlItemStorage(def.Number);
+            def.MerchantStore = this.CreateAllSkillsStore(def.Number);
             this.GameConfiguration.Monsters.Add(def);
             def.SetGuid(def.Number);
         }

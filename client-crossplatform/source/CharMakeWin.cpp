@@ -304,10 +304,20 @@ void CCharMakeWin::UpdateDisplay()
 			m_aszJobDesc[0], CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
 	}
 #ifdef MUGLOK_EXTENDED_CLASSES_16
-	else if (m_nSelJob == CLASS_RUNEWIZARD)
+	else if (m_nSelJob >= CLASS_RUNEWIZARD && m_nSelJob < MAX_CLASS)
 	{
-		m_nDescLine = ::SeparateTextIntoLines(
+		static const char* const kExtDescriptions[8] = {
 			"Rune Wizard: arcane spellcaster wielding rune maces and shields.",
+			"Slayer: agile assassin dual-wielding short swords.",
+			"Gun Crusher: ranged marksman wielding dual-purpose magic guns.",
+			"White Wizard: light magician pairing staves with magic books.",
+			"Mage: Lemuria sorceress channeling orbs and shields.",
+			"Illusion Knight: phantom swordsman wielding dual blades.",
+			"Alchemist: mystic scholar wielding alchemical wands.",
+			"Crusader: holy paladin wielding hammers and shields."
+		};
+		m_nDescLine = ::SeparateTextIntoLines(
+			kExtDescriptions[m_nSelJob - CLASS_RUNEWIZARD],
 			m_aszJobDesc[0], CMW_DESC_LINE_MAX, CMW_DESC_ROW_MAX);
 	}
 #endif //MUGLOK_EXTENDED_CLASSES_16

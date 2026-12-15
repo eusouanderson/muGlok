@@ -245,12 +245,12 @@ internal partial class Weapons : InitializerBase
         this.CreateWeapon(5, 2, 0, 0, 2, 3, true, LocalizedString.FromResource(() => ItemNames.SerpentStaff), 30, 17, 18, 25, 50, 34, 0, 50, 0, 0, 0, CharacterClasses.AllMagicians);
         this.CreateWeapon(5, 3, 0, 0, 2, 4, true, LocalizedString.FromResource(() => ItemNames.ThunderStaff), 42, 23, 25, 25, 60, 46, 0, 40, 10, 0, 0, CharacterClasses.AllMagicians);
         this.CreateWeapon(5, 4, 0, 0, 2, 4, true, LocalizedString.FromResource(() => ItemNames.GorgonStaff), 52, 29, 32, 25, 65, 58, 0, 50, 0, 0, 0, CharacterClasses.AllMagicians);
-        this.CreateWeapon(5, 5, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.LegendaryStaff), 59, 29, 31, 25, 66, 59, 0, 50, 0, 0, 0, CharacterClasses.AllMagicians);
+        this.CreateWeapon(5, 5, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.LegendaryStaff), 59, 29, 31, 25, 66, 59, 0, 50, 0, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllWhiteWizards);
         this.CreateWeapon(5, 6, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.StaffOfResurrection), 70, 35, 39, 25, 70, 70, 0, 60, 10, 0, 0, CharacterClasses.AllMagicians);
         this.CreateWeapon(5, 7, 0, 0, 2, 4, false, LocalizedString.FromResource(() => ItemNames.ChaosLightningStaff), 75, 47, 48, 30, 70, 94, 0, 60, 10, 0, 0, CharacterClasses.AllMagicians);
         this.CreateWeapon(5, 8, 0, 0, 2, 4, true, LocalizedString.FromResource(() => ItemNames.StaffOfDestruction), 90, 50, 54, 30, 85, 101, 0, 60, 10, 0, 0, CharacterClasses.AllMagicians);
         this.CreateWeapon(5, 9, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.DragonSoulStaff), 100, 46, 48, 30, 91, 92, 0, 52, 16, 0, 0, CharacterClasses.SoulMasterAndGrandMaster);
-        this.CreateWeapon(5, 10, 0, 0, 1, 4, false, LocalizedString.FromResource(() => ItemNames.DivineStaffOfArchangel), 104, 153, 165, 30, 182, 156, 0, 36, 4, 0, 0, CharacterClasses.AllMagicians);
+        this.CreateWeapon(5, 10, 0, 0, 1, 4, false, LocalizedString.FromResource(() => ItemNames.DivineStaffOfArchangel), 104, 153, 165, 30, 182, 156, 0, 36, 4, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllWhiteWizards);
         this.CreateWeapon(5, 11, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.StaffOfKundun), 140, 55, 61, 30, 95, 110, 0, 45, 16, 0, 0, CharacterClasses.SoulMasterAndGrandMaster | CharacterClasses.AllMGs);
         this.CreateWeapon(5, 12, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.GrandViperStaff), 147, 66, 74, 30, 100, 130, 380, 39, 13, 0, 0, CharacterClasses.SoulMasterAndGrandMaster);
         this.CreateWeapon(5, 13, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.PlatinaStaff), 110, 51, 53, 30, 78, 120, 0, 50, 16, 0, 0, CharacterClasses.SoulMasterAndGrandMaster);
@@ -331,7 +331,7 @@ internal partial class Weapons : InitializerBase
         item.MaximumItemLevel = MaximumItemLevel;
         item.DropsFromMonsters = dropsFromMonsters;
         item.SetGuid(item.Group, item.Number);
-        if (slot == 0 && (qualifiedClasses & (CharacterClasses.AllKnights | CharacterClasses.AllMGs | CharacterClasses.AllFighters)) != 0 && width == 1)
+        if (slot == 0 && (qualifiedClasses & (CharacterClasses.AllKnights | CharacterClasses.AllMGs | CharacterClasses.AllFighters | CharacterClasses.AllSlayers | CharacterClasses.AllIllusionKnights)) != 0 && width == 1)
         {
             item.ItemSlot = this.GameConfiguration.ItemSlotTypes.First(t => t.ItemSlots.Contains(0) && t.ItemSlots.Contains(1));
         }
@@ -443,7 +443,7 @@ internal partial class Weapons : InitializerBase
             item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.DoubleWieldWeaponCount, 1, AggregateType.AddRaw));
         }
 
-        if (group == (int)ItemGroups.Bows)
+        if (group == (int)ItemGroups.Bows && (qualifiedClasses & CharacterClasses.AllGunCrushers) == 0)
         {
             item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.AmmunitionConsumptionRate, 1, AggregateType.AddRaw));
             item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(slot == 0 ? Stats.IsCrossBowEquipped : Stats.IsBowEquipped, 1, AggregateType.AddRaw));
@@ -511,7 +511,7 @@ internal partial class Weapons : InitializerBase
             {
                 item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.IsStickEquipped, 1, AggregateType.AddRaw));
             }
-            else if ((qualifiedClasses & (CharacterClasses.AllWizards | CharacterClasses.AllMGs)) != 0)
+            else if ((qualifiedClasses & (CharacterClasses.AllWizards | CharacterClasses.AllMGs | CharacterClasses.AllRuneWizards | CharacterClasses.AllWhiteWizards | CharacterClasses.AllMages | CharacterClasses.AllAlchemists)) != 0)
             {
                 item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(width == 1 ? Stats.IsOneHandedStaffEquipped : Stats.IsTwoHandedStaffEquipped, 1, AggregateType.AddRaw));
             }

@@ -1,4 +1,4 @@
-﻿// <copyright file="AccountInitializerBase.cs" company="MUnique">
+// <copyright file="AccountInitializerBase.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -300,7 +300,7 @@ internal abstract class AccountInitializerBase : InitializerBase
     /// <param name="optionLevel">The option level.</param>
     /// <param name="luck">If set to <c>true</c>, the item should have luck.</param>
     /// <returns>The created item.</returns>
-    protected Item CreateArmorItem(byte itemSlot, byte setNumber, byte group, AttributeDefinition? targetExcellentOption = null, byte level = 0, byte optionLevel = 0, bool luck = false)
+    protected Item CreateArmorItem(byte itemSlot, short setNumber, byte group, AttributeDefinition? targetExcellentOption = null, byte level = 0, byte optionLevel = 0, bool luck = false)
     {
         var item = this.Context.CreateNew<Item>();
         item.Definition = this.GameConfiguration.Items.First(def => def.Group == group && def.Number == setNumber);

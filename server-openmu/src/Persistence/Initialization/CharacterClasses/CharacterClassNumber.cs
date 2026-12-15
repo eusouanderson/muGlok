@@ -118,4 +118,74 @@ public enum CharacterClassNumber : byte
     /// The grand rune master.
     /// </summary>
     GrandRuneMaster = 33,
+
+    /// <summary>
+    /// The slayer.
+    /// </summary>
+    Slayer = 36,
+
+    /// <summary>
+    /// The master slayer.
+    /// </summary>
+    MasterSlayer = 37,
+
+    /// <summary>
+    /// The gun crusher.
+    /// </summary>
+    GunCrusher = 40,
+
+    /// <summary>
+    /// The master gun crusher.
+    /// </summary>
+    MasterGunCrusher = 41,
+
+    /// <summary>
+    /// The white wizard.
+    /// </summary>
+    WhiteWizard = 44,
+
+    /// <summary>
+    /// The master white wizard.
+    /// </summary>
+    MasterWhiteWizard = 45,
+
+    /// <summary>
+    /// The mage (Lemuria).
+    /// </summary>
+    Mage = 48,
+
+    /// <summary>
+    /// The master mage (Lemuria).
+    /// </summary>
+    MasterMage = 49,
+
+    /// <summary>
+    /// The illusion knight.
+    /// </summary>
+    IllusionKnight = 52,
+
+    /// <summary>
+    /// The master illusion knight.
+    /// </summary>
+    MasterIllusionKnight = 53,
+
+    /// <summary>
+    /// The alchemist.
+    /// </summary>
+    Alchemist = 56,
+
+    /// <summary>
+    /// The master alchemist.
+    /// </summary>
+    MasterAlchemist = 57,
+
+    /// <summary>
+    /// The crusader.
+    /// </summary>
+    Crusader = 60,
+
+    /// <summary>
+    /// The master crusader.
+    /// </summary>
+    MasterCrusader = 61,
 }

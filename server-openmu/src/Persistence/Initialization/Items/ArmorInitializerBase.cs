@@ -1,4 +1,4 @@
-﻿// <copyright file="ArmorInitializerBase.cs" company="MUnique">
+// <copyright file="ArmorInitializerBase.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -159,7 +159,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="strengthRequirement">The required strength attribute.</param>
     /// <param name="agilityRequirement">The required agility attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
-    protected void CreateShield(byte number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
+    protected void CreateShield(short number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
         this.CreateShield(number, slot, skill, width, height, name, dropLevel, defense, defenseRate, durability, 0, strengthRequirement, agilityRequirement, 0, 0, 0, qualifiedClasses);
     }
@@ -184,7 +184,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="vitalityRequirement">The required vitality attribute.</param>
     /// <param name="leadershipRequirement">The required leadership attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
-    protected void CreateShield(byte number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses)
+    protected void CreateShield(short number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses)
     {
         var shield = this.CreateArmor(number, slot, width, height, name, dropLevel, 0, durability, levelRequirement, strengthRequirement, agilityRequirement, energyRequirement, vitalityRequirement, leadershipRequirement, qualifiedClasses, true);
         if (skill != 0)
@@ -227,7 +227,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="agilityRequirement">The required agility attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateGloves(byte number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
+    protected ItemDefinition CreateGloves(short number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
         var gloves = this.CreateArmor(number, 5, 2, 2, name, dropLevel, defense, durability, strengthRequirement, agilityRequirement, qualifiedClasses);
         if (attackSpeed > 0)
@@ -253,7 +253,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="agilityRequirement">The required agility attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateGloves(byte number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
+    protected ItemDefinition CreateGloves(short number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
         var gloves = this.CreateArmor(number, 5, 2, 2, name, dropLevel, defense, durability, levelRequirement, strengthRequirement, agilityRequirement, 0, 0, 0, qualifiedClasses);
         if (attackSpeed > 0)
@@ -281,7 +281,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="agilityRequirement">The required agility attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateBoots(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
+    protected ItemDefinition CreateBoots(short number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
         var boots = this.CreateArmor(number, 6, 2, 2, name, dropLevel, defense, durability, strengthRequirement, agilityRequirement, qualifiedClasses);
         if (walkSpeed > 0)
@@ -310,7 +310,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="leadershipRequirement">The required leadership attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateBoots(byte number, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses)
+    protected ItemDefinition CreateBoots(short number, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses)
     {
         var boots = this.CreateArmor(number, 6, 2, 2, name, dropLevel, defense, durability, levelRequirement, strengthRequirement, agilityRequirement, energyRequirement, vitalityRequirement, leadershipRequirement, qualifiedClasses);
         if (walkSpeed > 0)
@@ -337,7 +337,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="agilityRequirement">The required agility attribute.</param>
     /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateArmor(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
+    protected ItemDefinition CreateArmor(short number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
         // Magic gladiators wear everything but helms of dark wizards / dark knights.
         var classes = qualifiedClasses;
@@ -370,7 +370,7 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <param name="isShield">If set to <c>true</c> the armor is considered a shield.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateArmor(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses, bool isShield = false)
+    protected ItemDefinition CreateArmor(short number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses, bool isShield = false)
     {
         var armor = this.Context.CreateNew<ItemDefinition>();
         this.GameConfiguration.Items.Add(armor);

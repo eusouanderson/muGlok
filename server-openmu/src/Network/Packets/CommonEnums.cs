@@ -234,6 +234,76 @@ using static System.Buffers.Binary.BinaryPrimitives;    /// <summary>
         /// Value for the grand rune master character class.
         /// </summary>
             GrandRuneMaster = 33,
+
+        /// <summary>
+        /// Value for the slayer character class.
+        /// </summary>
+            Slayer = 36,
+
+        /// <summary>
+        /// Value for the master slayer character class.
+        /// </summary>
+            MasterSlayer = 37,
+
+        /// <summary>
+        /// Value for the gun crusher character class.
+        /// </summary>
+            GunCrusher = 40,
+
+        /// <summary>
+        /// Value for the master gun crusher character class.
+        /// </summary>
+            MasterGunCrusher = 41,
+
+        /// <summary>
+        /// Value for the white wizard character class.
+        /// </summary>
+            WhiteWizard = 44,
+
+        /// <summary>
+        /// Value for the master white wizard character class.
+        /// </summary>
+            MasterWhiteWizard = 45,
+
+        /// <summary>
+        /// Value for the mage (Lemuria) character class.
+        /// </summary>
+            Mage = 48,
+
+        /// <summary>
+        /// Value for the master mage (Lemuria) character class.
+        /// </summary>
+            MasterMage = 49,
+
+        /// <summary>
+        /// Value for the illusion knight character class.
+        /// </summary>
+            IllusionKnight = 52,
+
+        /// <summary>
+        /// Value for the master illusion knight character class.
+        /// </summary>
+            MasterIllusionKnight = 53,
+
+        /// <summary>
+        /// Value for the alchemist character class.
+        /// </summary>
+            Alchemist = 56,
+
+        /// <summary>
+        /// Value for the master alchemist character class.
+        /// </summary>
+            MasterAlchemist = 57,
+
+        /// <summary>
+        /// Value for the crusader character class.
+        /// </summary>
+            Crusader = 60,
+
+        /// <summary>
+        /// Value for the master crusader character class.
+        /// </summary>
+            MasterCrusader = 61,
     }
 
     /// <summary>

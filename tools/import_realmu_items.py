@@ -225,12 +225,12 @@ def pack_s6_item_record(item):
     name_bytes = item["name"].encode("latin1", "replace")[:29]
     rec[0:len(name_bytes)] = name_bytes
 
-    is_two_hand = 1 if (item["group"] <= 5 and item["width"] >= 2) else 0
+    is_two_hand = 1 if (item["group"] <= 5 and item["width"] >= 2 and not (item["group"] == 5 and item["index"] in (81, 86))) else 0
     rec[30] = is_two_hand
     struct.pack_into("<H", rec, 32, min(item["drop_level"], 65535))
     slot_val = 0 if item["group"] <= 5 else item["group"] - 5
     rec[34] = slot_val & 0xFF
-    skill_s6 = item["skill_idx"] if item["skill_idx"] in (0, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if item["group"] <= 5 and item["skill_idx"] > 0 else 0)
+    skill_s6 = item["skill_idx"] if item["skill_idx"] in (0, 18, 19, 20, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if item["group"] <= 5 and item["skill_idx"] > 0 else 0)
     struct.pack_into("<H", rec, 36, skill_s6)
 
     rec[38] = min(max(item["width"], 1), 8)
@@ -259,7 +259,7 @@ def pack_s6_item_record(item):
 
 
 def class_flags_expr(req_classes):
-    # Indices: 0=DW, 1=DK, 2=Elf, 3=MG, 4=DL, 5=Sum, 6=RF, 7=GrowLancer, 8=RuneWizard, 9..15 reserved
+    # Indices: 0..15 = DW..GrowLancer, RuneWizard..Crusader
     parts = []
     mappings = [
         (0, "CharacterClasses.AllWizards", "CharacterClasses.SoulMaster | CharacterClasses.GrandMaster", "CharacterClasses.GrandMaster"),
@@ -271,6 +271,13 @@ def class_flags_expr(req_classes):
         (6, "CharacterClasses.AllFighters", "CharacterClasses.AllFighters", "CharacterClasses.FistMaster"),
         (7, "CharacterClasses.AllLancers", "CharacterClasses.AllLancers", "CharacterClasses.MirageLancer"),
         (8, "CharacterClasses.AllRuneWizards", "CharacterClasses.AllRuneWizards", "CharacterClasses.GrandRuneMaster"),
+        (9, "CharacterClasses.AllSlayers", "CharacterClasses.AllSlayers", "CharacterClasses.MasterSlayer"),
+        (10, "CharacterClasses.AllGunCrushers", "CharacterClasses.AllGunCrushers", "CharacterClasses.MasterGunCrusher"),
+        (11, "CharacterClasses.AllWhiteWizards", "CharacterClasses.AllWhiteWizards", "CharacterClasses.MasterWhiteWizard"),
+        (12, "CharacterClasses.AllMages", "CharacterClasses.AllMages", "CharacterClasses.MasterMage"),
+        (13, "CharacterClasses.AllIllusionKnights", "CharacterClasses.AllIllusionKnights", "CharacterClasses.MasterIllusionKnight"),
+        (14, "CharacterClasses.AllAlchemists", "CharacterClasses.AllAlchemists", "CharacterClasses.MasterAlchemist"),
+        (15, "CharacterClasses.AllCrusaders", "CharacterClasses.AllCrusaders", "CharacterClasses.MasterCrusader"),
     ]
     for ci, all_flag, tier2_flag, tier3_flag in mappings:
         if ci >= len(req_classes):
@@ -363,10 +370,11 @@ def emit_openmu_files(imported, openmu_items_dir):
         drop_lvl = min(it["drop_level"], 255)
         dur = 80 if it["durability"] == 0 else min(it["durability"], 255)
         req_lvl = min(it["req_lvl"], 400)
-        skill = it["skill_idx"] if it["skill_idx"] in (0, 18, 20, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
+        slot = 1 if (it["group"] == 5 and it["slot"] == 1) else 0
+        skill = it["skill_idx"] if it["skill_idx"] in (0, 18, 19, 20, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
         cls_expr = class_flags_expr(it["req_classes"])
         wlines.append(
-            f'        this.CreateWeapon({it["group"]}, {num}, 0, {skill}, {it["width"]}, {it["height"]}, false, "{name}", {drop_lvl}, {it["dmg_min"]}, {it["dmg_max"]}, {it["atk_speed"]}, {dur}, {it["magic_power"]}, {req_lvl}, {it["req_str"]}, {it["req_dex"]}, {it["req_ene"]}, {it["req_vit"]}, {cls_expr});'
+            f'        this.CreateWeapon({it["group"]}, {num}, {slot}, {skill}, {it["width"]}, {it["height"]}, false, "{name}", {drop_lvl}, {it["dmg_min"]}, {it["dmg_max"]}, {it["atk_speed"]}, {dur}, {it["magic_power"]}, {req_lvl}, {it["req_str"]}, {it["req_dex"]}, {it["req_ene"]}, {it["req_vit"]}, {cls_expr});'
         )
     wlines.extend(["    }", "}", ""])
     with open(weapons_path, "w", encoding="utf-8") as f:
@@ -440,6 +448,29 @@ def run_import(args):
         (12, 1, 8): 1,   # Wings of Heaven -> Rune Wizard
         (12, 4, 8): 1,   # Wings of Soul -> Rune Wizard
         (12, 37, 8): 3,  # Wing of Eternal -> Grand Rune Master
+        (12, 2, 9): 1,   # Wings of Satan -> Slayer
+        (12, 5, 9): 1,   # Wings of Dragon -> Slayer
+        (12, 36, 9): 3,  # Wing of Storm -> Master Slayer
+        (12, 1, 10): 1,  # Wings of Heaven -> Gun Crusher
+        (12, 4, 10): 1,  # Wings of Soul -> Gun Crusher
+        (12, 37, 10): 3, # Wing of Eternal -> Master Gun Crusher
+        (12, 1, 11): 1,  # Wings of Heaven -> White Wizard
+        (12, 4, 11): 1,  # Wings of Soul -> White Wizard
+        (12, 37, 11): 3, # Wing of Eternal -> Master White Wizard
+        (5, 5, 11): 1,   # Legendary Staff -> White Wizard
+        (5, 10, 11): 1,  # Divine Staff of Archangel -> White Wizard
+        (12, 1, 12): 1,  # Wings of Heaven -> Mage
+        (12, 4, 12): 1,  # Wings of Soul -> Mage
+        (12, 37, 12): 3, # Wing of Eternal -> Master Mage
+        (12, 2, 13): 1,  # Wings of Satan -> Illusion Knight
+        (12, 5, 13): 1,  # Wings of Dragon -> Illusion Knight
+        (12, 36, 13): 3, # Wing of Storm -> Master Illusion Knight
+        (12, 1, 14): 1,  # Wings of Heaven -> Alchemist
+        (12, 4, 14): 1,  # Wings of Soul -> Alchemist
+        (12, 37, 14): 3, # Wing of Eternal -> Master Alchemist
+        (12, 2, 15): 1,  # Wings of Satan -> Crusader
+        (12, 5, 15): 1,  # Wings of Dragon -> Crusader
+        (12, 36, 15): 3, # Wing of Storm -> Master Crusader
     }
     class_req_path = os.path.join(staging_data, "Local", "RealMuClassReq.tsv")
     if os.path.isfile(class_req_path):
