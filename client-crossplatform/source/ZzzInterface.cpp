@@ -3126,13 +3126,7 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 	{
 	case MOVEMENT_ATTACK:
 		{
-		#ifdef MUGLOK_EXTENDED_CLASSES_16
-	if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_GUNCRUSHER)
-	{
-		return true;
-	}
-#endif // MUGLOK_EXTENDED_CLASSES_16
-	int Right = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
+			int Right = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
 			int Left = CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type;
 			
 			if(Right >= ITEM_SPEAR && Right < ITEM_SPEAR+MAX_ITEM_INDEX)
