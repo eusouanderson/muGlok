@@ -1,5 +1,16 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Skills completas e despacho de conjuração para as classes `#8`–`#16` (`TASK-042`, `v0.1.0-alpha.18`)
+- **Tarefas:** `TASK-042` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - **OpenMU (`4c7adc70`):** sincronizadas permissões de classe em `SkillsInitializer.cs`, `Orbs.cs` e `Scrolls.cs` conforme `docs/SKILLS_16_CLASSES_MAP.md` (cobrindo `#8 Grow Lancer` até `#16 Crusader`); atribuída `TripleShot (24)` às Magic Guns (`4:42`/`4:48`) em `RealMuImportedWeapons.g.cs`; liberada `FireBreath (49)` para `CharacterClasses.All`; adicionadas `InitialSkills` em `ExtendedHeroAccountBase.cs`, `Herois.cs` e `Herois2.cs` para cada herói já iniciar com 4–5 skills assinaturas além da compra livre no Thompson (`231`). Criado teste NUnit `ExtendedClassesSkillsDataTest.cs`.
+  - **Staging & Cliente (`tools/import_realmu_items.py`, `a77c585b`):** adicionada flag `--sync-class-reqs` gerando `269` entradas em `Data\Local\RealMuClassReq.tsv` (sincronizando `12:*` e `15:*` para classes `7..15`); atualizado `ZzzInterface.cpp` (`CheckArrow()` sem consumo para `CLASS_GUNCRUSHER`, flags de auto-attack/arma para `ClassIndex >= CLASS_GROWLANCER` e novo `DispatchExtendedClassSkill()` roteando skills para `AttackRagefighter`/`AttackElf`/`AttackKnight`/`AttackWizard`).
+- **Validação:**
+  - NUnit OpenMU (`-m:1`, `MaxCpuCount=1`): `ExtendedClassesSkillsDataTest` + `SkillMasterStoreDataTest` — `Passed! - Failed: 0, Passed: 2, Skipped: 0, Total: 2`.
+  - OpenMU `Startup` Release (`-m:1`): `0 Error(s)`, portas `44405`/`45901`/`5080` ativas com `OPENMU_ZERO_ERRORS` e `SKILL_MASTER_ZERO_OVERFLOW`.
+  - `MSBuild.exe Main.sln Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.525.376` bytes SHA-256 `5014DD6D2FC80FA6334E508A3C447095025365D5A69AE98A908A5092F119D0E9`, implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` (backup `Main.exe.pre-alpha18.bak`), patcher `8088` recarregado (`515` arquivos / `46.050.254` bytes), smoke test 12s OK e publicado em `v0.1.0-alpha.18`.
+- **Pendências:** Teste visual/combate ao vivo nas contas `eusou` (`lancer`, `runewiz`), `herois` e `herois2`.
+
 ## 2026-12-15 — Mapeamento completo de skills para as 16 classes + encerramento da `TASK-040`
 - **Tarefas:** `TASK-040` (`DONE`), `TASK-042` (documentação base)
 - **Mudanças:**

@@ -254,10 +254,13 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Lista definida de sets/armas/escudos equipável normalmente em cliente e servidor sem desincronização de `RequireClass`.
 
 - [ ] `TASK-042` — Revisão e ajuste completo de todas as skills das classes #8–#16 (etapa final)
-  - **Status:** TODO
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
   - **Prioridade:** P2
-  - **Descrição:** Após a inclusão e validação visual de todas as 16 classes, revisar de ponta a ponta todas as magias/skills nativas e específicas das classes `#8` (`Grow Lancer`) até `#16` (`Crusader`) no OpenMU (`SkillsInitializer.cs`, `Orbs.cs`, `Scrolls.cs`, `Weapons.cs`, `SkillList`, Master Skill Tree) e no cliente C++ (`RealMuClassReq.tsv`, animações, efeitos, requerimentos e uso em combate), conforme o mapeamento completo documentado em `docs/SKILLS_16_CLASSES_MAP.md`.
-  - **Critérios de aceite:** Todas as classes `#8`–`#16` comprando, aprendendo, exibindo e executando suas skills mapeadas sem erros ou regressões.
+  - **Descrição:** Sincronizadas todas as skills mapeadas em `docs/SKILLS_16_CLASSES_MAP.md` para as 9 classes estendidas (`#8 Grow Lancer` até `#16 Crusader`):
+    - **OpenMU (`4c7adc70`):** atualizados `SkillsInitializer.cs`, `Orbs.cs` (Grupo 12), `Scrolls.cs` (Grupo 15), `RealMuImportedWeapons.g.cs` (`TripleShot (24)` em `4:42`/`4:48`), `FireBreath` para `All` e `ExtendedHeroAccountBase.cs`/`Herois.cs`/`Herois2.cs` (4–5 `InitialSkills` por herói em `herois`/`herois2`).
+    - **Cliente & Staging (`tools/import_realmu_items.py` + `a77c585b`):** adicionada sincronização `--sync-class-reqs` gerando `269` entradas em `Data\Local\RealMuClassReq.tsv` (Orbs `12:*` + Scrolls `15:*` para `7..15`), bypass de flecha em `CheckArrow()` para `CLASS_GUNCRUSHER`, despacho de auto-attack/arma para `ClassIndex >= CLASS_GROWLANCER` e `DispatchExtendedClassSkill()` em `ZzzInterface.cpp`.
+  - **Critérios de aceite:** Todas as classes `#8`–`#16` comprando no Thompson (`231`), aprendendo e conjurando suas skills mapeadas ao vivo sem erros ou regressões.
+  - **Validação parcial (`2026-12-15`):** `ExtendedClassesSkillsDataTest` + `SkillMasterStoreDataTest` (`2/2 PASS` em `-m:1` / `MaxCpuCount=1`); OpenMU Startup Release (`0 Error(s)`, portas `44405`/`45901`/`5080`, `OPENMU_ZERO_ERRORS`, `SKILL_MASTER_ZERO_OVERFLOW`); MSBuild `Release|x86` (`/m:1`) `MSBUILD_EXIT=0` (`Main.exe` `7.525.376` bytes, `v0.1.0-alpha.18`); patcher `8088` recarregado (`515` arquivos / `46.050.254` bytes); smoke test 12s aprovado (`SMOKE_ALIVE_12S=True`, `> Loading ok.`, `Success Receive Server List.`). **Falta:** validação visual/combate ao vivo nas contas `eusou` (`lancer`, `runewiz`), `herois` e `herois2`.
 
 - [x] `TASK-039` — Nível 2: Infraestrutura de 16 classes (`0..15`, `Number 0..63`) + Piloto Classe #9 (**Rune Wizard / Grand Rune Master**)
   - **Status:** DONE
@@ -313,6 +316,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
+- `TASK-042` — Skills completas para classes `#8`–`#16` (`v0.1.0-alpha.18`, NUnit `2/2`, OpenMU limpo, `MSBUILD_EXIT=0`, smoke test 12s OK; aguardando teste de combate/compra ao vivo em `eusou`/`herois`/`herois2`).
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 
