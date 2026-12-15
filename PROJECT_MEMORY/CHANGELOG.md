@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Skill Master dentro do bar + loja empacotada (`TASK-040`)
+- **Tarefas:** `TASK-040` (follow-up)
+- **Mudanças:** spawn do Skill Master movido p/ (146,145), colado na Lumen dentro do bar em Lorencia (posição anterior ficava escondida na geometria); loja empacotada first-fit em grade 8×15 (maior→menor) — só 4 armas-livro grandes ficam de fora (grade de 120 células), todos os orbs/livros de skill cabem. Servidor recompilado/reiniciado limpo.
+
 ## 2026-12-15 — NPC Skill Master em Lorencia vendendo todas as skills (`TASK-040`)
 - **Tarefas:** `TASK-040` (IMPLEMENTED_PENDING_VALIDATION)
 - **Mudanças:** definição 231 (Thompson, sem spawn em mapas S6) reaproveitada como "Skill Master" com loja gerada de todos os itens que ensinam skill (`Skill != null`: orbs, livros/pergaminhos e armas-livro) via novo `CreateAllSkillsStore`; spawn em Lorencia (143,142) junto ao bar (Lumen/Julia). Servidor recompilado (`-p:ci=true`, 0 erros) e reiniciado limpo.
