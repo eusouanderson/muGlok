@@ -590,21 +590,59 @@ internal partial class NpcInitialization
         // One of every skill-teaching item defined in the configuration
         // (orbs, spell books/scrolls and skill weapons), so the Skill Master
         // near the Lorencia bar sells every learnable skill in the game.
+        // Items are first-fit packed into an 8-column grid by their real
+        // footprint; naive sequential slots overlap multi-tile items and the
+        // map initializer then drops them ("finds no place" warnings).
+        const int gridWidth = 8;
+        const int gridHeight = 32;
+        var occupied = new bool[gridWidth * gridHeight];
         var itemList = new List<Item>();
-        byte slot = 0;
         foreach (var definition in this.GameConfiguration.Items
                      .Where(i => i.Skill is not null)
-                     .OrderBy(i => i.Group)
+                     .OrderByDescending(i => (int)i.Width * (int)i.Height)
+                     .ThenBy(i => i.Group)
                      .ThenBy(i => i.Number))
         {
-            var item = this.Context.CreateNew<Item>();
-            item.Definition = definition;
-            item.Durability = definition.Durability;
-            item.ItemSlot = slot++;
-            itemList.Add(item);
-            if (slot == byte.MaxValue)
+            var width = Math.Max(1, (int)definition.Width);
+            var height = Math.Max(1, (int)definition.Height);
+            var placed = false;
+            for (var row = 0; row + height <= gridHeight && !placed; row++)
             {
-                break;
+                for (var col = 0; col + width <= gridWidth && !placed; col++)
+                {
+                    var fits = true;
+                    for (var dy = 0; dy < height && fits; dy++)
+                    {
+                        for (var dx = 0; dx < width; dx++)
+                        {
+                            if (occupied[(row + dy) * gridWidth + col + dx])
+                            {
+                                fits = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!fits)
+                    {
+                        continue;
+                    }
+
+                    for (var dy = 0; dy < height; dy++)
+                    {
+                        for (var dx = 0; dx < width; dx++)
+                        {
+                            occupied[(row + dy) * gridWidth + col + dx] = true;
+                        }
+                    }
+
+                    var item = this.Context.CreateNew<Item>();
+                    item.Definition = definition;
+                    item.Durability = definition.Durability;
+                    item.ItemSlot = (byte)(row * gridWidth + col);
+                    itemList.Add(item);
+                    placed = true;
+                }
             }
         }
 
