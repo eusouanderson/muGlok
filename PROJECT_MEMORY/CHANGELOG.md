@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Skill Master ao lado da Lumen (causa raiz: posição errada) (`TASK-040`)
+- **Tarefas:** `TASK-040` (follow-up)
+- **Mudanças:** spawn do Skill Master movido p/ (124,136), 1 tile diagonal ao lado da Lumen (def 255, spawn #14 em (123,135)) dentro do bar em Lorencia. Causa raiz das tentativas falhas: posições anteriores derivadas dos spawns do Sebastian (240) e do Martin (248), não da Lumen. Servidor recompilado/reiniciado limpo.
+
 ## 2026-12-15 — Skill Master dentro do bar + loja empacotada (`TASK-040`)
 - **Tarefas:** `TASK-040` (follow-up)
 - **Mudanças:** spawn do Skill Master movido p/ (146,145), colado na Lumen dentro do bar em Lorencia (posição anterior ficava escondida na geometria); loja empacotada first-fit em grade 8×15 (maior→menor) — só 4 armas-livro grandes ficam de fora (grade de 120 células), todos os orbs/livros de skill cabem. Servidor recompilado/reiniciado limpo.
