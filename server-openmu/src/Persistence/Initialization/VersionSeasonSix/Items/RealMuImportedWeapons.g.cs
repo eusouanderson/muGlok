@@ -21,8 +21,8 @@ internal partial class Weapons
         this.CreateWeapon(2, 32, 0, 0, 1, 3, false, "Bloodangel Rune Mace", 150, 95, 101, 50, 80, 0, 400, 257, 82, 1068, 0, CharacterClasses.GrandRuneMaster);
         this.CreateWeapon(0, 66, 0, 22, 1, 3, false, "Flat Short Sword", 1, 1, 6, 20, 20, 0, 0, 21, 0, 0, 0, CharacterClasses.AllSlayers);
         this.CreateWeapon(0, 71, 0, 22, 1, 3, false, "Bloodangel Short Sword", 150, 250, 260, 45, 100, 35, 400, 325, 1087, 0, 0, CharacterClasses.MasterSlayer);
-        this.CreateWeapon(4, 42, 0, 0, 1, 3, false, "Entropy Magic Gun", 43, 24, 30, 35, 80, 0, 0, 20, 0, 0, 0, CharacterClasses.AllGunCrushers);
-        this.CreateWeapon(4, 48, 0, 0, 1, 3, false, "Bloodangel Magic Gun", 150, 78, 88, 50, 80, 0, 400, 369, 307, 910, 0, CharacterClasses.MasterGunCrusher);
+        this.CreateWeapon(4, 42, 0, 24, 1, 3, false, "Entropy Magic Gun", 43, 24, 30, 35, 80, 0, 0, 20, 0, 0, 0, CharacterClasses.AllGunCrushers);
+        this.CreateWeapon(4, 48, 0, 24, 1, 3, false, "Bloodangel Magic Gun", 150, 78, 88, 50, 80, 0, 400, 369, 307, 910, 0, CharacterClasses.MasterGunCrusher);
         this.CreateWeapon(5, 41, 0, 0, 1, 4, false, "Bloodangel Staff", 150, 90, 96, 30, 80, 0, 400, 288, 82, 0, 0, CharacterClasses.GrandMaster | CharacterClasses.MasterWhiteWizard);
         this.CreateWeapon(5, 68, 1, 0, 1, 2, false, "Basic Magic Book", 28, 24, 25, 25, 80, 0, 0, 0, 31, 34, 0, CharacterClasses.AllWhiteWizards);
         this.CreateWeapon(5, 73, 1, 0, 1, 2, false, "Bloodangel Magic Book", 150, 43, 44, 30, 80, 0, 400, 0, 88, 291, 0, CharacterClasses.MasterWhiteWizard);

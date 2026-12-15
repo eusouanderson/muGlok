@@ -371,7 +371,10 @@ def emit_openmu_files(imported, openmu_items_dir):
         dur = 80 if it["durability"] == 0 else min(it["durability"], 255)
         req_lvl = min(it["req_lvl"], 400)
         slot = 1 if (it["group"] == 5 and it["slot"] == 1) else 0
-        skill = it["skill_idx"] if it["skill_idx"] in (0, 18, 19, 20, 22, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
+        if it["group"] == 4 and it["index"] in (42, 48):
+            skill = 24
+        else:
+            skill = it["skill_idx"] if it["skill_idx"] in (0, 18, 19, 20, 22, 24, 56, 223, 224, 225, 260, 261, 270) else (22 if it["skill_idx"] > 0 else 0)
         cls_expr = class_flags_expr(it["req_classes"])
         wlines.append(
             f'        this.CreateWeapon({it["group"]}, {num}, {slot}, {skill}, {it["width"]}, {it["height"]}, false, "{name}", {drop_lvl}, {it["dmg_min"]}, {it["dmg_max"]}, {it["atk_speed"]}, {dur}, {it["magic_power"]}, {req_lvl}, {it["req_str"]}, {it["req_dex"]}, {it["req_ene"]}, {it["req_vit"]}, {cls_expr});'
@@ -381,6 +384,127 @@ def emit_openmu_files(imported, openmu_items_dir):
         f.write("\n".join(wlines))
 
     return armors_path, weapons_path
+
+
+SKILL_ITEM_CLASS_GROUPS = {
+    (15, 0): (14,),
+    (15, 1): (10, 11, 12),
+    (15, 2): (8, 10, 11, 12),
+    (15, 3): (10, 11, 14),
+    (15, 4): (11, 14),
+    (15, 5): (8, 11, 12),
+    (15, 6): (8, 12),
+    (15, 7): (11, 12),
+    (15, 8): (8, 12),
+    (15, 9): (8, 11, 14),
+    (15, 10): (8, 10, 11, 12),
+    (15, 11): (8, 12),
+    (15, 12): (11,),
+    (15, 13): (11, 14),
+    (15, 14): (11,),
+    (15, 15): (8, 11, 12),
+    (15, 16): (8, 12, 14),
+    (15, 17): (8, 12),
+    (15, 18): (11,),
+    (15, 19): (8, 12),
+    (15, 20): (14,),
+    (15, 21): (8, 12),
+    (15, 22): (14, 15),
+    (15, 23): (9, 14),
+    (15, 24): (11, 14),
+    (15, 26): (14,),
+    (15, 27): (14,),
+    (15, 28): (8, 11, 12),
+    (15, 29): (8, 10, 12),
+    (15, 30): (9, 13),
+    (15, 31): (9, 13),
+    (15, 32): (15,),
+    (15, 33): (7, 13),
+    (15, 34): (7, 9, 13),
+    (15, 35): (7, 15),
+    (15, 36): (7, 15),
+    (12, 7): (7, 9, 13, 15),
+    (12, 8): (11, 12, 14, 15),
+    (12, 9): (11, 14, 15),
+    (12, 10): (11, 14, 15),
+    (12, 12): (7, 9, 13, 15),
+    (12, 13): (7, 15),
+    (12, 14): (7, 15),
+    (12, 16): (9, 13),
+    (12, 17): (10,),
+    (12, 18): (10,),
+    (12, 19): (7, 9, 13),
+    (12, 44): (7, 9, 13, 15),
+    (12, 45): (10,),
+    (12, 46): (11, 12, 14, 15),
+    (12, 47): (9, 10, 13),
+    (12, 21): (10, 15),
+    (12, 23): (7, 15),
+    (12, 24): (10, 15),
+    (12, 35): (10,),
+    (12, 48): (10,),
+}
+
+
+def build_base_class_req_entries():
+    entries = {
+        (12, 2, 7): 1,   # Wings of Satan -> Grow Lancer
+        (12, 5, 7): 1,   # Wings of Dragon -> Grow Lancer
+        (12, 36, 7): 3,  # Wing of Storm -> Mirage Lancer
+        (12, 1, 8): 1,   # Wings of Heaven -> Rune Wizard
+        (12, 4, 8): 1,   # Wings of Soul -> Rune Wizard
+        (12, 37, 8): 3,  # Wing of Eternal -> Grand Rune Master
+        (12, 2, 9): 1,   # Wings of Satan -> Slayer
+        (12, 5, 9): 1,   # Wings of Dragon -> Slayer
+        (12, 36, 9): 3,  # Wing of Storm -> Master Slayer
+        (12, 1, 10): 1,  # Wings of Heaven -> Gun Crusher
+        (12, 4, 10): 1,  # Wings of Soul -> Gun Crusher
+        (12, 37, 10): 3, # Wing of Eternal -> Master Gun Crusher
+        (12, 1, 11): 1,  # Wings of Heaven -> White Wizard
+        (12, 4, 11): 1,  # Wings of Soul -> White Wizard
+        (12, 37, 11): 3, # Wing of Eternal -> Master White Wizard
+        (5, 5, 11): 1,   # Legendary Staff -> White Wizard
+        (5, 10, 11): 1,  # Divine Staff of Archangel -> White Wizard
+        (12, 1, 12): 1,  # Wings of Heaven -> Mage
+        (12, 4, 12): 1,  # Wings of Soul -> Mage
+        (12, 37, 12): 3, # Wing of Eternal -> Master Mage
+        (12, 2, 13): 1,  # Wings of Satan -> Illusion Knight
+        (12, 5, 13): 1,  # Wings of Dragon -> Illusion Knight
+        (12, 36, 13): 3, # Wing of Storm -> Master Illusion Knight
+        (12, 1, 14): 1,  # Wings of Heaven -> Alchemist
+        (12, 4, 14): 1,  # Wings of Soul -> Alchemist
+        (12, 37, 14): 3, # Wing of Eternal -> Master Alchemist
+        (12, 2, 15): 1,  # Wings of Satan -> Crusader
+        (12, 5, 15): 1,  # Wings of Dragon -> Crusader
+        (12, 36, 15): 3, # Wing of Storm -> Master Crusader
+    }
+    for (grp, idx), cls_list in SKILL_ITEM_CLASS_GROUPS.items():
+        for ci in cls_list:
+            entries[(grp, idx, ci)] = 1
+    return entries
+
+
+def read_and_merge_class_req_entries(class_req_path):
+    entries = build_base_class_req_entries()
+    if os.path.isfile(class_req_path):
+        with open(class_req_path, "r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                parts = s.split("\t")
+                if len(parts) == 4:
+                    key = (int(parts[0]), int(parts[1]), int(parts[2]))
+                    if key not in entries:
+                        entries[key] = int(parts[3])
+    return entries
+
+
+def write_class_req_file(class_req_path, class_req_entries):
+    with open(class_req_path, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write("# MuGlok RealMu Extended Class Requirements (group\\tindex\\tclassIdx\\treqStep)\n")
+        for key in sorted(class_req_entries.keys()):
+            f.write(f"{key[0]}\t{key[1]}\t{key[2]}\t{class_req_entries[key]}\n")
 
 
 def run_import(args):
@@ -441,47 +565,8 @@ def run_import(args):
     for i in range(MAX_ITEM):
         s6_buf[i * S6_REC_SIZE:(i + 1) * S6_REC_SIZE] = bux_convert(s6_raw[i * S6_REC_SIZE:(i + 1) * S6_REC_SIZE])
 
-    class_req_entries = {
-        (12, 2, 7): 1,   # Wings of Satan -> Grow Lancer
-        (12, 5, 7): 1,   # Wings of Dragon -> Grow Lancer
-        (12, 36, 7): 3,  # Wing of Storm -> Mirage Lancer
-        (12, 1, 8): 1,   # Wings of Heaven -> Rune Wizard
-        (12, 4, 8): 1,   # Wings of Soul -> Rune Wizard
-        (12, 37, 8): 3,  # Wing of Eternal -> Grand Rune Master
-        (12, 2, 9): 1,   # Wings of Satan -> Slayer
-        (12, 5, 9): 1,   # Wings of Dragon -> Slayer
-        (12, 36, 9): 3,  # Wing of Storm -> Master Slayer
-        (12, 1, 10): 1,  # Wings of Heaven -> Gun Crusher
-        (12, 4, 10): 1,  # Wings of Soul -> Gun Crusher
-        (12, 37, 10): 3, # Wing of Eternal -> Master Gun Crusher
-        (12, 1, 11): 1,  # Wings of Heaven -> White Wizard
-        (12, 4, 11): 1,  # Wings of Soul -> White Wizard
-        (12, 37, 11): 3, # Wing of Eternal -> Master White Wizard
-        (5, 5, 11): 1,   # Legendary Staff -> White Wizard
-        (5, 10, 11): 1,  # Divine Staff of Archangel -> White Wizard
-        (12, 1, 12): 1,  # Wings of Heaven -> Mage
-        (12, 4, 12): 1,  # Wings of Soul -> Mage
-        (12, 37, 12): 3, # Wing of Eternal -> Master Mage
-        (12, 2, 13): 1,  # Wings of Satan -> Illusion Knight
-        (12, 5, 13): 1,  # Wings of Dragon -> Illusion Knight
-        (12, 36, 13): 3, # Wing of Storm -> Master Illusion Knight
-        (12, 1, 14): 1,  # Wings of Heaven -> Alchemist
-        (12, 4, 14): 1,  # Wings of Soul -> Alchemist
-        (12, 37, 14): 3, # Wing of Eternal -> Master Alchemist
-        (12, 2, 15): 1,  # Wings of Satan -> Crusader
-        (12, 5, 15): 1,  # Wings of Dragon -> Crusader
-        (12, 36, 15): 3, # Wing of Storm -> Master Crusader
-    }
     class_req_path = os.path.join(staging_data, "Local", "RealMuClassReq.tsv")
-    if os.path.isfile(class_req_path):
-        with open(class_req_path, "r", encoding="utf-8") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#"):
-                    continue
-                parts = s.split("\t")
-                if len(parts) == 4:
-                    class_req_entries[(int(parts[0]), int(parts[1]), int(parts[2]))] = int(parts[3])
+    class_req_entries = read_and_merge_class_req_entries(class_req_path)
 
     for it in targets:
         grp, idx = it["group"], it["index"]
@@ -551,10 +636,7 @@ def run_import(args):
         for key in sorted(tsv_entries.keys()):
             f.write(tsv_entries[key] + "\n")
 
-    with open(class_req_path, "w", encoding="utf-8", newline="\r\n") as f:
-        f.write("# MuGlok RealMu Extended Class Requirements (group\\tindex\\tclassIdx\\treqStep)\n")
-        for key in sorted(class_req_entries.keys()):
-            f.write(f"{key[0]}\t{key[1]}\t{key[2]}\t{class_req_entries[key]}\n")
+    write_class_req_file(class_req_path, class_req_entries)
 
     armors_cs, weapons_cs = emit_openmu_files(targets, args.openmu_items)
     print(f"OK: Item_Eng.bmd CRC=0x{crc:08X} verified | RealMuModels.tsv ({len(tsv_entries)} entries) | RealMuClassReq.tsv ({len(class_req_entries)} entries)")
@@ -571,6 +653,13 @@ def list_candidates(args):
             print(f"{g}:{idx:<3d}  {it['name']:40s}  {it['width']}x{it['height']}  model={it['model_file']}")
 
 
+def sync_class_reqs(args):
+    class_req_path = os.path.join(args.staging, "Data", "Local", "RealMuClassReq.tsv")
+    entries = read_and_merge_class_req_entries(class_req_path)
+    write_class_req_file(class_req_path, entries)
+    print(f"OK: Synced {class_req_path} ({len(entries)} entries)")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Import RealMu items into MuGlok client + OpenMU")
     parser.add_argument("--realmu", default="/mnt/i/RealMu", help="Path to RealMu client root")
@@ -582,12 +671,15 @@ def main():
     )
     parser.add_argument("--list", action="store_true", help="List candidate post-S6 items")
     parser.add_argument("--import", dest="items", help="Comma-separated group:index list to import")
+    parser.add_argument("--sync-class-reqs", action="store_true", help="Sync extended class requirements into RealMuClassReq.tsv without touching Item_Eng.bmd")
     args = parser.parse_args()
 
     if args.list:
         list_candidates(args)
     elif args.items:
         run_import(args)
+    elif args.sync_class_reqs:
+        sync_class_reqs(args)
     else:
         parser.print_help()
         sys.exit(1)

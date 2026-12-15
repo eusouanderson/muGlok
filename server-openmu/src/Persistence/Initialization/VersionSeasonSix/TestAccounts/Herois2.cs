@@ -28,8 +28,8 @@ internal class Herois2 : ExtendedHeroAccountBase
 
         var loadouts = new ShowcaseLoadout[]
         {
-            new("alche", CharacterClassNumber.MasterAlchemist, 0, (5, 114), null, false, 341, 37, 335, (5, 109), null, 12),
-            new("crusader", CharacterClassNumber.MasterCrusader, 1, (2, 60), (6, 102), false, 395, 36, 387, (2, 54), (6, 98), 13),
+            new("alche", CharacterClassNumber.MasterAlchemist, 0, (5, 114), null, false, 341, 37, 335, (5, 109), null, 12, new short[] { 1, 38, 214, 217 }),
+            new("crusader", CharacterClassNumber.MasterCrusader, 1, (2, 60), (6, 102), false, 395, 36, 387, (2, 54), (6, 98), 13, new short[] { 41, 232, 264, 64 }),
         };
 
         foreach (var spec in loadouts)

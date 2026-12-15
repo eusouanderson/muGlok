@@ -28,11 +28,11 @@ internal class Herois : ExtendedHeroAccountBase
 
         var loadouts = new ShowcaseLoadout[]
         {
-            new("slayer", CharacterClassNumber.MasterSlayer, 0, (0, 71), (0, 71), true, 180, 36, 174, (0, 66), null, 13),
-            new("guncrush", CharacterClassNumber.MasterGunCrusher, 1, (4, 48), null, false, 212, 37, 206, (4, 42), null, 12),
-            new("whitewiz", CharacterClassNumber.MasterWhiteWizard, 2, (5, 41), (5, 73), true, 241, 37, 235, (5, 68), null, 12),
-            new("lemuria", CharacterClassNumber.MasterMage, 3, (5, 86), (6, 120), false, 259, 37, 252, (5, 81), null, 12),
-            new("illusion", CharacterClassNumber.MasterIllusionKnight, 4, (0, 105), (0, 105), true, 306, 36, 302, (0, 101), null, 13),
+            new("slayer", CharacterClassNumber.MasterSlayer, 0, (0, 71), (0, 71), true, 180, 36, 174, (0, 66), null, 13, new short[] { 41, 43, 262, 266 }),
+            new("guncrush", CharacterClassNumber.MasterGunCrusher, 1, (4, 48), null, false, 212, 37, 206, (4, 42), null, 12, new short[] { 52, 235, 78, 238 }),
+            new("whitewiz", CharacterClassNumber.MasterWhiteWizard, 2, (5, 41), (5, 73), true, 241, 37, 235, (5, 68), null, 12, new short[] { 14, 16, 26, 40, 233 }),
+            new("lemuria", CharacterClassNumber.MasterMage, 3, (5, 86), (6, 120), false, 259, 37, 252, (5, 81), null, 12, new short[] { 9, 39, 215, 237 }),
+            new("illusion", CharacterClassNumber.MasterIllusionKnight, 4, (0, 105), (0, 105), true, 306, 36, 302, (0, 101), null, 13, new short[] { 41, 55, 232, 263 }),
         };
 
         foreach (var spec in loadouts)

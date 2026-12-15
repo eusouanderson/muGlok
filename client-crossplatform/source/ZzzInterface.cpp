@@ -2990,6 +2990,12 @@ void ReloadArrow()
 
 bool CheckArrow()
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_GUNCRUSHER)
+	{
+		return true;
+	}
+#endif // MUGLOK_EXTENDED_CLASSES_16
 	int Right = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
 	int Left = CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type;
 	
@@ -3120,7 +3126,13 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 	{
 	case MOVEMENT_ATTACK:
 		{
-			int Right = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
+		#ifdef MUGLOK_EXTENDED_CLASSES_16
+	if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_GUNCRUSHER)
+	{
+		return true;
+	}
+#endif // MUGLOK_EXTENDED_CLASSES_16
+	int Right = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
 			int Left = CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type;
 			
 			if(Right >= ITEM_SPEAR && Right < ITEM_SPEAR+MAX_ITEM_INDEX)
@@ -6696,6 +6708,71 @@ bool SkillKeyPush(int Skill)
 	return false;
 }
 
+#ifdef MUGLOK_ADD_GROWLANCER
+static void DispatchExtendedClassSkill(CHARACTER* c, int Skill, float Distance)
+{
+	switch (Skill)
+	{
+	case AT_SKILL_THRUST:
+	case AT_SKILL_STAMP:
+	case AT_SKILL_GIANTSWING:
+	case AT_SKILL_DARKSIDE:
+	case AT_SKILL_DRAGON_LOWER:
+	case AT_SKILL_DRAGON_KICK:
+	case AT_SKILL_ATT_UP_OURFORCES:
+	case AT_SKILL_HP_UP_OURFORCES:
+	case AT_SKILL_DEF_UP_OURFORCES:
+	case AT_SKILL_OCCUPY:
+		AttackRagefighter(c, Skill, Distance);
+		break;
+	case AT_SKILL_HEALING:
+	case AT_SKILL_DEFENSE:
+	case AT_SKILL_ATTACK:
+	case AT_SKILL_RECOVER:
+	case AT_SKILL_PIERCING:
+	case AT_SKILL_PARALYZE:
+	case AT_SKILL_MULTI_SHOT:
+	case AT_SKILL_INFINITY_ARROW:
+	case AT_SKILL_SUMMON:
+	case AT_SKILL_SUMMON+1:
+	case AT_SKILL_SUMMON+2:
+	case AT_SKILL_SUMMON+3:
+	case AT_SKILL_SUMMON+4:
+	case AT_SKILL_SUMMON+5:
+	case AT_SKILL_SUMMON+6:
+	case AT_SKILL_SUMMON+7:
+		AttackElf(c, Skill, Distance);
+		break;
+	case AT_SKILL_WHEEL:
+	case AT_SKILL_FURY_STRIKE:
+	case AT_SKILL_ONETOONE:
+	case AT_SKILL_SPEAR:
+	case AT_SKILL_VITALITY:
+	case AT_SKILL_REDUCEDEFENSE:
+	case AT_SKILL_ICE_BLADE:
+	case AT_SKILL_BLOW_OF_DESTRUCTION:
+	case AT_SKILL_FLAME_STRIKE:
+	case AT_SKILL_GIGANTIC_STORM:
+	case AT_SKILL_STRONG_PIER:
+	case AT_SKILL_LONGPIER_ATTACK:
+	case AT_SKILL_DARK_HORSE:
+	case AT_SKILL_PARTY_TELEPORT:
+	case AT_SKILL_ADD_CRITICAL:
+	case AT_SKILL_THUNDER_STRIKE:
+	case AT_SKILL_LONG_SPEAR:
+	case AT_SKILL_SPACE_SPLIT:
+	case AT_SKILL_DARK_SCREAM:
+	case AT_SKILL_GAOTIC:
+	case AT_SKILL_RIDER:
+		AttackKnight(c, Skill, Distance);
+		break;
+	default:
+		AttackWizard(c, Skill, Distance);
+		break;
+	}
+}
+#endif // MUGLOK_ADD_GROWLANCER
+
 void Attack(CHARACTER *c)
 {
 	if((MouseOnWindow || !SEASON3B::CheckMouseIn(0, 0, GetScreenWidth(), 429)) && MouseLButtonPush) 
@@ -6908,17 +6985,27 @@ void Attack(CHARACTER *c)
 				{
 					Attacking = -1;
 				}
-				else if( ClassIndex == CLASS_KNIGHT && (Skill == AT_SKILL_VITALITY || (AT_SKILL_LIFE_UP <= Skill && Skill <= AT_SKILL_LIFE_UP+4)))
+				else if( (ClassIndex == CLASS_KNIGHT
+#ifdef MUGLOK_ADD_GROWLANCER
+					|| ClassIndex >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+					) && (Skill == AT_SKILL_VITALITY || (AT_SKILL_LIFE_UP <= Skill && Skill <= AT_SKILL_LIFE_UP+4)))
 				{
 					Attacking = -1;
 				}
-				else if(ClassIndex == CLASS_DARK_LORD 
-					&& ( Skill==AT_SKILL_ADD_CRITICAL || Skill==AT_SKILL_PARTY_TELEPORT ) )
+				else if((ClassIndex == CLASS_DARK_LORD
+#ifdef MUGLOK_ADD_GROWLANCER
+					|| ClassIndex >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+					) && ( Skill==AT_SKILL_ADD_CRITICAL || Skill==AT_SKILL_PARTY_TELEPORT ) )
 				{
 					Attacking = -1;
 				}
-				else if(ClassIndex == CLASS_WIZARD 
-					&& ( Skill==AT_SKILL_BLAST_HELL_BEGIN || Skill==AT_SKILL_BLAST_HELL ) )
+				else if((ClassIndex == CLASS_WIZARD
+#ifdef MUGLOK_ADD_GROWLANCER
+					|| ClassIndex >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+					) && ( Skill==AT_SKILL_BLAST_HELL_BEGIN || Skill==AT_SKILL_BLAST_HELL ) )
 				{
 					Attacking = -1;
 				}
@@ -6992,6 +7079,9 @@ void Attack(CHARACTER *c)
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
 							|| ClassIndex==CLASS_RAGEFIGHTER
 #endif //PBG_ADD_NEWCHAR_MONK_SKILL
+#ifdef MUGLOK_ADD_GROWLANCER
+							|| ClassIndex>=CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
 							)
 						{
 							bool bOk = false;
@@ -7062,7 +7152,11 @@ void Attack(CHARACTER *c)
 								}
 							}
 						}
-						if ( ClassIndex==CLASS_ELF )
+						if ( ClassIndex==CLASS_ELF
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+							|| ClassIndex==CLASS_GUNCRUSHER
+#endif // MUGLOK_EXTENDED_CLASSES_16
+							)
 						{
 							if(SkillElf(c,&CharacterMachine->Equipment[i]))
 							{
@@ -7077,6 +7171,12 @@ void Attack(CHARACTER *c)
 					g_MovementSkill.m_iTarget = -1;
 				}
 			}
+#ifdef MUGLOK_ADD_GROWLANCER
+			if (ClassIndex >= CLASS_GROWLANCER)
+			{
+				DispatchExtendedClassSkill(c, Skill, Distance);
+			}
+#endif // MUGLOK_ADD_GROWLANCER
 			if (ClassIndex==CLASS_ELF )
 			{
 				AttackElf(c,Skill,Distance);

@@ -32,7 +32,8 @@ internal abstract class ExtendedHeroAccountBase : AccountInitializerBase
         short StarterSetNumber,
         (byte Group, byte Number) StarterWeapon,
         (byte Group, byte Number)? StarterShield,
-        byte PendantNumber);
+        byte PendantNumber,
+        short[]? InitialSkills = null);
 
     protected Character CreateShowcaseHero(ShowcaseLoadout spec)
     {
@@ -102,6 +103,26 @@ internal abstract class ExtendedHeroAccountBase : AccountInitializerBase
         character.Inventory.Items.Add(this.CreateSimpleItem(73, 14, 3, 3));
         character.Inventory.Items.Add(this.CreateSimpleItem(74, 14, 6, 3));
         character.Inventory.Items.Add(this.CreateSimpleItem(75, 14, 6, 3));
+
+        if (spec.InitialSkills is { Length: > 0 })
+        {
+            foreach (var skillId in spec.InitialSkills)
+            {
+                if (character.LearnedSkills.Any(s => s.Skill?.Number == skillId))
+                {
+                    continue;
+                }
+
+                var skillDef = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == skillId);
+                if (skillDef is not null)
+                {
+                    var entry = this.Context.CreateNew<SkillEntry>();
+                    entry.Skill = skillDef;
+                    entry.Level = 0;
+                    character.LearnedSkills.Add(entry);
+                }
+            }
+        }
 
         return character;
     }
