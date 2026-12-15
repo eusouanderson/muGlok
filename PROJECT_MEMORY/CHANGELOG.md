@@ -1,5 +1,13 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Modelos dos 7 pergaminhos do Rage Fighter (`MODEL_ETC+30..36`, `v0.1.0-alpha.17`)
+- **Tarefas:** `TASK-040` (follow-up visual)
+- **Mudanças:**
+  - **Causa raiz & fix (`ZzzOpenData.cpp`, `fcddb45c`):** `OpenItemTextures()` já carregava as texturas de `MODEL_ETC+30..36` (`Data\Item\rollofpaper`), mas `OpenItems()` não chamava `AccessModel(MODEL_ETC+30+_nRollIndex, "Data\\Item\\", "rollofpaper")`, tornando invisíveis todos os 7 pergaminhos de skill do Rage Fighter (`15:30`–`15:36`). Adicionado o loop `_nRollIndex = 0..6` no bloco `PBG_ADD_NEWCHAR_MONK_ITEM`.
+- **Validação:**
+  - `MSBuild.exe Main.sln Release|x86` (`/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`): `MSBUILD_EXIT=0`, `Main.exe` `7.524.864` bytes SHA-256 `7F8F58A9AFA7159556878C61CB6FBFDB944E461F4DF0C1C5A3179E3815BFBB30`, publicado em `v0.1.0-alpha.17`.
+- **Pendências:** Copiar `Main.exe` para `I:\MuGlok-Dev\run-pc-test\Main.exe` (e recarregar patcher `8088`) assim que o usuário fechar a instância aberta (`PID 4344`).
+
 ## 2026-12-15 — Correção da loja do Thompson / Skill Master (`231`) + guardrails de desempenho nas skills (`TASK-040`, `TASK-041` `DONE`)
 - **Tarefas:** `TASK-041` (`DONE`), `TASK-040` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Mudanças:**

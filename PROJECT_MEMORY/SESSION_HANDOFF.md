@@ -1,11 +1,10 @@
 # Handoff de Sessão — MuGlok
 
 - **Data:** `2026-12-15`
-- **Estado geral:** `TASK-041` (**todas as 16 classes ativas**, `v0.1.0-alpha.16`) validada ao vivo pelo usuário (`DONE`); **`TASK-040` (loja do Thompson / Skill Master `231` em Lorencia `(124,136)`)** corrigida, testada (`SkillMasterStoreDataTest` `1/1 PASS`), compilada em modo leve (`-m:1`) e no ar sem warnings de overflow (`SKILL_MASTER_ZERO_OVERFLOW`), aguardando validação no jogo. Limites de RAM/CPU e regras anti-travamento gravados em `AGENTS.md` e nas skills do projeto.
+- **Estado geral:** `TASK-041` (`DONE`). Corrigida a loja `8×15` do Thompson (`231`) no servidor e corrigida a invisibilidade dos 7 pergaminhos do Rage Fighter (`MODEL_ETC+30..36`, `fcddb45c`, `v0.1.0-alpha.17`) no cliente (`MSBUILD_EXIT=0`, `7.524.864` bytes, SHA-256 `7F8F58A9...`). Deploy no staging aguarda o fechamento do `Main.exe` aberto (`PID 4344`).
 - **Serviços ativos no ambiente local:**
   - OpenMU Season 6: portas `44405` (ConnectServer), `45901` (GameServer), `5080` (Admin Web).
   - Patch & Catalog HTTP Server (`I:\MuGlok-Dev\patch-server.js`): `http://127.0.0.1:8088`.
 - **Próximos passos imediatos (escolher com o usuário):**
-  1. Validar ao vivo em Lorencia `(124,136)` (bar, ao lado da Lumen): abrir o **Thompson / Skill Master (`231`)** e confirmar todas as skills à venda.
+  1. Usuário fechar o `Main.exe` aberto (`PID 4344`) → copiar `Global Release\Main.exe` (`v0.1.0-alpha.17`) para `I:\MuGlok-Dev\run-pc-test\Main.exe`, recarregar `http://127.0.0.1:8088/reload` e validar os 7 pergaminhos RF visíveis na loja do Thompson (`231`).
   2. **`TASK-042`:** revisão e ajuste completo de todas as skills das classes `#8`–`#16` como etapa final.
-  3. **`TASK-038` / `TASK-008` / `TASK-017`:** ajustar sets extras da Grow Lancer ou validar GUI do launcher.
