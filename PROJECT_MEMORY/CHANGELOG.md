@@ -1,5 +1,11 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Mapeamento completo de skills para as 16 classes + encerramento da `TASK-040`
+- **Tarefas:** `TASK-040` (`DONE`), `TASK-042` (documentação base)
+- **Mudanças:**
+  - Criado `docs/SKILLS_16_CLASSES_MAP.md` (e linkado em `MAGIAS_E_MAPAS.md`) listando **todas as skills do servidor OpenMU Season 6** (36 Scrolls/Parchments Grupo `15`, 22 Orbs/Crystals/DL Scrolls Grupo `12`, 18 skills de armas/escudos/livros Summoner/montarias, 5 inatas, 12 Castle Siege, 4 Illusion Temple, 13 monstros/bosses e resumo da Master Skill Tree `300`–`617`), com proposta de distribuição completa para as classes `#8`–`#16` e checklist técnico de sincronização (`SkillsInitializer.cs`, `Orbs.cs`/`Scrolls.cs`/`Weapons.cs`, `RealMuClassReq.tsv` e checagem de animações C++).
+  - Marcada `TASK-040` (`Skill Master 231` + pergaminhos RF `v0.1.0-alpha.17`) como `DONE` após confirmação ao vivo do usuário.
+
 ## 2026-12-15 — Modelos dos 7 pergaminhos do Rage Fighter (`MODEL_ETC+30..36`, `v0.1.0-alpha.17`)
 - **Tarefas:** `TASK-040` (follow-up visual)
 - **Mudanças:**

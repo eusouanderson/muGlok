@@ -6,6 +6,8 @@ Relação extraída das definições reais deste projeto em 2026-12-13, **não**
 - **Mapas (servidor):** `VersionSeasonSix/GameMapsInitializer.cs` + classes em `VersionSeasonSix/Maps/` (e herança 095d/075), nomes de `Properties/MapNames.resx`.
 - **Mapas (cliente):** enum `WD_*` em `client-crossplatform/source/MapManager.h` e pastas `Data/World*` do staging `I:\MuGlok-Dev\run-pc-test\Data` (o cliente carrega `World{mapa+1}`; eventos Blood/Chaos/Kalima/Illusion compartilham a pasta base).
 
+> **Atualização (`2026-12-15`, 16 classes — `TASK-042`):** para o levantamento completo de Orbs, Scrolls, Armas e a proposta de distribuição das skills para as 9 classes estendidas (`#8 Grow Lancer` até `#16 Crusader`), consulte [`docs/SKILLS_16_CLASSES_MAP.md`](./docs/SKILLS_16_CLASSES_MAP.md).
+
 **Resumo:** 387 magias/habilidades definidas no servidor (inclui skills de monstro/pet/evento), 172 master skills adicionais, 73 mapas no servidor Season 6, 57 pastas `World*` no cliente.
 
 Legenda de classes: Wizard=Dark Wizard, SM=Soul Master, GM=Grand Master, BK=Blade Knight, BM=Blade Master, Elf=Fairy Elf, ME=Muse Elf, HE=High Elf, MG=Magic Gladiator, DM=Duel Master (ou Dimension Master no Summoner), DL=Dark Lord, LE=Lord Emperor, BS=Bloody Summoner, RF=Rage Fighter, FM=Fist Master.
