@@ -54,7 +54,7 @@ if (Test-Path $vswhere) {
 
 Compilar solução (inspecionar `.sln` e `.vcxproj` antes — não presumir `Release|x64`):
 ```powershell
-& $msbuild 'C:\caminho\para\Main.sln' /m /p:Configuration=Release /p:Platform=x64
+& $msbuild 'C:\caminho\para\Main.sln' /m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false /p:Configuration=Release /p:Platform=x86
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 
@@ -65,7 +65,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Usar gerador/toolchain Windows em diretório `build-win` separado (nunca reutilizar cache do WSL):
 ```powershell
 cmake -S 'C:\caminho\para\source' -B 'C:\caminho\para\build-win' -G 'Visual Studio 17 2022' -A x64
-cmake --build 'C:\caminho\para\build-win' --config Release --parallel
+cmake --build 'C:\caminho\para\build-win' --config Release --parallel 1
 ```
 Ajustar gerador, arquitetura, opções e diretórios conforme o `CMakeLists.txt` real.
 
@@ -89,6 +89,21 @@ Inspecionar os scripts reais no `package.json` antes de executar (ex.: `npm run 
 
 ---
 
+## 5.5. Servidor OpenMU (.NET no WSL — modo leve obrigatório)
+
+Parar qualquer instância ativa do OpenMU antes de compilar e **sempre** limitar a 1 worker sem servidor compartilhado (WSL2 tem apenas `3,8 GiB` de RAM):
+```bash
+PATH="/home/bob/.dotnet:$PATH" dotnet build server-openmu/src/Startup/MUnique.OpenMU.Startup.csproj -c Release -m:1 -p:ci=true -p:BuildInParallel=false -p:UseSharedCompilation=false
+PATH="/home/bob/.dotnet:$PATH" dotnet build-server shutdown
+```
+Para testar apenas o domínio/classe alterada (nunca rodar todos os testes da solução em paralelo):
+```bash
+PATH="/home/bob/.dotnet:$PATH" dotnet test server-openmu/tests/<ProjetoDeTeste>.csproj -c Release --no-restore -m:1 -p:ci=true -p:BuildInParallel=false -p:UseSharedCompilation=false --filter "FullyQualifiedName~<Filtro>" -- RunConfiguration.MaxCpuCount=1
+PATH="/home/bob/.dotnet:$PATH" dotnet build-server shutdown
+```
+
+---
+
 ## 6. Build Android (Gradle)
 
 Antes de rodar, inspecionar `gradlew`, `build.gradle`, `settings.gradle`, `gradle.properties`, `AndroidManifest.xml`, `CMakeLists.txt`, ABI e instruções do repo. Escolher um único ambiente por tentativa e registrar versões.
@@ -99,7 +114,7 @@ $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 $env:ANDROID_HOME = 'I:\MuGlok-Dev\Android\Sdk'
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:GRADLE_USER_HOME = 'I:\MuGlok-Dev\caches\gradle'
-$env:CMAKE_BUILD_PARALLEL_LEVEL = '2'
+$env:CMAKE_BUILD_PARALLEL_LEVEL = '1'
 Set-Location 'I:\MuGlok-Dev\mu-glok\client-crossplatform\android'
 .\gradlew.bat --no-daemon --console=plain --max-workers=1 assembleDebug "-PmuAutoSyncClientData=false" "-Pandroid.injected.build.abi=arm64-v8a"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -1,9 +1,11 @@
-﻿// <copyright file="MerchantStores.cs" company="MUnique">
+// <copyright file="MerchantStores.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
 namespace MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
 
+using MUnique.OpenMU.DataModel;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Persistence.Initialization.Items;
 
@@ -587,24 +589,48 @@ internal partial class NpcInitialization
     }
     private ItemStorage CreateAllSkillsStore(short number)
     {
-        // One of every skill-teaching item defined in the configuration
-        // (orbs, spell books/scrolls and skill weapons), so the Skill Master
-        // near the Lorencia bar sells every learnable skill in the game.
-        // Items are first-fit packed into an 8-column grid by their real
-        // footprint; naive sequential slots overlap multi-tile items and the
-        // map initializer then drops them ("finds no place" warnings).
-        const int gridWidth = 8;
-        const int gridHeight = 32;
+        // Every non-wearable learnable skill item in Season 6 (Group 12 Orbs including
+        // Orb of Summoning +0..+6, Group 12 DL Scrolls, Group 15 Scrolls/Parchments) plus the
+        // 3 Summoner Skill Books (5:21..23 with HasSkill), packed first-fit into the real
+        // 8x15 (120-cell) MU merchant grid. Weapons/shields/pets with weapon skills are
+        // excluded (ItemSlot is null) so they do not crowd out skill scrolls and orbs.
+        int gridWidth = InventoryConstants.RowSize;
+        int gridHeight = InventoryConstants.WarehouseRows;
         var occupied = new bool[gridWidth * gridHeight];
-        var itemList = new List<Item>();
-        foreach (var definition in this.GameConfiguration.Items
-                     .Where(i => i.Skill is not null)
-                     .OrderByDescending(i => (int)i.Width * (int)i.Height)
-                     .ThenBy(i => i.Group)
-                     .ThenBy(i => i.Number))
+
+        var entries = new List<(ItemDefinition Definition, byte Level, bool HasSkill)>();
+        foreach (var definition in this.GameConfiguration.Items.Where(i => i.Skill is not null && i.ItemSlot is null))
         {
-            var width = Math.Max(1, (int)definition.Width);
-            var height = Math.Max(1, (int)definition.Height);
+            if (definition.Group == (byte)ItemGroups.Orbs && definition.Number == 11)
+            {
+                for (byte level = 0; level <= definition.MaximumItemLevel; level++)
+                {
+                    entries.Add((definition, level, false));
+                }
+            }
+            else
+            {
+                entries.Add((definition, 0, false));
+            }
+        }
+
+        foreach (var book in this.GameConfiguration.Items.Where(i => i.Group == (byte)ItemGroups.Staff && (i.Number == 21 || i.Number == 22 || i.Number == 23)))
+        {
+            entries.Add((book, 0, true));
+        }
+
+        var orderedEntries = entries
+            .OrderByDescending(e => Math.Max(1, (int)e.Definition.Height))
+            .ThenByDescending(e => Math.Max(1, (int)e.Definition.Width))
+            .ThenBy(e => e.Definition.Group)
+            .ThenBy(e => e.Definition.Number)
+            .ThenBy(e => e.Level);
+
+        var itemList = new List<Item>();
+        foreach (var entry in orderedEntries)
+        {
+            var width = Math.Max(1, (int)entry.Definition.Width);
+            var height = Math.Max(1, (int)entry.Definition.Height);
             var placed = false;
             for (var row = 0; row + height <= gridHeight && !placed; row++)
             {
@@ -615,7 +641,7 @@ internal partial class NpcInitialization
                     {
                         for (var dx = 0; dx < width; dx++)
                         {
-                            if (occupied[(row + dy) * gridWidth + col + dx])
+                            if (occupied[((row + dy) * gridWidth) + col + dx])
                             {
                                 fits = false;
                                 break;
@@ -632,17 +658,24 @@ internal partial class NpcInitialization
                     {
                         for (var dx = 0; dx < width; dx++)
                         {
-                            occupied[(row + dy) * gridWidth + col + dx] = true;
+                            occupied[((row + dy) * gridWidth) + col + dx] = true;
                         }
                     }
 
                     var item = this.Context.CreateNew<Item>();
-                    item.Definition = definition;
-                    item.Durability = definition.Durability;
-                    item.ItemSlot = (byte)(row * gridWidth + col);
+                    item.Definition = entry.Definition;
+                    item.Durability = entry.Definition.Durability;
+                    item.Level = entry.Level;
+                    item.HasSkill = entry.HasSkill;
+                    item.ItemSlot = (byte)((row * gridWidth) + col);
                     itemList.Add(item);
                     placed = true;
                 }
+            }
+
+            if (!placed)
+            {
+                throw new InvalidOperationException($"Skill Master store overflow: could not place '{entry.Definition.Name}' ({entry.Definition.Group}:{entry.Definition.Number} +{entry.Level}) in {gridWidth}x{gridHeight} merchant grid.");
             }
         }
 
@@ -650,5 +683,4 @@ internal partial class NpcInitialization
         storage.SetGuid(number);
         return storage;
     }
-
 }

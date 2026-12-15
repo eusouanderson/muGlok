@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Correção da loja do Thompson / Skill Master (`231`) + guardrails de desempenho nas skills (`TASK-040`, `TASK-041` `DONE`)
+- **Tarefas:** `TASK-041` (`DONE`), `TASK-040` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - **Causa raiz e correção da loja do Skill Master (`MerchantStores.cs`):** `CreateAllSkillsStore` filtrava `i.Skill is not null`, capturando ~100+ armas/escudos/pets com skill de arma e usando `gridHeight = 32` (`256` células) por área decrescente — isso lotava todas as `120` células reais do grid de comerciante (`8×15`, `InventoryConstants.RowSize * InventoryConstants.WarehouseRows`) com armas grandes e descartava todos os orbs/scrolls de magia por overflow (`finds no place`). Corrigido para incluir apenas itens não-equipáveis aprendíveis (`i.Skill is not null && i.ItemSlot is null`, gerando todos os níveis `+0..+6` do `Orb of Summoning`) + os 3 livros de skill da Summoner (`5:21..23` com `HasSkill = true`), ordenados por altura/largura decrescente e com exceção explícita em caso de overflow.
+  - **Teste de regressão (`SkillMasterStoreDataTest.cs`):** valida em Season 6 `DataInitialization` que todos os orbs/scrolls + `Orb of Summoning +0..+6` + livros Summoner `5:21..23` (`HasSkill = true`) cabem sem sobreposição dentro do grid `8×15`, sem nenhuma arma/escudo intrusa e com spawn `(124,136)` em Lorencia.
+  - **Guardrails anti-travamento do PC:** adicionadas regras obrigatórias de execução sequencial e single-worker (`3,8 GiB` RAM + `2 GiB` swap no WSL2 / `15,93 GB` no Windows) em `AGENTS.md`, `.agents/skills/mu-wsl-windows-build/SKILL.md`, `references/comandos-build.md` e `.agents/skills/mu-domain-organization-testing/SKILL.md`.
+- **Validação:**
+  - `dotnet test ... --filter "FullyQualifiedName~SkillMasterStoreDataTest"` (`-m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -- RunConfiguration.MaxCpuCount=1`): `Passed! - Failed: 0, Passed: 1, Skipped: 0, Total: 1`.
+  - `dotnet build server-openmu/src/Startup/MUnique.OpenMU.Startup.csproj -c Release -m:1 -p:ci=true -p:BuildInParallel=false -p:UseSharedCompilation=false`: `0 Error(s)` seguido de `dotnet build-server shutdown`.
+  - OpenMU reiniciado limpo em `44405`/`45901`/`5080` (`OPENMU_ZERO_ERRORS`, `SKILL_MASTER_ZERO_OVERFLOW`); patcher Windows ativo em `127.0.0.1:8088`.
+- **Pendências:** Validação visual da loja do Skill Master (`231`) em Lorencia `(124,136)` pelo usuário.
+
 ## 2026-12-15 — Ativação completa das 16 classes (#10–#16 Slayer..Crusader) e contas herois/herois2 (`TASK-041`, `v0.1.0-alpha.16`)
 - **Tarefas:** `TASK-039` (`DONE`), `TASK-041` (`IMPLEMENTED_PENDING_VALIDATION`), `TASK-042` (`TODO` — revisão final de skills `#8`–`#16`)
 - **Mudanças:**

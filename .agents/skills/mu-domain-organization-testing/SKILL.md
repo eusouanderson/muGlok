@@ -21,6 +21,7 @@ Organizar cliente PC/Android, launcher, servidor e serviços web por **domínios
 6. **Produção limpa:** nunca compilar testes dentro de binários de produção, APK ou launcher distribuído (salvo exigência segura do framework).
 7. **Isolamento de ambiente:** testes usam mocks, fixtures, servidor local isolado e dados fictícios — nunca produção real nem servidores públicos.
 8. **Dependências explícitas e nomes consistentes:** documentar contratos sem dependências circulares; usar nomes curtos e consistentes; não mover assets grandes/proprietários automaticamente; não inventar cobertura.
+9. **Execução leve de testes (PC com RAM/CPU limitados):** como o WSL2 possui apenas `3,8 GiB` de RAM (`15,93 GB` no host Windows), executar testes **sempre sequencialmente**, filtrados (`--filter`) pelo domínio/classe alterada, com 1 worker (`-m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -- RunConfiguration.MaxCpuCount=1` + `dotnet build-server shutdown` em `.NET`, e `CMAKE_BUILD_PARALLEL_LEVEL=1` em C++/CMake), nunca rodando a suíte completa da solução em paralelo.
 
 ## Estrutura padrão de domínio e `test/`
 

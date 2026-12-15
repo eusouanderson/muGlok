@@ -36,9 +36,24 @@ O agente tem autorização para:
      - Bundles de sincronização: `I:\MuGlok-Dev\_bundles`
      - Android SDK/NDK/CMake: `I:\MuGlok-Dev\Android\Sdk` (`ANDROID_HOME` e `ANDROID_SDK_ROOT`, mantendo junction NTFS de compatibilidade em `C:\Users\Administrador\AppData\Local\Android\Sdk`)
      - Caches Gradle e npm: `I:\MuGlok-Dev\caches\gradle` (`GRADLE_USER_HOME`, com junction em `C:\Users\Administrador\.gradle`) e `I:\MuGlok-Dev\caches\npm` (`npm_config_cache`).
-   - Em builds NDK/C++ no Windows (host i7-9700 / `15,93 GB` RAM), sempre limitar paralelismo para evitar travamento/desligamento do PC: `$env:CMAKE_BUILD_PARALLEL_LEVEL = "2"` e `--max-workers=1`.
+   - Em builds NDK/C++ no Windows (host i7-9700 / `15,93 GB` RAM; VM WSL2 apenas `3,8 GiB` RAM + `2 GiB` swap / `4` vCPUs), sempre limitar paralelismo a 1 worker e manter 1 tarefa pesada por vez para evitar travamento/desligamento do PC (ver seção dedicada abaixo).
 7. **PowerShell seguro:** usar quoting seguro, checar `$LASTEXITCODE`, nunca apagar/mover diretórios nem rodar scripts remotos desconhecidos sem confirmação.
 8. **Assets:** não copiar, baixar nem commitar arquivos `Data/` automaticamente; confirmar localização, integridade e licença.
+
+## Limitação de desempenho do PC (obrigatório — anti-travamento)
+
+O host de desenvolvimento possui **recurso limitado e trava quando múltiplas tarefas pesadas ou workers paralelos rodam juntos**:
+- **Hardware medido:** Windows `i7-9700` / `15,93 GB` RAM; **WSL2 limitado a `3,8 GiB` RAM + `2,0 GiB` swap e `4` vCPUs**.
+
+Regras obrigatórias antes de qualquer build, teste, empacotamento ou busca grande:
+1. **Regra de ouro — 1 tarefa pesada por vez:** nunca executar build, suíte de testes, cópia massiva de assets ou empacotamento em paralelo com outra tarefa pesada; sempre parar o servidor OpenMU (`run-openmu.sh`) antes de recompilar o `server-openmu`.
+2. **`.NET / OpenMU` (WSL):**
+   - Sempre passar `-m:1 -p:BuildInParallel=false -p:UseSharedCompilation=false -p:ci=true` no `dotnet build` e no `dotnet test`.
+   - Em `dotnet test`, **sempre** filtrar (`--filter`) pela classe/domínio afetado e incluir `-- RunConfiguration.MaxCpuCount=1` (nunca rodar a suíte completa do OpenMU sem autorização).
+   - Logo após compilar ou testar, liberar a memória do `VBCSCompiler`/MSBuild rodando `PATH="/home/bob/.dotnet:$PATH" dotnet build-server shutdown`.
+3. **`MSBuild / Visual Studio` (Windows C++):** sempre passar `/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false` (nunca usar `/m` ou `/MP`).
+4. **`CMake / Ninja / NDK / Gradle` (Android):** sempre usar `CMAKE_BUILD_PARALLEL_LEVEL=1`, `--parallel 1`, `--max-workers=1 --no-daemon` e heap JVM limitado (`-Xmx1536m`/`-Xmx2048m`).
+5. **Buscas e operações de I/O:** nunca executar `grep -rn` irrestrito sobre todo o monorepo sem excluir `bin/`, `obj/`, `node_modules/`, `Data/` e binários; quebrar operações grandes em etapas pequenas e sequenciais.
 
 ## Git e sincronização WSL/Windows
 
