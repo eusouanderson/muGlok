@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Ativação completa das 16 classes (#10–#16 Slayer..Crusader) e contas herois/herois2 (`TASK-041`, `v0.1.0-alpha.16`)
+- **Tarefas:** `TASK-039` (`DONE`), `TASK-041` (`IMPLEMENTED_PENDING_VALIDATION`), `TASK-042` (`TODO` — revisão final de skills `#8`–`#16`)
+- **Mudanças:**
+  - **OpenMU (`server-openmu`, `314699f3`):** habilitadas as 7 classes restantes (`Slayer=36/37`, `GunCrusher=40/41`, `WhiteWizard=44/45`, `Mage=48/49`, `IllusionKnight=52/53`, `Alchemist=56/57`, `Crusader=60/61`) em `CommonEnums.cs`, `CharacterClassNumber.cs`, `CharacterClasses.cs`, `CharacterClassHelper.cs`, `ClassExtendedHeroes.cs` e `CharacterClassInitialization.cs`; corrigido `byte` → `short` em `ArmorInitializerBase.cs`/`AccountInitializerBase.cs` para sets `>= 256`; ajustadas regras de dual-wield/munição/cajados/asas em `Weapons.cs` e `Wings.cs`; adicionadas contas vitrine `herois`/`herois` (`slayer`, `guncrush`, `whitewiz`, `lemuria`, `illusion`) e `herois2`/`herois2` (`alche`, `crusader` + 3 slots livres) em `ExtendedHeroAccountBase.cs`, `Herois.cs` e `Herois2.cs`.
+  - **Importador & Staging (`tools/import_realmu_items.py`):** 87 novos itens importados → `RealMuModels.tsv` (`123` entradas), `RealMuClassReq.tsv` (`143` entradas), `Item_Eng.bmd` (`CRC=0xFF680DC4`) + `NewFace10..16`, `*Class10..16`, `*Class310..316` e texturas no staging isolado.
+  - **Cliente C++ (`client-crossplatform`, `9f41e153`):** `MUGLOK_ACTIVE_CLASS_COUNT` atualizado de `9` para `16` (`Defined_Global.h`, `_enum.h`, `CharacterManager.cpp`, `CharMakeWin.cpp`, `ZzzInfomation.cpp`, `ZzzInventory.cpp`).
+- **Validação:**
+  - Testes C++ offline (`-Wall -Wextra -Werror`): `Class16ProtocolTests` `12/12 PASS` (`-std=c++14`), `RealMuModelRegistryTests` `13/13 PASS` (`-std=c++17`), `BmdV15DecryptionTests` `9/9 PASS` (`-std=c++17`) — total `34/34`.
+  - OpenMU `Startup` Release reiniciado limpo (`OPENMU_ZERO_ERRORS`, portas `44405`/`45901`/`5080`).
+  - MSBuild `Release|x86` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.524.864` bytes SHA-256 `36D189A3EE9A9E0C80284AC25AF68E038798980A071F91795836E8F880A48D66`, patcher `8088` recarregado (`515` arquivos / `46.048.301` bytes).
+  - Smoke test 12s (`Main.exe`): `SMOKE_ALIVE_12S=True`, `[ITEM-BMD] Loaded ... Kris=1x2, Bless=1x1`, `> Loading ok.`, `> Login Scene init success.`, `Success Receive Server List.`.
+- **Pendências:** Validação visual ao vivo pelo usuário em `herois`/`herois` e `herois2`/`herois2`.
+
 ## 2026-12-15 — Skill Master ao lado da Lumen (causa raiz: posição errada) (`TASK-040`)
 - **Tarefas:** `TASK-040` (follow-up)
 - **Mudanças:** spawn do Skill Master movido p/ (124,136), 1 tile diagonal ao lado da Lumen (def 255, spawn #14 em (123,135)) dentro do bar em Lorencia. Causa raiz das tentativas falhas: posições anteriores derivadas dos spawns do Sebastian (240) e do Martin (248), não da Lumen. Servidor recompilado/reiniciado limpo.
