@@ -5,8 +5,9 @@
 - **Mudanças:**
   - **Causa raiz & fix (`ZzzOpenData.cpp`, `fcddb45c`):** `OpenItemTextures()` já carregava as texturas de `MODEL_ETC+30..36` (`Data\Item\rollofpaper`), mas `OpenItems()` não chamava `AccessModel(MODEL_ETC+30+_nRollIndex, "Data\\Item\\", "rollofpaper")`, tornando invisíveis todos os 7 pergaminhos de skill do Rage Fighter (`15:30`–`15:36`). Adicionado o loop `_nRollIndex = 0..6` no bloco `PBG_ADD_NEWCHAR_MONK_ITEM`.
 - **Validação:**
-  - `MSBuild.exe Main.sln Release|x86` (`/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`): `MSBUILD_EXIT=0`, `Main.exe` `7.524.864` bytes SHA-256 `7F8F58A9AFA7159556878C61CB6FBFDB944E461F4DF0C1C5A3179E3815BFBB30`, publicado em `v0.1.0-alpha.17`.
-- **Pendências:** Copiar `Main.exe` para `I:\MuGlok-Dev\run-pc-test\Main.exe` (e recarregar patcher `8088`) assim que o usuário fechar a instância aberta (`PID 4344`).
+  - `MSBuild.exe Main.sln Release|x86` (`/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`): `MSBUILD_EXIT=0`, `Main.exe` `7.524.864` bytes SHA-256 `7F8F58A9AFA7159556878C61CB6FBFDB944E461F4DF0C1C5A3179E3815BFBB30`, implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` (backup `Main.exe.pre-alpha17.bak`) e publicado em `v0.1.0-alpha.17`.
+  - Patcher `127.0.0.1:8088` recarregado (`515` arquivos / `46.048.301` bytes); smoke test 12s aprovado (`SMOKE_ALIVE_12S=True`, `> First Load Files OK.`, `Kris=1x2, Bless=1x1`, `> Loading ok.`, `> Login Scene init success.`, `Success Receive Server List.`, zero erros `rollofpaper`).
+- **Pendências:** Validação visual ao vivo na loja do Thompson (`231`) em Lorencia `(124,136)`.
 
 ## 2026-12-15 — Correção da loja do Thompson / Skill Master (`231`) + guardrails de desempenho nas skills (`TASK-040`, `TASK-041` `DONE`)
 - **Tarefas:** `TASK-041` (`DONE`), `TASK-040` (`IMPLEMENTED_PENDING_VALIDATION`)
