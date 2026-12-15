@@ -1344,6 +1344,8 @@ void OpenItems()
 	gLoadData.AccessModel(MODEL_WING+49, "Data\\Item\\", "Wing", 50);
 	gLoadData.AccessModel(MODEL_WING+50, "Data\\Item\\", "Wing", 51);
 	g_CMonkSystem.LoadModelItem();
+	for (int _nRollIndex = 0; _nRollIndex < 7; ++_nRollIndex)
+		gLoadData.AccessModel(MODEL_ETC+30+_nRollIndex, "Data\\Item\\", "rollofpaper");
 #endif //PBG_ADD_NEWCHAR_MONK_ITEM
 
 	g_RealMuModelEntries.clear();
