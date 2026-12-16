@@ -294,6 +294,40 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Causa raiz encontrada (2026-12-15):** a Lumen é a definição **255** (`LumenTheBarmaid` em Version075), spawn #14 de Lorencia S6 em **(123,135)** — as posições anteriores foram derivadas do spawn do Sebastian (240 @147,145) e do Martin wandering (248 @6,145), não dela. Spawn #28 movido p/ **(124,136)**, 1 tile diagonal ao lado dela dentro do bar, mesma direção (SouthWest).
   - **Fix visual pergaminhos Rage Fighter (`2026-12-15`, `fcddb45c`, `v0.1.0-alpha.17`):** os 7 pergaminhos RF (`15:30`–`15:36`) ficavam invisíveis na loja/inventário/chão porque `ZzzOpenData::OpenItemTextures()` carregava as texturas de `MODEL_ETC+30..36`, mas `ZzzOpenData::OpenItems()` não chamava `AccessModel(..., "Data\\Item\\", "rollofpaper")`. Adicionado loop `_nRollIndex = 0..6` em `ZzzOpenData.cpp`; recompilado via `MSBuild Release|x86` (`/m:1`) com `MSBUILD_EXIT=0` (`Main.exe` `7.524.864` bytes, SHA-256 `7F8F58A9AFA7159556878C61CB6FBFDB944E461F4DF0C1C5A3179E3815BFBB30`), implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` (backup `Main.exe.pre-alpha17.bak`), patcher `8088` recarregado (`515` arquivos / `46.048.301` bytes), smoke test 12s aprovado (`SMOKE_ALIVE_12S=True`, `> Loading ok.`, `Success Receive Server List.`, zero erros de `rollofpaper`) e publicado em `v0.1.0-alpha.17`. **Validado ao vivo pelo usuário** ("esta tudo correto até agora").
 
+- [ ] `TASK-044` — **CRÍTICO:** `Skill_eng.bmd` Season 6 (88B/registro) lido como 80B corrompe todas as skills em memória (nenhuma skill ataca/anima/dá dano)
+  - **Status:** TODO (diagnóstico concluído e registrado em 2026-12-15; arquivo conferido: `57.204` bytes = `650 × 88` + `4` CRC2)
+  - **Prioridade:** P0
+  - **Descrição:** Causa raiz de "nenhuma skill ataca, anima ou dá dano" (log do OpenMU com zero erros/avisos no teste com `lancer`/`runewiz` — o cliente barrava antes de enviar pacotes). O `Data\Local\eng\Skill_eng.bmd` do staging (formato Season 6 Ep3 do Cliente ME - Medium) tem **88 bytes/registro** (`DWORD SkillBrand` 4B em vez de 1B + `BYTE SkillRank`, `BYTE ItemSkill`, `BYTE IsDamage`, `WORD Effect`), mas `SKILL_ATTRIBUTE` no cliente tem `sizeof = 80`. A checagem `(payload_size % Size) == 0` em `OpenSkillScript` passou por coincidência (57.200 é múltiplo de 88 e de 80), o loader avançou de 80 em 80 aplicando `BuxConvert(pSeek, 80)` na fase XOR errada (80%3=2 vs 88%3=1) e preencheu Mana/AG/Distance/Delay/Energy/Strength/Dexterity/SkillUseType com lixo binário para todo índice ≥ 1 — o disparo era barrado silenciosamente antes de animação/pacotes `0x19`/`0x1E`/`0x4A`/`0x4B`. Referências corretas decodificando como 88B: id 9 `Evil Spirit`, 39 `Ice Storm`, 41 `Twisting Slash`, 42 `Rageful Blow`, 43 `Death Stab`, 264 `Dragon Roar`. Mesmo tipo de divergência S6 já corrigido para `Item_eng.bmd` em `OpenItemScript`.
+  - **Plano:** em `ZzzInfomation.cpp` (`OpenSkillScript`, ~linha 258; struct em `_struct.h:327`), detectar automaticamente o arquivo de 88B, descriptografar cada registro com `BuxConvert(pSeek, 88)` e mapear todos os campos p/ `SkillAttribute[i]`, mantendo compatibilidade com arquivos legados de 80B.
+  - **Critérios de aceite:** teste automatizado decodifica o `Skill_eng.bmd` real e confere nome/mana/AG/dist/delay dos ids 9/39/41/42/43/264; em jogo, skills disparame animam, enviam pacote e causam dano (validação ao vivo em `lancer`/`runewiz`/`mama`).
+  - **Área/arquivos:** `client-crossplatform/source/ZzzInfomation.cpp`, `_struct.h`, teste C++ em `test/` do domínio de skills/cliente.
+  - **Dependências:** nenhuma (bloqueia TASK-042/TASK-043 da validação de combate ao vivo).
+
+- [ ] `TASK-045` — "Agility Bug": teto na velocidade efetiva de animação p/ personagens com 32767 AGI
+  - **Status:** TODO (diagnóstico registrado em 2026-12-15)
+  - **Prioridade:** P1
+  - **Descrição:** Personagens full (`lancer`, `runewiz`, `mama`, `herois`, `herois2`) têm `BaseAgility = 32767` (`Eusou.cs`/initializers), gerando `AttackSpeed ≈ 2184..3640` e `MagicSpeed ≈ 1638..3640` em `CHARACTER_MACHINE::CalculateAttackSpeed`. Em `SetAttackSpeed` (`ZzzCharacter.cpp:759`), `PlaySpeed` soma `AttackSpeed * 0.004f`/`MagicSpeed * 0.004f` → 6,9–14,6 keyframes/tick: `BMD::PlayAnimation` termina a animação em 1 frame e volta ao idle (personagem parece parado/travado) e pula as janelas 3.0f/7.0f de `CMonkSystem::IsConsecutiveAtt` nas skills consecutivas de Rage Fighter (`Beast Uppercut`, `Chain Drive`, `Dragon Slasher`).
+  - **Plano:** em `ZzzCharacter.cpp` (`SetAttackSpeed`), aplicar teto seguro (ex.: 300) **apenas na velocidade efetiva usada p/ `PlaySpeed`** das animações, sem alterar atributos reais do personagem/servidor.
+  - **Critérios de aceite:** personagem full com 32767 AGI ataca com animação visível completa (sem snap p/ idle em 1 frame); skills consecutivas RF encadeiam corretamente; stats exibidos no servidor intactos.
+  - **Dependências:** `TASK-044` (validação de animação depende das skills dispararem).
+
+- [ ] `TASK-046` — `CheckSkillDelay` bloqueando skills com Delay > 0 fora do Dark Lord (Charisma)
+  - **Status:** TODO (diagnóstico registrado em 2026-12-15)
+  - **Prioridade:** P1
+  - **Descrição:** Em `CSkillManager::CheckSkillDelay` (`SkillManager.cpp:125`), quando `Delay > 0` ainda há a checagem `iCharisma > (Charisma + AddCharisma)` (~linha 147) sem restringir a `CLASS_DARK_LORD`. Isso bloqueia skills como `Electric Spike` (ID 65, Delay=5000, Charisma=340) em Grow Lancer, Gun Crusher e Crusader.
+  - **Plano:** restringir a validação de Charisma apenas a `CLASS_DARK_LORD` em `SkillManager.cpp`.
+  - **Critérios de aceite:** `Electric Spike` (65) e demais skills com Delay > 0 funcionam em Grow Lancer/Gun Crusher/Crusader; Dark Lord mantém a exigência de Charisma; cooldown (Delay) segue respeitado em todas as classes.
+  - **Área/arquivos:** `client-crossplatform/source/SkillManager.cpp`.
+  - **Dependências:** `TASK-044`.
+
+- [ ] `TASK-047` — Teste + build + deploy + release `v0.1.0-alpha.20` das correções TASK-044/045/046
+  - **Status:** TODO
+  - **Prioridade:** P1
+  - **Descrição:** Etapa final do plano de correção das skills: (1) teste automatizado da decodificação real do `Skill_eng.bmd` (TASK-044); (2) build do `Main.exe` em modo anti-travamento (`MSBuild /m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`, sem `/MP2`); (3) deploy p/ `I:\MuGlok-Dev\run-pc-test\Main.exe` (com backup) + reload do patcher `8088` conferindo SHA no manifesto; (4) smoke test 12s; (5) publicar GitHub Release prerelease `v0.1.0-alpha.20` (EXE + `.sha256`, conferido via `gh release view`); (6) validação ao vivo de combate pelo utilizador (`lancer`, `runewiz`, `mama`, `herois`, `herois2`) fechando `TASK-042`/`TASK-043`.
+  - **Critérios de aceite:** testes verdes; `MSBUILD_EXIT=0`; manifesto do patcher com o SHA novo; smoke OK; release alpha.20 publicada e conferida; validação de combate ao vivo registrada.
+  - **Dependências:** `TASK-044`, `TASK-045`, `TASK-046`.
+  - **Auditado e OK (não mexer):** protocolo C2S/S2C (`0x19`, `0x1E`, `0xDB`, `0x4A`, `0x4B`, `0xF3 0x11`, `0x26`, `0x27`) idêntico cliente×OpenMU; envio HP/Mana/AG no servidor com `.ToUInt16Clamped()` (`UpdateCharacterStatsPlugIn.cs`/`UpdateStatsPlugIn.cs`); `MonkSystem` e `DispatchExtendedClassSkill` (TASK-043) corretos.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE

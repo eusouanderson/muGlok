@@ -10,6 +10,7 @@
   - **APK Android (`TASK-007`):** `0` dispositivos em `adb devices`.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
 - **Próxima ação:** Usuário testar ao vivo ataques, animações, projéteis e VFX das skills nas classes `#8`–`#16` (`eusou`, `herois`, `herois2`) seguindo o checklist por classe; após aprovação, seguir para `TASK-038` ou `TASK-034`.
+- **Diagnóstico registrado (2026-12-15):** causa raiz de nenhuma skill atacar/animar/dar dano = `Skill_eng.bmd` S6 (88B/registro, 57.204B conferido) lido como 80B — nova **`TASK-044` (P0)**, mais **`TASK-045`** (Agility Bug 32767 AGI/`PlaySpeed`) e **`TASK-046`** (Charisma em `CheckSkillDelay` fora do Dark Lord), com teste/build/deploy/release **`TASK-047`** (`v0.1.0-alpha.20`). Validação de combate da `TASK-042`/`TASK-043` fica bloqueada pela `TASK-044`.
 
 ## Última Validação
 - **OpenMU NUnit (`2026-12-15`, single-worker `-m:1`, `MaxCpuCount=1`):**

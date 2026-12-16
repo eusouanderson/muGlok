@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Diagnóstico de skills sem dano/animação registrado como tasks (`TASK-044` a `TASK-047`)
+- **Tarefas:** `TASK-044` (P0, Skill_eng.bmd 88B lido como 80B), `TASK-045` (Agility Bug/PlaySpeed), `TASK-046` (Charisma em CheckSkillDelay), `TASK-047` (teste+build+deploy+release alpha.20)
+- **Mudanças:** apenas registro no backlog/status (sem código): causa raiz detalhada com plano de correção por arquivo (`ZzzInfomation.cpp`, `ZzzCharacter.cpp`, `SkillManager.cpp`). Arquivo `Skill_eng.bmd` (57.204B) e pontos de código conferidos no checkout.
+
 ## 2026-12-15 — Animações, disparos, projéteis, VFX e requisitos das skills para classes `#8`–`#16` (`TASK-043`, `v0.1.0-alpha.19`)
 - **Tarefas:** `TASK-042` (`DONE`), `TASK-043` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Mudanças:**
