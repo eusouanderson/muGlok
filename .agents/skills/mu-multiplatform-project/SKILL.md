@@ -100,6 +100,30 @@ Avaliar o **OpenMU** como primeira opção open source, sem integrá-lo cegament
 7. Atualizar documentação (`README`, `docs/`, roadmap).
 8. Não avançar fases críticas com falhas ocultas; registrar bloqueio e propor próximo passo.
 
+## Visão de longo prazo — onde queremos chegar (MU ALL SEASONS)
+
+O destino do projeto é transformar o **MU ALL SEASONS** em um MMORPG muito rico em conteúdo, **preservando compatibilidade, estabilidade e tudo o que já funciona** (cliente PC/Android, launcher, servidor compartilhado). O desenvolvimento acontece sempre em **pequenas entregas independentes, com testes e validações obrigatórias**; nenhuma etapa começa automaticamente.
+
+Pilares do destino (programa de planejamento registrado no backlog como `TASK-048`–`TASK-081` em `PROJECT_MEMORY/BACKLOG.md`):
+
+1. **Diagnóstico real primeiro:** auditoria completa (estrutura, sistemas, banco de dados, segurança, testes) e relatório de maturidade técnica — sem inventar versão, mapas, classes ou protocolos.
+2. **Inventário universal do universo MU:** catálogos de classes/evoluções, mapas, NPCs, monstros/bosses e itens, distinguindo confirmado × planejado × a pesquisar (classificação `CONFIRMADO`/`PARCIAL`/`AUSENTE`/`DESCONHECIDO`/`RISCO`).
+3. **Novos sistemas modulares e extensíveis** (nunca reescrita geral): Quest Engine, progressão (maestria, prestígio, títulos, conquistas, coleções, reputação/facções), profissões, exploração, companheiros (pets/montarias), eventos dinâmicos, diário/interface e arquitetura de dados segura/transacional.
+4. **Conteúdo narrativo com qualidade:** campanha principal em capítulos, campanhas por classe, campanha regional por mapa, quests especiais/endgame e NPCs narrativos com personalidade — marcando o que é mitologia MU × criação original ALL SEASONS.
+5. **Testes e segurança como requisito, não etapa final:** matriz de testes por sistema, regressão obrigatória, proteções anti-exploit com autoridade sempre no servidor e critérios de aprovação com evidências (nunca "concluído" só porque compila).
+6. **Roadmap em micro-tarefas seguras:** cada sistema decomposto em tarefas pequenas, com dependências, escopo, riscos, rollback e critérios de aceite/segurança/regressão — ver `TASK-078`/`TASK-079`.
+7. **Governança permanente:** fluxo A–G por tarefa (aprovação → investigação → implementação → testes → revisão → relatório → encerramento), estados controlados (`PLANEJADA`…`CONCLUÍDA`/`BLOQUEADA`/`REPROVADA`) e nenhuma tarefa iniciada sem aprovação explícita — ver `TASK-080`/`TASK-081`.
+
+O sucesso é medido pela qualidade do planejamento e do conhecimento real do projeto, e pela capacidade de transformar a visão ambiciosa em pequenas entregas seguras — **não pela quantidade de código produzida**.
+
+### Regra permanente: backlog esgotado → propor novas melhorias
+
+- **Nunca ficar sem próximo passo:** ao concluir a última task executável/aprovada do backlog (ou quando não houver nenhuma task `APROVADA`/`EM IMPLEMENTAÇÃO` para executar), **propor novas melhorias ao utilizador** em vez de encerrar o trabalho ou iniciar algo por conta própria.
+- As propostas entram primeiro como **tasks de planejamento** no backlog (com objetivo, contexto classificado, dependências, riscos e critérios), seguindo o modelo do programa acima. Implementação só após aprovação explícita, tarefa a tarefa.
+- Fontes de novas propostas, nesta ordem de preferência: (1) pendências e follow-ups registrados (ex.: itens `PARCIAL`/`RISCO` da auditoria); (2) oportunidades de expansão dos catálogos/inventário; (3) refinamentos de qualidade, segurança, performance e experiência do jogador; (4) novas ideias de conteúdo/sistemas alinhadas à visão de longo prazo.
+- Ao propor, apresentar um conjunto curto e priorizado (menor esforço × maior valor primeiro), aguardar a escolha do utilizador e só então registrar/executar a task escolhida.
+- Esta regra também vale para os outros agentes/sessões: backlog vazio não é motivo para inventar implementação — é o sinal para planejar a próxima melhoria e pedir aprovação.
+
 ## Referências detalhadas
 
 - **Plano por fases (Fases 0–8), critérios de aceite e tarefa inicial recomendada:** [roadmap-fases.md](./references/roadmap-fases.md)
