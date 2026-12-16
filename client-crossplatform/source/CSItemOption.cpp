@@ -825,6 +825,13 @@ bool CSItemOption::Special_Option_Check(int Kind)
 
 		if (Kind == 0)
 		{
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+			if (Hero != NULL && gCharacterManager.GetBaseClass(Hero->Class) >= CLASS_GROWLANCER
+				&& item->Type >= ITEM_SWORD && item->Type < ITEM_SWORD + MAX_ITEM_INDEX)
+			{
+				return true;
+			}
+#endif // MUGLOK_EXTENDED_CLASSES_16
 			for (j = 0; j < item->SpecialNum; j++)
 			{
 				if (item->Special[j] == AT_SKILL_ICE_BLADE)

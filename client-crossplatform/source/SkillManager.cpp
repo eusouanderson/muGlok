@@ -441,7 +441,13 @@ bool CSkillManager::DemendConditionCheckSkill(WORD SkillType)
 	BasicCharacterInfo.SkillDexterity = SkillAttribute[SkillType].Dexterity;
 	BasicCharacterInfo.SkillVitality  = 0;
 	BasicCharacterInfo.SkillEnergy = (20 + ( SkillAttribute[SkillType].Energy * SkillAttribute[SkillType].Level ) * 0.04);
+#ifdef MUGLOK_ADD_GROWLANCER
+	BasicCharacterInfo.SkillCharisma = (gCharacterManager.GetBaseClass(CharacterMachine->Character.Class) == CLASS_DARK_LORD)
+		? SkillAttribute[SkillType].Charisma
+		: 0;
+#else
 	BasicCharacterInfo.SkillCharisma = SkillAttribute[SkillType].Charisma;
+#endif // MUGLOK_ADD_GROWLANCER
 		
 	DemendConditionInfo HeroCharacterInfo;
 		

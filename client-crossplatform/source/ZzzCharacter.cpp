@@ -9249,7 +9249,11 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
         RenderPartObject(&c->Object,o->SubType,NULL,c->Light,o->Alpha,c->Level<<3,0,0,false,false,Translate,Select);
     }
 #ifdef PBG_MOD_RAGEFIGHTERSOUND
-	else if(o->Kind==KIND_PLAYER && o->Type==MODEL_PLAYER && gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+	else if(o->Kind==KIND_PLAYER && o->Type==MODEL_PLAYER && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+#ifdef MUGLOK_ADD_GROWLANCER
+		|| gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+		)
 		&& (o->SubType==MODEL_SKELETON_PCBANG || o->SubType == MODEL_HALLOWEEN
 		|| o->SubType == MODEL_PANDA || o->SubType == MODEL_SKELETON_CHANGED
 		|| o->SubType == MODEL_XMAS_EVENT_CHANGE_GIRL || o->SubType == MODEL_SKELETON1))
@@ -9450,12 +9454,20 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
                 RenderType |= RENDER_CHROME;
             }
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
-			if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+			if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+#ifdef MUGLOK_ADD_GROWLANCER
+				|| gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+				))
 			{
 				p->Type = MODEL_ANGEL;
 				RenderCharacter_AfterImage(c, p, Translate, Select, 2.5f, 1.0f);
 			}
-			else if((gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+			else if((gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+#ifdef MUGLOK_ADD_GROWLANCER
+				|| gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+				))
 			{
 				OBJECT* pObj = &c->Object;
 				if(pObj->m_sTargetIndex<0 || c->JumpTime > 0)
@@ -9536,12 +9548,20 @@ void RenderCharacter(CHARACTER *c,OBJECT *o,int Select) //CreateCape
 					else
 					{
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
-						if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+						if((o->CurrentAction == PLAYER_SKILL_DRAGONKICK) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+#ifdef MUGLOK_ADD_GROWLANCER
+							|| gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+							))
 						{
 							RenderCharacter_AfterImage(c, p, Translate, Select, 2.5f, 1.0f);
 						}
 						else
-						if((o->CurrentAction == PLAYER_SKILL_DARKSIDE_READY) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+						if((o->CurrentAction == PLAYER_SKILL_DARKSIDE_READY) && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
+#ifdef MUGLOK_ADD_GROWLANCER
+							|| gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+							))
 						{
 #ifdef PBG_MOD_RAGEFIGHTERSOUND
 							if(o->m_sTargetIndex<0 || c->JumpTime>0)

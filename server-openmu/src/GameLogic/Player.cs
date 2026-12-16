@@ -1,4 +1,4 @@
-﻿// <copyright file="Player.cs" company="MUnique">
+// <copyright file="Player.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -1249,7 +1249,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <returns><c>true</c>, if the player complies with the requirements; Otherwise, <c>false</c>.</returns>
     public bool CompliesRequirements(Skill skill)
     {
-        return !skill.Requirements.Any(r => r.MinimumValue > this.Attributes![r.Attribute]);
+        var hasLeadershipStat = this.SelectedCharacter?.CharacterClass?.StatAttributes
+            .Any(a => a.Attribute == Stats.BaseLeadership) ?? true;
+        return !skill.Requirements.Any(r =>
+            (hasLeadershipStat || r.Attribute != Stats.TotalLeadership)
+            && r.MinimumValue > this.Attributes![r.Attribute]);
     }
 
     /// <summary>

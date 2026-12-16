@@ -1,5 +1,21 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Animações, disparos, projéteis, VFX e requisitos das skills para classes `#8`–`#16` (`TASK-043`, `v0.1.0-alpha.19`)
+- **Tarefas:** `TASK-042` (`DONE`), `TASK-043` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - **Servidor OpenMU:** em `Player.CompliesRequirements(Skill)` (`Player.cs`), requisitos de `Stats.TotalLeadership` são ignorados apenas quando a classe não possui `Stats.BaseLeadership` (preserva Dark Lord e destrava `IncreaseCriticalDamage`, `ElectricSpike` e `FireScream` em `GL`, `GC` e `CR`); em `ClassExtendedHeroes.cs`, adicionados `NovaStageDamage` para `White Wizard`, escala híbrida `Agility -> PhysBaseDmg` + `Energy -> SkillMultiplier` para `Gun Crusher`, e atributos de `Curse` + `Berserker` (`TotalStrengthAndAgility`, `Minimum/MaximumCurseBaseDmg`, `CurseAttackDamageIncrease`, `Berserker*`) para `Alchemist` e `Slayer`. Cobertura adicionada em `ExtendedClassesSkillsDataTest.cs` e `SkillListTest.cs`.
+  - **Cliente C++:**
+    - `SkillManager.cpp`: zera `SkillCharisma` em `DemendConditionCheckSkill` para classes diferentes de Dark Lord.
+    - `ZzzInterface.cpp`: destrava blocos `CLASS_WIZARD` (Teleport/Ally) e `CLASS_SUMMONER` (DrainLife, ChainLightning, DamageReflection, Berserker, Sleep, Weakness, Innovation, LightningShock) em `AttackWizard` + `MOVEMENT_SKILL`; libera `Impale` a pé/martelo em `SkillWarrior` e `MOVEMENT_SKILL`; aceita armas melee em qualquer mão em `AttackKnight`; adiciona parada de auto-attack em buffs, uso de skills de arma montado em Fenrir, seleção prioritária de aliados para cura/buff e aproximação à distância para `CLASS_GUNCRUSHER`.
+    - `CharacterManager.cpp`, `WSclient.cpp`, `ZzzEffectMagicSkill.cpp`: `GetEquipedBowType_Skill()` sem flechas para Gun Crusher (`Multi-Shot`), `SetPlayerBow()` liberado para `CLASS_GUNCRUSHER`, `CreateArrow()`/`CreateArrows()` gerando projéteis `MODEL_ARROW_LASER` e faísca de disparo para Magic Guns (`MODEL_BOW+25..`, `4:42`/`4:48`), e `GetCurseSkillDamage()` incluindo `CLASS_ALCHEMIST`.
+    - `MonkSystem.cpp` & `ZzzCharacter.cpp`: libera `ChainDrive`, `DragonRoar`, `DragonSlasher` (inclusive no Fenrir e sem luvas RF) e libera `RenderCharacter_AfterImage` (`DRAGONKICK`) + `DarksideRendering` (`DARKSIDE`) para `Class >= CLASS_GROWLANCER`.
+    - `CSItemOption.cpp`: `Special_Option_Check(0)` aceita espadas para classes estendidas (desbloqueia `Power Slash` para `Slayer` e `Illusion Knight`).
+- **Validação:**
+  - NUnit OpenMU (`-m:1`, `MaxCpuCount=1`): `ExtendedClassesSkillsDataTest` + `SkillMasterStoreDataTest` (`3/3 PASS`, `0 Failed`) e `LeadershipRequirementSkippedForNonLordClassesAsync` (`1/1 PASS`, `0 Failed`).
+  - OpenMU `Startup` Release (`-m:1`): `0 Warning(s), 0 Error(s)`, portas `44405`/`45901`/`5080` ativas com `OPENMU_ZERO_ERRORS`.
+  - `MSBuild.exe Main.vcxproj Global Release|Win32` (`/m:1`): `MSBUILD_EXIT=0`, `Main.exe` `7.526.400` bytes SHA-256 `35521a00d1e8a9d4d3e3fc58a2b74c5e083f7bbe73a1264d64bd15ae2dff61ae`, implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`, patcher `8088` recarregado (`515` arquivos / `46.051.278` bytes), smoke test 12s aprovado (`SMOKE_ALIVE_12S=True`) e publicado em `v0.1.0-alpha.19`.
+- **Pendências:** Validação de combate, animações, projéteis e VFX ao vivo classe por classe (`#8`–`#16`).
+
 ## 2026-12-15 — Skills completas e despacho de conjuração para as classes `#8`–`#16` (`TASK-042`, `v0.1.0-alpha.18`)
 - **Tarefas:** `TASK-042` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Mudanças:**

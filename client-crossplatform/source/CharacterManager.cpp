@@ -437,6 +437,12 @@ int CCharacterManager::GetEquipedBowType(ITEM* pItem)
 
 int CCharacterManager::GetEquipedBowType_Skill()
 {
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+	if (GetBaseClass(CharacterMachine->Character.Class) == CLASS_GUNCRUSHER)
+	{
+		return GetEquipedBowType();
+	}
+#endif // MUGLOK_EXTENDED_CLASSES_16
 	if( (CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type != ITEM_BOW+7) && ((CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type >= ITEM_BOW) && (CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type < ITEM_BOW+MAX_ITEM_INDEX)))
 	{
 		if(CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type == ITEM_BOW+15)
@@ -501,7 +507,12 @@ void CCharacterManager::GetMagicSkillDamage( int iType, int *piMinDamage, int *p
 
 void CCharacterManager::GetCurseSkillDamage(int iType, int *piMinDamage, int *piMaxDamage)
 {
-	if (CLASS_SUMMONER != gCharacterManager.GetBaseClass(CharacterMachine->Character.Class))
+	BYTE baseClass = gCharacterManager.GetBaseClass(CharacterMachine->Character.Class);
+	if (CLASS_SUMMONER != baseClass
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		&& CLASS_ALCHEMIST != baseClass
+#endif // MUGLOK_EXTENDED_CLASSES_16
+		)
 		return;
 
 	if (AT_SKILL_SUMMON_EXPLOSION <= iType && iType <= AT_SKILL_SUMMON_REQUIEM)

@@ -983,6 +983,10 @@ void CMonkSystem::RenderRepeatedly(int _Key, OBJECT *pObj)
 
 bool CMonkSystem::IsRideNotUseSkill(int _nSkill, short _Type)
 {
+#ifdef MUGLOK_ADD_GROWLANCER
+	if (gCharacterManager.GetBaseClass(CharacterMachine->Character.Class) >= CLASS_GROWLANCER)
+		return false;
+#endif // MUGLOK_ADD_GROWLANCER
 	if(_Type != MODEL_HELPER+37 && _Type != MODEL_HELPER+2 && _Type != MODEL_HELPER+3)
 		return false;
 
@@ -1003,6 +1007,10 @@ bool CMonkSystem::IsRideNotUseSkill(int _nSkill, short _Type)
 
 bool CMonkSystem::IsSwordformGlovesUseSkill(int _nSkill)
 {
+#ifdef MUGLOK_ADD_GROWLANCER
+	if (gCharacterManager.GetBaseClass(CharacterMachine->Character.Class) >= CLASS_GROWLANCER)
+		return true;
+#endif // MUGLOK_ADD_GROWLANCER
 	switch(_nSkill)
 	{
 	case AT_SKILL_GIANTSWING:	//���� ��ų���� �尩�� ���⸦ ����ÿ��� ��밡��

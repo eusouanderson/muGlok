@@ -3819,7 +3819,12 @@ void SetPlayerBow(CHARACTER* c)
 {
 	OBJECT* o = &c->Object;
 
-	if (o->Type != MODEL_PLAYER || gCharacterManager.GetBaseClass(c->Class) != CLASS_ELF || c->SafeZone)
+	BYTE baseClass = gCharacterManager.GetBaseClass(c->Class);
+	if (o->Type != MODEL_PLAYER || (baseClass != CLASS_ELF
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		&& baseClass != CLASS_GUNCRUSHER
+#endif // MUGLOK_EXTENDED_CLASSES_16
+		) || c->SafeZone)
 		return;
 
 	SetAttackSpeed();

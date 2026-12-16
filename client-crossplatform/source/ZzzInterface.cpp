@@ -2005,7 +2005,11 @@ bool SkillWarrior(CHARACTER *c,ITEM *p)
 	if( Skill == AT_SKILL_RIDER 
 		|| Skill == AT_SKILL_ONETOONE
 		|| (AT_SKILL_BLOW_UP <= Skill && Skill <= AT_SKILL_BLOW_UP+4)
-		|| ( Skill == AT_SKILL_SPEAR && ( Hero->Helper.Type == MODEL_HELPER+2 || Hero->Helper.Type == MODEL_HELPER+3 || Hero->Helper.Type == MODEL_HELPER+4 || Hero->Helper.Type == MODEL_HELPER+37 )) 
+		|| ( Skill == AT_SKILL_SPEAR && (
+#ifdef MUGLOK_ADD_GROWLANCER
+			gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER ||
+#endif // MUGLOK_ADD_GROWLANCER
+			Hero->Helper.Type == MODEL_HELPER+2 || Hero->Helper.Type == MODEL_HELPER+3 || Hero->Helper.Type == MODEL_HELPER+4 || Hero->Helper.Type == MODEL_HELPER+37 )) 
 		|| Skill == AT_SKILL_STRONG_PIER 
 		|| Skill == AT_SKILL_LONGPIER_ATTACK
 		|| (AT_SKILL_FIRE_BUST_UP <= Skill && Skill <= AT_SKILL_FIRE_BUST_UP+4)
@@ -2017,6 +2021,17 @@ bool SkillWarrior(CHARACTER *c,ITEM *p)
 		switch ( Skill)
 		{
 		case AT_SKILL_SPEAR:
+#ifdef MUGLOK_ADD_GROWLANCER
+			if (gCharacterManager.GetBaseClass(c->Class) >= CLASS_GROWLANCER)
+			{
+				if (!(o->Type == MODEL_PLAYER && Hero->Weapon[0].Type != -1
+					&& Hero->Weapon[0].Type >= MODEL_SWORD && Hero->Weapon[0].Type < MODEL_SPEAR + MAX_ITEM_INDEX))
+				{
+					return false;
+				}
+				break;
+			}
+#endif // MUGLOK_ADD_GROWLANCER
 			if( !( o->Type==MODEL_PLAYER && Hero->Weapon[0].Type != -1 && 
 				( Hero->Weapon[0].Type >= MODEL_SPEAR && Hero->Weapon[0].Type < MODEL_SPEAR+MAX_ITEM_INDEX ) ) )
 			{
@@ -3172,7 +3187,11 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 			}
 			else if (!CheckTile( c, o, Range))
 			{
-				if (gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
+				if (gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+					|| gCharacterManager.GetBaseClass(c->Class) == CLASS_GUNCRUSHER
+#endif // MUGLOK_EXTENDED_CLASSES_16
+					)
 				{	
 					if(PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Range))
 					{
@@ -3207,7 +3226,11 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 			switch ( iSkill)
 			{
 			case AT_SKILL_SPEAR:
-				if ( Hero->Helper.Type!=MODEL_HELPER+2 )
+				if ( Hero->Helper.Type!=MODEL_HELPER+2
+#ifdef MUGLOK_ADD_GROWLANCER
+					&& gCharacterManager.GetBaseClass(c->Class) < CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+					)
 				{
 					break;
 				}
@@ -3356,6 +3379,44 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 			case AT_SKILL_REDUCEDEFENSE:
 				{
 					AttackKnight(c, iSkill, Distance);
+				}
+				break;
+			case AT_SKILL_ALICE_DRAINLIFE_UP:
+			case AT_SKILL_ALICE_DRAINLIFE_UP+1:
+			case AT_SKILL_ALICE_DRAINLIFE_UP+2:
+			case AT_SKILL_ALICE_DRAINLIFE_UP+3:
+			case AT_SKILL_ALICE_DRAINLIFE_UP+4:
+			case AT_SKILL_ALICE_DRAINLIFE:
+			case AT_SKILL_ALICE_LIGHTNINGORB:
+			case AT_SKILL_ALICE_CHAINLIGHTNING_UP:
+			case AT_SKILL_ALICE_CHAINLIGHTNING_UP+1:
+			case AT_SKILL_ALICE_CHAINLIGHTNING_UP+2:
+			case AT_SKILL_ALICE_CHAINLIGHTNING_UP+3:
+			case AT_SKILL_ALICE_CHAINLIGHTNING_UP+4:
+			case AT_SKILL_ALICE_CHAINLIGHTNING:
+			case AT_SKILL_ALICE_SLEEP_UP:
+			case AT_SKILL_ALICE_SLEEP_UP+1:
+			case AT_SKILL_ALICE_SLEEP_UP+2:
+			case AT_SKILL_ALICE_SLEEP_UP+3:
+			case AT_SKILL_ALICE_SLEEP_UP+4:
+			case AT_SKILL_ALICE_SLEEP:
+			case AT_SKILL_ALICE_BLIND:
+			case AT_SKILL_ALICE_THORNS:
+				if (g_MovementSkill.m_iTarget > -1 && 0 == CharactersClient[g_MovementSkill.m_iTarget].Dead)
+				{
+					TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0]/TERRAIN_SCALE);
+					TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1]/TERRAIN_SCALE);
+					if (CheckTile(c, o, Distance) && !c->SafeZone)
+					{
+						if (CheckWall(c->PositionX, c->PositionY, TargetX, TargetY))
+						{
+							UseSkillSummon(c, o);
+						}
+					}
+					else if (PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Distance))
+					{
+						c->Movement = true;
+					}
 				}
 				break;
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
@@ -5125,7 +5186,11 @@ void AttackKnight(CHARACTER *c, int Skill, float Distance)
 	int iTypeL = CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type;
 	int iTypeR = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
 	
-    if((( iTypeR!=-1 && 
+    if((( (iTypeR!=-1
+#ifdef MUGLOK_ADD_GROWLANCER
+		|| (ClassIndex>=CLASS_GROWLANCER && iTypeL!=-1)
+#endif // MUGLOK_ADD_GROWLANCER
+		) && 
 		( iTypeR<ITEM_STAFF || iTypeR>=ITEM_STAFF+MAX_ITEM_INDEX ) &&
 		( iTypeL<ITEM_STAFF || iTypeL>=ITEM_STAFF+MAX_ITEM_INDEX ) ) 
 		|| Skill == AT_SKILL_VITALITY 
@@ -5144,6 +5209,9 @@ void AttackKnight(CHARACTER *c, int Skill, float Distance)
 		|| (AT_SKILL_TORNADO_SWORDB_UP <= Skill && Skill <= AT_SKILL_TORNADO_SWORDB_UP+4)
 		|| Skill == AT_SKILL_GIGANTIC_STORM
 		|| Skill == AT_SKILL_GAOTIC
+#ifdef MUGLOK_ADD_GROWLANCER
+		|| (ClassIndex >= CLASS_GROWLANCER && (Skill == AT_SKILL_FLAME_STRIKE || Skill == AT_SKILL_FURY_STRIKE || Skill == AT_SKILL_BLOW_OF_DESTRUCTION))
+#endif // MUGLOK_ADD_GROWLANCER
 		) )
     {
 		bool Success = true;
@@ -5969,7 +6037,7 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 				
 				c->Movement = 0;
 			}
-		}break;
+		}return;
 	}
 	
 	if ( SelectedCharacter != -1)
@@ -6004,6 +6072,8 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 			&& Skill != AT_SKILL_REMOVAL_INVISIBLE && Skill != AT_SKILL_PLASMA_STORM_FENRIR
 			&& Skill != AT_SKILL_ALICE_BERSERKER
 			&& Skill != AT_SKILL_ALICE_WEAKNESS && Skill != AT_SKILL_ALICE_ENERVATION
+			&& Skill != AT_SKILL_TELEPORT && Skill != AT_SKILL_TELEPORT_B
+			&& !(Skill == AT_SKILL_ALICE_THORNS && SelectedCharacter == -1)
 			)
 			return;
 	}
@@ -6080,7 +6150,11 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 			}
 		}
 	}
-	if ( ClassIndex==CLASS_WIZARD && Success)
+	if ( (ClassIndex==CLASS_WIZARD
+#ifdef MUGLOK_ADD_GROWLANCER
+		|| ClassIndex>=CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+		) && Success)
 	{
 		switch(Skill)
 		{
@@ -6229,7 +6303,11 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 			return;
 		}
 	}
-	else if ( ClassIndex==CLASS_SUMMONER && Success)
+	if ( (ClassIndex==CLASS_SUMMONER
+#ifdef MUGLOK_ADD_GROWLANCER
+		|| ClassIndex>=CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+		) && Success)
 	{
 		if (g_SummonSystem.SendRequestSummonSkill(Skill, c, o) == TRUE)
 		{
@@ -6291,6 +6369,8 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 						if(PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Distance))
 						{	
 							c->Movement = true;
+							c->MovementType = MOVEMENT_SKILL;
+							SendMove(c, o);
 						}
 					}
 				}
@@ -6383,6 +6463,8 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 							if(PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Distance))
 							{	
 								c->Movement = true;
+								c->MovementType = MOVEMENT_SKILL;
+								SendMove(c, o);
 							}
 						}
 					}
@@ -6431,6 +6513,8 @@ void AttackWizard(CHARACTER *c, int Skill, float Distance)
 							if(PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Distance))
 							{	
 								c->Movement = true;
+								c->MovementType = MOVEMENT_SKILL;
+								SendMove(c, o);
 							}
 						}
 					}
@@ -6995,7 +7079,7 @@ void Attack(CHARACTER *c)
 				{
 					Attacking = -1;
 				}
-				else if((ClassIndex == CLASS_WIZARD
+				else if( (ClassIndex == CLASS_WIZARD
 #ifdef MUGLOK_ADD_GROWLANCER
 					|| ClassIndex >= CLASS_GROWLANCER
 #endif // MUGLOK_ADD_GROWLANCER
@@ -7003,6 +7087,22 @@ void Attack(CHARACTER *c)
 				{
 					Attacking = -1;
 				}
+#ifdef MUGLOK_ADD_GROWLANCER
+				else if (ClassIndex >= CLASS_GROWLANCER
+					&& (Skill == AT_SKILL_HEALING
+					|| Skill == AT_SKILL_DEFENSE
+					|| Skill == AT_SKILL_ATTACK
+					|| Skill == AT_SKILL_RECOVER
+					|| Skill == AT_SKILL_SWELL_OF_MAGICPOWER
+					|| Skill == AT_SKILL_WIZARDDEFENSE
+					|| (AT_SKILL_HEAL_UP <= Skill && Skill <= AT_SKILL_HEAL_UP + 4)
+					|| (AT_SKILL_ATT_POWER_UP <= Skill && Skill <= AT_SKILL_ATT_POWER_UP + 4)
+					|| (AT_SKILL_DEF_POWER_UP <= Skill && Skill <= AT_SKILL_DEF_POWER_UP + 4)
+					|| (AT_SKILL_SOUL_UP <= Skill && Skill <= AT_SKILL_SOUL_UP + 4)))
+				{
+					Attacking = -1;
+				}
+#endif // MUGLOK_ADD_GROWLANCER
 				else if(Skill >= AT_SKILL_STUN && Skill <= AT_SKILL_REMOVAL_BUFF )
 				{
 					Attacking = -1;
@@ -7123,6 +7223,17 @@ void Attack(CHARACTER *c)
 								case AT_SKILL_FIRE_SCREAM_UP+4:
 								case AT_SKILL_DARK_SCREAM:
 									bOk = true;
+									break;
+								case AT_SKILL_BLOCKING:
+								case AT_SKILL_SWORD1:
+								case AT_SKILL_SWORD2:
+								case AT_SKILL_SWORD3:
+								case AT_SKILL_SWORD4:
+								case AT_SKILL_SWORD5:
+									if (c->Helper.Type == MODEL_HELPER+37)
+									{
+										bOk = true;
+									}
 									break;
 								}
 							}
@@ -7640,7 +7751,11 @@ void MoveHero()
 
 					if(Success)
 					{
-						if ( c->Movement && c->MovementType==MOVEMENT_MOVE && gCharacterManager.GetBaseClass(c->Class)==CLASS_ELF )
+						if ( c->Movement && c->MovementType==MOVEMENT_MOVE && (gCharacterManager.GetBaseClass(c->Class)==CLASS_ELF
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+							|| gCharacterManager.GetBaseClass(c->Class)==CLASS_GUNCRUSHER
+#endif // MUGLOK_EXTENDED_CLASSES_16
+							) )
 						{
 							if( gCharacterManager.GetEquipedBowType(CharacterMachine->Equipment) != BOWTYPE_NONE )
 							{
@@ -8105,7 +8220,11 @@ void SelectObjects()
             CKind_1 = KIND_MONSTER | KIND_EDIT;
             CKind_2 = KIND_PLAYER;
 			
-            if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF || gCharacterManager.GetBaseClass(Hero->Class)==CLASS_WIZARD )
+            if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF || gCharacterManager.GetBaseClass(Hero->Class)==CLASS_WIZARD
+#ifdef MUGLOK_ADD_GROWLANCER
+				|| gCharacterManager.GetBaseClass(Hero->Class) >= CLASS_GROWLANCER
+#endif // MUGLOK_ADD_GROWLANCER
+				)
             {
 				int Skill = CharacterAttribute->Skill[Hero->CurrentSkill];
 				
@@ -8116,6 +8235,8 @@ void SelectObjects()
 					|| (Skill==AT_SKILL_TELEPORT_B)
 					|| (Skill==AT_SKILL_WIZARDDEFENSE)
 					|| ((AT_SKILL_SOUL_UP <= Skill) && (Skill <= AT_SKILL_SOUL_UP+4))
+					|| (Skill==AT_SKILL_RECOVER)
+					|| (Skill==AT_SKILL_ALICE_THORNS)
 					)
                 {
                     CKind_1 = KIND_PLAYER;

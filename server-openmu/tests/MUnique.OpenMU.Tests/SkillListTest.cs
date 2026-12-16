@@ -1,4 +1,4 @@
-﻿// <copyright file="SkillListTest.cs" company="MUnique">
+// <copyright file="SkillListTest.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -372,6 +372,34 @@ public class SkillListTest
 
         Assert.That(skillEntry.PowerUps, Is.Null);
         Assert.That(powerUpChanged, Is.False, "The released power-up should no longer follow the attributes of the character.");
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="Player.CompliesRequirements(Skill)"/> ignores <see cref="Stats.TotalLeadership"/>
+    /// for classes without <see cref="Stats.BaseLeadership"/> while keeping the requirement enforced for Dark Lord.
+    /// </summary>
+    [Test]
+    public async ValueTask LeadershipRequirementSkippedForNonLordClassesAsync()
+    {
+        var nonLord = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var leadershipSkill = new Mock<OpenMU.DataModel.Configuration.Skill>();
+        leadershipSkill.SetupAllProperties();
+        leadershipSkill.Object.Number = 64;
+        leadershipSkill.Setup(s => s.Requirements).Returns(
+            new List<AttributeRequirement>
+            {
+                new () { Attribute = Stats.TotalLeadership, MinimumValue = 300 },
+            });
+
+        // PlayerTestHelper creates a class without Stats.BaseLeadership and TotalLeadership == 0.
+        Assert.That(nonLord.CompliesRequirements(leadershipSkill.Object), Is.True);
+
+        nonLord.SelectedCharacter!.CharacterClass!.StatAttributes.Add(
+            new StatAttributeDefinition(Stats.BaseLeadership, 25, true));
+        Assert.That(nonLord.CompliesRequirements(leadershipSkill.Object), Is.False);
+
+        nonLord.Attributes!.AddElement(new SimpleElement(300, AggregateType.AddRaw), Stats.TotalLeadership);
+        Assert.That(nonLord.CompliesRequirements(leadershipSkill.Object), Is.True);
     }
 
     private Item CreateItemWithSkill(Player player, ushort skillId, CharacterClass? qualifiedClass = null)

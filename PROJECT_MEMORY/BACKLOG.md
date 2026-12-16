@@ -316,11 +316,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `TASK-042` — Skills completas para classes `#8`–`#16` (`v0.1.0-alpha.18`, NUnit `2/2`, OpenMU limpo, `MSBUILD_EXIT=0`, smoke test 12s OK; aguardando teste de combate/compra ao vivo em `eusou`/`herois`/`herois2`).
+- `TASK-043` — Correção completa de animações, disparos, projéteis, VFX e requisitos de skills para as classes `#8`–`#16` (`v0.1.0-alpha.19`, NUnit `3/3` + `1/1`, OpenMU limpo, `MSBUILD_EXIT=0`, smoke test 12s OK; aguardando validação de combate ao vivo em `eusou`/`herois`/`herois2`).
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
 - `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
 
 ## Concluídas
+- [x] `TASK-042` — Skills completas para todas as 9 classes estendidas (`#8`–`#16`) em `SkillsInitializer.cs`, `Orbs.cs`, `Scrolls.cs`, `Weapons.cs`, `RealMuClassReq.tsv` (`269` entradas) e `DispatchExtendedClassSkill()` (`v0.1.0-alpha.18`), equipagem/aprendizado validada ao vivo em `2026-12-15` ("esta tudo correto estão todas sendo equipadas").
 - [x] `TASK-040` — NPC "Skill Master" (Thompson `231`) em Lorencia `(124,136)` com loja `8×15` corrigida + fix `MODEL_ETC+30..36` para pergaminhos RF visíveis (`v0.1.0-alpha.17`), validada ao vivo em `2026-12-15`.
 - [x] `TASK-041` — Ativação completa das 16 classes (`#10`–`#16` `Slayer`..`Crusader`) + contas vitrine `herois`/`herois2` (`v0.1.0-alpha.16`), validada ao vivo em `2026-12-15` (restando ajustes de skills em `TASK-042`).
 - [x] `TASK-039` — Infraestrutura 16 classes (`0..15`, `Number 0..63`) + Piloto Classe #9 **Rune Wizard / Grand Rune Master** (`v0.1.0-alpha.15`), validada ao vivo em `2026-12-15` (ajustes de skills movidos para `TASK-042`).

@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -73,6 +74,60 @@ internal class ExtendedClassesSkillsDataTest
             Assert.That(gun.Skill, Is.Not.Null, () => $"Magic Gun 4:{gunNumber} missing Skill.");
             Assert.That(gun.Skill!.Number, Is.EqualTo(24), () => $"Magic Gun 4:{gunNumber} should grant Triple Shot (24).");
         }
+    }
+
+    /// <summary>
+    /// Verifies extended class combat/skill attribute wiring (White Wizard Nova, Gun Crusher hybrid scaling,
+    /// Slayer/Alchemist Berserker &amp; Curse stats, and absence of BaseLeadership on non-DL classes).
+    /// </summary>
+    [Test]
+    public async Task ExtendedClassesSkillAttributesAndLeadershipBypassAreConfiguredAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var gameConfiguration = await CreateSeasonSixConfigurationAsync(contextProvider).ConfigureAwait(false);
+
+        CharacterClass GetClass(CharacterClassNumber number) =>
+            gameConfiguration.CharacterClasses.Single(c => c.Number == (byte)number);
+
+        foreach (var wwNumber in new[] { CharacterClassNumber.WhiteWizard, CharacterClassNumber.MasterWhiteWizard })
+        {
+            var ww = GetClass(wwNumber);
+            Assert.That(ww.BaseAttributeValues.Any(b => b.Definition == Stats.NovaStageDamage), Is.True, () => $"{ww.Name} missing NovaStageDamage.");
+        }
+
+        foreach (var gcNumber in new[] { CharacterClassNumber.GunCrusher, CharacterClassNumber.MasterGunCrusher })
+        {
+            var gc = GetClass(gcNumber);
+            Assert.That(gc.AttributeCombinations.Any(a => a.TargetAttribute == Stats.MinimumPhysBaseDmg && a.InputAttribute == Stats.TotalAgility), Is.True, () => $"{gc.Name} missing Agility PhysBaseDmg scaling.");
+            Assert.That(gc.AttributeCombinations.Any(a => a.TargetAttribute == Stats.SkillMultiplier && a.InputAttribute == Stats.TotalEnergy), Is.True, () => $"{gc.Name} missing Energy SkillMultiplier scaling.");
+        }
+
+        foreach (var alNumber in new[] { CharacterClassNumber.Alchemist, CharacterClassNumber.MasterAlchemist })
+        {
+            var al = GetClass(alNumber);
+            Assert.That(al.AttributeCombinations.Any(a => a.TargetAttribute == Stats.MinimumCurseBaseDmg), Is.True, () => $"{al.Name} missing MinimumCurseBaseDmg.");
+            Assert.That(al.AttributeCombinations.Any(a => a.TargetAttribute == Stats.MaximumCurseBaseDmg), Is.True, () => $"{al.Name} missing MaximumCurseBaseDmg.");
+            Assert.That(al.BaseAttributeValues.Any(b => b.Definition == Stats.CurseAttackDamageIncrease), Is.True, () => $"{al.Name} missing CurseAttackDamageIncrease.");
+            Assert.That(al.BaseAttributeValues.Any(b => b.Definition == Stats.BerserkerManaMultiplier), Is.True, () => $"{al.Name} missing BerserkerManaMultiplier.");
+        }
+
+        foreach (var slNumber in new[] { CharacterClassNumber.Slayer, CharacterClassNumber.MasterSlayer })
+        {
+            var sl = GetClass(slNumber);
+            Assert.That(sl.AttributeCombinations.Any(a => a.TargetAttribute == Stats.TotalStrengthAndAgility), Is.True, () => $"{sl.Name} missing TotalStrengthAndAgility.");
+            Assert.That(sl.AttributeCombinations.Any(a => a.TargetAttribute == Stats.BerserkerMinPhysDmgBonus), Is.True, () => $"{sl.Name} missing BerserkerMinPhysDmgBonus.");
+        }
+
+        foreach (var nonDlClassNumber in new[] { CharacterClassNumber.GrowLancer, CharacterClassNumber.GunCrusher, CharacterClassNumber.Crusader })
+        {
+            var cls = GetClass(nonDlClassNumber);
+            Assert.That(cls.StatAttributes.Any(a => a.Attribute == Stats.BaseLeadership), Is.False, () => $"{cls.Name} should not define BaseLeadership.");
+        }
+
+        Assert.That(GetClass(CharacterClassNumber.DarkLord).StatAttributes.Any(a => a.Attribute == Stats.BaseLeadership), Is.True);
+        Assert.That(gameConfiguration.Skills.Single(s => s.Number == 64).Requirements.Any(r => r.Attribute == Stats.TotalLeadership), Is.True);
+        Assert.That(gameConfiguration.Skills.Single(s => s.Number == 65).Requirements.Any(r => r.Attribute == Stats.TotalLeadership), Is.True);
+        Assert.That(gameConfiguration.Skills.Single(s => s.Number == 78).Requirements.Any(r => r.Attribute == Stats.TotalLeadership), Is.True);
     }
 
     private static async Task<GameConfiguration> CreateSeasonSixConfigurationAsync(InMemoryPersistenceContextProvider contextProvider)

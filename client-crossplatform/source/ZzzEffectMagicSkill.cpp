@@ -1,4 +1,4 @@
-﻿///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
@@ -261,6 +261,12 @@ void CreateArrow(CHARACTER* c, OBJECT* o, OBJECT* to,
 				CreateEffect(gCustomBow.GetSkillNumber(Right - MODEL_ITEM), o->Position, o->Angle, o->Light, SubType, o, o->PKKey, SkillIndex, Skill);
 				return;
 			}
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+			if (Right >= MODEL_BOW + 25 && Right < MODEL_BOW + MAX_ITEM_INDEX)
+			{
+				CreateEffect(MODEL_ARROW_LASER, o->Position, o->Angle, o->Light, SubType, o, o->PKKey, SkillIndex, Skill);
+			}
+#endif // MUGLOK_EXTENDED_CLASSES_16
 			break;
 		}
 		switch (Left)
@@ -297,6 +303,12 @@ void CreateArrow(CHARACTER* c, OBJECT* o, OBJECT* to,
 				CreateEffect(gCustomBow.GetSkillNumber(Left - MODEL_ITEM), o->Position, o->Angle, o->Light, SubType, o, o->PKKey, SkillIndex, Skill);
 				return;
 			}
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+			if (Left >= MODEL_BOW + 25 && Left < MODEL_BOW + MAX_ITEM_INDEX)
+			{
+				CreateEffect(MODEL_ARROW_LASER, o->Position, o->Angle, o->Light, SubType, o, o->PKKey, SkillIndex, Skill);
+			}
+#endif // MUGLOK_EXTENDED_CLASSES_16
 			break;
 		}
 	}
@@ -320,6 +332,10 @@ void CreateArrows(CHARACTER* c, OBJECT* o, OBJECT* to, WORD SkillIndex, WORD Ski
 				|| c->Weapon[1].Type == MODEL_BOW + 22
 				|| c->Weapon[1].Type == MODEL_BOW + 23
 				|| c->Weapon[1].Type == MODEL_BOW + 24
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+				|| c->Weapon[0].Type == MODEL_BOW + 48
+				|| c->Weapon[1].Type == MODEL_BOW + 48
+#endif // MUGLOK_EXTENDED_CLASSES_16
 				)
 			{
 				o->Angle[2] += 5.f;//15.f;//7.5f;
@@ -349,7 +365,12 @@ void CreateArrows(CHARACTER* c, OBJECT* o, OBJECT* to, WORD SkillIndex, WORD Ski
 			CreateArrow(c, o, to, SkillIndex, Skill, SKKey);
 		}
 
-		if (c->Weapon[0].Type == MODEL_BOW + 19)
+		if (c->Weapon[0].Type == MODEL_BOW + 19
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+			|| c->Weapon[0].Type == MODEL_BOW + 42
+			|| c->Weapon[0].Type == MODEL_BOW + 48
+#endif // MUGLOK_EXTENDED_CLASSES_16
+			)
 		{
 			vec3_t p, Position, Light;
 			BMD* b = &Models[o->Type];
