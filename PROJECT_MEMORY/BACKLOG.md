@@ -329,6 +329,286 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** `TASK-044`, `TASK-045`, `TASK-046`.
   - **Auditado e OK (não mexer):** protocolo C2S/S2C (`0x19`, `0x1E`, `0xDB`, `0x4A`, `0x4B`, `0xF3 0x11`, `0x26`, `0x27`) idêntico cliente×OpenMU; envio HP/Mana/AG no servidor com `.ToUInt16Clamped()` (`UpdateCharacterStatsPlugIn.cs`/`UpdateStatsPlugIn.cs`); `MonkSystem` e `DispatchExtendedClassSkill` (TASK-043) corretos.
 
+## Programa de Planejamento MU ALL SEASONS (Prompts 01–07) — somente planejamento, nenhuma implementação autorizada
+
+> Diretriz global (2026-12-15): este bloco é **exclusivamente planejamento**. Nenhuma task abaixo autoriza implementar funcionalidade, modificar código/banco/configuração, rodar migration ou alterar protocolo/pacotes. Entregáveis são relatórios/catálogos/planos. Toda informação deve ser classificada como `CONFIRMADO` / `PARCIAL` / `AUSENTE` / `DESCONHECIDO` / `RISCO`. Nenhuma etapa futura começa sem aprovação explícita (ver TASK-080). Escalas de prioridade deste programa: P0 segurança/funcionamento, P1 fundação, P2 importante, P3 expansão de conteúdo, P4 refinamento.
+
+### Prompt 01 — Auditoria completa do projeto
+
+- [ ] `TASK-048` — Auditoria de estrutura: servidor, cliente, linguagens, frameworks, persistência, comunicação e build/deploy
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria técnica
+  - **Objetivo:** inventariar módulos, pontos de entrada, serviços, dependências e relacionamentos (servidor OpenMU, cliente C++, launcher, patcher, Android) sem propor mudanças.
+  - **Estado atual:** DESCONHECIDO até a investigação (não inventar estruturas).
+  - **Escopo permitido:** somente leitura de código/docs e relatório. **Fora do escopo:** qualquer alteração de código/config/dependência.
+  - **Dependências:** nenhuma. **Habilita:** TASK-049..052.
+  - **Riscos:** RISCO de conclusões apressadas por não localizar referência inicial — investigar antes de classificar como AUSENTE.
+  - **Critérios de aceite:** relatório com mapa estrutural, linguagens/frameworks/bibliotecas, persistência, autenticação, comunicação cliente-servidor, protocolos/mensagens, build/deploy/execução, pontos de entrada e dependências; tudo classificado (CONFIRMADO/PARCIAL/AUSENTE/DESCONHECIDO/RISCO).
+
+- [ ] `TASK-049` — Auditoria funcional de sistemas existentes (personagens, mapas, monstros, NPCs, itens, skills, combate, grupos, guildas, eventos, quests, admin)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria técnica
+  - **Objetivo:** para cada sistema: nome, localização, responsabilidade, dependências, estado atual, uso, testes existentes, riscos de alteração e pontos de extensão segura (expandir > substituir).
+  - **Estado atual:** DESCONHECIDO até a investigação; quests/classes #8–#16 têm itens parciais em tarefas anteriores apenas como referência histórica, a reconfirmar no código.
+  - **Escopo permitido:** leitura e relatório. **Fora do escopo:** propor implementação ou refatoração executável nesta etapa.
+  - **Dependências:** TASK-048.
+  - **Riscos:** RISCO de declarar sistema ausente sem busca completa (incluir plugins e sistemas legados).
+  - **Critérios de aceite:** tabela por sistema com os campos acima + seção de sistemas incompletos/ausentes e funcionalidades que não podem ser quebradas.
+
+- [ ] `TASK-050` — Auditoria de banco de dados e persistência (entidades, relacionamentos, transações, integridade, backup)
+  - **Status:** PLANEJADA | **Prioridade:** P0 | **Sistema:** Auditoria de dados
+  - **Objetivo:** mapear entidades/tabelas/coleções, índices, identificadores, persistência de personagem/item/progresso, transações, integridade, histórico e estratégia de backup; indicar o que pode atender novos sistemas e o que exigiria expansão planejada.
+  - **Estado atual:** PARCIAL conhecido apenas em alto nível (demo em memória + inicializers); modelo real a confirmar no código/migrations.
+  - **Escopo permitido:** leitura de entidades/migrations/config; nenhum acesso destrutivo, nenhuma migration. **Fora do escopo:** alterar schema/dados.
+  - **Dependências:** TASK-048.
+  - **Riscos:** RISCO de persistência inconsistente em sistemas futuros que gravem progresso/recompensas.
+  - **Critérios de aceite:** relatório de dados com ER textual, pontos de transação/integridade, gaps p/ quests/progressão e estratégia de backup avaliada.
+
+- [ ] `TASK-051` — Auditoria de segurança (autoridade do servidor, duplicação, manipulação de XP/Zen/progresso, concorrência, abuso de eventos)
+  - **Status:** PLANEJADA | **Prioridade:** P0 | **Sistema:** Segurança
+  - **Objetivo:** avaliar validação server-side, superfície de duplicação de itens, exploração de recompensas, manipulação de experiência/Zen/progresso, corridas/concorrência e abuso multiplataforma — sem testes invasivos.
+  - **Estado atual:** DESCONHECIDO até a investigação.
+  - **Escopo permitido:** leitura de handlers/validações e relatório de riscos. **Fora do escopo:** exploits, testes invasivos, correções de código nesta etapa.
+  - **Dependências:** TASK-048, TASK-049.
+  - **Riscos:** RISCO alto se sistemas futuros (quests/recompensas) replicarem padrões inseguros existentes.
+  - **Critérios de aceite:** relatório com vetores investigados, classificação por risco, evidências no código e recomendações de planejamento (sem implementar).
+
+- [ ] `TASK-052` — Auditoria de testes e relatório consolidado de maturidade técnica (Prompt 01, entregável final)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria técnica
+  - **Objetivo:** inventariar testes unitários/integração/comunicação/persistência/regressão/performance, ferramentas de diagnóstico e cobertura; consolidar o relatório Prompt 01 em 13 seções (arquitetura, servidor, cliente, BD, sistemas, incompletos, ausentes, dependências, pontos críticos, riscos, intocáveis, oportunidades, dúvidas) + maturidade técnica.
+  - **Estado atual:** DESCONHECIDO até a investigação (suítes existentes citadas em tarefas anteriores devem ser reconfirmadas).
+  - **Escopo permitido:** leitura/inventário e relatório. **Fora do escopo:** criar/alterar testes ou rodar suites que alterem estado.
+  - **Dependências:** TASK-048..051.
+  - **Riscos:** RISCO de tratar teste ignorado/desativado como aprovado.
+  - **Critérios de aceite:** relatório final do Prompt 01 aprovado como base factual p/ os Prompts 02–07; nenhuma afirmação sem classificação.
+
+### Prompt 02 — Inventário universal do universo MU
+
+- [ ] `TASK-053` — Catálogo de classes e evoluções (identidade, requisitos, skills, equipamentos, NPCs, limitações)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Conteúdo/Classes
+  - **Objetivo:** catalogar todas as classes/evoluções da versão confirmada pela auditoria (incl. estendidas #8–#16 quando confirmadas), diferenciando confirmado × planejado × pesquisa necessária.
+  - **Estado atual:** PARCIAL (histórico em tarefas anteriores); revalidar contra o código auditado.
+  - **Escopo permitido:** levantamento documental/técnico. **Fora do escopo:** implementar classe/skill/evolução.
+  - **Dependências:** TASK-049, TASK-052.
+  - **Critérios de aceite:** catálogo por classe com campos do prompt e dependências técnicas/limitações classificadas.
+
+- [ ] `TASK-054` — Catálogo de mapas (existentes, parciais, ausentes, eventos, bosses, PvP, conexões e requisitos)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Conteúdo/Mapas
+  - **Objetivo:** mapear mapas e planejar por mapa história, NPCs, monstros, bosses, quests, recursos, segredos, eventos e recompensas — sem inventar mapas "oficiais".
+  - **Estado atual:** DESCONHECIDO até cruzar auditoria × definição no servidor/cliente.
+  - **Escopo permitido:** levantamento e plano. **Fora do escopo:** criar mapa/gate/spawn.
+  - **Dependências:** TASK-049, TASK-052.
+  - **Critérios de aceite:** catálogo com disponibilidade classificada e ficha planejada por mapa.
+
+- [ ] `TASK-055` — Catálogo de NPCs (comércio, evolução, quests, eventos, equipamentos, serviços, história, facções, secretos)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Conteúdo/NPCs
+  - **Objetivo:** inventariar NPCs existentes por função e planejar quais podem receber novas responsabilidades sem comprometer as atuais.
+  - **Estado atual:** PARCIAL (ex.: Skill Master 231/TASK-040); inventário completo a confirmar.
+  - **Escopo permitido:** leitura de definições/spawns e plano. **Fora do escopo:** alterar NPC/loja/diálogo.
+  - **Dependências:** TASK-049, TASK-054.
+  - **Critérios de aceite:** catálogo classificado por tipo com funções atuais, extensões possíveis e riscos.
+
+- [ ] `TASK-056` — Catálogo de monstros e bosses (comuns, raros, invasão, world bosses, eventos, exclusivos planejados)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Conteúdo/Monstros
+  - **Objetivo:** catalogar criaturas e prever usos em quests/eventos/desafios/progressão.
+  - **Estado atual:** DESCONHECIDO até a investigação das definições/spawns.
+  - **Escopo permitido:** levantamento e plano. **Fora do escopo:** criar/alterar criatura ou spawn.
+  - **Dependências:** TASK-049, TASK-054.
+  - **Critérios de aceite:** catálogo com identificadores conhecidos, origem, disponibilidade e usos planejados.
+
+- [ ] `TASK-057` — Catálogo de itens e equipamentos (armas, sets, shields, wings, pendants, rings, pets, montarias, ancient/excellent, crafting, relíquias, missão)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Conteúdo/Itens
+  - **Objetivo:** catalogar por categoria com dependências entre itens e sistemas existentes (incl. grupos/importados já confirmados na auditoria).
+  - **Estado atual:** PARCIAL (pipelines/grupos em tarefas anteriores); reconfirmar no código.
+  - **Escopo permitido:** levantamento documental. **Fora do escopo:** criar item/alterar grupos/requisitos.
+  - **Dependências:** TASK-049, TASK-052.
+  - **Critérios de aceite:** catálogo com IDs/grupos conhecidos, disponibilidade, origem e dependências técnicas.
+
+### Prompt 03 — Arquitetura dos novos sistemas
+
+- [ ] `TASK-058` — Arquitetura da Quest Engine (tipos de missão, objetivos sequenciais/paralelos/condicionais, eventos de progresso)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Quest Engine
+  - **Objetivo:** desenhar motor capaz de missões principais/secundárias/diárias/semanais/repetíveis/secretas/cooperativas/guilda/evento/endgame e objetivos (matar, coletar, entregar, falar, visitar, fabricar, equipar, PvP, participar de evento, sobreviver…), reutilizando o existente.
+  - **Estado atual:** DESCONHECIDO até TASK-049 confirmar se há sistema de quests (legado ou plugins) reaproveitável.
+  - **Escopo permitido:** desenho de arquitetura/entidades/interfaces/eventos. **Fora do escopo:** código, schema, migration.
+  - **Dependências:** TASK-049, TASK-050, TASK-053..057.
+  - **Riscos:** RISCO de duplicar sistema legado existente; RISCO de autoridade do cliente sobre progresso.
+  - **Critérios de aceite:** documento de arquitetura com responsabilidades, entidades, relacionamentos, persistência, interfaces, eventos, segurança, testes futuros e migração necessária (se houver).
+
+- [ ] `TASK-059` — Arquitetura de progressão (classe/evolução, maestria, prestígio, títulos, conquistas, coleções, reputação, facções, endgame)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Progressão
+  - **Objetivo:** planejar progressão preservando balanceamento PvP/PvE e reutilizando level/master existentes confirmados na auditoria.
+  - **Estado atual:** PARCIAL (level/master existem); prestígio/títulos/conquistas/reputação a classificar na auditoria.
+  - **Escopo permitido:** desenho. **Fora do escopo:** alterar regras de XP/level/master.
+  - **Dependências:** TASK-058, TASK-053.
+  - **Critérios de aceite:** arquitetura com entidades, regras, anti-exploit por autoridade de servidor e estratégia de testes/migração.
+
+- [ ] `TASK-060` — Arquitetura de profissões (ferreiro, alquimista, minerador, caçador, arqueólogo, comerciante; coleta, receitas, especializações, níveis, economia)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Profissões
+  - **Objetivo:** planejar profissões compatíveis com crafting/economia existentes, sem inflacionar moeda/itens.
+  - **Estado atual:** DESCONHECIDO até auditoria de crafting/itens.
+  - **Escopo permitido:** desenho. **Fora do escopo:** implementar coleta/receita/profissão.
+  - **Dependências:** TASK-050, TASK-057, TASK-058.
+  - **Critérios de aceite:** documento com especializações, níveis, receitas-modelo, sinks econômicos e testes de segurança futuros.
+
+- [ ] `TASK-061` — Arquitetura de facções (história, NPCs, reputação, missões, requisitos, recompensas, relações entre facções)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Facções
+  - **Objetivo:** planejar facções/reputação integráveis à Quest Engine e a NPCs existentes.
+  - **Estado atual:** AUSENTE/DESCONHECIDO até auditoria (não presumir existência).
+  - **Escopo permitido:** desenho. **Fora do escopo:** criar facção/reputação.
+  - **Dependências:** TASK-055, TASK-058, TASK-059.
+  - **Critérios de aceite:** arquitetura com modelo de reputação, matriz de relações e recompensas exclusivas sem vantagem injusta.
+
+- [ ] `TASK-062` — Arquitetura de exploração (baús escondidos, mapas do tesouro, relíquias, passagens secretas, puzzles, descobertas, coleções)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Exploração
+  - **Objetivo:** planejar exploração descobrível no mundo existente (mapas/spawns confirmados), com recompensas server-side.
+  - **Estado atual:** DESCONHECIDO até auditoria de mapas/objetos interativos.
+  - **Escopo permitido:** desenho. **Fora do escopo:** criar objeto/coordenada/recompensa em jogo.
+  - **Dependências:** TASK-054, TASK-058.
+  - **Critérios de aceite:** arquitetura por tipo de exploração com persistência de descoberta, anti-repetição e testes futuros.
+
+- [ ] `TASK-063` — Arquitetura de companheiros (pets, montarias, criaturas especiais, evolução, vínculos, coleções, aparências)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Companheiros
+  - **Objetivo:** investigar possibilidades compatíveis com pets/montarias existentes e planejar evolução/coleções sem quebrar o atual.
+  - **Estado atual:** PARCIAL (pets/montarias existem); evolução/vínculos a classificar.
+  - **Escopo permitido:** investigação + desenho. **Fora do escopo:** alterar item/pet/montaria existente.
+  - **Dependências:** TASK-049, TASK-057.
+  - **Critérios de aceite:** documento com compatibilidade por tipo, modelo de dados necessário e riscos de regressão.
+
+- [ ] `TASK-064` — Arquitetura de eventos dinâmicos (invasões, world bosses, fendas, caça ao tesouro, cooperativos, sazonais, guilda, defesa de território)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Eventos
+  - **Objetivo:** planejar eventos sobre o sistema de eventos confirmado na auditoria, com escalabilidade de participantes e recompensa única server-side.
+  - **Estado atual:** PARCIAL (eventos legados/earlier tasks); inventário a confirmar.
+  - **Escopo permitido:** desenho. **Fora do escopo:** criar evento/spawn/recompensa.
+  - **Dependências:** TASK-049, TASK-056, TASK-058.
+  - **Critérios de aceite:** arquitetura por tipo de evento com gatilhos, estados, anti-abuso de repetição e plano de performance/testes.
+
+- [ ] `TASK-065` — Arquitetura de diário e interface (quests ativas, objetivos, progresso, recompensas, concluídas, conquistas, reputação, contratos, notificações)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Interface
+  - **Objetivo:** planejar UI respeitando padrões tecnológicos/visuais do cliente atual e protocolo existente (qualquer pacote novo exige desenho de compatibilidade na arquitetura, sem implementá-lo).
+  - **Estado atual:** DESCONHECIDO até auditoria de UI/pacotes.
+  - **Escopo permitido:** desenho de telas/fluxos/dados necessários. **Fora do escopo:** alterar cliente/protocolo/pacote.
+  - **Dependências:** TASK-048, TASK-058.
+  - **Critérios de aceite:** documento com telas, estados, dados por pacote (planejado), acessibilidade de uso em jogo e riscos de compatibilidade classificados como RISCO quando aplicável.
+
+- [ ] `TASK-066` — Arquitetura de dados consolidada dos novos sistemas (entidades, persistência, migração futura, integridade e transações)
+  - **Status:** PLANEJADA | **Prioridade:** P0 | **Sistema:** Dados (transversal)
+  - **Objetivo:** consolidar o modelo de dados de quests/progressão/profissões/facções/eventos/companheiros: entidades, relacionamentos, índices, identificadores, transações, idempotência de recompensa e estratégia de migration/rollback **planejada** (não executada).
+  - **Estado atual:** DESCONHECIDO até TASK-050/TASK-058..065.
+  - **Escopo permitido:** desenho e plano de migração. **Fora do escopo:** migration, alteração de schema/banco.
+  - **Dependências:** TASK-050, TASK-058..065.
+  - **Riscos:** RISCO de duplicidade de recompensa/item e de progresso inconsistente sem desenho transacional.
+  - **Critérios de aceite:** modelo consolidado aprovado como pré-requisito de qualquer implementação futura de persistência.
+
+### Prompt 04 — Planejamento de quests e narrativas
+
+- [ ] `TASK-067` — Planejamento da campanha principal em capítulos (mitologia MU × criação original sinalizada, mistérios, reviravoltas, chefes, arcos)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Narrativa
+  - **Objetivo:** desenhar campanha episódica com introdução, ameaça, recorrentes, revelações, chefes e preparação de expansões, marcando o que é oficial × original ALL SEASONS.
+  - **Escopo permitido:** documento narrativo/estrutural. **Fora do escopo:** implementar quest/diálogo/NPC.
+  - **Dependências:** TASK-054, TASK-055, TASK-058, TASK-064.
+  - **Critérios de aceite:** outline por capítulo com ganchos, pré-requisitos e dependências entre capítulos.
+
+- [ ] `TASK-068` — Planejamento de campanhas por classe (origem, mestres, habilidades, equipamentos, desafios, evoluções, conflitos, reconhecimento)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Narrativa/Classes
+  - **Objetivo:** linha narrativa própria por classe confirmada (TASK-053), sem reduzir-se a variar contagem de monstros.
+  - **Escopo permitido:** planejamento. **Fora do escopo:** implementar missão por classe.
+  - **Dependências:** TASK-053, TASK-067.
+  - **Critérios de aceite:** ficha por classe com arco, marcos de evolução e conteúdos especiais ligados ao catálogo.
+
+- [ ] `TASK-069` — Planejamento de quests por mapa (campanha regional: história, NPCs, ≥3 secundárias planejadas, desafio especial, recompensas, conexões)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Narrativa/Mapas
+  - **Objetivo:** desenhar a campanha regional de cada mapa do catálogo (TASK-054).
+  - **Escopo permitido:** planejamento de conteúdo. **Fora do escopo:** implementar quest/gate/spawn.
+  - **Dependências:** TASK-054, TASK-055, TASK-056, TASK-067.
+  - **Critérios de aceite:** ficha regional por mapa com pré-requisitos, objetivos, dificuldade e recompensas propostas.
+
+- [ ] `TASK-070` — Catálogo de quests especiais e endgame (lendários, relíquias, guardiões, arqueologia, recompensas, ordens, alianças, guilda, classe, secretas, endgame)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Narrativa/Endgame
+  - **Objetivo:** planejar quests especiais usando catálogos de mapas/NPCs/monstros/itens e a Quest Engine desenhada.
+  - **Escopo permitido:** catálogo planejado. **Fora do escopo:** implementar qualquer quest listada.
+  - **Dependências:** TASK-056, TASK-057, TASK-058, TASK-062.
+  - **Critérios de aceite:** lista com ID proposto, categoria, pré-requisitos, objetivos, repetibilidade, dependências e conclusão — no modelo do Prompt 06 (sem código).
+
+- [ ] `TASK-071` — Planejamento de NPCs narrativos (personalidade, história, diálogos-modelo, arcos, relacionamentos e reaparecimentos)
+  - **Status:** PLANEJADA | **Prioridade:** P3 | **Sistema:** Narrativa/NPCs
+  - **Objetivo:** dar ficha narrativa a NPCs importantes existentes/planejados, sem alterar função atual no jogo.
+  - **Escopo permitido:** documento de personagem. **Fora do escopo:** alterar nome/modelo/diálogo/loja de qualquer NPC.
+  - **Dependências:** TASK-055, TASK-067..070.
+  - **Critérios de aceite:** fichas com função atual preservada, arco por capítulo, relações e pontos de aparecimento.
+
+- [ ] `TASK-072` — Diretrizes de balanceamento de recompensas (XP, Zen, itens, materiais, equipamentos, títulos, cosméticos, reputação, conquistas)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Economia/Balanceamento
+  - **Objetivo:** definir tetos, fontes e sorvedouros para recompensas não destruírem a economia nem criarem vantagem injusta; autoridade exclusivamente do servidor.
+  - **Dependências:** TASK-050, TASK-057, TASK-066.
+  - **Riscos:** RISCO de inflação/duplicidade se recompensas forem desenhadas sem teto e idempotência.
+  - **Critérios de aceite:** tabela de diretrizes por tipo de recompensa com limites, frequência e critérios de auditoria server-side (planejado).
+
+### Prompt 05 — Estratégia de testes e segurança
+
+- [ ] `TASK-073` — Matriz de testes unitários e de integração por sistema (quests, progressão, recompensas, reputação, profissões, eventos, persistência, guildas)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Qualidade/Testes
+  - **Objetivo:** planejar testes futuros por sistema/etapa (objetivos, requisitos, recompensas, persistência; cliente×servidor, servidor×BD, NPC×Quest Engine, monstros×objetivos, eventos×recompensas, guildas×missões).
+  - **Escopo permitido:** matriz documental. **Fora do escopo:** escrever/rodar testes que alterem estado nesta fase.
+  - **Dependências:** TASK-052, TASK-058..066.
+  - **Critérios de aceite:** matriz sistema×camada com casos planejados, dados necessários e ambiente (sem depender de internet/BD de produção/servidor público).
+
+- [ ] `TASK-074` — Estratégia de regressão (lista de sistemas afetados por funcionalidade; suítes existentes como rede de proteção)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Qualidade/Regressão
+  - **Objetivo:** definir como cada entrega futura prova que o existente não quebrou (incl. compatibilidade PC/Android e protocolo).
+  - **Dependências:** TASK-052, TASK-073.
+  - **Critérios de aceite:** procedimento por tipo de mudança com suítes nomeadas, evidências exigidas e regra "ignorado ≠ aprovado".
+
+- [ ] `TASK-075` — Estratégia de segurança anti-exploit para sistemas futuros (recompensa duplicada, item duplicado, progresso falsificado, XP/Zen, repetição de evento, corridas, abuso cooperativo)
+  - **Status:** PLANEJADA | **Prioridade:** P0 | **Sistema:** Segurança
+  - **Objetivo:** planejar validações server-authoritative, idempotência, controle de concorrência e auditoria de conclusão para todos os sistemas desenhados.
+  - **Dependências:** TASK-051, TASK-066, TASK-072.
+  - **Critérios de aceite:** documento com vetores × mitigações planejadas × testes futuros correspondentes; nenhum sistema aprovado sem seção de segurança.
+
+- [ ] `TASK-076` — Estratégia de performance e carga (muitos jogadores, muitas quests ativas, progresso frequente, eventos mundiais, bosses com plateia, rankings, persistência simultânea)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Qualidade/Performance
+  - **Objetivo:** planejar cenários, métricas e limites de aceite, respeitando o teto de hardware do host/VM (anti-travamento do AGENTS.md) — planejamento apenas, sem executar carga.
+  - **Dependências:** TASK-052, TASK-073.
+  - **Critérios de aceite:** plano com cenários, métricas, ambientes seguros e critérios numéricos a definir na execução futura (sem rodar nada agora).
+
+- [ ] `TASK-077` — Critérios de aprovação por tarefa (testes definidos, aceite, segurança, performance quando pertinente, regressão, evidências)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Governança de qualidade
+  - **Objetivo:** formalizar que nenhuma tarefa futura é concluída apenas porque compila: exigir evidências e gates por prioridade.
+  - **Dependências:** TASK-073..076, TASK-080.
+  - **Critérios de aceite:** checklist obrigatório por tarefa, ligado ao fluxo A–G da TASK-080.
+
+### Prompt 06 — Roadmap e divisão em pequenas tarefas
+
+- [ ] `TASK-078` — Roadmap geral e ordem recomendada (fundação → sistemas → conteúdo, menor conjunto inicial com valor real)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Planejamento/Roadmap
+  - **Objetivo:** consolidar diagnóstico + inventário + arquiteturas + narrativas + testes em roadmap faseado por frentes (fundação, quest engine, classes, mapas, NPCs, narrativa, monstros/bosses, progressão, profissões, facções, conquistas, companheiros, multiplayer, eventos, endgame, interface, ferramentas admin), com dependências e primeira etapa recomendada.
+  - **Escopo permitido:** documento de roadmap. **Fora do escopo:** iniciar implementação de qualquer frente.
+  - **Dependências:** TASK-052..077.
+  - **Critérios de aceite:** roadmap com ordem, dependências, menor fatia inicial de valor e critérios de aprovação por etapa.
+
+- [ ] `TASK-079` — Decomposição em micro-tarefas executáveis (modelo obrigatório completo por tarefa, escopo/rollback/estimativa)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Planejamento/Backlog
+  - **Objetivo:** transformar cada frente do roadmap em micro-tarefas pequenas/independentes (modelo de dados, persistência, validação, integração, UI, testes, regressão…), cada uma com ID, nome, prioridade, sistema, objetivo, contexto, estado, arquivos (só pós-auditoria), dependências, escopo permitido/fora, riscos, plano futuro, testes, critérios de aceite/segurança/regressão, rollback, estimativa e pré-requisitos de aprovação.
+  - **Escopo permitido:** gerar o backlog detalhado planejado. **Fora do escopo:** executar qualquer micro-tarefa gerada.
+  - **Dependências:** TASK-078.
+  - **Critérios de aceite:** backlog completo com grafo de dependências, priorização P0–P4 e ordem recomendada; esta task gera as tasks de implementação futuras (hoje inexistentes de propósito).
+
+### Prompt 07 — Governança do desenvolvimento
+
+- [ ] `TASK-080` — Processo de governança A–G (aprovação → investigação → implementação → testes → revisão → relatório → encerramento) e regras permanentes
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Governança
+  - **Objetivo:** formalizar as 8 regras permanentes e o fluxo obrigatório por tarefa futura; nenhuma tarefa inicia sem aprovação explícita e nenhuma amplia escopo por iniciativa própria.
+  - **Escopo permitido:** documento de processo. **Fora do escopo:** aplicar/executar qualquer tarefa sem aprovação.
+  - **Dependências:** TASK-077.
+  - **Critérios de aceite:** processo versionado com responsáveis por etapa, evidências exigidas e proibição de paralelismo sem avaliação de risco.
+
+- [ ] `TASK-081` — Controle de progresso (registro por tarefa: ID, estado, responsável, data, dependências, evidências, resultado de testes, aprovação, próxima etapa)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Governança
+  - **Objetivo:** planejar/definir o registro persistente de acompanhamento com os estados permitidos (PLANEJADA → AGUARDANDO APROVAÇÃO → APROVADA → EM INVESTIGAÇÃO → EM IMPLEMENTAÇÃO → EM TESTES → EM REVISÃO → CONCLUÍDA / BLOQUEADA / REPROVADA) e onde ele vive no projeto.
+  - **Escopo permitido:** desenho do registro/template. **Fora do escopo:** marcar qualquer task de implementação como iniciada/concluída.
+  - **Dependências:** TASK-080.
+  - **Critérios de aceite:** template/estrutura definida e ligada ao BACKLOG/STATUS existentes, sem executar nada.
+
+> **Primeira tarefa recomendada do programa:** `TASK-048` (auditoria de estrutura) — nenhuma outra task deste bloco deve ser executada antes dela, e nenhuma implementação está autorizada por este bloco.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
