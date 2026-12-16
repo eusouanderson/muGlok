@@ -56,7 +56,9 @@ internal class Eusou : AccountInitializerBase
     {
         var character = this.CreateCharacter("mama", CharacterClassNumber.FistMaster, 400, 0);
         character.Attributes.First(a => a.Definition == Stats.BaseStrength).Value = 32767;
-        character.Attributes.First(a => a.Definition == Stats.BaseAgility).Value = 32767;
+        // Agility lowered to 1500 at the owner's request: 32767 triggered the
+        // client PlaySpeed agility bug (animations ending in a single frame).
+        character.Attributes.First(a => a.Definition == Stats.BaseAgility).Value = 1500;
         character.Attributes.First(a => a.Definition == Stats.BaseVitality).Value = 32767;
         character.Attributes.First(a => a.Definition == Stats.BaseEnergy).Value = 32767;
         character.Attributes.First(a => a.Definition == Stats.MasterLevel).Value = 200;

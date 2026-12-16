@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-15 — Agilidade da `mama` reduzida p/ 1500 (`TASK-045`, contorno)
+- **Tarefas:** `TASK-045` (contorno parcial no servidor)
+- **Mudanças:** `BaseAgility` da `mama` em `Eusou.cs` de 32767 p/ 1500 (pedido do utilizador); `lancer`/`runewiz` inalterados. Servidor recompilado single-worker (0 erros) e reiniciado limpo.
+- **Validação:** boot/portas/Admin OK; AGI/animação/gear em jogo pendentes de confirmação do utilizador.
+
 ## 2026-12-15 — Diagnóstico de skills sem dano/animação registrado como tasks (`TASK-044` a `TASK-047`)
 - **Tarefas:** `TASK-044` (P0, Skill_eng.bmd 88B lido como 80B), `TASK-045` (Agility Bug/PlaySpeed), `TASK-046` (Charisma em CheckSkillDelay), `TASK-047` (teste+build+deploy+release alpha.20)
 - **Mudanças:** apenas registro no backlog/status (sem código): causa raiz detalhada com plano de correção por arquivo (`ZzzInfomation.cpp`, `ZzzCharacter.cpp`, `SkillManager.cpp`). Arquivo `Skill_eng.bmd` (57.204B) e pontos de código conferidos no checkout.
