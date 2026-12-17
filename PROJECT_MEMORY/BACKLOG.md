@@ -609,6 +609,116 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 
 > **Primeira tarefa recomendada do programa:** `TASK-048` (auditoria de estrutura) — nenhuma outra task deste bloco deve ser executada antes dela, e nenhuma implementação está autorizada por este bloco.
 
+## Missão de Auditoria — Interface Visual Completa do Cliente Season 6 (somente investigação, nenhuma modificação autorizada)
+
+> Missão recebida em 2026-12-17: auditar **somente** (investigar, mapear, documentar, reportar) toda a interface visual do cliente MU Online Season 6, como preparação para uma futura reconstrução visual **ainda não autorizada**. É proibido modificar/criar/remover qualquer arquivo do projeto, HUD, textura, posição, estrutura ou código durante esta auditoria; permissível apenas leitura/análise (comandos leves e direcionados, conforme o limite anti-travamento do `AGENTS.md`) e documentação. O local/forma do relatório final (chat × arquivo em `docs/`) precisa de definição/aprovação antes da consolidação, pois a missão proíbe criar arquivos. Nenhuma etapa abaixo foi executada ainda.
+
+- [ ] `TASK-082` — Auditoria §3: estrutura do projeto e mapa de arquivos/sistemas de interface (Relatório 01)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria de interface/cliente
+  - **Objetivo:** inventariar diretórios completos, arquivos de UI/HUD, classes de janelas, renderização, botões, texturas, config visual, eventos, abertura/fechamento de painéis, posicionamento/escala, fontes/textos, animações/efeitos e dependências — incluindo arquivos sem nome óbvio de UI que contenham construção visual.
+  - **Escopo permitido:** somente leitura e relatório. **Fora do escopo:** qualquer modificação/correção/refatoração; não presumir inexistência sem busca completa.
+  - **Dependências:** nenhuma (primeira etapa recomendada desta missão). **Habilita:** TASK-083..094.
+  - **Critérios de aceite:** Relatório 01 (arquitetura, tecnologias, estrutura, sistemas de interface) com caminhos exatos e funções; registro de progresso dos arquivos analisados (a auditoria é dividida em etapas).
+  - **Risco:** `RISCO` de conclusões incompletas se a busca ficar só em `HUD/UI/Window` — cobrir também render, textura, fonte e input.
+
+- [ ] `TASK-083` — Auditoria §4A: HUD principal (barra inferior/superior, HP/MP/SD/AG, XP, nível, Zen, coordenadas, FPS, status)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Interface/HUD principal
+  - **Objetivo:** catalogar cada elemento com o template §5 (arquivo, classe, render, interação, dependências, texturas, fontes, dimensões/posição/coordenadas, estados, animações, abertura/fechamento, eventos, limitações; `NÃO IDENTIFICADA` quando aplicável, sem inventar).
+  - **Escopo permitido:** leitura e fichas técnicas. **Fora do escopo:** tocar em HUD/textura/posição.
+  - **Dependências:** TASK-082. **Critérios de aceite:** fichas §5 completas dos elementos §4A nos Relatórios 02/03.
+
+- [ ] `TASK-084` — Auditoria §4B/§4C: inventário/equipamentos e personagem/status (slots, tooltips, drag&drop, atributos, botões `+`, defesa/ataque/velocidade)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Interface/Inventário e Personagem
+  - **Objetivo:** fichas §5 dos painéis de inventário/equipamento e de status, incluindo confirmações e interações de arrastar/soltar.
+  - **Escopo permitido:** leitura e fichas. **Fora do escopo:** qualquer alteração de janela/slot/tooltip.
+  - **Dependências:** TASK-082. **Critérios de aceite:** fichas §5 completas (§4B/§4C) nos Relatórios 02/03.
+
+- [ ] `TASK-085` — Auditoria §4D/§4E: skills/combate e chat/comunicação (hotbar, ícones, cooldown, alvos; canais, histórico, privado/guild/party)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Interface/Skills e Chat
+  - **Objetivo:** fichas §5 de seleção/uso de skills e de todas as janelas de chat (incl. identificação de jogadores e mensagens privadas).
+  - **Escopo permitido:** leitura e fichas. **Fora do escopo:** alterar lógica de skill/cooldown/chat.
+  - **Dependências:** TASK-082. **Critérios de aceite:** fichas §5 completas (§4D/§4E) nos Relatórios 02/03.
+
+- [ ] `TASK-086` — Auditoria §4F/§4I: party, guild e sistemas sociais (membros, barras de HP, hierarquia, convites/solicitações)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Interface/Party-Guild-Social
+  - **Objetivo:** fichas §5 dos painéis de party/guild e elementos sociais correlatos.
+  - **Escopo permitido:** leitura e fichas. **Fora do escopo:** alterar qualquer painel social.
+  - **Dependências:** TASK-082. **Critérios de aceite:** fichas §5 completas (§4F/§4I).
+
+- [ ] `TASK-087` — Auditoria §4G: mapas e navegação (minimapa, mapa completo, seleção, coordenadas, marcadores de NPC, zoom)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Interface/Mapas
+  - **Objetivo:** fichas §5 de todos os elementos de navegação/localização existentes (ou registro de ausência confirmada por investigação).
+  - **Escopo permitido:** leitura e fichas. **Fora do escopo:** alterar minimapa/coordenadas.
+  - **Dependências:** TASK-082. **Critérios de aceite:** fichas §5 completas (§4G).
+
+- [ ] `TASK-088` — Auditoria §4H/§4J: lojas/comércio e sistemas/eventos (NPC, compra/venda, baú, trade, Chaos Machine, Personal Store, quests, timers/rankings, teleportes, telas iniciais e configuração)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Interface/Comércio e Eventos
+  - **Objetivo:** fichas §5 de lojas/trade/baú e de todos os sistemas adicionais encontrados (incl. login, seleção de servidor/personagem/classe e painéis de configuração).
+  - **Escopo permitido:** leitura e fichas. **Fora do escopo:** alterar loja/preço/confirmação de qualquer sistema.
+  - **Dependências:** TASK-082. **Critérios de aceite:** fichas §5 completas (§4H/§4J).
+
+- [ ] `TASK-089` — Auditoria §4K: elementos gerais e estados especiais (botões, ícones, bordas, fundos, tooltips, scrollbars, abas, pop-ups, hover/clique/disabled/selecionado, morte/eventos/mapas especiais/NPC)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Interface/Componentes gerais
+  - **Objetivo:** catalogar todo elemento visual genérico e estados que só aparecem em situações específicas, sem deixar componente de fora.
+  - **Escopo permitido:** leitura e fichas. **Fora do escopo:** criar/alterar qualquer componente.
+  - **Dependências:** TASK-083..088. **Critérios de aceite:** inventário §4K completo com ocorrências por tela/sistema.
+
+- [ ] `TASK-090` — Auditoria §5: fichas técnicas consolidadas por componente + inventário técnico (Relatório 03)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria de interface
+  - **Objetivo:** reunir as fichas dos 19 campos do §5 de **todos** os componentes (com `NÃO IDENTIFICADA` explícito quando não for possível identificar), fechando o inventário técnico: arquivos, classes, funções de render/interação, dependências, sistemas de renderização e eventos.
+  - **Escopo permitido:** consolidação documental do já investigado. **Fora do escopo:** novas alterações ou investigações invasivas.
+  - **Dependências:** TASK-082..089.
+  - **Critérios de aceite:** Relatório 03 sem componente sem ficha; caminhos/funções exatos sempre que existirem.
+
+- [ ] `TASK-091` — Auditoria §6: diagnóstico visual e de UX por componente (Relatório 05)
+  - **Status:** PLANEJADA | **Prioridade:** P2 | **Sistema:** Diagnóstico visual/UX
+  - **Objetivo:** avaliar apenas os problemas atuais vs. padrões modernos (aparência ultrapassada, hierarquia, consistência de ícones/texturas/tipografia, espaçamento, bordas, legibilidade, navegação, feedback, responsividade), explicando objetivamente o que existe e por que precisará reavaliação — **sem propor implementação**.
+  - **Escopo permitido:** análise documental a partir das fichas e evidências visuais (capturas existentes, sem alterar o cliente). **Fora do escopo:** redesign/proposta de solução executável nesta etapa.
+  - **Dependências:** TASK-090.
+  - **Critérios de aceite:** Relatório 05 com problema → componente → evidência, sem conclusões genéricas ("precisa modernizar" sem detalhe não conta).
+
+- [ ] `TASK-092` — Auditoria §7: componentes compartilhados, dependências e riscos cruzados (Relatório 06)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Arquitetura visual
+  - **Objetivo:** mapear sistemas reutilizados (botões, bordas, fundos, tooltips, fontes, ícones, gerenciamento de janelas), quem compartilha o quê e o impacto de uma futura alteração em cada um.
+  - **Escopo permitido:** leitura e grafo documental. **Fora do escopo:** refatorar/compartilhar qualquer componente.
+  - **Dependências:** TASK-090.
+  - **Critérios de aceite:** Relatório 06 com mapa de compartilhamento, dependências entre painéis e riscos técnicos de alteração futura.
+
+- [ ] `TASK-093` — Auditoria §8: resolução, escala e responsividade (origem, suportadas, coordenadas/dimensões fixas, âncoras, widescreen, limitações de render)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Arquitetura visual/Resolução
+  - **Objetivo:** documentar tudo que possa interferir numa futura modernização visual, incluindo o sistema atual de taxas/escala de tela do cliente.
+  - **Escopo permitido:** leitura de código de resolução/escala/UI e relatório. **Fora do escopo:** alterar resolução/escala/posicionamento.
+  - **Dependências:** TASK-082, TASK-090.
+  - **Critérios de aceite:** seção §8 completa com constantes/funções identificadas (ou `NÃO IDENTIFICADA`) e limitações listadas.
+
+- [ ] `TASK-094` — Auditoria §9: inventário de assets visuais (texturas, sprites, ícones, fundos, bordas, botões, fontes, animações, compactados) (Relatório 04)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Assets visuais
+  - **Objetivo:** por recurso: nome, localização, formato, dimensões quando disponíveis, componentes usuários, quantidade de compartilhamentos, reutilização futura e sinais de obsolescência/duplicação/inconsistência — sem alterar nenhum asset.
+  - **Escopo permitido:** inventário por listagem/leitura de metadados e código de carga. **Fora do escopo:** modificar/extrair/substituir asset (inventário leve, sem varreduras pesadas que travem o PC).
+  - **Dependências:** TASK-082, TASK-090.
+  - **Critérios de aceite:** Relatório 04 com contagens baseadas em evidência (arquivos listados), compartilhamentos por recurso.
+
+- [ ] `TASK-095` — §10: classificação de modernização futura por componente (reconstrução/redesign/reavaliação/reutilização/não identificado × prioridade)
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Planejamento de modernização
+  - **Objetivo:** classificar preliminarmente cada componente (categorias e prioridades CRÍTICA/ALTA/MÉDIA/BAIXA da missão) como avaliação prévia — **não é autorização para modificar nada**.
+  - **Dependências:** TASK-090..094.
+  - **Critérios de aceite:** classificação por componente consistente com as fichas §5 (sem componente fora da matriz).
+
+- [ ] `TASK-096` — §11 Relatórios 07/08/09: matriz de modernização, mapa hierárquico da interface e itens não investigados
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria de interface
+  - **Objetivo:** produzir a tabela-matriz (Componente | Arquivo | Categoria | Problema | Classificação | Prioridade | Complexidade), o mapa hierárquico (painéis → subpainéis → botões → dependências) e a lista honesta de itens não investigados com motivo e informação necessária.
+  - **Dependências:** TASK-090..095.
+  - **Critérios de aceite:** Relatórios 07, 08 e 09 completos; nada declarado investigado sem evidência.
+
+- [ ] `TASK-097` — §11/§12: relatório final consolidado (Relatórios 01–10) e conclusão com contagens evidenciadas
+  - **Status:** PLANEJADA | **Prioridade:** P1 | **Sistema:** Auditoria de interface
+  - **Objetivo:** consolidar os 10 relatórios e fechar a missão com: totais de interfaces/painéis/botões/componentes interativos/assets (somente contagens evidenciadas), quantitativos de reconstrução completa × redesign, principais riscos/limitações e escopo total estimado da futura modernização — com critérios de qualidade do §12 verificados item a item.
+  - **Escopo permitido:** consolidação documental no formato aprovado (definir antes: chat × arquivo). **Fora do escopo:** iniciar modernização, redesign ou qualquer correção.
+  - **Dependências:** TASK-082..096.
+  - **Critérios de aceite:** relatório final entregue e, ao concluir, aguardar novas instruções — **não iniciar a modernização sem autorização explícita**.
+
+> **Primeira etapa recomendada desta missão:** `TASK-082` (estrutura e mapa de arquivos/sistemas de interface). Nenhuma task acima foi executada; execução depende de autorização explícita etapa a etapa.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
