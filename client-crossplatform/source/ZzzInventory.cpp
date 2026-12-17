@@ -12,6 +12,7 @@
 #include "ZzzTexture.h"
 #include "ZzzInterface.h"
 #include "ZzzInventory.h"
+#include "Platform/TipTextColor.h"
 #include "ZzzAI.h"
 #include "ZzzEffect.h"
 #include "DSPlaySound.h"
@@ -224,59 +225,9 @@ int RenderTextList(int sx,int sy,int TextNum,int Tab, int iSort = RT3_SORT_CENTE
 
 	for(int i=0;i<TextNum;i++)
 	{
-		g_pRenderText->SetTextColor(0xffffffff);
-		
-		switch(TextListColor[i])
-		{
-		case TEXT_COLOR_WHITE:
-		case TEXT_COLOR_DARKRED:
-        case TEXT_COLOR_DARKBLUE:
-        case TEXT_COLOR_DARKYELLOW:
-         	glColor3f(1.f,1.f,1.f);
-			break;
-		case TEXT_COLOR_BLUE:
-            glColor3f(0.5f,0.7f,1.f);
-			break;
-        case TEXT_COLOR_GRAY:
-			glColor3f(0.4f,0.4f,0.4f);
-            break;
-		case TEXT_COLOR_GREEN_BLUE:
-			glColor3f(1.f,1.f,1.f);
-			break;
-		case TEXT_COLOR_RED:
-            glColor3f(1.f,0.2f,0.1f);
-			break;
-		case TEXT_COLOR_YELLOW:
-            glColor3f(1.f,0.8f,0.1f);
-			break;
-		case TEXT_COLOR_GREEN:
-            glColor3f(0.1f,1.f,0.5f);
-			break;
-        case TEXT_COLOR_PURPLE:
-            glColor3f(1.f,0.1f,1.f);
-            break;
-		}
-		if ( TEXT_COLOR_DARKRED == TextListColor[i])
-		{
-			g_pRenderText->SetBgColor(160, 0, 0, 255);
-		}
-		else if ( TEXT_COLOR_DARKBLUE==TextListColor[i])
-		{
-			g_pRenderText->SetBgColor(0, 0, 160, 255);
-		}
-		else if ( TEXT_COLOR_DARKYELLOW==TextListColor[i])
-		{
-			g_pRenderText->SetBgColor(160, 102, 0, 255);
-		}
-        else if ( TEXT_COLOR_GREEN_BLUE==TextListColor[i])
-        {
-			g_pRenderText->SetTextColor(0, 255, 0, 255);
-			g_pRenderText->SetBgColor(60, 60, 200, 255);
-        }
-		else
-		{
-			g_pRenderText->SetBgColor(0, 0, 0, 0);
-		}
+		const platform::TipTextColorStyle style = platform::ResolveTipTextColorStyle(TextListColor[i]);
+		g_pRenderText->SetTextColor(style.textR, style.textG, style.textB, style.textA);
+		g_pRenderText->SetBgColor(style.bgR, style.bgG, style.bgB, style.bgA);
 
      	if(TextBold[i])
 		{
@@ -290,6 +241,8 @@ int RenderTextList(int sx,int sy,int TextNum,int Tab, int iSort = RT3_SORT_CENTE
 		g_pRenderText->RenderText(sx, fsy, TextList[i], TextWidth+Tab, 0, iSort, &TextSize);
 		fsy += TextSize.cy;
 	}
+	g_pRenderText->SetTextColor(255, 255, 255, 255);
+	g_pRenderText->SetBgColor(0);
 	return TextWidth+Tab;
 }
 
@@ -362,15 +315,15 @@ void RenderTipTextList(const int sx, const int sy, int TextNum, int Tab, int iSo
 
 	if (bUseBG == TRUE && TextNum > 0)
 	{
-		glColor4f(0.0f, 0.0f, 0.0f, 1.0f);
+		glColor4f(0.25f, 0.25f, 0.25f, 0.9f);
 		RenderColor ((float)iPos_x-1, fsy - 1, (float)fWidth + 1, (float)1);
 		RenderColor ((float)iPos_x-1, fsy - 1, (float)1, (float)fHeight + 1);
 		RenderColor ((float)iPos_x-1 + fWidth + 1, (float)fsy - 1, (float)1, (float)fHeight + 1);	
 		RenderColor ((float)iPos_x-1, fsy - 1 + fHeight + 1, (float)fWidth + 2, (float)1);
 
-		glColor4f(0.0f, 0.0f, 0.0f, 1.0f);
+		glColor4f(0.0f, 0.0f, 0.0f, 0.82f);
 		RenderColor ((float)iPos_x, fsy, (float)fWidth, (float)fHeight);
-		glEnable(GL_TEXTURE_2D);
+		EndRenderColor();
 	}
 
 	for(int i=0;i<TextNum;i++)
@@ -392,67 +345,9 @@ void RenderTipTextList(const int sx, const int sy, int TextNum, int Tab, int iSo
 		}
 		else
 		{
-		g_pRenderText->SetTextColor(0xffffffff);
-			switch(TextListColor[i])
-			{
-			case TEXT_COLOR_WHITE:
-			case TEXT_COLOR_DARKRED:
-            case TEXT_COLOR_DARKBLUE:
-            case TEXT_COLOR_DARKYELLOW:
-         		glColor3f(1.f,1.f,1.f);
-				break;
-			case TEXT_COLOR_BLUE:
-				glColor3f(0.5f,0.7f,1.f);
-				break;
-            case TEXT_COLOR_GRAY:
-				glColor3f(0.4f,0.4f,0.4f);
-                break;
-            case TEXT_COLOR_GREEN_BLUE:
-				glColor3f(1.f,1.f,1.f);
-				break;
-            case TEXT_COLOR_RED:
-				glColor3f(1.f,0.2f,0.1f);
-				break;
-			case TEXT_COLOR_YELLOW:
-				glColor3f(1.f,0.8f,0.1f);
-				break;
-			case TEXT_COLOR_GREEN:
-				glColor3f(0.1f,1.f,0.5f);
-				break;
-            case TEXT_COLOR_PURPLE:
-                glColor3f(1.f,0.1f,1.f);
-                break;
-			case TEXT_COLOR_REDPURPLE:
-				glColor3f(0.8f,0.5f,0.8f);
-				break;
-			case TEXT_COLOR_VIOLET:
-				glColor3f(0.7f,0.4f,1.0f);
-				break;
-			case TEXT_COLOR_ORANGE:
-				glColor3f(0.9f, 0.42f, 0.04f );
-				break;
-			}
-			if ( TEXT_COLOR_DARKRED == TextListColor[i])
-			{
-				g_pRenderText->SetBgColor(160, 0, 0, 255);
-			}
-		    else if ( TEXT_COLOR_DARKBLUE==TextListColor[i])
-		    {
-				g_pRenderText->SetBgColor(0, 0, 160, 255);
-		    }
-			else if ( TEXT_COLOR_DARKYELLOW==TextListColor[i])
-			{
-				g_pRenderText->SetBgColor(160, 102, 0, 255);
-			}
-            else if ( TEXT_COLOR_GREEN_BLUE==TextListColor[i])
-            {
-				g_pRenderText->SetBgColor(60, 60, 200, 255);
-				g_pRenderText->SetTextColor(0, 255, 0, 255);
-            }
-			else
-			{
-				g_pRenderText->SetBgColor(0);
-			}
+			const platform::TipTextColorStyle style = platform::ResolveTipTextColorStyle(TextListColor[i]);
+			g_pRenderText->SetTextColor(style.textR, style.textG, style.textB, style.textA);
+			g_pRenderText->SetBgColor(style.bgR, style.bgG, style.bgB, style.bgA);
 			SIZE TextSize;
 			g_pRenderText->RenderText(fsx,fsy,TextList[i],(fWidth-2),0,iSort, &TextSize);
 			fHeight = TextSize.cy;
@@ -460,6 +355,8 @@ void RenderTipTextList(const int sx, const int sy, int TextNum, int Tab, int iSo
 		fsy += fHeight * 1.1f;
 	}
 
+	g_pRenderText->SetTextColor(255, 255, 255, 255);
+	g_pRenderText->SetBgColor(0);
 	glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 	DisableAlphaBlend();
 }
@@ -2117,8 +2014,9 @@ void RenderItemInfo(int sx,int sy,ITEM *ip,bool Sell, int Inventype, bool bItemT
 	TextNum = 0;
 	SkipNum = 0;
 
-	ZeroMemory( TextListColor, 20 * sizeof ( int));
-	for(int i=0;i<30;i++)
+	ZeroMemory( TextListColor, sizeof ( TextListColor));
+	ZeroMemory( TextBold, sizeof ( TextBold));
+	for(int i=0;i<50;i++)
 	{
 		TextList[i][0] = NULL;
 	}
