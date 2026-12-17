@@ -835,6 +835,8 @@ inline int strcat_s(char* dest, const char* src)
 #define _snprintf_s(buf, size, count, ...) snprintf(buf, size, __VA_ARGS__)
 #endif
 
+FILE* mu_android_fopen(const char* path, const char* mode);
+
 namespace platform
 {
 	void SetLegacyClientAppDataRoot(const char* absolute_root_path);

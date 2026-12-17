@@ -12,6 +12,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <map>
 #include <string>
@@ -559,6 +560,53 @@ void _splitpath(const char* path, char* drive, char* dir, char* fname, char* ext
 		strncpy(ext, extension.c_str(), _MAX_EXT - 1);
 		ext[_MAX_EXT - 1] = '\0';
 	}
+}
+
+FILE* mu_android_fopen(const char* path, const char* mode)
+{
+	if (path == NULL || path[0] == '\0' || mode == NULL)
+	{
+		return NULL;
+	}
+
+	const std::string normalized = NormalizePath(path);
+	const bool is_write_mode = (mode[0] == 'w' || mode[0] == 'a' || strchr(mode, '+') != NULL);
+	if (is_write_mode)
+	{
+		FILE* file = ::fopen(normalized.c_str(), mode);
+		if (file != NULL)
+		{
+			return file;
+		}
+		if (!IsAbsolutePath(normalized) && !g_legacy_client_app_data_root.empty())
+		{
+			return ::fopen(JoinPath(g_legacy_client_app_data_root, normalized).c_str(), mode);
+		}
+		return NULL;
+	}
+
+	FILE* file = ::fopen(normalized.c_str(), mode);
+	if (file != NULL)
+	{
+		return file;
+	}
+
+	const std::string resolved_asset_path = platform::ResolveGameAssetPath(normalized.c_str());
+	if (!resolved_asset_path.empty() && resolved_asset_path != normalized)
+	{
+		file = ::fopen(resolved_asset_path.c_str(), mode);
+		if (file != NULL)
+		{
+			return file;
+		}
+	}
+
+	if (!IsAbsolutePath(normalized) && !g_legacy_client_app_data_root.empty())
+	{
+		return ::fopen(JoinPath(g_legacy_client_app_data_root, normalized).c_str(), mode);
+	}
+
+	return NULL;
 }
 
 namespace platform

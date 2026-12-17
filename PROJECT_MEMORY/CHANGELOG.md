@@ -1,5 +1,21 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-17 — Correções PC (`TASK-083`, `v0.1.0-alpha.22`) e APK Android (`TASK-025`/`TASK-007`)
+- **Tarefas:** `TASK-083` (`IMPLEMENTED_PENDING_VALIDATION`), `TASK-025` e `TASK-007` (`IMPLEMENTED_PENDING_VALIDATION`).
+- **Correções PC (`TASK-083`, `v0.1.0-alpha.22`):**
+  - **`client-crossplatform/source/CharMakeWin.cpp` (`RenderCreateCharacter`):** reinicialização de `o->Position` antes de `MoveCharacterCamera` para `CharacterView.Class >= CLASS_GROWLANCER` e ajuste de escalas/offsets individuais (`GL 8.30`, `RW 7.85`, `Slayer 8.35`, `GC 5.70`, `WW 7.50`, `Mage_Lemuria 0.086`, `IK 7.35`, `Alchemist 8.80`, `Crusader 0.137`), corrigindo `NewFace13` (`Mage_Lemuria`, altura bruta `1159.04`) e `NewFace16` (`Crusader`, altura bruta `730.16`) que saíam da câmera e aproximando todas as classes `#8`–`#16` para enquadramento equivalente ao `DW`.
+  - **`client-crossplatform/source/WSclient.cpp` (`ReceiveLevelUp` / `ReceiveAddPoint`):** adicionados ramos `IsOpenMuSeason6Profile()` com `ReadU16LE` para `0xF3 0x05` (`CharacterLevelUpdateRef`, 24B) e `0xF3 0x06` (`CharacterStatIncreaseResponseRef`, 12B, com proteção anti-underflow em `LevelUpPoint`), eliminando números aleatórios de pontos no HUD (`C`).
+  - **Staging `I:\MuGlok-Dev\run-pc-test\Data\World1`:** removida junction para `I:\Cliente ME - Medium\Data\World1` e criada pasta isolada mantendo texturas de `Cliente ME` + `EncTerrain1.att/.map/.obj`, `TerrainHeight.ozb` e `TerrainLight.ozj` de `I:\MuExemploComData\Data\World1`, além de limpeza de `.128KB.att`/`.64KB.att`/`.att1`/`Thumbs.db` só no staging (`center_ring_diffs = 0` contra `Terrain1.att` do servidor; `Cliente ME - Medium` preservado intacto).
+- **Correções Android (`TASK-025` / `TASK-007`):**
+  - **`GameLanguageAssetBootstrap.cpp` + `test/client-assets/LanguageAssetBootstrapTests.cpp`:** suporte ao padrão Season 6 `Npcname(<lang>).txt` além de `NpcName_<lang>.txt` (sem o qual `InitializeOriginalGameClient()` falhava e caía no protótipo distorcido após ~72s).
+  - **`AndroidWin32Compat.h/.cpp`, `SimpleModulusPortable.cpp`, `stdafx.h`:** `mu_android_fopen` case-insensitive e mapeado ao root `Data`, com `std::fopen` → `fopen` em `SimpleModulusPortable.cpp`.
+  - **`android/app/build.gradle`, `android_bootstrap.cpp`, `AndroidEglWindow.h`, `AndroidGameInit.h/.cpp`, `client_runtime.ini`, `tools/build-android-apk-safe.ps1`:** exclusão de `Thumbs.db`/`.bak`/dotfiles no manifest (`19.709` arquivos), gravação persistente de `mu_asset_manifest.txt` + skip por tamanho para evitar reextração completa a cada abertura, sincronização de viewport em `APP_CMD_WINDOW_RESIZED` e runtime padrão `openmu_s6` / `Eng` / `127.0.0.1:44405/45901`.
+- **Validação:**
+  - `SkillScriptDecoderTests.cpp` (`22/22 PASS`), `LanguageAssetBootstrapTests.cpp` (`8/8 PASS`).
+  - `MSBuild Main.vcxproj Global Release|Win32` `/m:1`: `MSBUILD_EXIT=0` (18s), `Main.exe` `7.528.960` bytes (`SHA-256 7f155f96f3d266d35675a0ada67782265c74f513363c7a7a4be4370959983ce7`), implantado no staging + patcher `8088` (`515` arquivos / `46.053.838` bytes), `MuError.log` verificado com carga completa e conexão `127.0.0.1:44405`.
+  - APK full Android (`build-android-apk-safe.ps1 -GradleWorkers 1`): `BUILD SUCCESSFUL in 8m 10s`, `1.325.401.195` bytes (`SHA-256 26ad2fa297667b21bbab8b2ae20cd8ab84a45e0fa8298c9cad5c12335b9f80e0`), `apksigner` v2 OK, `adb install -r` no MuMu (`127.0.0.1:16384`) + `adb reverse tcp:44405/45901`.
+- **Pendências:** Validação visual pelo usuário no PC (`TASK-083`) e reabertura do MuMu para validação ao vivo do APK (`TASK-025`/`TASK-007`).
+
 ## 2026-12-17 — Validação ao vivo concluída: Launcher/Resolução (`TASK-008`, `TASK-017`), Identidade All Seasons (`TASK-026`) e Skills (`TASK-043`–`TASK-047`, `TASK-082`)
 - **Tarefas encerradas como `DONE`:** `TASK-008`, `TASK-017`, `TASK-026`, `TASK-043`, `TASK-044`, `TASK-045`, `TASK-046`, `TASK-047` e `TASK-082`.
 - **Evidência:** Usuário confirmou ao vivo em `2026-12-17` o funcionamento das correções de skills (`v0.1.0-alpha.20`/`alpha.21`), do launcher PC (`I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd` com patcher `8088`, resolução/janela e abertura do `Main.exe`) e da identidade visual All Seasons (`TASK-026`, deixando melhorias visuais futuras como logo prata do login para refinamento posterior).

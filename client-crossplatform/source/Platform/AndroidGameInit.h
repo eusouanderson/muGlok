@@ -5,6 +5,7 @@
 namespace platform
 {
 	bool InitializeOriginalGameClient(int surface_width, int surface_height);
+	void UpdateOriginalGameClientViewport(int surface_width, int surface_height);
 }
 
 #endif

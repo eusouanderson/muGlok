@@ -142,6 +142,14 @@ namespace platform
 			state->quest_path = ResolveGameAssetPath((local_folder + "/Quest_" + suffix + ".bmd").c_str());
 			state->skill_path = ResolveGameAssetPath((local_folder + "/skill_" + suffix + ".bmd").c_str());
 			state->npc_name_path = ResolveGameAssetPath((local_folder + "/NpcName_" + suffix + ".txt").c_str());
+			if (!FileExists(state->npc_name_path))
+			{
+				const std::string season6_npc_path = ResolveGameAssetPath((local_folder + "/Npcname(" + suffix + ").txt").c_str());
+				if (FileExists(season6_npc_path))
+				{
+					state->npc_name_path = season6_npc_path;
+				}
+			}
 
 			const bool found =
 				DirectoryExists(state->folder_path) &&

@@ -151,6 +151,7 @@ tasks.register("prepareMuClientDataAssets") {
                 from(sourceDataDir)
                 into(generatedDataDir)
                 includeEmptyDirs = false
+                exclude("**/Thumbs.db", "**/*.bak", "**/.*")
             }
 
             manifestSourceDir = generatedDataDir
@@ -159,7 +160,7 @@ tasks.register("prepareMuClientDataAssets") {
 
         def files = fileTree(manifestSourceDir) {
             include("**/*")
-            exclude("mu_asset_manifest.txt")
+            exclude("mu_asset_manifest.txt", "**/Thumbs.db", "**/*.bak", "**/.*")
         }.files.findAll { it.isFile() }.sort { left, right -> left.absolutePath <=> right.absolutePath }
 
         generatedManifestFile.parentFile.mkdirs()

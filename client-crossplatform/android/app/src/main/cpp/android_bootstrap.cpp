@@ -8,6 +8,7 @@
 #include <cctype>
 #include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <cmath>
 #include <cstdint>
 #include <sstream>
@@ -1972,6 +1973,50 @@ namespace
 		return true;
 	}
 
+	bool WriteTextFile(const char* file_path, const std::string& content)
+	{
+		if (file_path == NULL || file_path[0] == '\0')
+		{
+			return false;
+		}
+
+		const std::string parent_directory = GetParentDirectory(file_path);
+		if (!parent_directory.empty() && !EnsureDirectoryExists(parent_directory.c_str()))
+		{
+			return false;
+		}
+
+		FILE* file = fopen(file_path, "wb");
+		if (file == NULL)
+		{
+			return false;
+		}
+
+		const bool ok = content.empty() ||
+			fwrite(content.data(), 1, content.size(), file) == content.size();
+		fclose(file);
+		return ok;
+	}
+
+	bool ShouldIgnoreManifestAsset(const std::string& relative_path)
+	{
+		const size_t slash = relative_path.find_last_of('/');
+		const std::string base = slash == std::string::npos ? relative_path : relative_path.substr(slash + 1);
+		if (base.empty() || base[0] == '.')
+		{
+			return true;
+		}
+		if (strcasecmp(base.c_str(), "Thumbs.db") == 0)
+		{
+			return true;
+		}
+		if (base.size() > 4 && strcasecmp(base.c_str() + base.size() - 4, ".bak") == 0)
+		{
+			return true;
+		}
+		return false;
+	}
+
 	bool GetAssetDirectoryEntries(AAssetManager* asset_manager, const char* asset_dir, std::vector<std::string>* entries)
 	{
 		if (entries == NULL)
@@ -2066,9 +2111,14 @@ namespace
 		bool extracted_any = false;
 		bool success = true;
 		int file_count = 0;
+		int skipped_count = 0;
 
 		while (std::getline(stream, line))
 		{
+			if (!line.empty() && line[line.size() - 1] == '\r')
+			{
+				line.erase(line.size() - 1);
+			}
 			if (line.empty())
 			{
 				continue;
@@ -2076,13 +2126,44 @@ namespace
 
 			const size_t separator = line.find('|');
 			const std::string relative_path = separator == std::string::npos ? line : line.substr(0, separator);
-			if (relative_path.empty())
+			if (relative_path.empty() || ShouldIgnoreManifestAsset(relative_path))
 			{
 				continue;
 			}
 
+			long long expected_size = -1;
+			if (separator != std::string::npos)
+			{
+				const size_t second_separator = line.find('|', separator + 1);
+				const std::string size_str = second_separator == std::string::npos
+					? line.substr(separator + 1)
+					: line.substr(separator + 1, second_separator - separator - 1);
+				if (!size_str.empty())
+				{
+					char* end_ptr = NULL;
+					const long long parsed = strtoll(size_str.c_str(), &end_ptr, 10);
+					if (end_ptr != size_str.c_str() && parsed >= 0)
+					{
+						expected_size = parsed;
+					}
+				}
+			}
+
 			const std::string asset_path = JoinPath(kPackagedDataAssetRoot, relative_path.c_str());
 			const std::string destination_path = JoinPath(destination_root.c_str(), relative_path.c_str());
+			if (expected_size >= 0)
+			{
+				struct stat dest_stat = {};
+				if (stat(destination_path.c_str(), &dest_stat) == 0 &&
+					S_ISREG(dest_stat.st_mode) &&
+					static_cast<long long>(dest_stat.st_size) == expected_size)
+				{
+					extracted_any = true;
+					++skipped_count;
+					continue;
+				}
+			}
+
 			if (!CopyAssetFileToPath(asset_manager, asset_path, destination_path))
 			{
 				__android_log_print(ANDROID_LOG_WARN, kLogTag, "Failed to extract asset: %s", asset_path.c_str());
@@ -2094,7 +2175,8 @@ namespace
 			++file_count;
 		}
 
-		__android_log_print(ANDROID_LOG_INFO, kLogTag, "Manifest extraction copied %d files", file_count);
+		__android_log_print(ANDROID_LOG_INFO, kLogTag,
+			"Manifest extraction copied %d files, skipped %d up-to-date files", file_count, skipped_count);
 
 		return extracted_any && success;
 	}
@@ -2214,10 +2296,14 @@ namespace
 
 				if (extraction_ok && FileExists(extracted_config_path.c_str()))
 				{
-					if (!has_packaged_manifest)
+					if (has_packaged_manifest)
 					{
-						WriteMarkerFile(marker_path);
+						if (!WriteTextFile(extracted_manifest_path.c_str(), packaged_manifest))
+						{
+							__android_log_print(ANDROID_LOG_WARN, kLogTag, "Failed to write extracted manifest: %s", extracted_manifest_path.c_str());
+						}
 					}
+					WriteMarkerFile(marker_path);
 				}
 				else
 				{
@@ -6064,6 +6150,24 @@ log_preview_action:
 		{
 		case APP_CMD_INIT_WINDOW:
 			CreateIfPossible(state, app);
+			break;
+
+		case APP_CMD_WINDOW_RESIZED:
+			if (state != NULL && state->egl_window.IsReady())
+			{
+				state->egl_window.UpdateSurfaceSize();
+				const int width = state->egl_window.GetWidth();
+				const int height = state->egl_window.GetHeight();
+				if (width > 0 && height > 0)
+				{
+					const float pointer_scale = static_cast<float>(height) / kLegacyPreviewHeight;
+					state->game_mouse_metrics = platform::CreateGameMouseMetrics(width, height, pointer_scale);
+					if (state->original_game_initialized)
+					{
+						platform::UpdateOriginalGameClientViewport(width, height);
+					}
+				}
+			}
 			break;
 
 		case APP_CMD_TERM_WINDOW:

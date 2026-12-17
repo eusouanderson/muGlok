@@ -505,6 +505,12 @@ void CCharMakeWin::RenderCreateCharacter()
 	Vector(10,-500.f,48.f,Position);
 	Vector(-90.f,0.f,0.f,Angle);
     CameraFOV = 10.f;
+#ifdef MUGLOK_ADD_GROWLANCER
+	if (CharacterView.Class >= CLASS_GROWLANCER)
+	{
+		Vector(0.f, 0.f, 0.f, o->Position);
+	}
+#endif //MUGLOK_ADD_GROWLANCER
 	MoveCharacterCamera(CharacterView.Object.Position,Position,Angle);
 
 	BeginOpengl(m_winBack.GetXPos() / g_fScreenRate_x, m_winBack.GetYPos() / g_fScreenRate_y, 410 / g_fScreenRate_x, 335 / g_fScreenRate_y);
@@ -555,14 +561,53 @@ void CCharMakeWin::RenderCreateCharacter()
 	else if (CharacterView.Class == CLASS_GROWLANCER)
 	{
 		Vector(0.f, 0.f, -15.0f, o->Angle);
-		o->Scale = 6.2f;
+		o->Scale = 8.30f;
+		o->Position[2] = 4.0f;
 	}
 #endif //MUGLOK_ADD_GROWLANCER
 #ifdef MUGLOK_EXTENDED_CLASSES_16
 	else if (CharacterView.Class >= CLASS_RUNEWIZARD && CharacterView.Class < MAX_CLASS)
 	{
 		Vector(0.f, 0.f, -15.0f, o->Angle);
-		o->Scale = 6.2f;
+		switch (CharacterView.Class)
+		{
+		case CLASS_RUNEWIZARD:
+			o->Scale = 7.85f;
+			o->Position[2] = 6.0f;
+			break;
+		case CLASS_SLAYER:
+			o->Scale = 8.35f;
+			o->Position[2] = 4.0f;
+			break;
+		case CLASS_GUNCRUSHER:
+			o->Scale = 5.70f;
+			o->Position[2] = 2.0f;
+			break;
+		case CLASS_WHITEWIZARD:
+			o->Scale = 7.50f;
+			o->Position[2] = 18.0f;
+			break;
+		case CLASS_MAGE_LEMURIA:
+			o->Scale = 0.086f;
+			o->Position[2] = 10.0f;
+			break;
+		case CLASS_ILLUSIONKNIGHT:
+			o->Scale = 7.35f;
+			o->Position[2] = 19.0f;
+			break;
+		case CLASS_ALCHEMIST:
+			o->Scale = 8.80f;
+			o->Position[2] = 7.0f;
+			break;
+		case CLASS_CRUSADER:
+			o->Scale = 0.137f;
+			o->Position[0] = 6.0f;
+			o->Position[2] = 16.0f;
+			break;
+		default:
+			o->Scale = 7.50f;
+			break;
+		}
 	}
 #endif //MUGLOK_EXTENDED_CLASSES_16
 

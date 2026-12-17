@@ -80,6 +80,26 @@ extern float g_fScreenRate_y;
 
 namespace platform
 {
+	void UpdateOriginalGameClientViewport(int surface_width, int surface_height)
+	{
+		if (surface_width <= 0 || surface_height <= 0)
+		{
+			return;
+		}
+
+		WindowWidth = static_cast<unsigned int>(surface_width);
+		WindowHeight = static_cast<unsigned int>(surface_height);
+		OpenglWindowWidth = surface_width;
+		OpenglWindowHeight = surface_height;
+		const float uniform_rate = static_cast<float>(surface_height) / 480.0f;
+		g_fScreenRate_x = uniform_rate;
+		g_fScreenRate_y = uniform_rate;
+		SyncSeason3BScreenRates();
+		GWidescreen.Init();
+		LogInfo("Viewport: WindowWidth=%u WindowHeight=%u ScreenRate=%.3f,%.3f",
+			WindowWidth, WindowHeight, g_fScreenRate_x, g_fScreenRate_y);
+	}
+
 	bool InitializeOriginalGameClient(int surface_width, int surface_height)
 	{
 		LogInfo("InitializeOriginalGameClient: %dx%d", surface_width, surface_height);
@@ -99,21 +119,7 @@ namespace platform
 		// g_fScreenRate (same convention as the PC resolution presets and
 		// GWidescreen, which derives the virtual width from the height rate);
 		// per-axis rates would stretch UI/textures horizontally.
-		if (surface_width > 0 && surface_height > 0)
-		{
-			WindowWidth = static_cast<unsigned int>(surface_width);
-			WindowHeight = static_cast<unsigned int>(surface_height);
-			OpenglWindowWidth = surface_width;
-			OpenglWindowHeight = surface_height;
-			const float uniform_rate = static_cast<float>(surface_height) / 480.0f;
-			g_fScreenRate_x = uniform_rate;
-			g_fScreenRate_y = uniform_rate;
-			SyncSeason3BScreenRates();
-			LogInfo("Viewport: WindowWidth=%u WindowHeight=%u ScreenRate=%.3f,%.3f",
-				WindowWidth, WindowHeight, g_fScreenRate_x, g_fScreenRate_y);
-		}
-
-		GWidescreen.Init();
+		UpdateOriginalGameClientViewport(surface_width, surface_height);
 		LogInfo("GWidescreen initialized");
 
 		Destroy = false;

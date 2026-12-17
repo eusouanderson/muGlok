@@ -58,6 +58,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <cstdio>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
@@ -82,6 +83,7 @@
 
 //c runtime
 #include <stdio.h>
+#include <cstdio>
 #include <stdlib.h>
 #include <malloc.h>
 #include <memory.h>
@@ -150,4 +152,10 @@
 #if !defined(__ANDROID__)
 #include "ItemManager.h"
 #include "HelperSystem.h"
+#endif
+
+#if defined(__ANDROID__) && !defined(MU_ANDROID_NO_FOPEN_WRAPPER)
+#ifndef fopen
+#define fopen mu_android_fopen
+#endif
 #endif

@@ -16,6 +16,7 @@ param(
     [string]$Task = "assembleDebug",
     [string]$Abis = "arm64-v8a",
     [int]$NativeJobs = 2,
+    [int]$GradleWorkers = 1,
     [int]$MinFreeRamGB = 5,
     [int]$MinFreeDiskGB = 8,
     # Include the full game Data/ in the APK (playable build, ~1 GB).
@@ -68,7 +69,7 @@ Write-Host "JAVA_HOME (this build only): $jdkHome"
 $gradleArgs = @(
     $Task,
     "--no-daemon",
-    "--max-workers=2",
+    "--max-workers=$GradleWorkers",
     "--console=plain",
     "-PmuAbis=$Abis",
     "-PmuNativeJobs=$NativeJobs"

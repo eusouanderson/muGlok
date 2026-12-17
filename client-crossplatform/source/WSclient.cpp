@@ -6375,19 +6375,44 @@ void ReceiveRepair(BYTE* ReceiveBuffer)
 
 void ReceiveLevelUp(BYTE* ReceiveBuffer)
 {
-	LPPRECEIVE_LEVEL_UP Data = (LPPRECEIVE_LEVEL_UP)ReceiveBuffer;
-	CharacterAttribute->Level = Data->Level;
-	CharacterAttribute->LevelUpPoint = Data->LevelUpPoint;
-	CharacterAttribute->LifeMax = Data->MaxLife;
-	CharacterAttribute->ManaMax = Data->MaxMana;
-	CharacterAttribute->Life = Data->MaxLife;
-	CharacterAttribute->Mana = Data->MaxMana;
-	CharacterAttribute->ShieldMax = Data->MaxShield;
-	CharacterAttribute->SkillManaMax = Data->SkillManaMax;
-	CharacterAttribute->AddPoint = Data->AddPoint;
-	CharacterAttribute->MaxAddPoint = Data->MaxAddPoint;
-	CharacterAttribute->wMinusPoint = Data->wMinusPoint;
-	CharacterAttribute->wMaxMinusPoint = Data->wMaxMinusPoint;
+	if (IsOpenMuSeason6Profile() || (ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] < sizeof(PRECEIVE_LEVEL_UP)))
+	{
+		const BYTE pktLen = ReceiveBuffer[1];
+		if (pktLen >= 6) CharacterAttribute->Level = ReadU16LE(ReceiveBuffer + 4);
+		if (pktLen >= 8) CharacterAttribute->LevelUpPoint = ReadU16LE(ReceiveBuffer + 6);
+		if (pktLen >= 10)
+		{
+			CharacterAttribute->LifeMax = ReadU16LE(ReceiveBuffer + 8);
+			CharacterAttribute->Life = CharacterAttribute->LifeMax;
+		}
+		if (pktLen >= 12)
+		{
+			CharacterAttribute->ManaMax = ReadU16LE(ReceiveBuffer + 10);
+			CharacterAttribute->Mana = CharacterAttribute->ManaMax;
+		}
+		if (pktLen >= 14) CharacterAttribute->ShieldMax = ReadU16LE(ReceiveBuffer + 12);
+		if (pktLen >= 16) CharacterAttribute->SkillManaMax = ReadU16LE(ReceiveBuffer + 14);
+		if (pktLen >= 18) CharacterAttribute->AddPoint = ReadU16LE(ReceiveBuffer + 16);
+		if (pktLen >= 20) CharacterAttribute->MaxAddPoint = ReadU16LE(ReceiveBuffer + 18);
+		if (pktLen >= 22) CharacterAttribute->wMinusPoint = ReadU16LE(ReceiveBuffer + 20);
+		if (pktLen >= 24) CharacterAttribute->wMaxMinusPoint = ReadU16LE(ReceiveBuffer + 22);
+	}
+	else
+	{
+		LPPRECEIVE_LEVEL_UP Data = (LPPRECEIVE_LEVEL_UP)ReceiveBuffer;
+		CharacterAttribute->Level = Data->Level;
+		CharacterAttribute->LevelUpPoint = Data->LevelUpPoint;
+		CharacterAttribute->LifeMax = Data->MaxLife;
+		CharacterAttribute->ManaMax = Data->MaxMana;
+		CharacterAttribute->Life = Data->MaxLife;
+		CharacterAttribute->Mana = Data->MaxMana;
+		CharacterAttribute->ShieldMax = Data->MaxShield;
+		CharacterAttribute->SkillManaMax = Data->SkillManaMax;
+		CharacterAttribute->AddPoint = Data->AddPoint;
+		CharacterAttribute->MaxAddPoint = Data->MaxAddPoint;
+		CharacterAttribute->wMinusPoint = Data->wMinusPoint;
+		CharacterAttribute->wMaxMinusPoint = Data->wMaxMinusPoint;
+	}
 
 	unicode::t_char szText[256] = { NULL, };
 	WORD iExp = CharacterAttribute->NextExperince - CharacterAttribute->Experience;
@@ -6426,11 +6451,35 @@ void ReceiveLevelUp(BYTE* ReceiveBuffer)
 
 void ReceiveAddPoint(BYTE* ReceiveBuffer)
 {
-	LPPRECEIVE_ADD_POINT Data = (LPPRECEIVE_ADD_POINT)ReceiveBuffer;
-	if (Data->Result >> 4)
+	BYTE result = 0;
+	DWORD maxVal = 0;
+	DWORD shieldMax = 0;
+	DWORD skillManaMax = 0;
+
+	if (IsOpenMuSeason6Profile() || (ReceiveBuffer[0] == 0xC1 && ReceiveBuffer[1] < sizeof(PRECEIVE_ADD_POINT)))
 	{
-		CharacterAttribute->LevelUpPoint--;
-		switch (Data->Result & 0xf)
+		const BYTE pktLen = ReceiveBuffer[1];
+		result = (pktLen >= 5) ? ReceiveBuffer[4] : 0;
+		maxVal = (pktLen >= 8) ? ReadU16LE(ReceiveBuffer + 6) : 0;
+		shieldMax = (pktLen >= 10) ? ReadU16LE(ReceiveBuffer + 8) : 0;
+		skillManaMax = (pktLen >= 12) ? ReadU16LE(ReceiveBuffer + 10) : 0;
+	}
+	else
+	{
+		LPPRECEIVE_ADD_POINT Data = (LPPRECEIVE_ADD_POINT)ReceiveBuffer;
+		result = Data->Result;
+		maxVal = Data->Max;
+		shieldMax = Data->ShieldMax;
+		skillManaMax = Data->SkillManaMax;
+	}
+
+	if (result >> 4)
+	{
+		if (CharacterAttribute->LevelUpPoint > 0)
+		{
+			CharacterAttribute->LevelUpPoint--;
+		}
+		switch (result & 0xf)
 		{
 		case 0:
 			CharacterAttribute->Strength++;
@@ -6440,18 +6489,18 @@ void ReceiveAddPoint(BYTE* ReceiveBuffer)
 			break;
 		case 2:
 			CharacterAttribute->Vitality++;
-			CharacterAttribute->LifeMax = Data->Max;
+			CharacterAttribute->LifeMax = maxVal;
 			break;
 		case 3:
 			CharacterAttribute->Energy++;
-			CharacterAttribute->ManaMax = Data->Max;
+			CharacterAttribute->ManaMax = maxVal;
 			break;
 		case 4:
 			CharacterAttribute->Charisma++;
 			break;
 		}
-		CharacterAttribute->SkillManaMax = Data->SkillManaMax;
-		CharacterAttribute->ShieldMax = Data->ShieldMax;
+		CharacterAttribute->SkillManaMax = skillManaMax;
+		CharacterAttribute->ShieldMax = shieldMax;
 	}
 	CharacterMachine->CalculateAll();
 }

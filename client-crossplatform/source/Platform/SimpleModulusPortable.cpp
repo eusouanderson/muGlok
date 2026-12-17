@@ -364,7 +364,7 @@ BOOL CSimpleModulus::SaveKey(char* lpszFileName, unsigned short sID, BOOL bMod, 
 	header.m_sID = sID;
 	header.m_iSize = static_cast<unsigned int>(sizeof(ChunkHeader) + chunk_count * sizeof(DWORD) * SIZE_ENCRYPTION_KEY);
 
-	FILE* file = std::fopen(lpszFileName, "wb");
+	FILE* file = fopen(lpszFileName, "wb");
 	if (file == nullptr)
 	{
 		return FALSE;
@@ -403,7 +403,7 @@ BOOL CSimpleModulus::LoadKey(char* lpszFileName, unsigned short sID, BOOL bMod, 
 		return FALSE;
 	}
 
-	FILE* file = std::fopen(lpszFileName, "rb");
+	FILE* file = fopen(lpszFileName, "rb");
 	if (file == nullptr)
 	{
 		return FALSE;

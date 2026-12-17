@@ -46,9 +46,10 @@ namespace platform
 		EGLSurface GetSurface() const;
 		EGLContext GetContext() const;
 
+		void UpdateSurfaceSize();
+
 	private:
 		AndroidEglResult Fail(const char* step) const;
-		void UpdateSurfaceSize();
 
 	private:
 		ANativeWindow* m_window;
