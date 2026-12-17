@@ -1,15 +1,15 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-17`
-- **Resumo:** **`TASK-082` (correção do loop infinito nas 9 skills de Rage Fighter `260`–`268` + suporte cliente a `Phoenix Shot` `270`, `v0.1.0-alpha.21`)** implementada, verificada (`SkillScriptDecoderTests` `22/22 PASS`, `MSBUILD_EXIT=0`, smoke test 30s `SMOKE_ALIVE_30S=True` com `OpenSkillScript: Data\Local\Eng\Skill_Eng.bmd loaded 600/650 skills (record=88B, struct=80B)`, `> Loading ok.` e `Success Receive Server List.`), implantada no staging/patcher `8088` e publicada em `v0.1.0-alpha.21`, **aguardando validação ao vivo pelo usuário** das 10 skills (`Killing Blow`, `Beast Uppercut`, `Chain Drive`, `Dark Side`, `Dragon Roar`, `Dragon Slasher`, `Ignore Defense`, `Increase Health`, `Increase Block` e `Phoenix Shot`).
-- **Tarefa ativa:** `TASK-082` (`IMPLEMENTED_PENDING_VALIDATION`, junto com validação final de `TASK-043`–`TASK-047`). Próximas evoluções após validação: `TASK-038` (sets extras da Grow Lancer), `TASK-034` (mapa piloto pós-S6) ou validação GUI do launcher (`TASK-008` / `TASK-017`).
+- **Resumo:** **`TASK-008`, `TASK-017` (launcher PC `MuGlokLauncher.cmd`, patcher `8088`, resolução/janela via `client_runtime.ini` e abertura do `Main.exe`), `TASK-026` (identidade visual All Seasons — melhorias visuais futuras ficam para depois), `TASK-043`–`TASK-047` e `TASK-082` (`v0.1.0-alpha.21`, skills completas + correção do loop infinito de RF + `Phoenix Shot`)** validadas ao vivo pelo usuário em `2026-12-17` e encerradas como **`DONE`**.
+- **Tarefa ativa:** Nenhuma em execução; aguardando definição da próxima frente (`TASK-038`, `TASK-034`, `TASK-035` ou auditoria `TASK-048`).
 - **Último ponto de retomada:**
   - `Main.exe` (`7.527.424` bytes, SHA-256 `9b2603fa4ff17a4f1c6b59920b7112031ca3ba74c586d74295c1720af2d37f6e`, release `v0.1.0-alpha.21`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
   - Serviços locais ativos: OpenMU (`44405`, `45901`, `5080`) e patch server HTTP (`127.0.0.1:8088`, `515` arquivos / `46.052.302` bytes, manifesto com SHA-256 `9b2603fa...`).
 - **Bloqueios:**
   - **APK Android (`TASK-007`):** `0` dispositivos em `adb devices`.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Usuário testar ao vivo as 9 skills de Rage Fighter corrigidas e `Phoenix Shot` (`270`), confirmando disparo único/sem loop infinito, dano nos monstros e ausência de regressão nas demais skills; após aprovação, encerrar `TASK-082` e `TASK-043`–`TASK-047`.
+- **Próxima ação:** Escolher a próxima tarefa com o usuário entre `TASK-038` (sets/equipamentos Grow Lancer), `TASK-034` (mapa piloto pós-S6), `TASK-035` (skills pós-S6) ou `TASK-048` (auditoria MU ALL SEASONS).
 
 ## Última Validação
 - **Build Win32, Decoder Tests & Smoke test 30s (`MSBuild Main.vcxproj Global Release|Win32`, `/m:1`, `2026-12-17`):** `SkillScriptDecoderTests.cpp` **`22/22 PASS, 0 Failed`**, **`MSBUILD_EXIT=0`** (17s incremental), `Main.exe` `7.527.424` bytes (`SHA-256 9b2603fa4ff17a4f1c6b59920b7112031ca3ba74c586d74295c1720af2d37f6e`, `v0.1.0-alpha.21`), patcher `8088` atualizado (`515` arquivos / `46.052.302` bytes, manifesto verificado), `SMOKE_ALIVE_30S=True` (`PID=8508`), `MuError.log`: `> OpenSkillScript: Data\Local\Eng\Skill_Eng.bmd loaded 600/650 skills (record=88B, struct=80B)`, `> Loading ok.`, `> Login Scene init success.`, `Success Receive Server List.`.

@@ -78,7 +78,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Próxima ação:** APK completo via `TASK-024` (build com `Data/`) e instalação/teste no **MuMu emulator** do host via `adb` (processo `MuMuNxMain` presente no PC; confirmar `adb devices`). Atenção rede: o `client_runtime.ini` dos assets aponta `127.0.0.1:44405` — no emulador isso costuma ser o próprio guest; usar IP/gateway do host conforme o MuMu para alcançar o OpenMU local e ajustar só o runtime do aparelho de teste, sem mudar o asset padrão sem decisão.
 
 - [x] `TASK-017` — Resolução do cliente configurável no launcher (`client_runtime.ini`)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Status:** DONE (`2026-12-17`)
   - **Prioridade:** P1
   - **Descrição:** Escolher a resolução (e modo janela/fullscreen) no painel de opções do launcher deve adaptar a janela do `Main.exe` para esse tamanho na próxima abertura. O cliente C++ já lê `Resolution=`/`WindowMode=` de `client_runtime.ini` ao lado do `Main.exe` (`GameClientRuntimeConfig.cpp`, `ApplyResolutionMetrics`, presets `0..14`) e cria a janela com `window_width/window_height` (`Winmain.cpp`, `Win32PlatformWindow.cpp`); faltava ligar o launcher: o painel ainda gravava no registo (`DisplayDeviceModeIndex`, tabela divergente `0..15`) que este cliente não lê. Ligar o domínio `client-settings/` (`ResolutionPresets` canónico idêntico ao C++, `ClientRuntimeIniStore` atómico que preserva chaves de servidor/protocolo) aos handlers `get/save-client-config` em `Window.ts`, filtrar presets que não cabem no monitor atual (modo janela usa a área útil sem taskbar; fullscreen usa o ecrã) e remover a escrita no registo.
   - **Critérios de aceite:** (1) UI do launcher lista apenas resoluções que cabem no monitor para o modo selecionado (a atual nunca desaparece); (2) Save grava `Resolution=<idx>`/`WindowMode=<0|1>` em `client_runtime.ini` no diretório do cliente, preservando `ProtocolProfile`/`ConnectServerHost`/etc.; (3) testes `client-settings` + C++ `client-config` verdes; (4) validação GUI ao vivo no Windows (Play abre o MU no tamanho escolhido) antes de marcar `DONE`.
@@ -157,8 +157,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos:** `source/Platform/Season3BNamespaceCompat.cpp`, `LegacyClientRuntime.h/.cpp`, `AndroidGameInit.cpp`, `LegacyCharacterUiRuntime.cpp`.
   - **Implementado (2026-12-14, aguardando validação visual):** helper `platform::SyncSeason3BScreenRates()` chamado nos 3 pontos de escrita das taxas globais + taxa uniforme `altura/480` em `AndroidGameInit` (antes `largura/640` × `altura/480`). APK completo reconstruído (`BUILD SUCCESSFUL in 4m 23s`, script seguro `-NativeJobs 1`): `MuGlok-android-full-arm64-v8a-debug.apk` `1.303.562.879` bytes SHA-256 `eca2eb605df631c2a654dd94afc035c913fe65146a1bacc3913568f561835d7d`, apksigner exit 0. **Falta:** utilizador confirmar o visual no aparelho (se persistir distorção/textura, pedir screenshot p/ diagnosticar a próxima causa — ex. backend GLES). Build publicado sob a nova regra permanente da skill `mu-wsl-windows-build` (toda build verificada → Release) como **prerelease `v0.1.0-alpha.4`** em 2026-12-14, assets conferidos via `gh release view`.
 
-- [ ] `TASK-026` — Rebranding visual All Seasons: imagens `image/` no launcher e no cliente (loading + título)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-026` — Rebranding visual All Seasons: imagens `image/` no launcher e no cliente (loading + título)
+  - **Status:** DONE (`2026-12-17`, validado pelo usuário como funcional na entrega atual; melhorias visuais futuras como logo prata do login e nome do servidor ficam para refinamento posterior)
   - **Prioridade:** P2
   - **Descrição:** Aplicar as imagens da pasta raiz `image/` (`bg_glok.png` banner 1937×812 e `logo.png` emblema MU ALL SEASONS) no launcher (fundo `background.jpg` + logo `mu.png` em `App.tsx`, título da janela) e no cliente (imagem de loading via `LoadingScene` + título da janela `MuGlok All Seasons` em `Winmain::StartWindow`, substituindo o `WindowName` do MainInfo). Loading: nova imagem única `Data\AllSeasons\lo_allseasons.jpg` (subpasta nova só no staging `run-pc-test\Data`, sem escrever nos junctions p/ `MuExemploComData`). Android pausado por decisão do utilizador (builds EXE ganham a rebranding; APK só na próxima rodada Android).
   - **Critérios de aceite:** launcher empacotado com fundo/logo novos; cliente abre com título All Seasons e loading novo; servidores (OpenMU+patch) ativos ao final; screenshots do launcher e do cliente p/ conferência; release dos EXEs publicada pela regra da skill.
@@ -295,7 +295,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Fix visual pergaminhos Rage Fighter (`2026-12-15`, `fcddb45c`, `v0.1.0-alpha.17`):** os 7 pergaminhos RF (`15:30`–`15:36`) ficavam invisíveis na loja/inventário/chão porque `ZzzOpenData::OpenItemTextures()` carregava as texturas de `MODEL_ETC+30..36`, mas `ZzzOpenData::OpenItems()` não chamava `AccessModel(..., "Data\\Item\\", "rollofpaper")`. Adicionado loop `_nRollIndex = 0..6` em `ZzzOpenData.cpp`; recompilado via `MSBuild Release|x86` (`/m:1`) com `MSBUILD_EXIT=0` (`Main.exe` `7.524.864` bytes, SHA-256 `7F8F58A9AFA7159556878C61CB6FBFDB944E461F4DF0C1C5A3179E3815BFBB30`), implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` (backup `Main.exe.pre-alpha17.bak`), patcher `8088` recarregado (`515` arquivos / `46.048.301` bytes), smoke test 12s aprovado (`SMOKE_ALIVE_12S=True`, `> Loading ok.`, `Success Receive Server List.`, zero erros de `rollofpaper`) e publicado em `v0.1.0-alpha.17`. **Validado ao vivo pelo usuário** ("esta tudo correto até agora").
 
 - [x] `TASK-044` — **CRÍTICO:** `Skill_eng.bmd` Season 6 (88B/registro) lido como 80B corrompe todas as skills em memória (nenhuma skill ataca/anima/dá dano)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`v0.1.0-alpha.20`, aguardando validação de combate ao vivo; arquivo `57.204` bytes = `650 × 88` + `4` CRC2)
+  - **Status:** DONE (`2026-12-17`, validado ao vivo pelo usuário em `v0.1.0-alpha.20`/`alpha.21`; arquivo `57.204` bytes = `650 × 88` + `4` CRC2)
   - **Prioridade:** P0
   - **Descrição:** Causa raiz de "nenhuma skill ataca, anima ou dá dano" (log do OpenMU com zero erros/avisos no teste com `lancer`/`runewiz` — o cliente barrava antes de enviar pacotes). O `Data\Local\eng\Skill_eng.bmd` do staging (formato Season 6 Ep3 do Cliente ME - Medium) tem **88 bytes/registro** (`DWORD SkillBrand` 4B em vez de 1B + `BYTE SkillRank`, `BYTE ItemSkill`, `BYTE IsDamage`, `WORD Effect`), mas `SKILL_ATTRIBUTE` no cliente tem `sizeof = 80`. A checagem `(payload_size % Size) == 0` em `OpenSkillScript` passou por coincidência (57.200 é múltiplo de 88 e de 80), o loader avançou de 80 em 80 aplicando `BuxConvert(pSeek, 80)` na fase XOR errada (80%3=2 vs 88%3=1) e preencheu Mana/AG/Distance/Delay/Energy/Strength/Dexterity/SkillUseType com lixo binário para todo índice ≥ 1 — o disparo era barrado silenciosamente antes de animação/pacotes `0x19`/`0x1E`/`0x4A`/`0x4B`. Referências corretas decodificando como 88B: id 9 `Evil Spirit`, 39 `Ice Storm`, 41 `Twisting Slash`, 42 `Rageful Blow`, 43 `Death Stab`, 264 `Dragon Roar`. Mesmo tipo de divergência S6 já corrigido para `Item_eng.bmd` em `OpenItemScript`.
   - **Implementado (`2026-12-17`):** criado decoder header-only `Platform/SkillScriptDecoder.h` (`DetectSkillRecordSize` sondando o registro `#1` no offset 88 antes de cair p/ 80B + `DecodeSeason6SkillRecord88` mapeando todos os campos dos 88B p/ `SKILL_ATTRIBUTE` 80B) e integrado em `OpenSkillScript()` (`ZzzInfomation.cpp`) com log diagnóstico no `MuError.log`.
@@ -304,7 +304,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** nenhuma (desbloqueia TASK-042/TASK-043 para validação de combate ao vivo).
 
 - [x] `TASK-045` — "Agility Bug": teto na velocidade efetiva de animação p/ personagens com 32767 AGI
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`v0.1.0-alpha.20`, aguardando validação de animação ao vivo)
+  - **Status:** DONE (`2026-12-17`, validado ao vivo em `v0.1.0-alpha.20`/`alpha.21`)
   - **Prioridade:** P1
   - **Descrição:** Personagens full (`lancer`, `runewiz`, `mama`, `herois`, `herois2`) têm `BaseAgility = 32767` (`Eusou.cs`/initializers), gerando `AttackSpeed ≈ 2184..3640` e `MagicSpeed ≈ 1638..3640` em `CHARACTER_MACHINE::CalculateAttackSpeed`. Em `SetAttackSpeed` (`ZzzCharacter.cpp:759`), `PlaySpeed` soma `AttackSpeed * 0.004f`/`MagicSpeed * 0.004f` → 6,9–14,6 keyframes/tick: `BMD::PlayAnimation` termina a animação em 1 frame e volta ao idle (personagem parece parado/travado) e pula as janelas 3.0f/7.0f de `CMonkSystem::IsConsecutiveAtt` nas skills consecutivas de Rage Fighter (`Beast Uppercut`, `Chain Drive`, `Dragon Slasher`).
   - **Implementado (`2026-12-17`):** em `SetAttackSpeed()` (`ZzzCharacter.cpp`), aplicado `kMaxAnimSpeed = 300` (`clampedAttackSpeed` / `clampedMagicSpeed`) **apenas** no cálculo local de `PlaySpeed` (incluindo `RageAttackSpeed`), preservando intactos os atributos exibidos no cliente e servidor.
@@ -313,7 +313,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** `TASK-044`.
 
 - [x] `TASK-046` — `CheckSkillDelay` bloqueando skills com Delay > 0 fora do Dark Lord (Charisma)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`v0.1.0-alpha.20`, aguardando validação ao vivo)
+  - **Status:** DONE (`2026-12-17`, validado ao vivo em `v0.1.0-alpha.20`/`alpha.21`)
   - **Prioridade:** P1
   - **Descrição:** Em `CSkillManager::CheckSkillDelay` (`SkillManager.cpp:125`), quando `Delay > 0` ainda havia a checagem `iCharisma > (Charisma + AddCharisma)` sem restringir a `CLASS_DARK_LORD`, bloqueando skills como `Electric Spike` (ID 65, Delay=5000, Charisma=340) em Grow Lancer, Gun Crusher e Crusader.
   - **Implementado (`2026-12-17`):** em `CSkillManager::CheckSkillDelay()` (`SkillManager.cpp`), checagem de `iCharisma` protegida sob `#ifdef MUGLOK_ADD_GROWLANCER` apenas quando `gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD`.
@@ -322,7 +322,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** `TASK-044`.
 
 - [x] `TASK-047` — Teste + build + deploy + release `v0.1.0-alpha.20` das correções TASK-044/045/046
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`Main.exe` compilado, implantado, smoke-testado e publicado em `v0.1.0-alpha.20`; aguardando validação de combate ao vivo pelo usuário)
+  - **Status:** DONE (`2026-12-17`, `v0.1.0-alpha.20` validado ao vivo pelo usuário)
   - **Prioridade:** P1
   - **Descrição:** Etapa final do plano de correção das skills: (1) teste automatizado `SkillScriptDecoderTests.cpp` (`22/22 PASS`); (2) build incremental do `Main.exe` (`MSBuild /m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`, `MSBUILD_EXIT=0`, `7.526.912` bytes, SHA-256 `459cb02503aa9bf331d67aeda7d0c51be3e85148e76e88632a63fb845a899faa`); (3) deploy em `I:\MuGlok-Dev\run-pc-test\Main.exe` + patcher `8088` atualizado (`515` arquivos / `46.051.790` bytes, manifesto conferido); (4) smoke test 30s (`SMOKE_ALIVE_30S=True`, `OpenSkillScript: Data\Local\Eng\Skill_Eng.bmd loaded 600/650 skills (record=88B, struct=80B)`, `Main Scene init success`); (5) publicação GitHub Release prerelease `v0.1.0-alpha.20` (`Main.exe` + `Main.exe.sha256`); (6) validação ao vivo de combate pelo utilizador (`lancer`, `runewiz`, `mama`, `herois`, `herois2`) fechando `TASK-042`..`TASK-047`.
   - **Critérios de aceite:** testes verdes (`22/22`); `MSBUILD_EXIT=0`; manifesto do patcher com o SHA novo; smoke OK; release alpha.20 publicada e conferida; validação de combate ao vivo registrada.
@@ -616,8 +616,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Instalado VS 2022 Build Tools (`I:\MuGlok-Dev\VS2022BuildTools`, `MSBuild 17.14.60.43110`, MSVC `14.44.35207` Win32/x86, ATL/MFC, Windows SDK `10.0.26100.0`), corrigidas regressões Win32 (`stdafx.h`, `ZzzCharacter.cpp`, `ZzzInfomation.cpp`, `Main.vcxproj` PCH `NotUsing`, `PacketManager.h`, `Protect.h`, `GameBootstrapTexture.cpp`, `GameConnectServerBootstrap.cpp`, `GameServerBootstrap.cpp`, `GameClientRuntimeConfig.cpp`, `OpenGLESRenderBackend.cpp`), compilado `Main.exe` (`Release|x86` → `Global Release|Win32`, `$env:CL="/MP2"`, `/m:1`), criada ferramenta `tools/gen_client_configs.cpp` e montado staging `I:\MuGlok-Dev\run-pc-test\` sobre `I:\MuExemploComData\Data`.
   - **Critérios de aceite:** Build MSBuild `exit 0` gerando `Main.exe` real (`7.252.480` bytes, SHA-256 `D4DCAF361BE73306AC82A8C58EEB175D4151B15EDD10A98D9A5FFB7B1B0DFA58`) e staging pronto sem modificar `I:\MuExemploComData`.
 
-- [ ] `TASK-008` — Fase 4 (integração completa): Integrar `mu-launcher.exe` ao cliente PC com catálogo HTTP real e patcher SHA-256
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-008` — Fase 4 (integração completa): Integrar `mu-launcher.exe` ao cliente PC com catálogo HTTP real e patcher SHA-256
+  - **Status:** DONE (`2026-12-17`)
   - **Prioridade:** P1
   - **Descrição:** Corrigida descoberta portátil de `launcher.config.json` (ao lado de `mu-launcher.exe` com resolução relativa de `clientDirectory`/`clientExecutablePath`), corrigida detecção de processo `Main.exe` em `GameClient.ts` (evitando falso positivo de `mu-launcher.exe` na busca `"MU"`), criado servidor HTTP local de catálogo e patcher SHA-256 (`tools/patch-server.js`, 497 arquivos / 43,6 MB em `http://127.0.0.1:8088`), empacotado `mu-launcher.exe` no Windows (`npm test` 19/19, `npm run lint` 0 erros, `npm run package` exit 0) e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` + atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`.
   - **Critérios de aceite:** Usuário abrir `MuGlokLauncher.cmd` (ou `launcher\mu-launcher.exe`), confirmar painel de servidor/notícias, clicar em **Play** (ou **Repair Client**) e entrar no jogo via `Main.exe`.
@@ -625,25 +625,27 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos:** `launcher-pc/`, `tools/patch-server.js`, `I:\MuGlok-Dev\run-pc-test\launcher\`.
 
 - [x] `TASK-082` — Corrigir loop infinito nas 9 skills de Rage Fighter (`260`–`268`) + suporte cliente a `Phoenix Shot` (`270`) (`v0.1.0-alpha.21`)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Status:** DONE (`2026-12-17`, validado ao vivo pelo usuário)
   - **Prioridade:** P1
   - **Descrição:** Na auditoria completa de todas as skills/ações do cliente, identificou-se que `Defined_Global.h` ativa `PBG_ADD_NEWCHAR_MONK_SKILL` sem `PBG_ADD_NEWCHAR_MONK_ANI`, deixando o bloco de parada `[PLAYER_SKILL_THRUST..PLAYER_SKILL_HP_UP_OURFORCES]` (`247..255`) em `ZzzCharacter.cpp::PlayerStopAnimationSetting` compilado fora e fazendo todas as 9 skills do Rage Fighter (`Killing Blow` 260, `Beast Uppercut` 261, `Chain Drive` 262, `Dark Side` 263, `Dragon Roar` 264, `Dragon Slasher` 265, `Ignore Defense` 266, `Increase Health` 267, `Increase Block` 268) repetirem infinitamente após 1 ciclo (em vez de ativar `PBG_ADD_NEWCHAR_MONK_ANI` globalmente, pois os índices `256..282` de `_enum.h` divergem em -1 de `Player.bmd` `257..283`). Aplicada correção cirúrgica sob `#elif defined(PBG_ADD_NEWCHAR_MONK_SKILL)` em `ZzzCharacter.cpp` (incluindo reset de `InitDarksideTarget`/`InitConsecutiveState`/`InitEffectOnce` para `Hero`) e `GOBoid.cpp` (Fenrir `FENRIR_STAND`), e adicionado suporte cliente a `AT_SKILL_PHOENIX_SHOT = 270` (`SkillManager.h`, `SkillManager.cpp`, `ZzzInterface.cpp`, `MonkSystem.cpp`, `WSclient.cpp`).
   - **Critérios de aceite:** Todas as 9 skills de RF executam 1 ciclo limpo e param sem travar movimento; `Phoenix Shot` (`270`) conjura, anima, aplica dano via OpenMU e encerra sem loop; nenhuma regressão nas demais skills já operacionais.
 
 ## Em andamento
-- `TASK-008` — Integração portátil do `mu-launcher.exe` junto ao cliente PC com servidor HTTP de atualizações (catálogo + manifesto SHA-256).
+Nenhuma.
 
 ## Bloqueadas
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
-- `TASK-082` — Correção cirúrgica do loop infinito das 9 skills de Rage Fighter (`247..255` em `PlayerStopAnimationSetting` + reset `CMonkSystem` + `GOBoid.cpp` Fenrir) e suporte cliente a `AT_SKILL_PHOENIX_SHOT = 270`, compilado (`MSBUILD_EXIT=0`, `Main.exe` `7.527.424` bytes, `v0.1.0-alpha.21`), patcher `8088` atualizado (`515` arquivos / `46.052.302` bytes) e smoke test 30s OK (`SMOKE_ALIVE_30S=True`). Aguardando validação ao vivo pelo usuário.
-- `TASK-044` / `TASK-045` / `TASK-046` / `TASK-047` — Decodificador Season 6 Ep3 de 88 bytes para `Skill_eng.bmd`, teto de velocidade de animação (`kMaxAnimSpeed = 300`), bypass de `Charisma` em `CheckSkillDelay` para não-Dark Lord, testes `22/22 PASS`, `MSBUILD_EXIT=0` (`Main.exe` `7.526.912` bytes, `v0.1.0-alpha.20`), manifesto `8088` atualizado e smoke test 30s com `record=88B, struct=80B` (`Main Scene init success`). Aguardando validação de combate ao vivo.
-- `TASK-043` — Correção completa de animações, disparos, projéteis, VFX e requisitos de skills para as classes `#8`–`#16` (`v0.1.0-alpha.19`, NUnit `3/3` + `1/1`, OpenMU limpo, `MSBUILD_EXIT=0`, smoke test 12s OK; aguardando validação de combate ao vivo em `eusou`/`herois`/`herois2`).
-- `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).
-- `TASK-008` — `mu-launcher.exe` empacotado e integrado em `I:\MuGlok-Dev\run-pc-test\launcher\` (atalho `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`) com servidor HTTP de atualizações ativo em `http://127.0.0.1:8088` (497 arquivos SHA-256 validados via E2E). Aguardando validação GUI ao vivo pelo usuário.
+- Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (ex.: `TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-025`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
+- [x] `TASK-026` — Rebranding visual All Seasons (launcher + cliente título/loading/backdrop), validada ao vivo em `2026-12-17` (melhorias visuais futuras como logo prata do login ficam para etapa posterior).
+- [x] `TASK-008` — Launcher PC (`mu-launcher.exe` + `MuGlokLauncher.cmd`) integrado ao cliente PC com patcher `http://127.0.0.1:8088` e abertura do `Main.exe`, validado ao vivo em `2026-12-17`.
+- [x] `TASK-017` — Configuração de resolução/modo janela do `Main.exe` via launcher (`client_runtime.ini`), validada ao vivo em `2026-12-17`.
+- [x] `TASK-082` — Correção cirúrgica do loop infinito das 9 skills de Rage Fighter (`260`–`268`) + suporte cliente a `Phoenix Shot` (`270`) (`v0.1.0-alpha.21`), validada ao vivo em `2026-12-17`.
+- [x] `TASK-044` / `TASK-045` / `TASK-046` / `TASK-047` — Decodificador Season 6 Ep3 88B para `Skill_eng.bmd`, teto de velocidade de animação (`kMaxAnimSpeed = 300`), bypass de `Charisma` em `CheckSkillDelay` fora do Dark Lord e entrega `v0.1.0-alpha.20`, validados ao vivo em `2026-12-17`.
+- [x] `TASK-043` — Correção completa de animações, disparos, projéteis, VFX e requisitos de skills para as classes `#8`–`#16` (`v0.1.0-alpha.19`), validada ao vivo em `2026-12-17`.
 - [x] `TASK-042` — Skills completas para todas as 9 classes estendidas (`#8`–`#16`) em `SkillsInitializer.cs`, `Orbs.cs`, `Scrolls.cs`, `Weapons.cs`, `RealMuClassReq.tsv` (`269` entradas) e `DispatchExtendedClassSkill()` (`v0.1.0-alpha.18`), equipagem/aprendizado validada ao vivo em `2026-12-15` ("esta tudo correto estão todas sendo equipadas").
 - [x] `TASK-040` — NPC "Skill Master" (Thompson `231`) em Lorencia `(124,136)` com loja `8×15` corrigida + fix `MODEL_ETC+30..36` para pergaminhos RF visíveis (`v0.1.0-alpha.17`), validada ao vivo em `2026-12-15`.
 - [x] `TASK-041` — Ativação completa das 16 classes (`#10`–`#16` `Slayer`..`Crusader`) + contas vitrine `herois`/`herois2` (`v0.1.0-alpha.16`), validada ao vivo em `2026-12-15` (restando ajustes de skills em `TASK-042`).

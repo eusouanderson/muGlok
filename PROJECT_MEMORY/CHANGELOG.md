@@ -1,5 +1,9 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-17 — Validação ao vivo concluída: Launcher/Resolução (`TASK-008`, `TASK-017`), Identidade All Seasons (`TASK-026`) e Skills (`TASK-043`–`TASK-047`, `TASK-082`)
+- **Tarefas encerradas como `DONE`:** `TASK-008`, `TASK-017`, `TASK-026`, `TASK-043`, `TASK-044`, `TASK-045`, `TASK-046`, `TASK-047` e `TASK-082`.
+- **Evidência:** Usuário confirmou ao vivo em `2026-12-17` o funcionamento das correções de skills (`v0.1.0-alpha.20`/`alpha.21`), do launcher PC (`I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd` com patcher `8088`, resolução/janela e abertura do `Main.exe`) e da identidade visual All Seasons (`TASK-026`, deixando melhorias visuais futuras como logo prata do login para refinamento posterior).
+
 ## 2026-12-17 — Correção do loop infinito nas skills de Rage Fighter + suporte cliente a `Phoenix Shot` (`TASK-082`, `v0.1.0-alpha.21`)
 - **Tarefas:** `TASK-082` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Causa raiz e auditoria:**
