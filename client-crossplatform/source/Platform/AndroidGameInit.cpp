@@ -27,6 +27,9 @@
 #include "w_PetProcess.h"
 #include "_GlobalFunctions.h"
 #include "CreateFont.h"
+#include "WSclient.h"
+#include "UIMapName.h"
+#include "UIWindows.h"
 
 #include "Platform/AndroidWin32Compat.h"
 
@@ -62,6 +65,8 @@ extern int g_iChatInputType;
 extern CUITextInputBox* g_pSingleTextInputBox;
 extern CUITextInputBox* g_pSinglePasswdInputBox;
 extern CUIManager* g_pUIManager;
+extern CUIMapName* g_pUIMapName;
+extern CChatRoomSocketList* g_pChatRoomSocketList;
 
 extern GATE_ATTRIBUTE* GateAttribute;
 extern SKILL_ATTRIBUTE* SkillAttribute;
@@ -112,6 +117,14 @@ namespace platform
 				LogInfo("chdir to: %s", app_data_root);
 			else
 				LogInfo("chdir FAILED for: %s", app_data_root);
+		}
+
+		{
+			const std::string enc1_path = platform::ResolveGameAssetPath("Enc1.dat");
+			const std::string dec2_path = platform::ResolveGameAssetPath("Dec2.dat");
+			const bool enc_ok = !enc1_path.empty() && g_SimpleModulusCS.LoadEncryptionKey(const_cast<char*>(enc1_path.c_str()));
+			const bool dec_ok = !dec2_path.empty() && g_SimpleModulusSC.LoadDecryptionKey(const_cast<char*>(dec2_path.c_str()));
+			LogInfo("Global SimpleModulus keys: enc=%s dec=%s", enc_ok ? "ok" : "failed", dec_ok ? "ok" : "failed");
 		}
 
 		// Match game viewport to actual EGL surface dimensions.
@@ -201,7 +214,22 @@ namespace platform
 				g_pSingleTextInputBox = new CUITextInputBox;
 			if (g_pSinglePasswdInputBox == NULL)
 				g_pSinglePasswdInputBox = new CUITextInputBox;
-			LogInfo("Allocated text input boxes");
+			g_pSingleTextInputBox->Init(g_hWnd, 200, 20);
+			g_pSinglePasswdInputBox->Init(g_hWnd, 200, 20, 9, TRUE);
+			g_pSingleTextInputBox->SetState(UISTATE_HIDE);
+			g_pSinglePasswdInputBox->SetState(UISTATE_HIDE);
+			g_pSingleTextInputBox->SetFont(g_hFont);
+			g_pSinglePasswdInputBox->SetFont(g_hFont);
+			LogInfo("Allocated and initialized text input boxes");
+		}
+
+		if (g_pChatRoomSocketList == NULL)
+		{
+			g_pChatRoomSocketList = new CChatRoomSocketList;
+		}
+		if (g_pUIMapName == NULL)
+		{
+			g_pUIMapName = new CUIMapName;
 		}
 
 		if (g_pUIManager == NULL)

@@ -5586,6 +5586,8 @@ namespace
 		render_backend.PopScene();
 	}
 
+	bool IsBootstrapReadyForOriginalGameClient(const BootstrapState* state);
+
 	void CreateIfPossible(BootstrapState* state, android_app* app)
 	{
 		if (state == NULL || app == NULL || app->window == NULL || state->egl_window.IsReady())
@@ -5624,34 +5626,43 @@ namespace
 
 		platform::SetPreferredRenderBackendType(platform::RenderBackendType_OpenGLES2);
 		platform::InitializeRenderBackend();
-		BootstrapInterfacePreview(state);
+		if (!IsBootstrapReadyForOriginalGameClient(state))
 		{
-			std::string legacy_login_ui_error;
-			const bool legacy_login_ui_ready = platform::InitializeLegacyLoginUiRuntime(
-				state->egl_window.GetWidth(),
-				state->egl_window.GetHeight(),
-				&legacy_login_ui_error);
-			state->legacy_login_ui_ready = legacy_login_ui_ready;
-			__android_log_print(
-				legacy_login_ui_ready ? ANDROID_LOG_INFO : ANDROID_LOG_WARN,
-				kLogTag,
-				"LegacyLoginUi = ready=%s reason=%s",
-				legacy_login_ui_ready ? "yes" : "no",
-				legacy_login_ui_error.empty() ? "-" : legacy_login_ui_error.c_str());
+			BootstrapInterfacePreview(state);
+			{
+				std::string legacy_login_ui_error;
+				const bool legacy_login_ui_ready = platform::InitializeLegacyLoginUiRuntime(
+					state->egl_window.GetWidth(),
+					state->egl_window.GetHeight(),
+					&legacy_login_ui_error);
+				state->legacy_login_ui_ready = legacy_login_ui_ready;
+				__android_log_print(
+					legacy_login_ui_ready ? ANDROID_LOG_INFO : ANDROID_LOG_WARN,
+					kLogTag,
+					"LegacyLoginUi = ready=%s reason=%s",
+					legacy_login_ui_ready ? "yes" : "no",
+					legacy_login_ui_error.empty() ? "-" : legacy_login_ui_error.c_str());
+			}
+			{
+				std::string legacy_character_ui_error;
+				const bool legacy_character_ui_ready = platform::InitializeLegacyCharacterUiRuntime(
+					state->egl_window.GetWidth(),
+					state->egl_window.GetHeight(),
+					&legacy_character_ui_error);
+				state->legacy_character_ui_ready = legacy_character_ui_ready;
+				__android_log_print(
+					legacy_character_ui_ready ? ANDROID_LOG_INFO : ANDROID_LOG_WARN,
+					kLogTag,
+					"LegacyCharacterUi = ready=%s reason=%s",
+					legacy_character_ui_ready ? "yes" : "no",
+					legacy_character_ui_error.empty() ? "-" : legacy_character_ui_error.c_str());
+			}
 		}
+		else
 		{
-			std::string legacy_character_ui_error;
-			const bool legacy_character_ui_ready = platform::InitializeLegacyCharacterUiRuntime(
-				state->egl_window.GetWidth(),
-				state->egl_window.GetHeight(),
-				&legacy_character_ui_error);
-			state->legacy_character_ui_ready = legacy_character_ui_ready;
-			__android_log_print(
-				legacy_character_ui_ready ? ANDROID_LOG_INFO : ANDROID_LOG_WARN,
-				kLogTag,
-				"LegacyCharacterUi = ready=%s reason=%s",
-				legacy_character_ui_ready ? "yes" : "no",
-				legacy_character_ui_error.empty() ? "-" : legacy_character_ui_error.c_str());
+			state->legacy_login_ui_ready = false;
+			state->legacy_character_ui_ready = false;
+			LogInfo("Original game bootstrap ready; skipping legacy preview UI init");
 		}
 
 		LogInfo("EGL window ready");
@@ -6375,7 +6386,7 @@ log_preview_action:
 	{
 		return state->has_game_data
 			&& state->has_core_bootstrap
-			&& state->has_client_ini_bootstrap
+			&& (state->has_client_ini_bootstrap || state->has_runtime_config)
 			&& state->has_packet_crypto_bootstrap
 			&& state->has_language_assets
 			&& state->has_global_text_bootstrap;

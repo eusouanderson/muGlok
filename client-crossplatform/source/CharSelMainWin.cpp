@@ -62,14 +62,17 @@ void CCharSelMainWin::Create()
 
 	m_bAccountBlockItem = false;
 
-	for (int i = 0; i < ResolveCharacterSceneMaxCharacters(); ++i)
+	if (CharactersClient != NULL)
 	{
-		if (CharactersClient[i].Object.Live)
+		for (int i = 0; i < ResolveCharacterSceneMaxCharacters(); ++i)
 		{
-			if (CharactersClient[i].CtlCode & CTLCODE_10ACCOUNT_BLOCKITEM)
+			if (CharactersClient[i].Object.Live)
 			{
-				m_bAccountBlockItem = true;
-				break;
+				if (CharactersClient[i].CtlCode & CTLCODE_10ACCOUNT_BLOCKITEM)
+				{
+					m_bAccountBlockItem = true;
+					break;
+				}
 			}
 		}
 	}
@@ -126,6 +129,14 @@ void CCharSelMainWin::UpdateDisplay()
 {
 	m_aBtn[CSMW_BTN_CREATE].SetEnable(false);
 	int i=0;
+
+	if (CharactersClient == NULL)
+	{
+		m_aBtn[CSMW_BTN_CREATE].SetEnable(true);
+		m_aBtn[CSMW_BTN_CONNECT].SetEnable(false);
+		m_aBtn[CSMW_BTN_DELETE].SetEnable(false);
+		return;
+	}
 
 	for (i = 0; i < ResolveCharacterSceneMaxCharacters(); ++i)
 	{

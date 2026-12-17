@@ -1,5 +1,20 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-17 — Correção do crash `SIGSEGV` em `CCharSelMainWin::Create()` e desbloqueio do cliente original no APK Android (`TASK-007`, `TASK-025`)
+- **Tarefas:** `TASK-007`, `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION`).
+- **Causa raiz (`logcat` MuMu Player `pid 2239`):**
+  - `android_bootstrap.cpp::CreateSurface` inicializava `InitializeLegacyCharacterUiRuntime()` → `CCharSelMainWin::Create()`, lendo `CharactersClient[i].Object.Live` (`fault addr 0x3b8`) antes da alocação de `CharactersClient`.
+  - `IsBootstrapReadyForOriginalGameClient()` exigia `has_client_ini_bootstrap` (`config.ini`), mas o APK empacota `client_runtime.ini` (`has_runtime_config`) + `Configs.xtm` (`has_core_bootstrap`).
+  - `LegacyLoginUiRuntime.cpp` abortava toda a carga de texturas por causa de `Custom\NewInterface\login_back.jpg` / `btn_medium.jpg` ausentes no `Data` Season 6, e `AndroidGameInit.cpp` não carregava `Enc1.dat`/`Dec2.dat` para `g_SimpleModulusCS`/`g_SimpleModulusSC` nem inicializava `g_pSingleTextInputBox`, `g_pSinglePasswdInputBox`, `g_pChatRoomSocketList` e `g_pUIMapName`.
+- **Mudanças:**
+  - `client-crossplatform/source/CharSelMainWin.cpp`: guardas `CharactersClient != NULL` em `Create()` e `UpdateDisplay()`.
+  - `client-crossplatform/source/Platform/LegacyLoginUiRuntime.cpp`: carregamento best-effort das texturas custom opcionais.
+  - `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`: aceito `(has_client_ini_bootstrap || has_runtime_config)` em `IsBootstrapReadyForOriginalGameClient()`, pulando inicialização de UI preview quando o cliente original já está pronto.
+  - `client-crossplatform/source/Platform/AndroidGameInit.cpp`: carregamento de `Enc1.dat`/`Dec2.dat` para `g_SimpleModulusCS`/`g_SimpleModulusSC`, inicialização completa dos inputs (`Init`, `SetState(UISTATE_HIDE)`, `SetFont`) e alocação de `g_pChatRoomSocketList` e `g_pUIMapName`.
+- **Validação:**
+  - `assembleDebug` incremental (`-NativeJobs 1 -GradleWorkers 1`): `BUILD SUCCESSFUL in 6m 41s`, `apksigner` v2 OK, APK `1.298.576.927` bytes (`SHA-256 c9851a99dc379d14cb5d62881cc88d3edff3cb78e4b81ad0e581a014d8b52dff`) salvo em `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk`.
+- **Pendências:** Aguardando o usuário iniciar a VM Android do MuMu (`127.0.0.1:16384` está offline) para executar `adb install -r` e validar boot/tela ao vivo.
+
 ## 2026-12-17 — Cores dos títulos e atributos nos tooltips de itens (`TASK-100`, `v0.1.0-alpha.23`) e validações `TASK-083` / `TASK-100`
 - **Tarefas:** `TASK-083` (`DONE` — validada ao vivo pelo usuário), `TASK-100` (`DONE` — validada ao vivo pelo usuário em `2026-12-17`).
 - **Causa raiz:** `ZzzOpenglUtil.cpp::RenderBitmap` grava vértices com cor branca fixa `(1,1,1,alpha)` no `RenderBackend`, ignorando `glColor3f(...)`. As funções `ZzzInventory.cpp::RenderTipTextList` e `RenderTextList` ainda chamavam `g_pRenderText->SetTextColor(0xffffffff)` e tentavam tingir `BITMAP_FONT` via `glColor3f`, fazendo todos os títulos e opções de itens renderizarem em branco sólido. Além disso, `RenderItemInfo` zerava apenas `20`/`30` entradas de `TextListColor`/`TextList` (de `50`) sem limpar `TextBold`.

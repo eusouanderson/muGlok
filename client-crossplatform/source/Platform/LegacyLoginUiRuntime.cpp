@@ -57,7 +57,7 @@ namespace
 
 	bool InitializeLegacyLoginTextures()
 	{
-		return
+		const bool core_loaded =
 			LoadLegacyLoginTexture(BITMAP_LOG_IN, "Interface\\cha_bt.tga") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 1, "Interface\\server_b2_all.tga") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 2, "Interface\\server_b2_loding.jpg") &&
@@ -65,14 +65,18 @@ namespace
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 4, "Interface\\server_menu_b_all.tga") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 5, "Interface\\server_credit_b_all.tga") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 6, "Interface\\deco.tga") &&
-			LoadLegacyLoginTexture(BITMAP_LOG_IN + 7, "Custom\\NewInterface\\login_back.jpg") &&
-			LoadLegacyLoginTexture(BITMAP_LOG_IN + 8, "Custom\\NewInterface\\btn_medium.jpg") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 11, "Interface\\server_ex03.tga") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 12, "Interface\\server_ex01.tga") &&
 			LoadLegacyLoginTexture(BITMAP_LOG_IN + 13, "Interface\\server_ex02.jpg") &&
 			LoadLegacyLoginTexture(BITMAP_BUTTON, "Interface\\message_ok_b_all.tga") &&
 			LoadLegacyLoginTexture(BITMAP_BUTTON + 1, "Interface\\loding_cancel_b_all.tga") &&
 			LoadLegacyLoginTexture(BITMAP_BUTTON + 2, "Interface\\message_close_b_all.tga");
+
+		// Optional custom textures not present in Season 6 Data
+		LoadLegacyLoginTexture(BITMAP_LOG_IN + 7, "Custom\\NewInterface\\login_back.jpg");
+		LoadLegacyLoginTexture(BITMAP_LOG_IN + 8, "Custom\\NewInterface\\btn_medium.jpg");
+
+		return core_loaded;
 	}
 
 	int ComputeLegacyVirtualHeight(int screen_height)
