@@ -1,5 +1,21 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-17 — Correção do loop infinito nas skills de Rage Fighter + suporte cliente a `Phoenix Shot` (`TASK-082`, `v0.1.0-alpha.21`)
+- **Tarefas:** `TASK-082` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Causa raiz e auditoria:**
+  - `Defined_Global.h` define `PBG_ADD_NEWCHAR_MONK_SKILL`, mas não define `PBG_ADD_NEWCHAR_MONK_ANI`. Em `ZzzCharacter.cpp::PlayerStopAnimationSetting`, o intervalo `[PLAYER_SKILL_THRUST..PLAYER_SKILL_HP_UP_OURFORCES]` (`247..255`) ficava atrás de `#ifdef PBG_ADD_NEWCHAR_MONK_ANI`, impedindo `SetPlayerStop(c)` após o término do ciclo de animação e causando ataque/loop infinito e bloqueio de movimento nas 9 skills de RF (`260`–`268`).
+  - Auditoria completa de todas as chamadas `SetAction(..., PLAYER_*)` confirmou que nenhuma outra skill de nenhuma classe fica fora de `[PLAYER_ATTACK_FIST..PLAYER_SHOCK]` (`37..230`) ou `PLAYER_RECOVER_SKILL` (`246`), exceto `Beast Uppercut` (`261`, coberto pelo mesmo range `247..255`) e `PLAYER_SKILL_HELL_BEGIN` (`71`, carga intencional da Nova).
+  - Não se ativou `PBG_ADD_NEWCHAR_MONK_ANI` globalmente porque a verificação binária de `Player.bmd` (`284` ações) comprovou que os índices `256..282` de `_enum.h` estão deslocados em `-1` frente ao `Player.bmd` (`257..283`).
+- **Mudanças:**
+  - **`ZzzCharacter.cpp` (`PlayerStopAnimationSetting`):** adicionado ramo `#elif defined(PBG_ADD_NEWCHAR_MONK_SKILL)` para `[PLAYER_SKILL_THRUST..PLAYER_SKILL_HP_UP_OURFORCES]` (`247..255`), além de reset para `Hero` (`InitDarksideTarget()`, `InitConsecutiveState()`, `InitEffectOnce()`).
+  - **`GOBoid.cpp`:** adicionado ramo `#elif defined(PBG_ADD_NEWCHAR_MONK_SKILL)` mantendo o Fenrir em `FENRIR_STAND` durante `[247..255]`.
+  - **Suporte a `AT_SKILL_PHOENIX_SHOT = 270` (`SkillManager.h`, `SkillManager.cpp`, `ZzzInterface.cpp`, `MonkSystem.cpp`, `WSclient.cpp`):** alinhado ao fluxo de `AT_SKILL_DRAGON_LOWER` (`264`) para compatibilidade com `PhoenixShotSkillPlugIn` do OpenMU.
+- **Validação:**
+  - `SkillScriptDecoderTests.cpp` (`g++ -std=c++17 -O2`): `22/22 PASS, 0 Failed`.
+  - `MSBuild.exe Main.vcxproj "/p:Configuration=Global Release" /p:Platform=Win32 /m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`: `MSBUILD_EXIT=0` (17s), `Main.exe` `7.527.424` bytes, SHA-256 `9b2603fa4ff17a4f1c6b59920b7112031ca3ba74c586d74295c1720af2d37f6e`.
+  - Implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`, patcher `127.0.0.1:8088` reiniciado (`515` arquivos / `46.052.302` bytes, `/manifest.json` conferido), smoke test 30s aprovado (`SMOKE_ALIVE_30S=True`, `PID=8508`, `MuError.log`: `OpenSkillScript ... record=88B, struct=80B`, `Loading ok.`, `Login Scene init success.`, `Success Receive Server List.`) e release `v0.1.0-alpha.21` publicada.
+- **Pendências:** Validação manual em jogo das 9 skills de Rage Fighter (`260`–`268`) e `Phoenix Shot` (`270`).
+
 ## 2026-12-17 — Correção definitiva de conjuração, animação e dano das skills (`TASK-044`..`TASK-047`, `v0.1.0-alpha.20`)
 - **Tarefas:** `TASK-044`, `TASK-045`, `TASK-046`, `TASK-047` (`IMPLEMENTED_PENDING_VALIDATION`)
 - **Mudanças:**

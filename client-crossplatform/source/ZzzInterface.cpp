@@ -2726,6 +2726,7 @@ void UseSkillRagefighter(CHARACTER* pCha, OBJECT* pObj)
 		}
 		break;
 	case AT_SKILL_DRAGON_LOWER:
+	case AT_SKILL_PHOENIX_SHOT:
 		{
 			BYTE angle = (BYTE)((((pObj->Angle[2]+180.f)/360.f)*255.f));
 			WORD TKey = 0xffff;
@@ -2824,6 +2825,7 @@ void AttackRagefighter(CHARACTER *pCha, int nSkill, float fDistance)
 		case AT_SKILL_GIANTSWING:
 		case AT_SKILL_DRAGON_KICK:
 		case AT_SKILL_DRAGON_LOWER:
+		case AT_SKILL_PHOENIX_SHOT:
 		case AT_SKILL_OCCUPY:
 			{
 				if(SelectedCharacter<=-1) 
@@ -3425,6 +3427,7 @@ void Action(CHARACTER *c,OBJECT *o,bool Now)
 			case AT_SKILL_GIANTSWING:
 			case AT_SKILL_DRAGON_KICK:
 			case AT_SKILL_DRAGON_LOWER:
+			case AT_SKILL_PHOENIX_SHOT:
 			case AT_SKILL_OCCUPY:
 				{
 					if(CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
@@ -6796,6 +6799,7 @@ static void DispatchExtendedClassSkill(CHARACTER* c, int Skill, float Distance)
 	case AT_SKILL_GIANTSWING:
 	case AT_SKILL_DARKSIDE:
 	case AT_SKILL_DRAGON_LOWER:
+	case AT_SKILL_PHOENIX_SHOT:
 	case AT_SKILL_DRAGON_KICK:
 	case AT_SKILL_ATT_UP_OURFORCES:
 	case AT_SKILL_HP_UP_OURFORCES:

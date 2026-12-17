@@ -624,6 +624,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** `TASK-002`, `TASK-010`, `TASK-013`.
   - **Área/arquivos:** `launcher-pc/`, `tools/patch-server.js`, `I:\MuGlok-Dev\run-pc-test\launcher\`.
 
+- [x] `TASK-082` — Corrigir loop infinito nas 9 skills de Rage Fighter (`260`–`268`) + suporte cliente a `Phoenix Shot` (`270`) (`v0.1.0-alpha.21`)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Na auditoria completa de todas as skills/ações do cliente, identificou-se que `Defined_Global.h` ativa `PBG_ADD_NEWCHAR_MONK_SKILL` sem `PBG_ADD_NEWCHAR_MONK_ANI`, deixando o bloco de parada `[PLAYER_SKILL_THRUST..PLAYER_SKILL_HP_UP_OURFORCES]` (`247..255`) em `ZzzCharacter.cpp::PlayerStopAnimationSetting` compilado fora e fazendo todas as 9 skills do Rage Fighter (`Killing Blow` 260, `Beast Uppercut` 261, `Chain Drive` 262, `Dark Side` 263, `Dragon Roar` 264, `Dragon Slasher` 265, `Ignore Defense` 266, `Increase Health` 267, `Increase Block` 268) repetirem infinitamente após 1 ciclo (em vez de ativar `PBG_ADD_NEWCHAR_MONK_ANI` globalmente, pois os índices `256..282` de `_enum.h` divergem em -1 de `Player.bmd` `257..283`). Aplicada correção cirúrgica sob `#elif defined(PBG_ADD_NEWCHAR_MONK_SKILL)` em `ZzzCharacter.cpp` (incluindo reset de `InitDarksideTarget`/`InitConsecutiveState`/`InitEffectOnce` para `Hero`) e `GOBoid.cpp` (Fenrir `FENRIR_STAND`), e adicionado suporte cliente a `AT_SKILL_PHOENIX_SHOT = 270` (`SkillManager.h`, `SkillManager.cpp`, `ZzzInterface.cpp`, `MonkSystem.cpp`, `WSclient.cpp`).
+  - **Critérios de aceite:** Todas as 9 skills de RF executam 1 ciclo limpo e param sem travar movimento; `Phoenix Shot` (`270`) conjura, anima, aplica dano via OpenMU e encerra sem loop; nenhuma regressão nas demais skills já operacionais.
+
 ## Em andamento
 - `TASK-008` — Integração portátil do `mu-launcher.exe` junto ao cliente PC com servidor HTTP de atualizações (catálogo + manifesto SHA-256).
 
@@ -631,6 +637,7 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - `TASK-007` (aguardando dispositivo/emulador em `adb devices`)
 
 ## Implementadas, aguardando validação
+- `TASK-082` — Correção cirúrgica do loop infinito das 9 skills de Rage Fighter (`247..255` em `PlayerStopAnimationSetting` + reset `CMonkSystem` + `GOBoid.cpp` Fenrir) e suporte cliente a `AT_SKILL_PHOENIX_SHOT = 270`, compilado (`MSBUILD_EXIT=0`, `Main.exe` `7.527.424` bytes, `v0.1.0-alpha.21`), patcher `8088` atualizado (`515` arquivos / `46.052.302` bytes) e smoke test 30s OK (`SMOKE_ALIVE_30S=True`). Aguardando validação ao vivo pelo usuário.
 - `TASK-044` / `TASK-045` / `TASK-046` / `TASK-047` — Decodificador Season 6 Ep3 de 88 bytes para `Skill_eng.bmd`, teto de velocidade de animação (`kMaxAnimSpeed = 300`), bypass de `Charisma` em `CheckSkillDelay` para não-Dark Lord, testes `22/22 PASS`, `MSBUILD_EXIT=0` (`Main.exe` `7.526.912` bytes, `v0.1.0-alpha.20`), manifesto `8088` atualizado e smoke test 30s com `record=88B, struct=80B` (`Main Scene init success`). Aguardando validação de combate ao vivo.
 - `TASK-043` — Correção completa de animações, disparos, projéteis, VFX e requisitos de skills para as classes `#8`–`#16` (`v0.1.0-alpha.19`, NUnit `3/3` + `1/1`, OpenMU limpo, `MSBUILD_EXIT=0`, smoke test 12s OK; aguardando validação de combate ao vivo em `eusou`/`herois`/`herois2`).
 - `TASK-017` — Resolução do cliente pelo launcher via `client_runtime.ini` (testes/builds verdes; falta validação GUI ao vivo em `I:\MuGlok-Dev\run-pc-test\MuGlokLauncher.cmd`).

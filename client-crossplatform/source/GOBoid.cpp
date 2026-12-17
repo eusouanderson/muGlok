@@ -245,6 +245,12 @@ bool MoveBug ( OBJECT* o, bool bForceRender )
 				SetAction(o, FENRIR_STAND);
 				o->Velocity = 0.4f;
 			}
+#elif defined(PBG_ADD_NEWCHAR_MONK_SKILL)
+			else if (o->Owner->CurrentAction >= PLAYER_SKILL_THRUST && o->Owner->CurrentAction <= PLAYER_SKILL_HP_UP_OURFORCES)
+			{
+				SetAction(o, FENRIR_STAND);
+				o->Velocity = 0.4f;
+			}
 #endif //PBG_ADD_NEWCHAR_MONK_ANI
 			else
 			{

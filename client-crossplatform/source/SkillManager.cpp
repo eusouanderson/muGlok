@@ -130,7 +130,7 @@ bool CSkillManager::CheckSkillDelay ( int SkillIndex )
 
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
 	if(!CheckAttack() && (Skill == AT_SKILL_GIANTSWING || Skill == AT_SKILL_DRAGON_LOWER ||
-		Skill == AT_SKILL_DRAGON_KICK))
+		Skill == AT_SKILL_PHOENIX_SHOT || Skill == AT_SKILL_DRAGON_KICK))
 	{
 		return false;
 	}

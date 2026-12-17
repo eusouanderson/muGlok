@@ -3366,6 +3366,8 @@ void PlayerStopAnimationSetting ( CHARACTER* c, OBJECT* o )
 		}
 		return;
 	}
+
+	const int previousAction = o->CurrentAction;
 		
 	if( o->CurrentAction<PLAYER_WALK_MALE ||
 		(o->CurrentAction>=PLAYER_PROVOCATION && o->CurrentAction<=PLAYER_CHEERS) ||
@@ -3375,6 +3377,8 @@ void PlayerStopAnimationSetting ( CHARACTER* c, OBJECT* o )
 		!(o->CurrentAction >= PLAYER_RAGE_FENRIR_RUN && o->CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT) &&
 		!(o->CurrentAction >= PLAYER_RAGE_UNI_RUN && o->CurrentAction <= PLAYER_RAGE_UNI_STOP_ONE_RIGHT)) ||
 		o->CurrentAction==PLAYER_STOP_RAGEFIGHTER ||
+#elif defined(PBG_ADD_NEWCHAR_MONK_SKILL)
+		(o->CurrentAction >= PLAYER_SKILL_THRUST && o->CurrentAction <= PLAYER_SKILL_HP_UP_OURFORCES) ||
 #endif //PBG_ADD_NEWCHAR_MONK_ANI
 	  ( o->CurrentAction>=PLAYER_ATTACK_FIST && o->CurrentAction<=PLAYER_SHOCK 
 	  && o->CurrentAction!=PLAYER_WALK_TWO_HAND_SWORD_TWO && o->CurrentAction!=PLAYER_RUN_TWO_HAND_SWORD_TWO 
@@ -3384,8 +3388,20 @@ void PlayerStopAnimationSetting ( CHARACTER* c, OBJECT* o )
 	  && (o->CurrentAction < PLAYER_FENRIR_RUN || o->CurrentAction > PLAYER_FENRIR_RUN_ONE_LEFT_ELF)
 	  && o->CurrentAction!=PLAYER_RECOVER_SKILL
 	  ))
-
+	{
 		SetPlayerStop(c);
+#ifdef PBG_ADD_NEWCHAR_MONK_SKILL
+		if (c == Hero && previousAction >= PLAYER_SKILL_THRUST && previousAction <= PLAYER_SKILL_HP_UP_OURFORCES)
+		{
+			if (previousAction == PLAYER_SKILL_DARKSIDE_READY)
+			{
+				g_CMonkSystem.InitDarksideTarget();
+			}
+			g_CMonkSystem.InitConsecutiveState();
+			g_CMonkSystem.InitEffectOnce();
+		}
+#endif //PBG_ADD_NEWCHAR_MONK_SKILL
+	}
 
 	if ( o->CurrentAction==PLAYER_SKILL_HELL_BEGIN )
 	{

@@ -398,6 +398,7 @@ bool CMonkSystem::SetRageSkillAni(int _nSkill, OBJECT* _pObj)
 			SetAction(_pObj, PLAYER_SKILL_DARKSIDE_READY);
 			return true;
 		case AT_SKILL_DRAGON_LOWER:
+		case AT_SKILL_PHOENIX_SHOT:
 			SetAction(_pObj, PLAYER_SKILL_DRAGONLORE);
 			return true;
 		case AT_SKILL_DRAGON_KICK:
@@ -1015,6 +1016,7 @@ bool CMonkSystem::IsSwordformGlovesUseSkill(int _nSkill)
 	{
 	case AT_SKILL_GIANTSWING:	//���� ��ų���� �尩�� ���⸦ ����ÿ��� ��밡��
 	case AT_SKILL_DRAGON_LOWER:
+	case AT_SKILL_PHOENIX_SHOT:
 	case AT_SKILL_DRAGON_KICK:
 		{
 			ITEM *pOtherHand = &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT];
@@ -1237,6 +1239,7 @@ bool CMonkSystem::RageCreateEffect(OBJECT *_pObj, int _nSkill)
 		}
 		return true;
 	case AT_SKILL_DRAGON_LOWER:
+	case AT_SKILL_PHOENIX_SHOT:
 		{
 			if(m_bUseEffectOnce)
 				return false;
