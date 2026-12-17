@@ -747,13 +747,12 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** `Crusader` e `Mage` aparecem corretamente na criação de personagem com câmera próxima como o `DW`; HUD (`C`) exibe `LevelUpPoint` real após `LevelUp` e distribuição de pontos; personagem caminha livremente no centro de Lorencia sem teleportar/rubber-banding.
   - **Área/arquivos:** `client-crossplatform/source/CharMakeWin.cpp`, `client-crossplatform/source/WSclient.cpp`, staging `I:\MuGlok-Dev\run-pc-test\Data\World1`.
 
-- [ ] `TASK-100` — Restaurar cores dos títulos e atributos nos tooltips de itens (`RenderTipTextList` / `RenderTextList`) (`v0.1.0-alpha.23`)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-17`)
+- [x] `TASK-100` — Restaurar cores dos títulos e atributos nos tooltips de itens (`RenderTipTextList` / `RenderTextList`) (`v0.1.0-alpha.23`)
+  - **Status:** DONE (`2026-12-17`, validado ao vivo pelo usuário)
   - **Prioridade:** P1
   - **Descrição:** Após a migração para `RenderBackend`, `ZzzOpenglUtil.cpp::RenderBitmap` passou a gravar cor de vértice branca fixa `(1,1,1,alpha)`, ignorando `glColor3f(...)`. Em `ZzzInventory.cpp::RenderTipTextList` e `RenderTextList`, as linhas ainda mantinham `SetTextColor(0xffffffff)` e dependiam de `glColor3f`, fazendo com que todos os títulos e opções de itens aparecessem brancos sobre fundo preto opaco. Criado `client-crossplatform/source/Platform/TipTextColor.h` (`ResolveTipTextColorStyle(int)`) mapeando os códigos `TEXT_COLOR_*` (`0..13`) para RGBA de texto e fundo reais, aplicado via `SetTextColor`/`SetBgColor` em `RenderTipTextList` e `RenderTextList`, ajustada transparência da caixa de tooltip (`0.82f` preenchimento / borda `0.25f, 0.9f`) com `EndRenderColor()`, e ampliada a limpeza de `TextListColor`/`TextBold`/`TextList` em `RenderItemInfo` para todos os 50 slots.
   - **Critérios de aceite:** Títulos de itens (Normal, `+7..+15`, Excellent, Ancient, Socket, Archangel, Joias, Asas) e atributos (requisitos não atendidos, incompatibilidade de classe, Luck/Skill/Add/Excellent, Harmony, 380 PvP, Sockets, Ancient set, expiração) exibem suas cores características do MU Online.
   - **Área/arquivos:** `client-crossplatform/source/Platform/TipTextColor.h`, `client-crossplatform/source/ZzzInventory.cpp`, `client-crossplatform/test/client-assets/TipTextColorTests.cpp`.
-  - **Implementado (`2026-12-17`):** `TipTextColorTests.cpp` (`17/17 PASS`, `failures=0`), `SkillScriptDecoderTests.cpp` (`22/22 PASS`), `LanguageAssetBootstrapTests.cpp` (`ALL PASSED (failures=0)`, `8/8`), `MSBuild Main.vcxproj Global Release|Win32` `/m:1` (`MSBUILD_EXIT=0`, `6.42s`), `Main.exe` (`7.527.936` bytes, SHA-256 `52da8e6f22b708a562de9c34e0f3d39b7dcee59d21d56f8583a045e9969c5f4f`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e servido no patcher `8088` (`515` arquivos / `46.052.814` bytes). Aguardando validação ao vivo do usuário.
 
 ## Em andamento
 Nenhuma.
@@ -762,9 +761,10 @@ Nenhuma.
 Nenhuma.
 
 ## Implementadas, aguardando validação
-- Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-007`, `TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-025`, `TASK-028`–`TASK-030`, `TASK-100`).
+- Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-007`, `TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-025`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
+- [x] `TASK-100` — Restauração das cores de títulos e atributos nos tooltips de itens (`RenderTipTextList` / `RenderTextList`, `v0.1.0-alpha.23`), validada ao vivo em `2026-12-17`.
 - [x] `TASK-083` — Enquadramento de classes novas no `CharMakeWin` (`Crusader`, `Mage_Lemuria` e `#8`–`#16`), pacotes `LevelUp`/`AddPoint` (HUD `C`) e colisão da arena em Lorencia (`World1`) (`v0.1.0-alpha.22`), validada ao vivo em `2026-12-17`.
 - [x] `TASK-026` — Rebranding visual All Seasons (launcher + cliente título/loading/backdrop), validada ao vivo em `2026-12-17` (melhorias visuais futuras como logo prata do login ficam para etapa posterior).
 - [x] `TASK-008` — Launcher PC (`mu-launcher.exe` + `MuGlokLauncher.cmd`) integrado ao cliente PC com patcher `http://127.0.0.1:8088` e abertura do `Main.exe`, validado ao vivo em `2026-12-17`.

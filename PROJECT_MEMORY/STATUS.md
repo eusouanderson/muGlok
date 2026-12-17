@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-17`
-- **Resumo:** **`TASK-083` (`v0.1.0-alpha.22`, PC)** validada ao vivo pelo usuário e marcada como **`DONE`**. Implementada e compilada a **`TASK-100` (`v0.1.0-alpha.23`)** restaurando as cores originais dos títulos e atributos nos tooltips de itens e UI (`RenderTipTextList` / `RenderTextList`), usando `TipTextColor.h` para passar RGBA reais diretamente via `SetTextColor` / `SetBgColor`. Correções do APK Android (`TASK-025`/`TASK-007`) seguem instaladas no MuMu Player aguardando reabertura do emulador para validação visual.
-- **Tarefa ativa:** Aguardando validação ao vivo do usuário para `TASK-100` (`v0.1.0-alpha.23` PC) e reabertura do emulador MuMu para validação visual de `TASK-025`/`TASK-007` (APK Android já instalado).
+- **Resumo:** **`TASK-083` (`v0.1.0-alpha.22`, PC)** e **`TASK-100` (`v0.1.0-alpha.23`, PC — cores dos títulos e atributos nos tooltips via `TipTextColor.h` / `RenderTipTextList` / `RenderTextList`)** validadas ao vivo pelo usuário e encerradas como **`DONE`**. Correções do APK Android (`TASK-025`/`TASK-007`) seguem instaladas no MuMu Player aguardando reabertura do emulador para validação visual.
+- **Tarefa ativa:** Nenhuma em execução; aguardando escolha da próxima tarefa pelo usuário (`TASK-007`/`TASK-025`, `TASK-038`, `TASK-034`, `TASK-035`, `TASK-084` ou `TASK-048`).
 - **Último ponto de retomada:**
   - `Main.exe` (`7.527.936` bytes, SHA-256 `52da8e6f22b708a562de9c34e0f3d39b7dcee59d21d56f8583a045e9969c5f4f`, release `v0.1.0-alpha.23`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
   - APK completo (`I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk`, `1.325.401.195` bytes, SHA-256 `26ad2fa297667b21bbab8b2ae20cd8ab84a45e0fa8298c9cad5c12335b9f80e0`, assinado v2) instalado no MuMu Player (`127.0.0.1:16384`) com `adb reverse tcp:44405` / `tcp:45901`; emulador offline antes da captura de screenshot.
@@ -10,7 +10,7 @@
 - **Bloqueios:**
   - **Validação visual Android (`TASK-007`/`TASK-025`):** emulador MuMu (`127.0.0.1:16384`) desconectado antes do print pós-instalação.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Validar ao vivo os tooltips coloridos da `TASK-100` (`v0.1.0-alpha.23`) no cliente PC e reabrir o MuMu para testar o novo APK já instalado (`adb reverse tcp:44405/45901`); em seguida escolher entre `TASK-038` (sets Grow Lancer), `TASK-034` (mapa piloto pós-S6), `TASK-035` (skills pós-S6) ou `TASK-084` (auditoria da interface).
+- **Próxima ação:** Escolher a próxima frente com o usuário: validar o APK no MuMu (`TASK-007`/`TASK-025`), ajustar sets/armas da Grow Lancer (`TASK-038`), piloto de mapa pós-S6 (`TASK-034`), skills pós-S6 (`TASK-035`) ou iniciar auditoria (`TASK-084` interface / `TASK-048` geral).
 
 ## Última Validação
 - **Build Win32 & Testes Offline C++ (`MSBuild Main.vcxproj Global Release|Win32`, `/m:1`, `2026-12-17`):**

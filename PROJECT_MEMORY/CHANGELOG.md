@@ -1,7 +1,7 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
-## 2026-12-17 — Cores dos títulos e atributos nos tooltips de itens (`TASK-100`, `v0.1.0-alpha.23`) e validação de `TASK-083`
-- **Tarefas:** `TASK-083` (`DONE` — validada ao vivo pelo usuário), `TASK-100` (`IMPLEMENTED_PENDING_VALIDATION`).
+## 2026-12-17 — Cores dos títulos e atributos nos tooltips de itens (`TASK-100`, `v0.1.0-alpha.23`) e validações `TASK-083` / `TASK-100`
+- **Tarefas:** `TASK-083` (`DONE` — validada ao vivo pelo usuário), `TASK-100` (`DONE` — validada ao vivo pelo usuário em `2026-12-17`).
 - **Causa raiz:** `ZzzOpenglUtil.cpp::RenderBitmap` grava vértices com cor branca fixa `(1,1,1,alpha)` no `RenderBackend`, ignorando `glColor3f(...)`. As funções `ZzzInventory.cpp::RenderTipTextList` e `RenderTextList` ainda chamavam `g_pRenderText->SetTextColor(0xffffffff)` e tentavam tingir `BITMAP_FONT` via `glColor3f`, fazendo todos os títulos e opções de itens renderizarem em branco sólido. Além disso, `RenderItemInfo` zerava apenas `20`/`30` entradas de `TextListColor`/`TextList` (de `50`) sem limpar `TextBold`.
 - **Mudanças (`TASK-100`):**
   - **`client-crossplatform/source/Platform/TipTextColor.h`:** criado resolvedor centralizado `platform::ResolveTipTextColorStyle(int)` convertendo os `14` códigos `TEXT_COLOR_*` (`0..13`, `_define.h`) em RGBA explícitos de texto e fundo.
@@ -10,7 +10,7 @@
 - **Validação:**
   - `TipTextColorTests.cpp` (`17/17 PASS`), `SkillScriptDecoderTests.cpp` (`22/22 PASS`), `LanguageAssetBootstrapTests.cpp` (`ALL PASSED (failures=0)`, `8/8`).
   - `MSBuild Main.vcxproj Global Release|Win32` (`/m:1`): `MSBUILD_EXIT=0` (`6.42s`, `0 Erro(s)`), `Main.exe` `7.527.936` bytes (`SHA-256 52da8e6f22b708a562de9c34e0f3d39b7dcee59d21d56f8583a045e9969c5f4f`), implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e servido no patcher `127.0.0.1:8088` (`515` arquivos / `46.052.814` bytes).
-- **Pendências:** Validação ao vivo em jogo das cores nos tooltips (`TASK-100`) e reabertura do MuMu para validação visual do APK (`TASK-025`/`TASK-007`).
+- **Pendências:** Reabertura do MuMu para validação visual do APK (`TASK-025`/`TASK-007`).
 
 ## 2026-12-17 — Correções PC (`TASK-083`, `v0.1.0-alpha.22`) e APK Android (`TASK-025`/`TASK-007`)
 - **Tarefas:** `TASK-083` (`IMPLEMENTED_PENDING_VALIDATION`), `TASK-025` e `TASK-007` (`IMPLEMENTED_PENDING_VALIDATION`).
