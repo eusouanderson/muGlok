@@ -28,6 +28,7 @@
 #include "CustomJewel.h"
 #include "Platform/GameAssetPath.h"
 #include "Platform/RealMuModelRegistry.h"
+#include "Platform/SkillScriptDecoder.h"
 
 CLASS_ATTRIBUTE     ClassAttribute[MAX_CLASS];
 MONSTER_SCRIPT      MonsterScript [MAX_MONSTER];
@@ -260,7 +261,6 @@ void OpenSkillScript(char *FileName)
 	FILE *fp = fopen(FileName,"rb");
 	if(fp != NULL)
 	{
-		const int Size = sizeof(SKILL_ATTRIBUTE);
 		fseek(fp, 0, SEEK_END);
 		const long file_size = ftell(fp);
 		rewind(fp);
@@ -268,11 +268,7 @@ void OpenSkillScript(char *FileName)
 		const DWORD payload_size = (file_size > static_cast<long>(sizeof(DWORD)))
 			? static_cast<DWORD>(file_size - static_cast<long>(sizeof(DWORD)))
 			: 0;
-		const int file_skill_count = (Size > 0 && payload_size >= static_cast<DWORD>(Size) && (payload_size % static_cast<DWORD>(Size)) == 0)
-			? static_cast<int>(payload_size / static_cast<DWORD>(Size))
-			: 0;
-
-		if (file_skill_count <= 0)
+		if (payload_size < sizeof(SKILL_ATTRIBUTE))
 		{
 			fclose(fp);
 			char Text[256];
@@ -289,7 +285,12 @@ void OpenSkillScript(char *FileName)
 		const size_t read_crc = fread(&dwCheckSum, sizeof(DWORD), 1, fp);
 		fclose(fp);
 
-		if ( read_payload != payload_size || read_crc != 1 || dwCheckSum != GenerateCheckSum2( Buffer, payload_size, 0x5A18))
+		const size_t record_size = muglok::DetectSkillRecordSize(
+			Buffer,
+			static_cast<size_t>(payload_size),
+			sizeof(SKILL_ATTRIBUTE));
+
+		if ( read_payload != payload_size || read_crc != 1 || record_size == 0 || dwCheckSum != GenerateCheckSum2( Buffer, payload_size, 0x5A18))
 		{
 			char Text[256];
     		sprintf(Text,"%s - File corrupted.",FileName);
@@ -299,15 +300,31 @@ void OpenSkillScript(char *FileName)
 		}
 		else
 		{
+			memset(SkillAttribute, 0, sizeof(SKILL_ATTRIBUTE) * MAX_SKILLS);
+			const int file_skill_count = static_cast<int>(payload_size / record_size);
 			const int load_count = (file_skill_count < MAX_SKILLS) ? file_skill_count : MAX_SKILLS;
 			BYTE *pSeek = Buffer;
 			for(int i=0;i<load_count;i++)
 			{
-				BuxConvert(pSeek,Size);
-				memcpy(&SkillAttribute[i],pSeek,Size);
+				BuxConvert(pSeek, static_cast<int>(record_size));
+				if (record_size == muglok::kSkillRecordSizeSeason6)
+				{
+					muglok::DecodeSeason6SkillRecord88(pSeek, SkillAttribute[i]);
+				}
+				else
+				{
+					memcpy(&SkillAttribute[i], pSeek, sizeof(SKILL_ATTRIBUTE));
+				}
 
-				pSeek += Size;
+				pSeek += record_size;
 			}
+			g_ErrorReport.Write(
+				"> OpenSkillScript: %s loaded %d/%d skills (record=%dB, struct=%dB)\r\n",
+				FileName,
+				load_count,
+				file_skill_count,
+				static_cast<int>(record_size),
+				static_cast<int>(sizeof(SKILL_ATTRIBUTE)));
 		}
 		delete [] Buffer;
 	}

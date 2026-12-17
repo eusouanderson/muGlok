@@ -758,10 +758,13 @@ int AttackHand = 0;
 
 void SetAttackSpeed()
 {
+	constexpr DWORD kMaxAnimSpeed = 300;
+	const DWORD clampedAttackSpeed = (CharacterAttribute->AttackSpeed > kMaxAnimSpeed) ? kMaxAnimSpeed : CharacterAttribute->AttackSpeed;
+	const DWORD clampedMagicSpeed  = (CharacterAttribute->MagicSpeed > kMaxAnimSpeed) ? kMaxAnimSpeed : CharacterAttribute->MagicSpeed;
 
-	float AttackSpeed1 = CharacterAttribute->AttackSpeed * 0.004f;
-	float MagicSpeed1  = CharacterAttribute->MagicSpeed * 0.004f;
-	float MagicSpeed2  = CharacterAttribute->MagicSpeed * 0.002f;
+	float AttackSpeed1 = clampedAttackSpeed * 0.004f;
+	float MagicSpeed1  = clampedMagicSpeed * 0.004f;
+	float MagicSpeed2  = clampedMagicSpeed * 0.002f;
 
  	Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_FIST].PlaySpeed = 0.6f + AttackSpeed1;
 
@@ -870,7 +873,7 @@ void SetAttackSpeed()
 	Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_REMOVAL].PlaySpeed	= 0.28f;
 
 #ifdef PBG_ADD_NEWCHAR_MONK_SKILL
-	float RageAttackSpeed = CharacterAttribute->AttackSpeed * 0.002f;
+	float RageAttackSpeed = clampedAttackSpeed * 0.002f;
 
 	Models[MODEL_PLAYER].Actions[PLAYER_SKILL_THRUST].PlaySpeed = 0.4f + RageAttackSpeed;
 	Models[MODEL_PLAYER].Actions[PLAYER_SKILL_STAMP].PlaySpeed = 0.4f + RageAttackSpeed;

@@ -142,12 +142,24 @@ bool CSkillManager::CheckSkillDelay ( int SkillIndex )
             return false;
         }
 
+#ifdef MUGLOK_ADD_GROWLANCER
+		if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD)
+		{
+			int iCharisma;
+			GetSkillInformation_Charisma(Skill, &iCharisma);
+			if(iCharisma > (CharacterAttribute->Charisma + CharacterAttribute->AddCharisma))
+			{
+				return false;
+			}
+		}
+#else
 		int iCharisma;
 		GetSkillInformation_Charisma(Skill, &iCharisma);
 		if(iCharisma > (CharacterAttribute->Charisma + CharacterAttribute->AddCharisma))
 		{
             return false;
 		}
+#endif // MUGLOK_ADD_GROWLANCER
 
 		CharacterAttribute->SkillDelay[SkillIndex] = Delay;
     }

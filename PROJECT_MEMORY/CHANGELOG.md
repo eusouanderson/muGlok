@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-17 — Correção definitiva de conjuração, animação e dano das skills (`TASK-044`..`TASK-047`, `v0.1.0-alpha.20`)
+- **Tarefas:** `TASK-044`, `TASK-045`, `TASK-046`, `TASK-047` (`IMPLEMENTED_PENDING_VALIDATION`)
+- **Mudanças:**
+  - **Decodificador Season 6 Ep3 para `Skill_eng.bmd` (`Platform/SkillScriptDecoder.h`, `ZzzInfomation.cpp::OpenSkillScript`):** corrigida a causa raiz em que o `Skill_eng.bmd` de 88 bytes/registro (`650 × 88 = 57.200` bytes) era lido de 80 em 80 bytes na fase XOR errada (`80 % 3 != 88 % 3`), corrompendo Mana/AG/Distance/Delay/Energy/SkillUseType de todas as skills em memória e impedindo disparo, animação e envio de pacotes. `DetectSkillRecordSize` agora sonda o registro `#1` no offset 88 antes de cair para 80B, e `DecodeSeason6SkillRecord88` mapeia exatamente os 88 bytes para `SKILL_ATTRIBUTE` (80B) com log no `MuError.log`.
+  - **Correção do Agility Bug em animações (`ZzzCharacter.cpp::SetAttackSpeed`):** aplicado teto `kMaxAnimSpeed = 300` (`clampedAttackSpeed` / `clampedMagicSpeed`) exclusivamente no cálculo de `PlaySpeed` das animações (incluindo `RageAttackSpeed`), evitando animações em 1 frame e saltos das janelas consecutivas de Rage Fighter em personagens com `32.767` AGI, sem alterar os stats reais.
+  - **Bypass de Charisma em cooldown (`SkillManager.cpp::CheckSkillDelay`):** restringida a checagem de `Charisma` apenas para `CLASS_DARK_LORD` quando `Delay > 0`, liberando skills como `Electric Spike` (`65`, `Charisma = 340`, `Delay = 5000`) para Grow Lancer, Gun Crusher e Crusader.
+  - **Testes unitários (`client-crossplatform/test/client-assets/SkillScriptDecoderTests.cpp`):** validação offline (`22/22 PASS`) da heurística 88B vs 80B e dos campos reais de `I:\MuGlok-Dev\run-pc-test\Data\Local\eng\Skill_eng.bmd`.
+- **Validação:**
+  - C++ unit tests (`g++ -std=c++17 -Wall -Wextra`): `22/22 PASS, 0 Failed`.
+  - `MSBuild.exe Main.vcxproj Global Release|Win32` (`/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`): `MSBUILD_EXIT=0`, `Main.exe` `7.526.912` bytes SHA-256 `459cb02503aa9bf331d67aeda7d0c51be3e85148e76e88632a63fb845a899faa`, implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+  - OpenMU reiniciado (`44405`/`45901`/`5080`, zero erros), patcher `127.0.0.1:8088` reiniciado (`515` arquivos / `46.051.790` bytes, manifesto com SHA-256 `459cb025...`), smoke test 30s (`SMOKE_ALIVE_30S=True`, `MuError.log`: `> OpenSkillScript: Data\Local\Eng\Skill_Eng.bmd loaded 600/650 skills (record=88B, struct=80B)`, `> Main Scene init success.`) e release `v0.1.0-alpha.20` publicada.
+- **Pendências:** Validação ao vivo de combate, animações e dano nas contas `eusou`, `herois` e `herois2`.
+
 ## 2026-12-15 — Agilidade da `mama` reduzida p/ 1500 (`TASK-045`, contorno)
 - **Tarefas:** `TASK-045` (contorno parcial no servidor)
 - **Mudanças:** `BaseAgility` da `mama` em `Eusou.cs` de 32767 p/ 1500 (pedido do utilizador); `lancer`/`runewiz` inalterados. Servidor recompilado single-worker (0 erros) e reiniciado limpo.
