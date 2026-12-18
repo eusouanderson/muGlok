@@ -181,6 +181,14 @@ void OpenGateScript(char *FileName)
 		delete [] Buffer;
 		fclose(fp);
 
+		for (int i = 0; i < MAX_GATES; ++i)
+		{
+			if (platform::IsManagedCustomGateMap(GateAttribute[i].Map))
+			{
+				memset(&GateAttribute[i], 0, sizeof(GATE_ATTRIBUTE));
+			}
+		}
+
 		std::size_t customGateCount = 0;
 		const platform::CustomGateDef* customGates = platform::GetCustomMapGates(&customGateCount);
 		for (std::size_t gi = 0; gi < customGateCount; ++gi)
@@ -237,6 +245,14 @@ void OpenMonsterSkillScript(char *FileName)
 		}
 		delete [] Buffer;
 		fclose(fp);
+
+		for (int i = 0; i < MAX_GATES; ++i)
+		{
+			if (platform::IsManagedCustomGateMap(GateAttribute[i].Map))
+			{
+				memset(&GateAttribute[i], 0, sizeof(GATE_ATTRIBUTE));
+			}
+		}
 
 		std::size_t customGateCount = 0;
 		const platform::CustomGateDef* customGates = platform::GetCustomMapGates(&customGateCount);

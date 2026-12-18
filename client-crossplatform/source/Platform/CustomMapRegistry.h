@@ -57,15 +57,40 @@ namespace platform
 		return nullptr;
 	}
 
+	inline bool IsManagedCustomGateMap(unsigned char map)
+	{
+		return map == static_cast<unsigned char>(kWorldSwampOfDarkness);
+	}
+
 	inline const CustomGateDef* GetCustomMapGates(std::size_t* outCount)
 	{
 		// Keep strictly synchronized with server-openmu/.../VersionSeasonSix/Gates.cs (Map 83 / Lorencia 17)
 		static const CustomGateDef kGates[] = {
-			{350, 2, 83, 136, 113, 140, 116, 0,   0, 300, 400}, // Safezone spawn / warp landing
-			{351, 2, 83, 132, 159, 135, 161, 0,   0, 300, 400}, // Hunting grounds landing
-			{352, 1, 83, 132, 128, 135, 130, 351, 0, 300, 400}, // Safezone North portal -> Hunting
-			{353, 1, 83, 128, 156, 130, 158, 350, 0, 0,   400}, // Hunting return portal -> Safezone
-			{354, 1, 83, 136, 103, 139, 105, 17,  0, 0,   400}, // Safezone South exit -> Lorencia
+			{350, 2, 83, 136, 113, 140, 116, 0,   0, 300, 1000}, // Safezone spawn / warp landing
+			{354, 1, 83, 136, 103, 139, 105, 17,  0, 0,   1000}, // Safezone South exit -> Lorencia
+			{406, 2, 83, 192, 10,  193, 11,  0,   0, 0,   1000}, // Boss room landing
+			{407, 1, 83, 126, 128, 127, 129, 419, 0, 0,   1000}, // Portal 1 -> Wing
+			{408, 1, 83, 107, 154, 108, 155, 420, 0, 0,   1000}, // Return 1 -> Safezone
+			{409, 1, 83, 148, 111, 148, 113, 421, 0, 0,   1000}, // Portal 2 -> Wing
+			{410, 1, 83, 177, 102, 177, 104, 422, 0, 0,   1000}, // Return 2 -> Safezone
+			{411, 1, 83, 132, 102, 133, 103, 423, 0, 0,   1000}, // Portal 3 -> Wing
+			{412, 1, 83, 133, 73,  135, 73,  424, 0, 0,   1000}, // Return 3 -> Safezone
+			{413, 1, 83, 120, 113, 121, 114, 425, 0, 0,   1000}, // Portal 4 -> Wing
+			{414, 1, 83, 92,  105, 92,  107, 426, 0, 0,   1000}, // Return 4 -> Safezone
+			{415, 1, 83, 142, 128, 144, 129, 427, 0, 0,   1000}, // Portal 5 -> Wing
+			{416, 1, 83, 158, 150, 160, 151, 428, 0, 0,   1000}, // Return 5 -> Safezone
+			{417, 1, 83, 241, 91,  242, 92,  406, 0, 0,   1000}, // Boss entrance East -> Boss room
+			{418, 1, 83, 12,  158, 13,  158, 406, 0, 0,   1000}, // Boss entrance West -> Boss room
+			{419, 2, 83, 103, 159, 104, 160, 0,   0, 0,   1000}, // Wing 1 landing
+			{420, 2, 83, 128, 125, 129, 126, 0,   0, 0,   1000}, // Wing 1 return landing
+			{421, 2, 83, 182, 102, 183, 103, 0,   0, 0,   1000}, // Wing 2 landing
+			{422, 2, 83, 142, 112, 143, 113, 0,   0, 0,   1000}, // Wing 2 return landing
+			{423, 2, 83, 132, 68,  133, 69,  0,   0, 0,   1000}, // Wing 3 landing
+			{424, 2, 83, 133, 107, 134, 108, 0,   0, 0,   1000}, // Wing 3 return landing
+			{425, 2, 83, 88,  104, 89,  105, 0,   0, 0,   1000}, // Wing 4 landing
+			{426, 2, 83, 125, 114, 126, 115, 0,   0, 0,   1000}, // Wing 4 return landing
+			{427, 2, 83, 160, 152, 161, 153, 0,   0, 0,   1000}, // Wing 5 landing
+			{428, 2, 83, 139, 125, 140, 126, 0,   0, 0,   1000}, // Wing 5 return landing
 		};
 		if (outCount != nullptr)
 		{

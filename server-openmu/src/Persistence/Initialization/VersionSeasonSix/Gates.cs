@@ -470,7 +470,17 @@ public class Gates : InitializerBase
 
         // Swamp of Darkness (Map 83)
         targetGates.Add(350, this.CreateExitGate(maps[83], 136, 113, 140, 116, 0, true));
-        targetGates.Add(351, this.CreateExitGate(maps[83], 132, 159, 135, 161, 0));
+        targetGates.Add(406, this.CreateExitGate(maps[83], 192, 10, 193, 11, 0));
+        targetGates.Add(419, this.CreateExitGate(maps[83], 103, 159, 104, 160, 0));
+        targetGates.Add(420, this.CreateExitGate(maps[83], 128, 125, 129, 126, 0));
+        targetGates.Add(421, this.CreateExitGate(maps[83], 182, 102, 183, 103, 0));
+        targetGates.Add(422, this.CreateExitGate(maps[83], 142, 112, 143, 113, 0));
+        targetGates.Add(423, this.CreateExitGate(maps[83], 132, 68, 133, 69, 0));
+        targetGates.Add(424, this.CreateExitGate(maps[83], 133, 107, 134, 108, 0));
+        targetGates.Add(425, this.CreateExitGate(maps[83], 88, 104, 89, 105, 0));
+        targetGates.Add(426, this.CreateExitGate(maps[83], 125, 114, 126, 115, 0));
+        targetGates.Add(427, this.CreateExitGate(maps[83], 160, 152, 161, 153, 0));
+        targetGates.Add(428, this.CreateExitGate(maps[83], 139, 125, 140, 126, 0));
 
         return targetGates;
     }
@@ -649,9 +659,19 @@ public class Gates : InitializerBase
         maps[80].EnterGates.Add(this.CreateEnterGate(340, targetGates[341], 186, 210, 190, 212, 160));
         maps[81].EnterGates.Add(this.CreateEnterGate(342, targetGates[343], 161, 8, 165, 9, 160));
 
-        // Swamp of Darkness (Map 83) portals: safezone <-> hunting grounds & exit to Lorencia
-        maps[83].EnterGates.Add(this.CreateEnterGate(352, targetGates[351], 132, 128, 135, 130, 300));
-        maps[83].EnterGates.Add(this.CreateEnterGate(353, targetGates[350], 128, 156, 130, 158, 0));
+        // Swamp of Darkness (Map 83) portals: official 5 wings + boss gates (407..418) & exit to Lorencia (354)
         maps[83].EnterGates.Add(this.CreateEnterGate(354, targetGates[17], 136, 103, 139, 105, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(407, targetGates[419], 126, 128, 127, 129, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(408, targetGates[420], 107, 154, 108, 155, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(409, targetGates[421], 148, 111, 148, 113, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(410, targetGates[422], 177, 102, 177, 104, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(411, targetGates[423], 132, 102, 133, 103, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(412, targetGates[424], 133, 73, 135, 73, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(413, targetGates[425], 120, 113, 121, 114, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(414, targetGates[426], 92, 105, 92, 107, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(415, targetGates[427], 142, 128, 144, 129, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(416, targetGates[428], 158, 150, 160, 151, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(417, targetGates[406], 241, 91, 242, 92, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(418, targetGates[406], 12, 158, 13, 158, 0));
     }
 }

@@ -45,31 +45,52 @@ int main()
 	ExpectTrue(mapName != nullptr && std::strcmp(mapName, "Swamp of Darkness") == 0, "Custom map name for 83 matches");
 	ExpectTrue(platform::GetCustomMapName(0) == nullptr, "Standard map returns nullptr for custom name");
 
-	// 3. Gates 350..354
+	// 3. Managed custom gate map & gates 350, 354, 406..428
+	ExpectTrue(platform::IsManagedCustomGateMap(static_cast<unsigned char>(platform::kWorldSwampOfDarkness)), "Map 83 is a managed custom gate map");
+	ExpectTrue(!platform::IsManagedCustomGateMap(0), "Map 0 is not a managed custom gate map");
+
 	std::size_t gateCount = 0;
 	const platform::CustomGateDef* gates = platform::GetCustomMapGates(&gateCount);
-	ExpectEq(gateCount, static_cast<std::size_t>(5), "5 custom gates registered for Swamp of Darkness");
-	if (gates != nullptr && gateCount == 5)
+	ExpectEq(gateCount, static_cast<std::size_t>(25), "25 custom gates registered for Swamp of Darkness");
+	if (gates != nullptr && gateCount == 25)
 	{
-		ExpectEq(gates[0].id, 350, "Gate 350 is safezone spawn");
-		ExpectEq(gates[0].flag, 2, "Gate 350 is target flag 2");
-		ExpectEq(gates[0].map, 83, "Gate 350 map 83");
+		auto findGate = [&](unsigned short id) -> const platform::CustomGateDef*
+		{
+			for (std::size_t i = 0; i < gateCount; ++i)
+			{
+				if (gates[i].id == id)
+				{
+					return &gates[i];
+				}
+			}
+			return nullptr;
+		};
 
-		ExpectEq(gates[1].id, 351, "Gate 351 is hunting landing");
-		ExpectEq(gates[1].flag, 2, "Gate 351 is target flag 2");
+		const platform::CustomGateDef* g350 = findGate(350);
+		ExpectTrue(g350 != nullptr && g350->flag == 2 && g350->map == 83, "Gate 350 is safezone spawn on map 83");
 
-		ExpectEq(gates[2].id, 352, "Gate 352 is north safe->hunt portal");
-		ExpectEq(gates[2].flag, 1, "Gate 352 is enter flag 1");
-		ExpectEq(gates[2].target, 351, "Gate 352 targets 351");
-		ExpectEq(gates[2].level, 300, "Gate 352 level req 300");
+		const platform::CustomGateDef* g354 = findGate(354);
+		ExpectTrue(g354 != nullptr && g354->flag == 1 && g354->target == 17, "Gate 354 exits to Lorencia gate 17");
 
-		ExpectEq(gates[3].id, 353, "Gate 353 is hunt->safe return portal");
-		ExpectEq(gates[3].flag, 1, "Gate 353 is enter flag 1");
-		ExpectEq(gates[3].target, 350, "Gate 353 targets 350");
+		const platform::CustomGateDef* g406 = findGate(406);
+		ExpectTrue(g406 != nullptr && g406->flag == 2 && g406->map == 83, "Gate 406 is boss target on map 83");
 
-		ExpectEq(gates[4].id, 354, "Gate 354 is south safe->Lorencia exit portal");
-		ExpectEq(gates[4].flag, 1, "Gate 354 is enter flag 1");
-		ExpectEq(gates[4].target, 17, "Gate 354 targets Lorencia gate 17");
+		for (unsigned short id = 407; id <= 418; ++id)
+		{
+			const platform::CustomGateDef* enter = findGate(id);
+			ExpectTrue(enter != nullptr && enter->flag == 1 && enter->map == 83, "Official Swamp enter gate present");
+			if (enter != nullptr)
+			{
+				const platform::CustomGateDef* target = findGate(enter->target);
+				ExpectTrue(target != nullptr && target->flag == 2 && target->map == 83, "Official Swamp enter gate links to valid target gate");
+			}
+		}
+
+		for (unsigned short id = 419; id <= 428; ++id)
+		{
+			const platform::CustomGateDef* target = findGate(id);
+			ExpectTrue(target != nullptr && target->flag == 2 && target->map == 83, "Official Swamp target gate present");
+		}
 	}
 
 	// 4. Warp 49

@@ -1938,6 +1938,11 @@ BOOL ReceiveTeleport(BYTE* ReceiveBuffer, BOOL bEncrypted)
 	{
 		CreateTeleportEnd(o);
 		Teleport = false;
+		g_bWhileMovingZone = FALSE;
+		if (LoadingWorld > 30)
+		{
+			LoadingWorld = 0;
+		}
 	}
 	else
 	{

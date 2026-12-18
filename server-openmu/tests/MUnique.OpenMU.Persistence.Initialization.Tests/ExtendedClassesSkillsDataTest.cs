@@ -267,12 +267,30 @@ internal class ExtendedClassesSkillsDataTest
         Assert.That(warp49.Gate?.Map?.Number, Is.EqualTo((byte)83));
         Assert.That(warp49.Gate?.IsSpawnGate, Is.True);
 
-        var enter352 = map83.EnterGates.Single(g => g.Number == 352);
-        var enter353 = map83.EnterGates.Single(g => g.Number == 353);
+        var expectedEnterGates = new short[] { 354, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418 };
+        Assert.That(map83.EnterGates.Select(g => g.Number).OrderBy(n => n), Is.EqualTo(expectedEnterGates));
+
         var enter354 = map83.EnterGates.Single(g => g.Number == 354);
-        Assert.That(enter352.TargetGate?.Map?.Number, Is.EqualTo((byte)83));
-        Assert.That(enter353.TargetGate?.Map?.Number, Is.EqualTo((byte)83));
         Assert.That(enter354.TargetGate?.Map?.Number, Is.EqualTo((byte)0));
+
+        foreach (var gateNumber in expectedEnterGates.Where(n => n >= 407))
+        {
+            var enterGate = map83.EnterGates.Single(g => g.Number == gateNumber);
+            var targetGate = enterGate.TargetGate;
+            Assert.That(targetGate, Is.Not.Null, () => $"EnterGate {gateNumber} should have a TargetGate.");
+            Assert.That(targetGate!.Map?.Number, Is.EqualTo((byte)83), () => $"EnterGate {gateNumber} TargetGate should remain in Map 83.");
+
+            for (var y = targetGate.Y1; y <= targetGate.Y2; y++)
+            {
+                for (var x = targetGate.X1; x <= targetGate.X2; x++)
+                {
+                    Assert.That(
+                        terrain.WalkMap[x, y],
+                        Is.True,
+                        () => $"TargetGate ({targetGate.X1},{targetGate.Y1})-({targetGate.X2},{targetGate.Y2}) for EnterGate {gateNumber} has non-walkable tile at ({x},{y}).");
+                }
+            }
+        }
     }
 
     private static async Task<GameConfiguration> CreateSeasonSixConfigurationAsync(InMemoryPersistenceContextProvider contextProvider)

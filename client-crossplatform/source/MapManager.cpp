@@ -987,13 +987,7 @@ void CMapManager::Load() // OK
 			vec3_t vPos, vAngle;
 			Vector(0.f, 0.f, 10.f, vAngle);
 
-			Vector(133.5f * TERRAIN_SCALE, 129.0f * TERRAIN_SCALE, 0.f, vPos);
-			CreateObject(MODEL_WARP, vPos, vAngle);
-
 			Vector(137.5f * TERRAIN_SCALE, 104.0f * TERRAIN_SCALE, 0.f, vPos);
-			CreateObject(MODEL_WARP, vPos, vAngle);
-
-			Vector(129.0f * TERRAIN_SCALE, 157.0f * TERRAIN_SCALE, 0.f, vPos);
 			CreateObject(MODEL_WARP, vPos, vAngle);
 		}
 		break;

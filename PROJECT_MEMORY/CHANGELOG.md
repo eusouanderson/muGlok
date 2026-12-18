@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-18 — Correção do travamento nos portais de Swamp of Darkness (`TASK-034`, `v0.1.0-alpha.25`)
+- **Tarefas:** `TASK-034` (`IMPLEMENTED_PENDING_VALIDATION`).
+- **Causa raiz observada ao vivo:** `/move Swamp_of_Darkness`, `World84`/`Object84` e os NPCs `240`/`253` funcionaram normalmente, mas ao entrar em um portal do mapa o cliente disparou `Gate 407` (proveniente de `Data\Gate.bmd` pré-existente no staging), o servidor OpenMU registrou `Gate 407 not found in current map "83 - Swamp of Darkness"` em [WarpGateHandlerPlugIn.cs](file:///home/bob/MuGlok/server-openmu/src/GameServer/MessageHandler/WarpGateHandlerPlugIn.cs) e retornou sem responder, e `ReceiveTeleport` em [WSclient.cpp](file:///home/bob/MuGlok/client-crossplatform/source/WSclient.cpp) também não limpava `LoadingWorld = 9999999` nem `g_bWhileMovingZone` quando `Flag == 0`.
+- **Mudanças:**
+  - **OpenMU:** sincronizados em [Gates.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Gates.cs) os `12` target gates caminháveis (`350`, `406`, `419..428`) e os `13` enter gates (`354` → Lorencia gate `17` e portais oficiais `407..418` das 5 alas + salas boss); adicionado `MapChangeFailedAsync()` em [WarpGateHandlerPlugIn.cs](file:///home/bob/MuGlok/server-openmu/src/GameServer/MessageHandler/WarpGateHandlerPlugIn.cs) quando o gate é inválido/inexistente; atualizado teste em [ExtendedClassesSkillsDataTest.cs](file:///home/bob/MuGlok/server-openmu/tests/MUnique.OpenMU.Persistence.Initialization.Tests/ExtendedClassesSkillsDataTest.cs).
+  - **Cliente PC (`Main.exe`):** atualizado [CustomMapRegistry.h](file:///home/bob/MuGlok/client-crossplatform/source/Platform/CustomMapRegistry.h) (`IsManagedCustomGateMap` + conjunto sincronizado `350`, `354`, `406..428`), limpeza prévia dos gates do Mapa `83` em [ZzzInfomation.cpp](file:///home/bob/MuGlok/client-crossplatform/source/ZzzInfomation.cpp), remoção dos 2 `MODEL_WARP` sintéticos duplicados em [MapManager.cpp](file:///home/bob/MuGlok/client-crossplatform/source/MapManager.cpp) (mantido apenas o portal de saída para Lorencia `354`), recuperação de `LoadingWorld`/`g_bWhileMovingZone` em [WSclient.cpp](file:///home/bob/MuGlok/client-crossplatform/source/WSclient.cpp) e testes em [CustomMapRegistryTests.cpp](file:///home/bob/MuGlok/client-crossplatform/test/client-assets/CustomMapRegistryTests.cpp).
+- **Validação:**
+  - C++ unit tests: `CustomMapRegistryTests` (`54/54 PASS`), `TipTextColorTests` (`17/17 PASS`), `SkillScriptDecoderTests` (`22/22 PASS`).
+  - OpenMU NUnit (`-m:1`, `MaxCpuCount=1`): **`4/4 PASS, 0 Failed`** (`15s`); OpenMU `Release`: `0 Error(s)` (`4m 13s`), ativo (`pid=114903`, portas `44405`/`45901`/`5080`).
+  - `MSBuild Main.vcxproj "Global Release|Win32" /m:1`: `0 Error(s)`, `Main.exe` `7.529.472` bytes (`SHA-256 dd1658db9b0f6a3d0a6f5b57d752eac5440a6acdb2948bc63554ec7bda9184b2`), patcher `8088` reiniciado e release **`v0.1.0-alpha.25`** publicada e verificada.
+- **Pendências:** Reteste ao vivo pelo usuário nos portais internos de **Swamp of Darkness** e saída para Lorencia.
+
 ## 2026-12-18 — Mapa piloto pós-Season 6: Swamp of Darkness (`Map 83` / `World84`, `TASK-034`, `v0.1.0-alpha.24`)
 - **Tarefas:** `TASK-034` (`IMPLEMENTED_PENDING_VALIDATION`).
 - **Mudanças:**
