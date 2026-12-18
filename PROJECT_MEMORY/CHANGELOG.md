@@ -1,7 +1,7 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
-## 2026-12-18 — Compatibilidade de sets, escudos e lanças da Grow Lancer / Mirage Lancer (`TASK-038`) + commit de fixes Android (`7058169a`)
-- **Tarefas:** `TASK-038` (`IMPLEMENTED_PENDING_VALIDATION`).
+## 2026-12-18 — Compatibilidade de sets, escudos e lanças da Grow Lancer / Mirage Lancer (`TASK-038`, `DONE`) + commit de fixes Android (`7058169a`)
+- **Tarefas:** `TASK-038` (`DONE` — validada ao vivo em `2026-12-18`).
 - **Mudanças:**
   - **Commit prévio Android (`7058169a`):** salvos fix de struct 64-bit em `w_PetProcess.cpp` (`sizeof(float*)` → `sizeof(float)`), detecção de root `Data/` em `android_bootstrap.cpp` (`Configs/Configs.xtm`) e melhorias no `tools/build-android-apk-safe.ps1`.
   - **Compatibilidade clássica & Fenrir:** adicionada `CharacterClasses.AllLancers` em `Rapier (0:2)` ([Weapons.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Items/Weapons.cs)), `Small/Horn/Kite/Buckler/Dragon Slayer Shield (6:0,1,2,4,5)` ([Armors.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Items/Armors.cs)) e `Small Wings of Satan (12:134)` ([Wings.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Items/Wings.cs)); atualizado `tools/import_realmu_items.py` com essas regras, `Horn of Fenrir (13:37)` para classes `7..15` e emissão aditiva de `RealMuImported*.g.cs`.
@@ -11,7 +11,7 @@
   - Auditoria cruzada `86/86` itens OpenMU × `Item_Eng.bmd` × `RealMuClassReq.tsv` (`0` desyncs).
   - `dotnet test` (`ExtendedClassesSkillsDataTest|SkillMasterStoreDataTest`, `-m:1`, `MaxCpuCount=1`): **`4/4 PASS, 0 Failed`** (`15s`).
   - `dotnet build Startup -c Release -m:1`: **`0 Error(s)`** (`1m 33s` incremental); OpenMU iniciado via `tools/run-openmu.sh` (`44405`/`45901`/`5080`, `pid=91589`) e patcher `8088` recarregado (`515` arquivos / `46.092.219` bytes, hashes verificados).
-- **Pendências:** Teste visual ao vivo dos sets, escudos e lanças na conta `eusou` (`lancer`) e criação de nova Grow Lancer Lv 1.
+- **Pendências:** Nenhuma para `TASK-038`. Próxima frente a definir com o usuário (`TASK-007`/`TASK-025` Android, `TASK-042` validação ao vivo, `TASK-034`, `TASK-035`, `TASK-084` ou `TASK-048`).
 
 ## 2026-12-17 — Correção do crash `SIGSEGV` em `CCharSelMainWin::Create()` e desbloqueio do cliente original no APK Android (`TASK-007`, `TASK-025`)
 - **Tarefas:** `TASK-007`, `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION`).
