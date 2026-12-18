@@ -731,6 +731,16 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 
 > **Primeira etapa recomendada desta missão:** `TASK-084` (estrutura e mapa de arquivos/sistemas de interface). Nenhuma task acima foi executada; execução depende de autorização explícita etapa a etapa.
 
+- [ ] `TASK-104` — Warps `/move` que caem na tela de login/seleção de servidor em vez do mundo de destino (15 warps)
+  - **Status:** TODO (reportado pelo utilizador em 2026-12-18; inventário em `docs/MAPS_AND_MOVES.md`)
+  - **Prioridade:** P1
+  - **Descrição:** Os warps executam no servidor, mas o cliente exibe o mapa/fundo da tela de login onde se escolhe o servidor, em vez do mundo de destino. Warps afetados: `/move KanturuRuins1`, `/move KanturuRuins2`, `/move KanturuRelics`, `/move Elveland`, `/move Elveland2`, `/move PeaceSwamp`, `/move Ferea`, `/move Vulcanus`, `/move Elveland3`, `/move LorenMarket`, `/move KanturuRuins3`, `/move LaCleon`, `/move Uruk_Coast`, `/move Acheron_Sanctuary`, `/move Event_Square`. Contexto verificado: servidor S6 tem **81 mapas** definidos e **50 entradas** de WarpList (`Gates.cs`); os mapas acima correspondem a números 37/38 (Kanturu), Elvenland (número a confirmar), 56 (SwampOfCalmness/PeaceSwamp/LaCleon), 63 (Vulcanus), 79 (LorenMarket), 75 (UrukCoast), 76 (AcheronSanctuary), 82 (EventSquare), 87 (Ferea). Hipóteses (a confirmar diagnosticando servidor × cliente): (1) cliente sem mapeamento `WD_*`/`LoadWorld` p/ esses números, com fallback p/ a cena de login — mesma cena de fundo tratada na TASK-027 (WD_73/World74); (2) `Data\WorldXX` ausente/incompleto no staging `run-pc-test` p/ esses mundos; (3) cache de mundo não recarregado na troca de mapa.
+  - **Plano:** (a) reproduzir 1 warp de cada grupo (clássico: KanturuRuins1; novo: Uruk_Coast) conferindo lado servidor (posição/mapa logados) × log do cliente (`MuError.log`: cena carregada/arquivos não encontrados); (b) mapear número do mapa → `WD_*`/pasta `WorldXX` no cliente (`ZzzOpenData`/carregamento de mundo) e listar o que falta; (c) corrigir com mundos isolados no staging (nunca via junction p/ manter o Cliente ME intacto; sem commitar assets), registrando qualquer importação v15 via TASK-032; (d) confirmar o número do Elvenland e completar `docs/MAPS_AND_MOVES.md`.
+  - **Critérios de aceite:** os 15 warps pousam no mundo correto (terreno/render/NPCs visíveis, sem fundo de login) em validação ao vivo; nenhum warp hoje funcional regride (amostra: Lorencia, Devias, Noria, Atlans, LostTower, Icarus); build single-worker exit 0 e release publicada pela regra da skill.
+  - **Área/arquivos:** `client-crossplatform/source/ZzzOpenData.cpp` (load de mundos), enum WD, staging `Data\WorldXX` (somente leitura até isolar cópia), `MuError.log` de diagnóstico; servidor apenas leitura (`Gates.cs`).
+  - **Dependências:** nenhuma p/ diagnosticar; correção pode tocar a importação de mundos da TASK-034 (mapa piloto) se faltar mundo no staging.
+  - **Riscos:** escrever em junction de mundos altera o cliente de exemplo (verificar `LinkType` antes de qualquer escrita); modelos v15 sem suporte travam o loading (TASK-032 já trata, mas validar por mundo).
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
