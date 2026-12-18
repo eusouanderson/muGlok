@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-18 — Mapa piloto pós-Season 6: Swamp of Darkness (`Map 83` / `World84`, `TASK-034`, `v0.1.0-alpha.24`)
+- **Tarefas:** `TASK-034` (`IMPLEMENTED_PENDING_VALIDATION`).
+- **Mudanças:**
+  - **OpenMU (`VersionSeasonSix`):** extraído `Terrain84.att` (`65.539` bytes) de `World84\encterrain84.att` e embutido em `MUnique.OpenMU.Persistence.Initialization.csproj`; criado [SwampOfDarkness.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Maps/SwampOfDarkness.cs) (`Map 83`, safezone central, NPCs `240` + `253` e `22` spawns `441..449` em tiles caminháveis verificados); registrado em [GameMapsInitializer.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/GameMapsInitializer.cs); adicionados target gates `350..351`, enter gates `352..354` (safezone ↔ hunting + saída para Lorencia) e warp `49` (`Swamp_of_Darkness`, Lv `300`, `15.000` Zen) em [Gates.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Gates.cs).
+  - **Cliente PC (`Main.exe`):** criado [CustomMapRegistry.h](file:///home/bob/MuGlok/client-crossplatform/source/Platform/CustomMapRegistry.h) (`WD_83SWAMP_OF_DARKNESS = 83`, aceitação do header legado `123` em `EncTerrain84.*`, nome `"Swamp of Darkness"`, gates `350..354` e warp `49`), integrado em [MapManager.h](file:///home/bob/MuGlok/client-crossplatform/source/MapManager.h), [MapManager.cpp](file:///home/bob/MuGlok/client-crossplatform/source/MapManager.cpp) (3 portais visíveis `MODEL_WARP`), [ZzzInfomation.cpp](file:///home/bob/MuGlok/client-crossplatform/source/ZzzInfomation.cpp) e [MoveCommandData.cpp](file:///home/bob/MuGlok/client-crossplatform/source/MoveCommandData.cpp).
+  - **Testes:** [CustomMapRegistryTests.cpp](file:///home/bob/MuGlok/client-crossplatform/test/client-assets/CustomMapRegistryTests.cpp) e `SwampOfDarknessPilotMapIsConfiguredAsync` em [ExtendedClassesSkillsDataTest.cs](file:///home/bob/MuGlok/server-openmu/tests/MUnique.OpenMU.Persistence.Initialization.Tests/ExtendedClassesSkillsDataTest.cs).
+- **Validação:**
+  - C++ unit tests: `CustomMapRegistryTests` (`30/30 PASS`), `TipTextColorTests` (`17/17 PASS`), `SkillScriptDecoderTests` (`22/22 PASS`).
+  - OpenMU NUnit (`-m:1`, `MaxCpuCount=1`): **`5/5 PASS, 0 Failed`** (`18s`); OpenMU `Release`: `0 Error(s)` (`4m 22s`), ativo (`pid=105833`, portas `44405`/`45901`/`5080`, zero erros no log).
+  - `MSBuild Main.vcxproj "Global Release|Win32" /m:1`: `MSBUILD_EXIT=0` (`0 Erro(s)`, `1m 02.75s`), `Main.exe` `7.529.472` bytes (`SHA-256 c28515bc5625178cb4114293923ba886b9674fa20f3f690e4a16746c7d4b722e`), patcher `8088` recarregado (`515` arquivos / `46.057.403` bytes, hash verificado) e release **`v0.1.0-alpha.24`** publicada.
+- **Pendências:** Teste ao vivo pelo usuário em **Swamp of Darkness** (`/move Swamp_of_Darkness` / menu `M`, NPCs, monstros, portais e retorno a Lorencia).
+
 ## 2026-12-18 — Compatibilidade de sets, escudos e lanças da Grow Lancer / Mirage Lancer (`TASK-038`, `DONE`), validação `TASK-042` (`DONE`) e fixes Android (`7058169a`)
 - **Tarefas:** `TASK-038` (`DONE` — validada ao vivo em `2026-12-18`), `TASK-042` (`DONE` — usuário confirmou validação ao vivo das skills `#8`–`#16` em `eusou`, `herois` e `herois2`).
 - **Mudanças:**

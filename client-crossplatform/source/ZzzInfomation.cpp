@@ -29,6 +29,7 @@
 #include "Platform/GameAssetPath.h"
 #include "Platform/RealMuModelRegistry.h"
 #include "Platform/SkillScriptDecoder.h"
+#include "Platform/CustomMapRegistry.h"
 
 CLASS_ATTRIBUTE     ClassAttribute[MAX_CLASS];
 MONSTER_SCRIPT      MonsterScript [MAX_MONSTER];
@@ -179,6 +180,26 @@ void OpenGateScript(char *FileName)
 		}
 		delete [] Buffer;
 		fclose(fp);
+
+		std::size_t customGateCount = 0;
+		const platform::CustomGateDef* customGates = platform::GetCustomMapGates(&customGateCount);
+		for (std::size_t gi = 0; gi < customGateCount; ++gi)
+		{
+			const platform::CustomGateDef& g = customGates[gi];
+			if (g.id < MAX_GATES)
+			{
+				GateAttribute[g.id].Flag = g.flag;
+				GateAttribute[g.id].Map = g.map;
+				GateAttribute[g.id].x1 = g.x1;
+				GateAttribute[g.id].y1 = g.y1;
+				GateAttribute[g.id].x2 = g.x2;
+				GateAttribute[g.id].y2 = g.y2;
+				GateAttribute[g.id].Target = g.target;
+				GateAttribute[g.id].Angle = g.angle;
+				GateAttribute[g.id].Level = g.level;
+				GateAttribute[g.id].m_wMaxLevel = g.maxLevel;
+			}
+		}
 	}
 	else
 	{
@@ -216,6 +237,26 @@ void OpenMonsterSkillScript(char *FileName)
 		}
 		delete [] Buffer;
 		fclose(fp);
+
+		std::size_t customGateCount = 0;
+		const platform::CustomGateDef* customGates = platform::GetCustomMapGates(&customGateCount);
+		for (std::size_t gi = 0; gi < customGateCount; ++gi)
+		{
+			const platform::CustomGateDef& g = customGates[gi];
+			if (g.id < MAX_GATES)
+			{
+				GateAttribute[g.id].Flag = g.flag;
+				GateAttribute[g.id].Map = g.map;
+				GateAttribute[g.id].x1 = g.x1;
+				GateAttribute[g.id].y1 = g.y1;
+				GateAttribute[g.id].x2 = g.x2;
+				GateAttribute[g.id].y2 = g.y2;
+				GateAttribute[g.id].Target = g.target;
+				GateAttribute[g.id].Angle = g.angle;
+				GateAttribute[g.id].Level = g.level;
+				GateAttribute[g.id].m_wMaxLevel = g.maxLevel;
+			}
+		}
 	}
 	else
 	{

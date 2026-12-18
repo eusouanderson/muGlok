@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
@@ -226,6 +227,52 @@ internal class ExtendedClassesSkillsDataTest
         }
 
         AssertMirageOnly(12, 36);
+    }
+
+    /// <summary>
+    /// Verifies that the Swamp of Darkness (Map 83 / World84) pilot map is initialized with terrain collision,
+    /// walkable NPC/monster spawns, portal gates (350..354), and warp entry 49.
+    /// </summary>
+    [Test]
+    public async Task SwampOfDarknessPilotMapIsConfiguredAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var gameConfiguration = await CreateSeasonSixConfigurationAsync(contextProvider).ConfigureAwait(false);
+
+        var map83 = gameConfiguration.Maps.Single(m => m.Number == 83 && m.Discriminator == 0);
+        Assert.That(map83.Name.ValueInNeutralLanguage, Is.EqualTo("Swamp of Darkness"));
+        Assert.That(map83.TerrainData, Is.Not.Null);
+        Assert.That(map83.TerrainData!.Length, Is.EqualTo(65539));
+        Assert.That(map83.SafezoneMap?.Number, Is.EqualTo((byte)83));
+
+        var terrain = new GameMapTerrain(map83);
+        Assert.That(terrain.SafezoneMap[138, 115], Is.True, "Center spawn coordinate should be inside safezone.");
+        Assert.That(terrain.WalkMap[138, 115], Is.True, "Center spawn coordinate should be walkable.");
+        Assert.That(terrain.WalkMap[133, 160], Is.True, "Hunting landing coordinate should be walkable.");
+        Assert.That(terrain.SafezoneMap[133, 160], Is.False, "Hunting landing coordinate should not be safezone.");
+
+        Assert.That(map83.MonsterSpawns, Is.Not.Empty);
+        foreach (var spawn in map83.MonsterSpawns)
+        {
+            Assert.That(
+                terrain.WalkMap[spawn.X1, spawn.Y1],
+                Is.True,
+                () => $"Spawn ({spawn.MonsterDefinition?.Number} {spawn.MonsterDefinition?.Designation}) at ({spawn.X1},{spawn.Y1}) is not walkable.");
+        }
+
+        var warp49 = gameConfiguration.WarpList.Single(w => w.Index == 49);
+        Assert.That(warp49.Name.ValueInNeutralLanguage, Is.EqualTo("Swamp_of_Darkness"));
+        Assert.That(warp49.LevelRequirement, Is.EqualTo(300));
+        Assert.That(warp49.Costs, Is.EqualTo(15000));
+        Assert.That(warp49.Gate?.Map?.Number, Is.EqualTo((byte)83));
+        Assert.That(warp49.Gate?.IsSpawnGate, Is.True);
+
+        var enter352 = map83.EnterGates.Single(g => g.Number == 352);
+        var enter353 = map83.EnterGates.Single(g => g.Number == 353);
+        var enter354 = map83.EnterGates.Single(g => g.Number == 354);
+        Assert.That(enter352.TargetGate?.Map?.Number, Is.EqualTo((byte)83));
+        Assert.That(enter353.TargetGate?.Map?.Number, Is.EqualTo((byte)83));
+        Assert.That(enter354.TargetGate?.Map?.Number, Is.EqualTo((byte)0));
     }
 
     private static async Task<GameConfiguration> CreateSeasonSixConfigurationAsync(InMemoryPersistenceContextProvider contextProvider)

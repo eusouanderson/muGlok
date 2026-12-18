@@ -1,4 +1,4 @@
-﻿// <copyright file="GameMapsInitializer.cs" company="MUnique">
+// <copyright file="GameMapsInitializer.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -63,6 +63,7 @@ public class GameMapsInitializer : GameMapsInitializerBase
             yield return typeof(Raklion);
             yield return typeof(RaklionBoss);
             yield return typeof(SwampOfCalmness);
+            yield return typeof(SwampOfDarkness);
             yield return typeof(DuelArena);
             yield return typeof(BloodCastle1);
             yield return typeof(BloodCastle2);

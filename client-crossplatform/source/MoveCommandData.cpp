@@ -3,6 +3,8 @@
 
 #include "stdafx.h"
 #include "MoveCommandData.h"
+#include "Platform/CustomMapRegistry.h"
+#include <cstring>
 
 using namespace SEASON3B;
 
@@ -37,6 +39,29 @@ bool CMoveCommandData::Create(const std::string& filename)
 		m_listMoveInfoData.push_back(pMoveInfoData);
 	}
 	fclose(fp);
+
+	std::size_t customWarpCount = 0;
+	const platform::CustomWarpDef* customWarps = platform::GetCustomMapWarps(&customWarpCount);
+	for (std::size_t wi = 0; wi < customWarpCount; ++wi)
+	{
+		const platform::CustomWarpDef& w = customWarps[wi];
+		if (GetMoveCommandDataByIndex(w.index) == nullptr)
+		{
+			MOVEINFODATA* pMoveInfoData = new MOVEINFODATA;
+			std::memset(pMoveInfoData, 0, sizeof(MOVEINFODATA));
+			pMoveInfoData->_ReqInfo.index = w.index;
+			std::strncpy(pMoveInfoData->_ReqInfo.szMainMapName, w.mainName, sizeof(pMoveInfoData->_ReqInfo.szMainMapName) - 1);
+			std::strncpy(pMoveInfoData->_ReqInfo.szSubMapName, w.subName, sizeof(pMoveInfoData->_ReqInfo.szSubMapName) - 1);
+			pMoveInfoData->_ReqInfo.iReqLevel = w.reqLevel;
+			pMoveInfoData->_ReqInfo.m_iReqMaxLevel = w.reqMaxLevel;
+			pMoveInfoData->_ReqInfo.iReqZen = w.reqZen;
+			pMoveInfoData->_ReqInfo.iGateNum = w.gateNum;
+			pMoveInfoData->_bCanMove = false;
+			pMoveInfoData->_bStrife = false;
+			pMoveInfoData->_bSelected = false;
+			m_listMoveInfoData.push_back(pMoveInfoData);
+		}
+	}
 
 	return true;
 }

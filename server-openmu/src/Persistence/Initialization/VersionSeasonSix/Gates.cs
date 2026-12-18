@@ -1,4 +1,4 @@
-﻿// <copyright file="Gates.cs" company="MUnique">
+// <copyright file="Gates.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -90,6 +90,7 @@ public class Gates : InitializerBase
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(46, LocalizedString.FromResource(() => WarpNames.Karutan1), 13000, 170, gates[335]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(47, LocalizedString.FromResource(() => WarpNames.Karutan2), 14000, 170, gates[344]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(48, LocalizedString.FromResource(() => WarpNames.LaCleon), 15000, 280, gates[287], isWarpable: false));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(49, new LocalizedString("Swamp_of_Darkness"), 15000, 300, gates[350]));
     }
 
     /// <summary>
@@ -467,6 +468,10 @@ public class Gates : InitializerBase
         targetGates.Add(344, this.CreateExitGate(maps[81], 162, 16, 163, 17, 5));
         targetGates.Add(341, this.CreateExitGate(maps[81], 162, 12, 164, 14, 5));
 
+        // Swamp of Darkness (Map 83)
+        targetGates.Add(350, this.CreateExitGate(maps[83], 136, 113, 140, 116, 0, true));
+        targetGates.Add(351, this.CreateExitGate(maps[83], 132, 159, 135, 161, 0));
+
         return targetGates;
     }
 
@@ -643,5 +648,10 @@ public class Gates : InitializerBase
         maps[80].EnterGates.Add(this.CreateEnterGate(338, targetGates[339], 116, 44, 117, 47, 160));
         maps[80].EnterGates.Add(this.CreateEnterGate(340, targetGates[341], 186, 210, 190, 212, 160));
         maps[81].EnterGates.Add(this.CreateEnterGate(342, targetGates[343], 161, 8, 165, 9, 160));
+
+        // Swamp of Darkness (Map 83) portals: safezone <-> hunting grounds & exit to Lorencia
+        maps[83].EnterGates.Add(this.CreateEnterGate(352, targetGates[351], 132, 128, 135, 130, 300));
+        maps[83].EnterGates.Add(this.CreateEnterGate(353, targetGates[350], 128, 156, 130, 158, 0));
+        maps[83].EnterGates.Add(this.CreateEnterGate(354, targetGates[17], 136, 103, 139, 105, 0));
     }
 }

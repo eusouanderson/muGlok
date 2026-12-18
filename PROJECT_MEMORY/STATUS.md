@@ -1,24 +1,27 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-18`
-- **Resumo:** **`TASK-038`** e **`TASK-042`** (`DONE`, validadas ao vivo pelo usuário em `2026-12-18`): alinhada a compatibilidade clássica (`Rapier`, 5 escudos compartilhados, `Small Wings of Satan`, correção do `Horn of Fenrir` para classes `7..15`), importador `tools/import_realmu_items.py` corrigido para emissão aditiva e importação de **58 novos equipamentos da Grow Lancer / Mirage Lancer** do `I:\RealMu` (`8` sets completos, `10` lanças e `8` escudos), além do encerramento das skills das classes `#8`–`#16`. As 3 correções pendentes do Android (`w_PetProcess.cpp`, `android_bootstrap.cpp`, `tools/build-android-apk-safe.ps1`) também foram salvas no commit `7058169a`.
-- **Tarefa ativa:** `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando recompilar APK com fix `w_PetProcess.cpp` / `android_bootstrap.cpp` e testar no emulador quando desejado) ou próxima tarefa do backlog (`TASK-034`, `TASK-035`, `TASK-084`, `TASK-048`).
+- **Resumo:** **`TASK-038`** e **`TASK-042`** encerradas como **`DONE`**, e **`TASK-034`** (**Swamp of Darkness**, `Map 83` / `World84`) implementada de ponta a ponta (`IMPLEMENTED_PENDING_VALIDATION`, release **`v0.1.0-alpha.24`**). Também foram commitadas em `7058169a` as 3 correções pendentes do Android (`w_PetProcess.cpp`, `android_bootstrap.cpp`, `tools/build-android-apk-safe.ps1`).
+- **Tarefa ativa:** `TASK-034` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando o usuário entrar em **Swamp of Darkness** via `/move Swamp_of_Darkness` ou tecla `M`, testar NPCs/caça/portais e retorno a Lorencia) e `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando recompilar APK com fix `7058169a` e testar no MuMu quando desejado).
 - **Último ponto de retomada:**
-  - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`44405` / `45901` / `5080`, zero erros no log).
-  - Staging PC (`I:\MuGlok-Dev\run-pc-test`) atualizado com `Item_Eng.bmd` (`CRC=0x090CC0E9`), `RealMuModels.tsv` (`181` entradas), `RealMuClassReq.tsv` (`343` entradas) e patcher HTTP `127.0.0.1:8088` recarregado (`515` arquivos / `46.092.219` bytes, manifesto SHA-256 conferido).
-  - `Main.exe` (`7.527.936` bytes, SHA-256 `52da8e6f22b708a562de9c34e0f3d39b7dcee59d21d56f8583a045e9969c5f4f`, `v0.1.0-alpha.23`) inalterado e em uso no staging (`TASK-038` usa tabelas dinâmicas em `Data\Local`).
-  - Host Windows com `6,92 GB` de RAM livre após o usuário fechar o MuMu Player.
+  - `Main.exe` (`7.529.472` bytes, SHA-256 `c28515bc5625178cb4114293923ba886b9674fa20f3f690e4a16746c7d4b722e`, `v0.1.0-alpha.24`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+  - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`pid=105833`, portas `44405` / `45901` / `5080`, zero erros de inicialização no log).
+  - Patcher HTTP `127.0.0.1:8088` recarregado (`515` arquivos / `46.057.403` bytes, SHA-256 de `Main.exe` batendo com o staging).
+  - Host Windows com ~`7,1 GB` de RAM livre (MuMu Player fechado pelo usuário).
 - **Bloqueios:**
-  - **Validação Android (`TASK-007`/`TASK-025`):** emulador MuMu fechado no momento (sem bloqueio de RAM para recompilar o APK de dev/full quando o usuário quiser retomar).
+  - **Validação Android (`TASK-007`/`TASK-025`):** emulador MuMu fechado no momento.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Usuário escolher entre retomar Android (`TASK-007`/`TASK-025`, compilando o APK com `7058169a` aproveitando os `6,92 GB` livres no host) ou seguir no PC (`TASK-034` piloto de mapa novo, `TASK-035` skills além do S6, `TASK-084` interface ou `TASK-048`).
+- **Próxima ação:** Usuário validar ao vivo no PC o mapa piloto **Swamp of Darkness** (`TASK-034`, `v0.1.0-alpha.24`), e em seguida retomar Android (`TASK-007`/`TASK-025`, compilando APK com `7058169a`) ou escolher entre `TASK-035`, `TASK-084` ou `TASK-048`.
 
 ## Última Validação
-- **Auditoria & Testes OpenMU (`2026-12-18`, `TASK-038`):**
-  - Verificação cruzada Python (`86` itens OpenMU de Grow Lancer × `Item_Eng.bmd` × `RealMuClassReq.tsv`): `Client/Server desyncs: []` (`100%` sincronizado).
-  - `dotnet test ...Persistence.Initialization.Tests.csproj -m:1 -p:ci=true --filter "FullyQualifiedName~ExtendedClassesSkillsDataTest|FullyQualifiedName~SkillMasterStoreDataTest" -- RunConfiguration.MaxCpuCount=1`: **`Passed! - Failed: 0, Passed: 4, Skipped: 0, Total: 4`** (`15s`, seguido de `dotnet build-server shutdown`).
-  - `dotnet build ...Startup.csproj -c Release -m:1 -p:ci=true`: **`0 Error(s)`** (`1m 33s` incremental após `CommonEnums.cs` restaurado, seguido de `dotnet build-server shutdown`).
-  - OpenMU ativo (`44405`, `45901`, `5080`, `pid=91589`, zero erros de dados/itens; apenas 1 race isolada do `CastleSiegePlugIn` em memória no boot) e patcher `127.0.0.1:8088` verificado (`HTTP 200`, `515` arquivos / `46.092.219` bytes, hashes de `Item_Eng.bmd`, `RealMuModels.tsv` e `RealMuClassReq.tsv` batendo com o staging).
+- **Testes C++ & Build Win32 (`TASK-034`, `2026-12-18`):**
+  - `CustomMapRegistryTests.cpp`: `ALL PASSED (checks=30, failures=0)`.
+  - `TipTextColorTests.cpp`: `ALL PASSED (checks=17, failures=0)`; `SkillScriptDecoderTests.cpp`: `22 passed, 0 failed`.
+  - `MSBuild Main.vcxproj "Global Release|Win32" /m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`: `MSBUILD_EXIT=0` (`0 Erro(s)`, `1m 02.75s`), `Main.exe` `7.529.472` bytes (`SHA-256 c28515bc5625178cb4114293923ba886b9674fa20f3f690e4a16746c7d4b722e`, `v0.1.0-alpha.24`).
+- **Auditoria & Testes OpenMU (`2026-12-18`, `TASK-034` & `TASK-038`):**
+  - `dotnet test ...Persistence.Initialization.Tests.csproj -m:1 -p:ci=true --filter "FullyQualifiedName~ExtendedClassesSkillsDataTest|FullyQualifiedName~SkillMasterStoreDataTest" -- RunConfiguration.MaxCpuCount=1`: **`Passed! - Failed: 0, Passed: 5, Skipped: 0, Total: 5`** (`18s`, incluindo `SwampOfDarknessPilotMapIsConfiguredAsync`, seguido de `dotnet build-server shutdown`).
+  - `dotnet build ...Startup.csproj -c Release -m:1 -p:ci=true`: **`0 Error(s)`** (`4m 22s`, seguido de `dotnet build-server shutdown`).
+  - OpenMU ativo (`44405`, `45901`, `5080`, `pid=105833`, zero erros no log) e patcher `127.0.0.1:8088` verificado (`HTTP 200`, `515` arquivos / `46.057.403` bytes, `Main.exe` `sha256=c28515bc...`).
 - **Build Win32 & Testes Offline C++ (`MSBuild Main.vcxproj Global Release|Win32`, `/m:1`, `2026-12-17`):**
   - `TipTextColorTests.cpp`: `ALL PASSED (checks=17, failures=0)`.
   - `SkillScriptDecoderTests.cpp`: `22 passed, 0 failed`.

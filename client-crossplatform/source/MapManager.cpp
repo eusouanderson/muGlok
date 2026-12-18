@@ -25,6 +25,7 @@
 #include "ZzzObject.h"
 #include "ZzzOpenData.h"
 #include "ZzzTexture.h"
+#include "Platform/CustomMapRegistry.h"
 #include "w_CursedTemple.h"
 #include "WSclient.h"
 #include "./Utilities/Log/ErrorReport.h"
@@ -974,6 +975,28 @@ void CMapManager::Load() // OK
 		LoadWaveFile(SOUND_KARUTAN_KARDAMAHAL_ENV, "Data\\Sound\\Karutan\\Kardamahal_entrance_env.wav", 1 );
 		break;
 #endif	// ASG_ADD_KARUTAN_MONSTERS
+	case WD_83SWAMP_OF_DARKNESS:
+		{
+			gLoadData.AccessModel(MODEL_WARP, "Data\\Npc\\", "warp01");
+			gLoadData.AccessModel(MODEL_WARP2, "Data\\Npc\\", "warp02");
+			gLoadData.AccessModel(MODEL_WARP3, "Data\\Npc\\", "warp03");
+			gLoadData.OpenTexture(MODEL_WARP, "Npc\\");
+			gLoadData.OpenTexture(MODEL_WARP2, "Npc\\");
+			gLoadData.OpenTexture(MODEL_WARP3, "Npc\\");
+
+			vec3_t vPos, vAngle;
+			Vector(0.f, 0.f, 10.f, vAngle);
+
+			Vector(133.5f * TERRAIN_SCALE, 129.0f * TERRAIN_SCALE, 0.f, vPos);
+			CreateObject(MODEL_WARP, vPos, vAngle);
+
+			Vector(137.5f * TERRAIN_SCALE, 104.0f * TERRAIN_SCALE, 0.f, vPos);
+			CreateObject(MODEL_WARP, vPos, vAngle);
+
+			Vector(129.0f * TERRAIN_SCALE, 157.0f * TERRAIN_SCALE, 0.f, vPos);
+			CreateObject(MODEL_WARP, vPos, vAngle);
+		}
+		break;
 	}
 
     if ( this->InChaosCastle()==true )
@@ -1301,7 +1324,7 @@ void CMapManager::LoadWorld(int Map)
 
 	int iResult = OpenTerrainMapping ( FileName );
 
-	if ( iMapWorld != iResult && -1 != iResult)
+	if ( -1 != iResult && !platform::IsAcceptedWorldFileMapId(this->WorldActive, iMapWorld, iResult) )
 	{
 		char Text[256];
    		sprintf(Text,"%s file corrupted.",FileName);
@@ -1368,7 +1391,7 @@ void CMapManager::LoadWorld(int Map)
 		sprintf ( FileName, "Data\\%s\\EncTerrain%d.att", WorldName, iMapWorld );   
     }
 	iResult = OpenTerrainAttribute ( FileName);
-	if ( iMapWorld != iResult && -1 != iResult)
+	if ( -1 != iResult && !platform::IsAcceptedWorldFileMapId(this->WorldActive, iMapWorld, iResult) )
 	{
 		char Text[256];
    		sprintf(Text,"%s file corrupted.",FileName);
@@ -1382,7 +1405,7 @@ void CMapManager::LoadWorld(int Map)
 	sprintf(FileName,"Data\\%s\\EncTerrain%d.obj",WorldName, iMapWorld);
 
 	iResult = OpenObjectsEnc ( FileName);
-	if ( iMapWorld != iResult && -1 != iResult)
+	if ( -1 != iResult && !platform::IsAcceptedWorldFileMapId(this->WorldActive, iMapWorld, iResult) )
 	{
 		char Text[256];
    		sprintf(Text,"%s file corrupted.",FileName);
@@ -1872,6 +1895,10 @@ const char* CMapManager::GetMapName( int iMap)
 	if (iMap == WD_80KARUTAN1 || iMap == WD_81KARUTAN2)
 	{
 		return (GlobalText[3285]);
+	}
+	if (const char* customName = platform::GetCustomMapName(iMap))
+	{
+		return customName;
 	}
 	return ( GlobalText[30+iMap] );
 }

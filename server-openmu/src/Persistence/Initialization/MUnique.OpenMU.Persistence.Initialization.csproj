@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -92,6 +92,7 @@
     <None Remove="Resources\Terrain80.att" />
     <None Remove="Resources\Terrain81.att" />
     <None Remove="Resources\Terrain82.att" />
+    <None Remove="Resources\Terrain84.att" />
     <None Remove="Resources\Terrain9.att" />
   </ItemGroup>
 
@@ -171,6 +172,7 @@
     <EmbeddedResource Include="Resources\Terrain80.att" />
     <EmbeddedResource Include="Resources\Terrain81.att" />
     <EmbeddedResource Include="Resources\Terrain82.att" />
+    <EmbeddedResource Include="Resources\Terrain84.att" />
     <EmbeddedResource Include="Resources\Terrain9.att" />
   </ItemGroup>
 
