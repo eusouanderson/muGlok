@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-18`
-- **Resumo:** **`TASK-038`** (`DONE`, validada ao vivo pelo usuário em `2026-12-18`): alinhada a compatibilidade clássica (`Rapier`, 5 escudos compartilhados, `Small Wings of Satan`, correção do `Horn of Fenrir` para classes `7..15`), importador `tools/import_realmu_items.py` corrigido para emissão aditiva e importação de **58 novos equipamentos da Grow Lancer / Mirage Lancer** do `I:\RealMu` (`8` sets completos, `10` lanças e `8` escudos). As 3 correções pendentes do Android (`w_PetProcess.cpp`, `android_bootstrap.cpp`, `tools/build-android-apk-safe.ps1`) também foram salvas no commit `7058169a`.
-- **Tarefa ativa:** `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando recompilar APK com fix `w_PetProcess.cpp` / `android_bootstrap.cpp` e testar no emulador quando desejado) ou próxima tarefa do backlog (`TASK-042` validação ao vivo, `TASK-034`, `TASK-035`, `TASK-084`, `TASK-048`).
+- **Resumo:** **`TASK-038`** e **`TASK-042`** (`DONE`, validadas ao vivo pelo usuário em `2026-12-18`): alinhada a compatibilidade clássica (`Rapier`, 5 escudos compartilhados, `Small Wings of Satan`, correção do `Horn of Fenrir` para classes `7..15`), importador `tools/import_realmu_items.py` corrigido para emissão aditiva e importação de **58 novos equipamentos da Grow Lancer / Mirage Lancer** do `I:\RealMu` (`8` sets completos, `10` lanças e `8` escudos), além do encerramento das skills das classes `#8`–`#16`. As 3 correções pendentes do Android (`w_PetProcess.cpp`, `android_bootstrap.cpp`, `tools/build-android-apk-safe.ps1`) também foram salvas no commit `7058169a`.
+- **Tarefa ativa:** `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando recompilar APK com fix `w_PetProcess.cpp` / `android_bootstrap.cpp` e testar no emulador quando desejado) ou próxima tarefa do backlog (`TASK-034`, `TASK-035`, `TASK-084`, `TASK-048`).
 - **Último ponto de retomada:**
   - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`44405` / `45901` / `5080`, zero erros no log).
   - Staging PC (`I:\MuGlok-Dev\run-pc-test`) atualizado com `Item_Eng.bmd` (`CRC=0x090CC0E9`), `RealMuModels.tsv` (`181` entradas), `RealMuClassReq.tsv` (`343` entradas) e patcher HTTP `127.0.0.1:8088` recarregado (`515` arquivos / `46.092.219` bytes, manifesto SHA-256 conferido).
@@ -11,7 +11,7 @@
 - **Bloqueios:**
   - **Validação Android (`TASK-007`/`TASK-025`):** emulador MuMu fechado no momento (sem bloqueio de RAM para recompilar o APK de dev/full quando o usuário quiser retomar).
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Usuário escolher entre retomar Android (`TASK-007`/`TASK-025`, compilando o APK com `7058169a` aproveitando os `6,92 GB` livres no host) ou seguir no PC (`TASK-042` validação ao vivo das skills `#8`–`#16`, `TASK-034` piloto de mapa novo, `TASK-035` skills além do S6, `TASK-084` interface ou `TASK-048`).
+- **Próxima ação:** Usuário escolher entre retomar Android (`TASK-007`/`TASK-025`, compilando o APK com `7058169a` aproveitando os `6,92 GB` livres no host) ou seguir no PC (`TASK-034` piloto de mapa novo, `TASK-035` skills além do S6, `TASK-084` interface ou `TASK-048`).
 
 ## Última Validação
 - **Auditoria & Testes OpenMU (`2026-12-18`, `TASK-038`):**
