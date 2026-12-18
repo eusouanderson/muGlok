@@ -1,17 +1,18 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-18`
-- **Resumo:** **`TASK-034`** (**Swamp of Darkness**, portais internos e saída) marcada como **`DONE`** após validação do usuário, e **`TASK-103`** (**Fase 1 de mapas faltantes**: todos os `7` mapas nativos do staging + `4` warps Season 6 desbloqueados) implementada e publicada na release **`v0.1.0-alpha.26`** (`IMPLEMENTED_PENDING_VALIDATION`). Registradas também `TASK-101` (bug intermitente `/move` e tecla `M`) e `TASK-102` (Fase 2: decifrador `ModulusCryptor` `ATT\x01`/`MAP\x01` + ~38 mapas Season 7–19 do `I:\RealMu`).
-- **Tarefa ativa:** `TASK-103` (`IMPLEMENTED_PENDING_VALIDATION` — validar ao vivo os `7` novos mapas + `4` warps S6 em `v0.1.0-alpha.26`) e `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — APK Android com fix `7058169a`).
+- **Resumo:** Sessão de investigação/registro: **`TASK-158`** criada (bug da opção **Ataque Automático** no menu — não persiste porque o checkbox não chama `SaveOptions()` e o default do servidor `CreateDefaultKeyConfiguration()` zera o byte `20` do `KeyConfiguration`, forçando `SetAutoAttack(false)` em todo login; suspeita adicional de `SelectObjects()` zerar `SelectedCharacter` quando `MouseLButtonPush` fica preso). Anteriormente: `TASK-106` corrigido só com dados (`movereq_eng.bmd`/`movereq.bmd` regenerados da WarpList, commit `eab876db`, tecla `M` segue comentada), `TASK-157` (XP/spawns) e `TASK-108–156` (Masteries) registradas como planejamento.
+- **Tarefa ativa:** aguardar autorização do utilizador para implementar `TASK-158` (correção do ataque automático) e decisão sobre subir o patch server `8088` (node do Windows) para publicar o `movereq` novo.
 - **Último ponto de retomada:**
-  - `Main.exe` (`7.530.496` bytes, SHA-256 `01f13b7f1c96a09b773b8af077995915deb00d3607c8d0591ea8fb87bcbe2e26`, `v0.1.0-alpha.26`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
-  - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`pid=129930`, portas `44405` / `45901` / `5080`).
-  - Patcher HTTP `127.0.0.1:8088` reiniciado e ativo (`515` arquivos / `46.058.427` bytes, hash verificado no `/manifest.json`).
-  - Host Windows com ~`7,1 GB` de RAM livre (MuMu Player fechado pelo usuário).
+  - `movereq_eng.bmd`/`movereq.bmd` regenerados (`50` registros alinhados à WarpList) em `I:\MuGlok-Dev\run-pc-test\Data\Local(/eng)\`; backup originais em `I:\MuGlok-Dev\backups\movereq-20261218\`.
+  - Patch server `8088` **parado**; `node` do WSL é shim quebrado do pnpm; binário Windows em `C:\Users\Administrador\AppData\Local\node-v20\node.exe`; manifesto ainda sem o `movereq` novo.
+  - Commits recentes enviados: `b1f8f43a`, `1603c503`, `eab876db`; árvore limpa.
 - **Bloqueios:**
-  - **Validação Android (`TASK-007`/`TASK-025`):** emulador MuMu fechado no momento.
+  - Publicação do `movereq` corrigido depende de subir o patch server (decisão do utilizador).
+  - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente.
+  - **Validação Android (`TASK-007`/`TASK-025`):** `adb devices` vazio.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Usuário validar ao vivo os novos mapas e warps (`TASK-103`, `v0.1.0-alpha.26`), e em seguida decidir entre **Fase 2 mapas (`TASK-102` — `ModulusCryptor` + Season 7–19 do `I:\RealMu`)**, correção do `/move` (`TASK-101`) ou Android (`TASK-007`/`TASK-025`).
+- **Próxima ação:** obter autorização e implementar `TASK-158` (1. `SaveOptions()` no toggle do checkbox; 2. default `AUTOATTACK_ON` no `CreateDefaultKeyConfiguration()`; 3. reprodução/instrumentação do gate `Attacking`/`SelectObjects` em runtime); em paralelo, decisão do utilizador sobre o patch server `8088`.
 
 ## Última Validação
 - **Fase 1 mapas nativos + warps S6 (`TASK-103`, `2026-12-18`, `v0.1.0-alpha.26`):**
