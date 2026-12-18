@@ -769,6 +769,335 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** TASK-104 (os warps de Uruk_Coast/Acheron_Sanctuary/Event_Square/Ferea hoje caem na tela de login — popular antes/depois faz sentido só com o warp visualmente correto; diagnosticar em conjunto se necessário).
   - **Riscos:** spawn em área errada (dentro de geometria indevida ou sobre gate/safezone) e balanceamento (densidade/nível incompatível com o mapa vizinho) — validar área por área em jogo.
 
+## MASTERIES SYSTEM — Árvore de Maestria (planejamento completo; implementação NÃO autorizada)
+
+> Especificação/programa em `docs/planning/MASTERIES_SYSTEM_PLAN.md` (DOC 01–10). Tasks abaixo seguem o modelo da missão (EPIC/FASE/PRIORIDADE/TIPO, objetivo/contexto, escopo/regras, dependências, arquivos, critérios, testes, riscos, complexidade, definição de pronto) adaptado ao formato deste backlog. **Nenhuma task abaixo autoriza implementar** — execução somente com aprovação explícita, uma a uma (governança TASK-080). Prioridades desta missão: Crítica/Alta/Média/Baixa.
+
+### EPIC 01 — Auditoria e arquitetura
+
+- [ ] `TASK-108` — Auditoria do cliente p/ nova janela (NewUI, eventos, recursos, pacotes disponíveis)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 01/Fundação/Alta/Frontend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** documentar como uma janela NewUI é registrada/renderizada/aberta/fechada/atualizada (`NewUIManager`, `NewUI*.cpp`, `_TextureIndex.h`), eventos de mouse/teclado, fontes (`CreateFont`), texturas `.OZJ` e o canal cliente→servidor reutilizável.
+  - **Escopo/Regras:** somente leitura; nenhum protótipo de janela.
+  - **Arquivos:** `client-crossplatform/source/NewUI*.cpp`, `NewUIManager.*`, `GlobalBitmap.cpp`, `ZzzInterface.cpp`, `WSclient.cpp` (inventário de pacotes).
+  - **Dependências:** nenhuma. **Critérios/Testes:** relatório com caminho/classe/função por ponto + pendências marcadas; sem afirmação sem evidência.
+  - **Riscos/Complexidade:** média (código legado extenso). **Pronto:** relatório da EPIC 01 (cliente) aprovado.
+
+- [ ] `TASK-109` — Auditoria do servidor: pontos de integração de bônus (atributos, XP, drop, zen, persistência, pacotes)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 01/Fundação/Crítica/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** localizar onde dano/defesa/regen/XP/zen/drop são calculados (`GameLogic`, `DefaultDropGenerator.cs`, AttributeSystem/`Stats`/`AttributeRelationship`, entidade `Character`), limites de pacote S6 e padrão de persistência EF/migrations.
+  - **Escopo/Regras:** somente leitura; mapear por sistema: arquivo/função, como plugar multiplicador sem alterar a base, risco de regressão.
+  - **Dependências:** nenhuma (paralela à 108, mas sequência segura é 108→109). **Critérios/Testes:** tabela de integração por bônus com evidências + pendências explícitas (incl. drop por joia/mapa/monstro).
+  - **Riscos/Complexidade:** alta (fórmulas espalhadas). **Pronto:** mapa de integração aprovado.
+
+- [ ] `TASK-110` — Arquitetura do MASTERIES SYSTEM (módulos, fronteiras, autoridade do servidor)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 01/Fundação/Crítica/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** desenhar módulo GameLogic dedicado (catálogo, saldo, validações, recálculo de bônus via AttributeSystem, auditoria), integração com drop sem tocar chances base, e compatibilidade PC/Android.
+  - **Escopo/Regras:** documento de arquitetura; nenhuma reescrita de sistemas existentes; decisão D1/D3 registradas aqui se aprovadas.
+  - **Arquivos:** (`server-openmu/src/GameLogic`, NEWUI/pacotes somente como referência de desenho).
+  - **Dependências:** TASK-108, TASK-109. **Critérios/Testes:** diagrama de módulos + fluxo de desbloqueio validado contra a auditoria; revisões de regressão listadas.
+  - **Riscos/Complexidade:** alta. **Pronto:** arquitetura aprovada (gate p/ EPIC 05/06).
+
+- [ ] `TASK-111` — Modelo de dados conceitual (entidades, relacionamentos, chaves, concorrência)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 01/Fundação/Crítica/Database — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** especificar as 3 entidades do DOC 06 (skills por personagem, estado/saldo, auditoria), unicidades, índices e estratégia de migration/rollback — sem criar tabela.
+  - **Escopo/Regras:** por personagem (recomendado); idempotência de recompensa por desenho; compatível com dados existentes.
+  - **Dependências:** TASK-109, TASK-110. **Critérios/Testes:** diagrama ER textual + lista de validações; plano de backup/migração reversível.
+  - **Riscos/Complexidade:** média. **Pronto:** modelo aprovado (gate p/ TASK-126).
+
+- [ ] `TASK-112` — Desenho do protocolo cliente-servidor (mensagens, tamanhos, validações, erros)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 01/Fundação/Crítica/Network — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** definir mensagens do DOC 06 (solicitar dados, dados, desbloquear, evoluir, reconfigurar, atualizar recurso, erro tipado), limites de tamanho no pipeline S6 e semântica transacional (tudo-ou-nada na desconexão).
+  - **Escopo/Regras:** cliente nunca decide saldo/requisito; compatibilidade com perfis atuais preservada ou impacto explícito aprovado.
+  - **Dependências:** TASK-108, TASK-110. **Critérios/Testes:** tabela de mensagens campo a campo + matriz de erros; revisão de segurança (TASK-152 depende disto).
+  - **Riscos/Complexidade:** alta. **Pronto:** protocolo aprovado (gate p/ EPIC 07).
+
+### EPIC 02 — Design e experiência visual
+
+- [ ] `TASK-113` — Identidade visual MU + paleta HEX + tipografia (fontes do cliente)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 02/Design/Alta/UI-UX — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** fechar identidade dark-fantasy MU (DOC 04), paleta com HEX/função, tipografia exequível nas fontes legadas (`CreateFont`) e referência aos assets All Seasons.
+  - **Escopo/Regras:** nada de sci-fi/neon/mobile; texto dinâmico nunca dentro da textura.
+  - **Dependências:** TASK-108 (+ decisões D6). **Critérios/Testes:** spec visual aprovada com swatches e exemplos de uso sobre mock estático.
+  - **Riscos/Complexidade:** baixa-média. **Pronto:** D6 decidida e spec congelada p/ TASK-114.
+
+- [ ] `TASK-114` — Design system de componentes (botões, molduras, tooltips, barras, abas, alertas, confirmações)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 02/Design/Alta/UI-UX — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** especificar cada componente (tamanhos no canvas 480h, espaçamentos, cores, estados normal/hover/clique/disabled/selecionado) reutilizando slots/padrões NewUI existentes quando possível.
+  - **Dependências:** TASK-113. **Critérios/Testes:** folha de componentes com medidas; componentes compartilhados marcados (impacto cruzado).
+  - **Riscos/Complexidade:** média. **Pronto:** design system aprovado (gate p/ EPIC 08).
+
+- [ ] `TASK-115` — Layout da janela principal, painel de detalhes e navegação
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 02/Design/Alta/UI-UX — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** desenhar os 15 blocos do DOC 04 §8.3 (cabeçalho, saldo, árvore, detalhes, custo/requisitos, progresso, reconfigurar, fechar) + abas das 6 árvores, pan/zoom/scroll e teclado.
+  - **Dependências:** TASK-113, TASK-114. **Critérios/Testes:** mockups em 800×600 e 3440×1440 (canvas 480h) aprovados.
+  - **Riscos/Complexidade:** média. **Pronto:** layout aprovado (gate dura p/ EPIC 08).
+
+- [ ] `TASK-116` — Estados visuais dos nós e brief de ícones (um ícone por habilidade)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 02/Design/Média/UI-UX — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** especificar os 7 estados do nó, molduras por raridade e produzir o brief de arte (54–72 ícones conforme catálogo) no estilo MU, já fatiado por estado se necessário.
+  - **Dependências:** TASK-114 + lista de nós de TASK-118 (nomes do DOC 03 bastam p/ começar).
+  - **Critérios/Testes:** folha de estados + brief por ícone com ID do nó.
+  - **Riscos/Complexidade:** média (volume de arte). **Pronto:** brief aprovado e entregue ao designer/ilustrador.
+
+- [ ] `TASK-117` — Responsividade: escala 480h, resoluções e Android
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 02/Design/Média/UI-UX — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** validar navegação/legibilidade da janela em 800×600→3440×1440 e o sync de taxas SEASON3B no Android, sem redesenhar por resolução.
+  - **Dependências:** TASK-108, TASK-115. **Critérios/Testes:** matriz de resoluções com comportamento esperado por tela.
+  - **Riscos/Complexidade:** média. **Pronto:** regras de escala registradas na spec da TASK-115.
+
+### EPIC 03 — Estrutura de progressão
+
+- [ ] `TASK-118` — Grafo das 6 especializações (nós, ramificações, dependências, lendários)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 03/Game Design/Alta/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** desenhar o grafo por especialização (inicial→básico→intermediário→especializado→lendário), tipos de nó (passivo/progressivo/especializado/desafio/lendário; ativo fora da v1 salvo D2) e caminhos alternativos.
+  - **Dependências:** TASK-110. **Critérios/Testes:** grafo revisado contra redundâncias; todo lendário com pré-requisito de investimento na árvore.
+  - **Riscos/Complexidade:** média. **Pronto:** grafo aprovado (gate p/ 119–122).
+
+- [ ] `TASK-119` — Custos por nível, requisitos e curvas (Essência, nível, resets, desafios)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 03/Game Design/Crítica/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** fechar a curva por nível (partir de 1/3/6/10/15) calibrada pela economia real (fontes da TASK-123) e os requisitos por faixa de nó.
+  - **Dependências:** TASK-118 + estimativas da TASK-123. **Critérios/Testes:** tabela custo×tempo de obtenção p/ iniciante/veterano; sem desbloqueio indiscriminado.
+  - **Riscos/Complexidade:** média (balanceamento). **Pronto:** tabela aprovada (gate p/ TASK-128).
+
+- [ ] `TASK-120` — Limites globais de pontos e regras de acumulação (tetos por árvore/global/PvP)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 03/Game Design/Crítica/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** definir teto de pontos investidos (árvore e global), ordem/prioridade de modificadores e a fronteira PvE×PvP×boss×evento de cada bônus.
+  - **Dependências:** TASK-118, TASK-119. **Critérios/Testes:** matriz bônus×contexto com teto duro por sistema; aprovação explícita de D3/D4.
+  - **Riscos/Complexidade:** média-alta. **Pronto:** limites congelados (gate p/ EPIC 06).
+
+- [ ] `TASK-121` — Catálogo detalhado: Fortuna, Destruição e Resistência (ficha completa por nó)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 03/Game Design/Alta/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** 8–12 habilidades por árvore com a ficha §13 (benefício/nível, limite, aplicação, impacto, complexidade técnica), joia a joia na Fortuna.
+  - **Dependências:** TASK-119, TASK-120. **Critérios/Testes:** catálogo sem redundância; cada valor dentro dos tetos da TASK-120.
+  - **Riscos/Complexidade:** média. **Pronto:** DOC 05 (metade) aprovado.
+
+- [ ] `TASK-122` — Catálogo detalhado: Arcana, Ascensão e Caçador
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 03/Game Design/Alta/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** idem TASK-121 p/ as outras 3 árvores, com olhar por classe na Arcana e teto anti-inflação de XP na Ascensão.
+  - **Dependências:** TASK-119, TASK-120. **Critérios/Testes:** idem 121.
+  - **Riscos/Complexidade:** média. **Pronto:** DOC 05 completo (gate p/ TASK-116 e EPIC 06).
+
+### EPIC 04 — Economia e recompensas
+
+- [ ] `TASK-123` — Essência Ancestral: definição (saldo × item) e fontes de obtenção
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 04/Economia/Crítica/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** recomendar saldo persistido por personagem **[D1]**; mapear fontes (bosses, Blood/Chaos/Devil, invasões, eventos automáticos, diárias/semanais futuras) com quantidades/atividade e anti-farm.
+  - **Dependências:** TASK-109. **Critérios/Testes:** tabela fonte×quantidade×limite; tempo até 1º nó e até lendário estimados.
+  - **Riscos/Complexidade:** média (inflação). **Pronto:** D1 decidida + tabela aprovada.
+
+- [ ] `TASK-124` — Integração das recompensas de bosses/eventos/missões ao saldo
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 04/Economia/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** desenhar os pontos de concessão (1× por evento/conclusão, idempotente) e limites diários/semanais por fonte.
+  - **Dependências:** TASK-123. **Critérios/Testes:** matriz fonte×gatilho×limite; replay de evento não concede 2× (teste na TASK-152).
+  - **Riscos/Complexidade:** média. **Pronto:** desenho aprovado (implementação na EPIC 05/06).
+
+- [ ] `TASK-125` — Balanceamento econômico final + Pedra de Reconfiguração (recomendação)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 04/Economia/Alta/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** fechar o modelo econômico completo (fontes×sorvedouros) e recomendar a Pedra: consumível de evento + zen, confirmação dupla, respec por árvore/nó, cooldown **[D5]**.
+  - **Dependências:** TASK-119, TASK-123, TASK-124. **Critérios/Testes:** simulação simples de inflação (detalhe na TASK-153) + regra de respec escrita.
+  - **Riscos/Complexidade:** média. **Pronto:** D5 decidida.
+
+### EPIC 05 — Backend e persistência
+
+- [ ] `TASK-126` — Entidades EF + migration planejada (skills, estado/saldo, auditoria)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 05/Backend/Crítica/Database — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** implementar o modelo da TASK-111 com chaves/índices/unique (personagem+skill), concorrência otimista no saldo e migration reversível com plano de backup.
+  - **Escopo/Regras:** migration só com task aprovada; nunca em produção sem backup verificado.
+  - **Dependências:** TASK-111. **Critérios/Testes:** migration up/down testada em BD limpo e populado; persistência em restart (demo via initializer espelho p/ testes).
+  - **Riscos/Complexidade:** alta. **Pronto:** up/down verdes + rollback documentado.
+
+- [ ] `TASK-127` — Carga/salvamento e hidratação no login (estado → bônus ativos)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 05/Backend/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** carregar nós/saldo no login, montar o conjunto de bônus ativos e salvar nas transações, sem tocar nos atributos base.
+  - **Dependências:** TASK-126. **Critérios/Testes:** religar recarrega exatamente o investido; desconexão não perde/duplica.
+  - **Riscos/Complexidade:** média. **Pronto:** ciclo login→jogo→logout íntegro.
+
+- [ ] `TASK-128` — Validações server-side de desbloqueio/evolução (saldo, requisitos, dependências, estado)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 05/Backend/Crítica/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** validar **toda** operação no servidor (nunca confiar no cliente): saldo, nível/resets, pré-requisitos, nível máximo, teto global, estado atual do nó.
+  - **Dependências:** TASK-119, TASK-120, TASK-126. **Critérios/Testes:** matriz de rejeição (erro tipado por motivo); replay não consome 2×.
+  - **Riscos/Complexidade:** média-alta. **Pronto:** validações aprovadas (gate p/ EPIC 07/08).
+
+- [ ] `TASK-129` — Desbloqueio/evolução transacional com auditoria
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 05/Backend/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** aplicar débito de Essência + nível do nó + registro de auditoria numa única transação; recalcular bônus ao final.
+  - **Dependências:** TASK-127, TASK-128. **Critérios/Testes:** falha no meio não deixa saldo/nó dessincronizados; audit log completo.
+  - **Riscos/Complexidade:** média. **Pronto:** fluxo E2E servidor verde em teste.
+
+- [ ] `TASK-130` — Reconfiguração (respec) no servidor: consumo da Pedra, reembolso e cooldown **[D5]**
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 05/Backend/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** implementar a regra decidida na TASK-125 (escopo árvore/nó, custo, confirmação server-side, trilha de auditoria).
+  - **Dependências:** TASK-125, TASK-129. **Critérios/Testes:** respec não devolve Essência indevida; replay bloqueado.
+  - **Riscos/Complexidade:** média. **Pronto:** respec íntegro e auditado.
+
+### EPIC 06 — Sistema de bônus
+
+- [ ] `TASK-131` — Bônus de drop/joias da Fortuna (por joia, com tetos duros)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 06/Bônus/Crítica/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** aplicar multiplicadores calculados dos nós ativos **dentro** do gerador de drop (`DefaultDropGenerator` e correlatos de evento), com teto por tabela de joia e sem bônus de combate.
+  - **Dependências:** TASK-109, TASK-121, TASK-128. **Critérios/Testes:** simulação estatística antes/depois por joia; base inalterada sem o nó; teto nunca estourado.
+  - **Riscos/Complexidade:** alta (inflação). **Pronto:** drop com/sem Fortuna medido.
+
+- [ ] `TASK-132` — Bônus de Zen e experiência (Fortuna: Golden Touch/Wealth; Ascensão: XP)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 06/Bônus/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** multiplicadores de zen/XP derivados dos nós, com tetos da TASK-120 e arredondamento único no servidor.
+  - **Dependências:** TASK-121, TASK-122, TASK-128. **Critérios/Testes:** ganho medido em mapa fixo com/sem nó; sem efeito colateral em drop além do desenhado.
+  - **Riscos/Complexidade:** média. **Pronto:** multiplicadores aprovados.
+
+- [ ] `TASK-133` — Bônus de ataque da Destruição com separação PvE×PvP
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 06/Bônus/Crítica/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** dano/crítico/excelente/velocidade via AttributeSystem apenas do lado servidor, contexto PvE (e boss conforme nó); PvP desliga por configuração **[D3]**.
+  - **Dependências:** TASK-109, TASK-120, TASK-121. **Critérios/Testes:** DPS PvE com/sem nó; arena PvP idêntico com/sem árvore.
+  - **Riscos/Complexidade:** alta (fórmulas de dano). **Pronto:** matriz PvE/PvP medida.
+
+- [ ] `TASK-134` — Bônus defensivos da Resistência (HP, defesa, SD, regen, redução)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 06/Bônus/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** aplicar via AttributeSystem nos pontos confirmados pela TASK-109, com redução de dano limitada (nunca imunidade por soma).
+  - **Dependências:** TASK-109, TASK-121. **Critérios/Testes:** sobrevivência medida em mapa fixo; tetos respeitados inclusive combinados.
+  - **Riscos/Complexidade:** alta. **Pronto:** defesa com/sem árvore comparada.
+
+- [ ] `TASK-135` — Bônus mágicos da Arcana por classe (MP, dano mágico, regen, custo)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 06/Bônus/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** compatibilizar cada nó com as classes (incl. estendidas #8–16) e com custo/regen de mana reais; o que não se aplicar a uma classe fica documentado, não forçado.
+  - **Dependências:** TASK-109, TASK-122. **Critérios/Testes:** matriz classe×nó validada; custo de skill nunca negativo.
+  - **Riscos/Complexidade:** média-alta. **Pronto:** matriz aprovada.
+
+- [ ] `TASK-136` — Bônus do Caçador (bosses/golden/invasões/ancient) + aplicação dos limites globais
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 06/Bônus/Crítica/Backend+GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** dano/recompensa contextual por tipo de criatura/evento no servidor (sem afetar PvP) e enforcement final dos tetos globais da TASK-120 sobre a soma das árvores.
+  - **Dependências:** TASK-120, TASK-122, TASK-124. **Critérios/Testes:** boss/golden/invasão medidos; soma de árvores nunca passa o teto global.
+  - **Riscos/Complexidade:** alta. **Pronto:** limites globais provados em teste.
+
+### EPIC 07 — Comunicação
+
+- [ ] `TASK-137` — Pacotes de dados da árvore (solicitar/enviar/atualizar recursos)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 07/Integração/Crítica/Network — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** implementar as mensagens da TASK-112 nos dois lados (cliente fork + servidor), respeitando limites de tamanho do pipeline S6.
+  - **Dependências:** TASK-112, TASK-127. **Critérios/Testes:** login→abrir→receber estado íntegro em PC e (via build Android) sem distorção de protocolo.
+  - **Riscos/Complexidade:** alta. **Pronto:** round-trip de dados verde E2E.
+
+- [ ] `TASK-138` — Pacotes de desbloqueio/evolução/reconfiguração + erros tipados
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 07/Integração/Crítica/Network — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** request/response das operações com código de erro por motivo (saldo/requisito/dependência/estado), idempotência por operação.
+  - **Dependências:** TASK-112, TASK-129, TASK-130. **Critérios/Testes:** cada erro da TASK-128 chega ao cliente com texto correto; replay não duplica.
+  - **Riscos/Complexidade:** alta. **Pronto:** operações E2E com erros mapeados.
+
+- [ ] `TASK-139` — Sincronização de bônus (login, troca de mapa, desbloqueio em sessão)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 07/Integração/Alta/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** recalcular/aplicar automaticamente os modificadores nos pontos de entrada existentes, sem exigir relog do jogador após desbloquear.
+  - **Dependências:** TASK-133..136, TASK-137. **Critérios/Testes:** bônus vale após trocar de mapa e após relogar; remover nó (respec) retira o bônus na sessão.
+  - **Riscos/Complexidade:** média. **Pronto:** sincronização provada nos 3 gatilhos.
+
+- [ ] `TASK-140` — Tratamento de erros, desconexão e reenvio (sem cobrança/duplicação)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 07/Integração/Alta/Network — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** desenhar/implementar timeout, resposta perdida (cliente consulta estado em vez de repetir débito) e desconexão durante a operação.
+  - **Dependências:** TASK-138. **Critérios/Testes:** matar a conexão no meio de um desbloqueio resulta em tudo-ou-nada verificado no próximo login.
+  - **Riscos/Complexidade:** alta. **Pronto:** cenários de queda cobertos em teste.
+
+### EPIC 08 — Interface do cliente
+
+- [ ] `TASK-141` — Janela principal do Masteries (NewUI): cabeçalho, saldo, abas-mãe e moldura
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Alta/Frontend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** criar `NewUIMasteryWindow` registrada no `NewUIManager` (abrir/fechar/atualizar) com cabeçalho MASTERIES SYSTEM, nome da especialização, dados do personagem e moldura do design system.
+  - **Arquivos:** novo `client-crossplatform/source/NewUIMasteryWindow.cpp/.h` (+ registro em `NewUIManager`), slots de textura próprios em `_TextureIndex.h`, arte em `Data\AllSeasons\` (isolada, sem junction).
+  - **Dependências:** TASK-115, TASK-137. **Critérios/Testes:** janela abre/fecha limpa em 800×600 e ultrawide; nenhuma janela existente regride.
+  - **Riscos/Complexidade:** alta. **Pronto:** janela funcional com dados reais do servidor.
+
+- [ ] `TASK-142` — Árvore de nós renderizada (ícones, conexões, estados, indicadores de nível)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Alta/Frontend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** desenhar os nós do grafo (TASK-118) com conexões e os 7 estados (TASK-116), dentro dos limites de performance do render legado.
+  - **Dependências:** TASK-141, TASK-116. **Critérios/Testes:** todas as 6 árvores legíveis; hover/seleção/bloqueio distintos sem depender só de cor.
+  - **Riscos/Complexidade:** alta. **Pronto:** árvore navegável por mouse.
+
+- [ ] `TASK-143` — Painel de detalhes + ações (desbloquear/evoluir/reconfigurar com confirmação)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Alta/Frontend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** painel do DOC 04 §8.5 completo; botões chamam a EPIC 07 e refletem erros tipados sem travar a UI.
+  - **Dependências:** TASK-142, TASK-138. **Critérios/Testes:** fluxo §12 da doc-mãe ponta a ponta; custo/requisitos conferem com o servidor.
+  - **Riscos/Complexidade:** média-alta. **Pronto:** desbloqueio pela UI afeta o servidor (e só ele).
+
+- [ ] `TASK-144` — Navegação da árvore (abas ×6, pan/zoom/scroll, centralizar, teclado)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Média/Frontend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** implementar a navegação da spec (TASK-115) com limites que não quebrem o canvas 480h nem o foco de teclado das outras janelas.
+  - **Dependências:** TASK-142. **Critérios/Testes:** navegar as 6 árvores sem perder o nó selecionado; fecha/abre preservando última aba (se a spec decidir).
+  - **Riscos/Complexidade:** média. **Pronto:** navegação aprovada em jogo.
+
+- [ ] `TASK-145` — Tooltips, feedback visual e animação de desbloqueio
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Média/UI-UX — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** tooltips de nó/benefício, feedback de sucesso/erro e animação discreta ao desbloquear (sem custo de frame no render legado).
+  - **Dependências:** TASK-143. **Critérios/Testes:** feedback em todos os erros da TASK-138; FPS sem regressão na cena.
+  - **Riscos/Complexidade:** média. **Pronto:** feedback completo e leve.
+
+- [ ] `TASK-146` — Integração cliente-servidor completa (fluxo §12: abrir→consultar→desbloquear→sincronizar)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Alta/Frontend+Network — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** fechar o laço: solicitar estado ao abrir, atualizar saldo/estados após cada operação e após relog, sem cache dessincronizado.
+  - **Dependências:** TASK-139, TASK-143. **Critérios/Testes:** E2E completo em PC; segunda janela/sessão não dessincroniza.
+  - **Riscos/Complexidade:** alta. **Pronto:** fluxo §12 verde de ponta a ponta.
+
+- [ ] `TASK-147` — Validação visual em resoluções e Android (mesma janela NewUI)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 08/Cliente/Média/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** conferir escala/leitura/toque em 800×600, 1920×1080, 3440×1440 e no build Android (taxas SEASON3B sincronizadas).
+  - **Dependências:** TASK-117, TASK-141. **Critérios/Testes:** checklist visual por resolução aprovado; Android abre sem distorcer.
+  - **Riscos/Complexidade:** média. **Pronto:** matriz de resoluções assinada.
+
+### EPIC 09 — Testes e qualidade
+
+- [ ] `TASK-148` — Testes unitários de regras (desbloqueio, requisitos, custos, persistência, respec)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 09/QA/Alta/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** cobrir a matriz da TASK-128/129/130 (incl. teto global e nós de desafio) em testes automatizados offline, single-worker.
+  - **Dependências:** TASK-128..130. **Critérios/Testes:** suíte verde em `-m:1`/`MaxCpuCount=1` conforme regra anti-travamento.
+  - **Riscos/Complexidade:** média. **Pronto:** regras provadas sem subir o jogo.
+
+- [ ] `TASK-149` — Testes de integração cliente-servidor, desconexões e sincronização
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 09/QA/Alta/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** E2E do fluxo §12, queda de conexão no meio da operação, relog e troca de mapa (TASK-139/140).
+  - **Dependências:** TASK-146. **Critérios/Testes:** nenhum cenário deixa saldo/nó/bônus dessincronizados.
+  - **Riscos/Complexidade:** alta. **Pronto:** integração aprovada.
+
+- [ ] `TASK-150` — Testes dos bônus por sistema e classe (PvE×PvP, drop/zen/XP/dano/defesa/magia/boss)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 09/QA/Alta/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** medir cada bônus da EPIC 06 com/sem árvore, por classe (0–15), separando PvE/PvP/boss/evento.
+  - **Dependências:** TASK-131..136, TASK-149. **Critérios/Testes:** tabelas antes/depois; qualquer estouro de teto reprova.
+  - **Riscos/Complexidade:** alta. **Pronto:** matriz de bônus assinada.
+
+- [ ] `TASK-151` — Testes visuais, de resolução e de performance da janela
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 09/QA/Média/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** resoluções da TASK-147, FPS com a janela aberta e recálculo de atributos com árvore cheia em mapa movimentado.
+  - **Dependências:** TASK-147. **Critérios/Testes:** sem queda de FPS relevante; sem vazamento de foco entre janelas.
+  - **Riscos/Complexidade:** média. **Pronto:** performance aprovada.
+
+- [ ] `TASK-152` — Testes de segurança e regressão geral (pacotes manipulados, duplicação, compra indevida)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 09/QA/Crítica/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** tentar desbloquear sem saldo/requisito, repetir pacote (replay), forjar/desconectar no meio, e rodar regressão (combate, drop base, lojas atuais, warps).
+  - **Dependências:** TASK-149, TASK-150. **Critérios/Testes:** nenhum vetor concede vantagem; regressão verde; evidências arquivadas.
+  - **Riscos/Complexidade:** alta. **Pronto:** segurança aprovada (gate dura p/ EPIC 10).
+
+### EPIC 10 — Balanceamento e lançamento
+
+- [ ] `TASK-153` — Simulação de progressão e economia (tempo até marcos, inflação de joias/zen/XP)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 10/Balanceamento/Alta/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** simular com os números das EPIC 03/04 medidos nos testes: tempo ao 1º nó, à primeira árvore e ao lendário, para iniciante e veterano.
+  - **Dependências:** TASK-121..125, TASK-150. **Critérios/Testes:** relatório com tempos e taxas; desvios viram ajuste na TASK-154.
+  - **Riscos/Complexidade:** média. **Pronto:** simulação aprovada.
+
+- [ ] `TASK-154` — Ajuste fino (custos, bônus, limites, recompensas) a partir das medições
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 10/Balanceamento/Alta/GameDesign — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** aplicar somente ajustes derivados de evidência (TASK-150/153), sempre via configuração/catálogo — sem hardcode novo no cálculo.
+  - **Dependências:** TASK-153 (+150). **Critérios/Testes:** antes/depois medido; nenhum teto global violado.
+  - **Riscos/Complexidade:** média. **Pronto:** valores congelados p/ produção.
+
+- [ ] `TASK-155` — Configuração de produção e monitoramento (métricas de uso/economia/alertas)
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 10/Lançamento/Média/Backend — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** preparar flags/limites de produção, logs de auditoria consultáveis e métricas mínimas (desbloqueios, respecs, inflação por joia).
+  - **Dependências:** TASK-154. **Critérios/Testes:** dá para desligar um nó/árvore por configuração sem deploy de código.
+  - **Riscos/Complexidade:** média. **Pronto:** produção operável e observável.
+
+- [ ] `TASK-156` — Lançamento faseado e plano de manutenção/rollback
+  - **EPIC/FASE/PRIORIDADE/TIPO:** 10/Lançamento/Média/QA — **Status:** PLANEJADA
+  - **Objetivo/Contexto:** rollout por etapas (ex.: servidor de teste → grupo → geral), comunicação ao jogador, rollback por migration/config e rotina de manutenção dos valores.
+  - **Dependências:** TASK-152, TASK-155. **Critérios/Testes:** plano escrito com critérios de avanço/recuo; rollback ensaiado.
+  - **Riscos/Complexidade:** média. **Pronto:** go-live aprovado e reversível.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
