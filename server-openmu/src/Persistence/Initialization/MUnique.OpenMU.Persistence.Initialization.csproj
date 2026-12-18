@@ -86,14 +86,21 @@
     <None Remove="Resources\Terrain73.att" />
     <None Remove="Resources\Terrain74.att" />
     <None Remove="Resources\Terrain75.att" />
+    <None Remove="Resources\Terrain76.att" />
+    <None Remove="Resources\Terrain77.att" />
     <None Remove="Resources\Terrain78.att" />
     <None Remove="Resources\Terrain79.att" />
     <None Remove="Resources\Terrain8.att" />
     <None Remove="Resources\Terrain80.att" />
     <None Remove="Resources\Terrain81.att" />
     <None Remove="Resources\Terrain82.att" />
+    <None Remove="Resources\Terrain83.att" />
     <None Remove="Resources\Terrain84.att" />
+    <None Remove="Resources\Terrain85.att" />
+    <None Remove="Resources\Terrain86.att" />
+    <None Remove="Resources\Terrain88.att" />
     <None Remove="Resources\Terrain9.att" />
+    <None Remove="Resources\Terrain93.att" />
   </ItemGroup>
 
   <ItemGroup>
@@ -166,14 +173,21 @@
     <EmbeddedResource Include="Resources\Terrain73.att" />
     <EmbeddedResource Include="Resources\Terrain74.att" />
     <EmbeddedResource Include="Resources\Terrain75.att" />
+    <EmbeddedResource Include="Resources\Terrain76.att" />
+    <EmbeddedResource Include="Resources\Terrain77.att" />
     <EmbeddedResource Include="Resources\Terrain78.att" />
     <EmbeddedResource Include="Resources\Terrain79.att" />
     <EmbeddedResource Include="Resources\Terrain8.att" />
     <EmbeddedResource Include="Resources\Terrain80.att" />
     <EmbeddedResource Include="Resources\Terrain81.att" />
     <EmbeddedResource Include="Resources\Terrain82.att" />
+    <EmbeddedResource Include="Resources\Terrain83.att" />
     <EmbeddedResource Include="Resources\Terrain84.att" />
+    <EmbeddedResource Include="Resources\Terrain85.att" />
+    <EmbeddedResource Include="Resources\Terrain86.att" />
+    <EmbeddedResource Include="Resources\Terrain88.att" />
     <EmbeddedResource Include="Resources\Terrain9.att" />
+    <EmbeddedResource Include="Resources\Terrain93.att" />
   </ItemGroup>
 
   <ItemGroup>

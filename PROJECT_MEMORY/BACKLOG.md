@@ -221,8 +221,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** item dropável/equipável/usável ponta-a-ponta (ícone, tooltip, inventário, aparência equipada, combate no servidor) sem erro de loader ou colisão de slots.
   - **Validação (`2026-12-14`):** Validado ao vivo pelo usuário na conta `test0` (`test0Full`, `v0.1.0-alpha.12`/`alpha.13`; testes C++ `10/10 PASS`, importador `exit 0`).
 
-- [ ] `TASK-034` — Mapas além do Season 6 (piloto: 1 mapa novo completo)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-034` — Mapas além do Season 6 (piloto: Swamp of Darkness `Map 83` / `World84`)
+  - **Status:** DONE (`2026-12-18`, validado ao vivo em `v0.1.0-alpha.25`)
   - **Prioridade:** P2
   - **Descrição:** Implementado de ponta a ponta o mapa piloto pós-Season 6 **Swamp of Darkness (`Map 83` / `Data\World84` + `Object84`, `139/139` `.bmd` v12 sem texturas faltando)**:
     - **OpenMU (`VersionSeasonSix` + `GameServer`):** extraído e embutido [Terrain84.att](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/Resources/Terrain84.att) (`65.539` bytes) no `.csproj`; criado [SwampOfDarkness.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Maps/SwampOfDarkness.cs) registrado em [GameMapsInitializer.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/GameMapsInitializer.cs) com safezone central (`720` tiles), NPCs (`240` Safety Guardian/Vault + `253` Potion Girl Amy) e `22` áreas de spawn (`441..449`) em coordenadas caminháveis verificadas (`val == 0`); em [Gates.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Gates.cs), sincronizados os `12` target gates caminháveis (`350`, `406`, `419..428`), `13` enter gates oficiais das 5 alas + boss (`407..418`) + saída para Lorencia (`354` → gate `17`) e warp `49` (`Swamp_of_Darkness`, Lv `300`, `15.000` Zen); em [WarpGateHandlerPlugIn.cs](file:///home/bob/MuGlok/server-openmu/src/GameServer/MessageHandler/WarpGateHandlerPlugIn.cs), adicionado envio de `MapChangeFailedAsync()` quando um gate não existe no mapa (evitando silêncio do servidor).
@@ -766,6 +766,27 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Títulos de itens (Normal, `+7..+15`, Excellent, Ancient, Socket, Archangel, Joias, Asas) e atributos (requisitos não atendidos, incompatibilidade de classe, Luck/Skill/Add/Excellent, Harmony, 380 PvP, Sockets, Ancient set, expiração) exibem suas cores características do MU Online.
   - **Área/arquivos:** `client-crossplatform/source/Platform/TipTextColor.h`, `client-crossplatform/source/ZzzInventory.cpp`, `client-crossplatform/test/client-assets/TipTextColorTests.cpp`.
 
+- [ ] `TASK-101` — Investigar e corrigir comportamento intermitente do `/move` e tecla `M` (`movereq_eng.bmd` vs OpenMU `WarpList`)
+  - **Status:** TODO
+  - **Prioridade:** P2
+  - **Descrição:** Usuário relatou que `/move` às vezes funciona e às vezes falha; além disso `NewUIHotKey.cpp` está com o atalho `'M'` comentado e `movereq_eng.bmd` possui índices divergentes/ausentes em relação ao OpenMU (`LorenMarket` `48` vs `44`, `Crywolf` `26`, `LorenDeep` `24`, `Barracks` `53`, etc.). Pausada por decisão do usuário para priorizar a inclusão dos mapas faltantes (`TASK-103`/`TASK-102`).
+  - **Critérios de aceite:** Todos os comandos `/move <mapa>` e a janela `M` funcionam de forma determinística para todos os mapas habilitados no OpenMU, sem falhas silenciosas.
+
+- [ ] `TASK-102` — Fase 2 de mapas: decifrador `ModulusCryptor` (`ATT\x01`/`MAP\x01`/`OBJ`) e importação dos ~38 mapas oficiais Season 7–19 de `I:\RealMu`
+  - **Status:** TODO
+  - **Prioridade:** P2
+  - **Descrição:** `I:\RealMu\Data` contém ~38 mundos pós-Season 6 adicionais (`World92` Acheron oficial, `World94..99`, `101`, `103`, `111..147`, `161`, `200`, incluindo Nars, Nixies Lake, Kubera Mine, Deep Dungeon, Atlans Abyss, Scorched Canyon, etc.) cifrados com cabeçalhos `ATT\x01`/`MAP\x01` (ModulusCryptor AES/Twofish/RC6/CAST5/IDEA + compressão) e objetos `Object*` em BMD v15. Implementar conversor `ATT\x01`/`MAP\x01`→legado ou suporte direto em `ZzzLodTerrain`/`ZzzObject` e importar cada mapa validando spawns, NPCs, gates e texturas sem quebrar o loading.
+  - **Critérios de aceite:** Decifrador validado em lote sobre os `World*` do RealMu; cada mapa importado abre sem artefatos ou erro de textura e tem spawns/portais caminháveis no OpenMU.
+
+- [ ] `TASK-103` — Fase 1 de mapas: implementar todos os `7` mapas nativos do staging + desbloquear `4` warps Season 6 (`v0.1.0-alpha.26`)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Implementados ponta a ponta todos os `7` mapas nativos já presentes no staging (`I:\MuGlok-Dev\run-pc-test\Data`) e ausentes no OpenMU (`Map 75 Uruk Coast`, `Map 76 Acheron Sanctuary`, `Map 82 Event Square`, `Map 84 Acheron`, `Map 85 Debenter`, `Map 87 Ferea`, `Map 92 Custom Arena`), além do desbloqueio de `4` warps Season 6 faltantes/travados (`LorenDeep 24`, `Crywolf 26`, `Loren_Market 44`, `Barracks 53`).
+    - **OpenMU (`VersionSeasonSix`):** criado [generate_staging_maps.py](file:///home/bob/MuGlok/tools/generate_staging_maps.py) extraindo `Terrain{76,77,83,85,86,88,93}.att` (`65.539` bytes cada, embutidos no `.csproj`); criada classe base [CustomStagingMapBase.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Maps/CustomStagingMapBase.cs) e os `7` inicializadores (`UrukCoast`, `AcheronSanctuary`, `EventSquare`, `Acheron`, `Debenter`, `Ferea`, `CustomArena`) registrados em [GameMapsInitializer.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/GameMapsInitializer.cs) com NPCs `240`/`253` e spawns caminháveis verificados (`441..449`); adicionados em [Gates.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Gates.cs) os target gates `355, 357, 359, 361, 363, 365, 367, 393..396`, enter gates de saída para Lorencia (`356, 358, 360, 362, 364, 366, 368`) + `4` portais internos de Debenter (`387..390`), e warps `24, 26, 44, 53, 64..70`.
+    - **Cliente PC (`Main.exe`, `v0.1.0-alpha.26`):** elevado `MAX_WORLD_OBJECTS` de `160` para `256` em [_enum.h](file:///home/bob/MuGlok/client-crossplatform/source/_enum.h); adicionados os `7` valores `WD_*` em [MapManager.h](file:///home/bob/MuGlok/client-crossplatform/source/MapManager.h); generalizado [CustomMapRegistry.h](file:///home/bob/MuGlok/client-crossplatform/source/Platform/CustomMapRegistry.h) (`CustomMapDef`, `IsAcceptedWorldFileMapId`, `GetCustomMapExitPortal`, `47` gates e `9` warps `44, 49, 64..70`); generalizada carga de `MODEL_WARP` de saída em [MapManager.cpp](file:///home/bob/MuGlok/client-crossplatform/source/MapManager.cpp).
+  - **Critérios de aceite:** entrar nos `7` novos mapas e nos `4` warps S6 via `/move`, andar/renderizar sem travar, caçar monstros, usar NPCs e retornar pelo portal de saída — validado ao vivo pelo usuário.
+  - **Validação parcial (`2026-12-18`):** `CustomMapRegistryTests.cpp` (`124/124 PASS`), OpenMU `ExtendedClassesSkillsDataTest` (**`5/5 PASS`**, incluindo `AllStagingCustomMapsAreConfiguredAsync`), OpenMU Release (`0 Error(s)`, `pid=129930`, `44405`/`45901`/`5080`), MSBuild `Global Release|Win32` (`0 Error(s)`, `46s`, `Main.exe` `7.530.496` bytes SHA-256 `01f13b7f...`), patcher `8088` verificado (`46.058.427` bytes) e prerelease **`v0.1.0-alpha.26`** publicada.
+
 ## Em andamento
 Nenhuma.
 
@@ -776,6 +797,7 @@ Nenhuma.
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-007`, `TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-025`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
+- [x] `TASK-034` — Mapa piloto pós-Season 6 **Swamp of Darkness (`Map 83` / `World84`)** e sincronização completa de portais (`v0.1.0-alpha.24`/`alpha.25`), validada ao vivo em `2026-12-18`.
 - [x] `TASK-100` — Restauração das cores de títulos e atributos nos tooltips de itens (`RenderTipTextList` / `RenderTextList`, `v0.1.0-alpha.23`), validada ao vivo em `2026-12-17`.
 - [x] `TASK-083` — Enquadramento de classes novas no `CharMakeWin` (`Crusader`, `Mage_Lemuria` e `#8`–`#16`), pacotes `LevelUp`/`AddPoint` (HUD `C`) e colisão da arena em Lorencia (`World1`) (`v0.1.0-alpha.22`), validada ao vivo em `2026-12-17`.
 - [x] `TASK-026` — Rebranding visual All Seasons (launcher + cliente título/loading/backdrop), validada ao vivo em `2026-12-17` (melhorias visuais futuras como logo prata do login ficam para etapa posterior).

@@ -293,6 +293,93 @@ internal class ExtendedClassesSkillsDataTest
         }
     }
 
+    /// <summary>
+    /// Verifies that all 8 Phase 1 custom maps (75, 76, 82, 83, 84, 85, 87, 92) and unlocked Season 6 warps
+    /// (24, 26, 44, 49, 53, 64..70) are configured with walkable terrain, spawns, gates, and warp landings.
+    /// </summary>
+    [Test]
+    public async Task AllStagingCustomMapsAreConfiguredAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var gameConfiguration = await CreateSeasonSixConfigurationAsync(contextProvider).ConfigureAwait(false);
+
+        byte[] customMapNumbers = [75, 76, 82, 83, 84, 85, 87, 92];
+        foreach (var mapNumber in customMapNumbers)
+        {
+            var map = gameConfiguration.Maps.Single(m => m.Number == mapNumber && m.Discriminator == 0);
+            Assert.That(map.TerrainData, Is.Not.Null);
+            Assert.That(map.TerrainData!.Length, Is.EqualTo(65539), () => $"Map {mapNumber} TerrainData length.");
+            var terrain = new GameMapTerrain(map);
+
+            Assert.That(map.MonsterSpawns, Is.Not.Empty, () => $"Map {mapNumber} should have spawns.");
+            foreach (var spawn in map.MonsterSpawns)
+            {
+                Assert.That(
+                    terrain.WalkMap[spawn.X1, spawn.Y1],
+                    Is.True,
+                    () => $"Map {mapNumber} spawn {spawn.MonsterDefinition?.Number} at ({spawn.X1},{spawn.Y1}) is not walkable.");
+            }
+
+            Assert.That(map.EnterGates, Is.Not.Empty, () => $"Map {mapNumber} should have at least an exit EnterGate.");
+            foreach (var enterGate in map.EnterGates)
+            {
+                var targetGate = enterGate.TargetGate;
+                Assert.That(targetGate, Is.Not.Null, () => $"Map {mapNumber} EnterGate {enterGate.Number} missing TargetGate.");
+                Assert.That(targetGate!.Map, Is.Not.Null);
+                var targetTerrain = new GameMapTerrain(targetGate.Map!);
+                if (targetGate.Map!.Number >= 75 && targetGate.Map!.Number != 79 && targetGate.Map!.Number != 80 && targetGate.Map!.Number != 81)
+                {
+                    for (var y = targetGate.Y1; y <= targetGate.Y2; y++)
+                    {
+                        for (var x = targetGate.X1; x <= targetGate.X2; x++)
+                        {
+                            Assert.That(
+                                targetTerrain.WalkMap[x, y],
+                                Is.True,
+                                () => $"Map {mapNumber} EnterGate {enterGate.Number} TargetGate ({x},{y}) on Map {targetGate.Map!.Number} is not walkable.");
+                        }
+                    }
+                }
+                else
+                {
+                    Assert.That(
+                        targetTerrain.GetWalkableCoordinate(targetGate),
+                        Is.Not.Null,
+                        () => $"Map {mapNumber} EnterGate {enterGate.Number} TargetGate on upstream Map {targetGate.Map!.Number} has no walkable tile.");
+                }
+            }
+        }
+
+        ushort[] unlockedWarpIndices = [24, 26, 44, 49, 53, 64, 65, 66, 67, 68, 69, 70];
+        foreach (var warpIdx in unlockedWarpIndices)
+        {
+            var warp = gameConfiguration.WarpList.Single(w => w.Index == warpIdx);
+            Assert.That(warp.IsWarpable, Is.True, () => $"Warp {warpIdx} ({warp.Name.ValueInNeutralLanguage}) should be warpable.");
+            Assert.That(warp.Gate?.Map, Is.Not.Null);
+            var targetTerrain = new GameMapTerrain(warp.Gate!.Map!);
+            if (warpIdx == 49 || warpIdx >= 64)
+            {
+                for (var y = warp.Gate.Y1; y <= warp.Gate.Y2; y++)
+                {
+                    for (var x = warp.Gate.X1; x <= warp.Gate.X2; x++)
+                    {
+                        Assert.That(
+                            targetTerrain.WalkMap[x, y],
+                            Is.True,
+                            () => $"Warp {warpIdx} landing ({x},{y}) on Map {warp.Gate.Map!.Number} is not walkable.");
+                    }
+                }
+            }
+            else
+            {
+                Assert.That(
+                    targetTerrain.GetWalkableCoordinate(warp.Gate),
+                    Is.Not.Null,
+                    () => $"Warp {warpIdx} on upstream Map {warp.Gate.Map!.Number} has no walkable tile.");
+            }
+        }
+    }
+
     private static async Task<GameConfiguration> CreateSeasonSixConfigurationAsync(InMemoryPersistenceContextProvider contextProvider)
     {
         var dataInitialization = new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory());

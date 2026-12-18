@@ -64,6 +64,13 @@ public class GameMapsInitializer : GameMapsInitializerBase
             yield return typeof(RaklionBoss);
             yield return typeof(SwampOfCalmness);
             yield return typeof(SwampOfDarkness);
+            yield return typeof(UrukCoast);
+            yield return typeof(AcheronSanctuary);
+            yield return typeof(EventSquare);
+            yield return typeof(Acheron);
+            yield return typeof(Debenter);
+            yield return typeof(Ferea);
+            yield return typeof(CustomArena);
             yield return typeof(DuelArena);
             yield return typeof(BloodCastle1);
             yield return typeof(BloodCastle2);

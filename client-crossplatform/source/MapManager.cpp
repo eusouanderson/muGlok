@@ -975,22 +975,23 @@ void CMapManager::Load() // OK
 		LoadWaveFile(SOUND_KARUTAN_KARDAMAHAL_ENV, "Data\\Sound\\Karutan\\Kardamahal_entrance_env.wav", 1 );
 		break;
 #endif	// ASG_ADD_KARUTAN_MONSTERS
-	case WD_83SWAMP_OF_DARKNESS:
-		{
-			gLoadData.AccessModel(MODEL_WARP, "Data\\Npc\\", "warp01");
-			gLoadData.AccessModel(MODEL_WARP2, "Data\\Npc\\", "warp02");
-			gLoadData.AccessModel(MODEL_WARP3, "Data\\Npc\\", "warp03");
-			gLoadData.OpenTexture(MODEL_WARP, "Npc\\");
-			gLoadData.OpenTexture(MODEL_WARP2, "Npc\\");
-			gLoadData.OpenTexture(MODEL_WARP3, "Npc\\");
+	}
 
-			vec3_t vPos, vAngle;
-			Vector(0.f, 0.f, 10.f, vAngle);
+	float customPortalX = 0.f;
+	float customPortalY = 0.f;
+	if (platform::GetCustomMapExitPortal(this->WorldActive, &customPortalX, &customPortalY))
+	{
+		gLoadData.AccessModel(MODEL_WARP, "Data\\Npc\\", "warp01");
+		gLoadData.AccessModel(MODEL_WARP2, "Data\\Npc\\", "warp02");
+		gLoadData.AccessModel(MODEL_WARP3, "Data\\Npc\\", "warp03");
+		gLoadData.OpenTexture(MODEL_WARP, "Npc\\");
+		gLoadData.OpenTexture(MODEL_WARP2, "Npc\\");
+		gLoadData.OpenTexture(MODEL_WARP3, "Npc\\");
 
-			Vector(137.5f * TERRAIN_SCALE, 104.0f * TERRAIN_SCALE, 0.f, vPos);
-			CreateObject(MODEL_WARP, vPos, vAngle);
-		}
-		break;
+		vec3_t vPos, vAngle;
+		Vector(0.f, 0.f, 10.f, vAngle);
+		Vector(customPortalX * TERRAIN_SCALE, customPortalY * TERRAIN_SCALE, 0.f, vPos);
+		CreateObject(MODEL_WARP, vPos, vAngle);
 	}
 
     if ( this->InChaosCastle()==true )

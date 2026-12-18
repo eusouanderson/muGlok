@@ -73,8 +73,9 @@ public class Gates : InitializerBase
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(21, LocalizedString.FromResource(() => WarpNames.Tarkan), 8000, 140, gates[57]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(22, LocalizedString.FromResource(() => WarpNames.Tarkan2), 8500, 140, gates[77]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(23, LocalizedString.FromResource(() => WarpNames.Icarus), 10000, 170, gates[63]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(24, new LocalizedString("LorenDeep"), 0, 150, gates[104]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(25, LocalizedString.FromResource(() => WarpNames.Aida1), 8500, 150, gates[119]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(26, LocalizedString.FromResource(() => WarpNames.Crywolf), 10000, 190, gates[118], isWarpable: false));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(26, LocalizedString.FromResource(() => WarpNames.Crywolf), 10000, 190, gates[118]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(27, LocalizedString.FromResource(() => WarpNames.Aida2), 8500, 150, gates[140]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(28, LocalizedString.FromResource(() => WarpNames.KanturuRuins1), 9000, 160, gates[138]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(29, LocalizedString.FromResource(() => WarpNames.KanturuRuins2), 9000, 160, gates[141]));
@@ -84,13 +85,21 @@ public class Gates : InitializerBase
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(33, LocalizedString.FromResource(() => WarpNames.PeaceSwamp), 15000, 400, gates[273]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(34, LocalizedString.FromResource(() => WarpNames.Raklion), 15000, 280, gates[287]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(42, LocalizedString.FromResource(() => WarpNames.Vulcanus), 15000, 30, gates[294]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(44, LocalizedString.FromResource(() => WarpNames.LorenMarket), 18000, 200, gates[333], isWarpable: false));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(44, LocalizedString.FromResource(() => WarpNames.LorenMarket), 18000, 200, gates[333]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(43, LocalizedString.FromResource(() => WarpNames.Elveland3), 3000, 10, gates[269]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(45, LocalizedString.FromResource(() => WarpNames.KanturuRuins3), 15000, 160, gates[334]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(46, LocalizedString.FromResource(() => WarpNames.Karutan1), 13000, 170, gates[335]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(47, LocalizedString.FromResource(() => WarpNames.Karutan2), 14000, 170, gates[344]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(48, LocalizedString.FromResource(() => WarpNames.LaCleon), 15000, 280, gates[287], isWarpable: false));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(49, new LocalizedString("Swamp_of_Darkness"), 15000, 300, gates[350]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(53, new LocalizedString("Barracks"), 28000, 150, gates[256]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(64, new LocalizedString("Uruk_Coast"), 10000, 200, gates[355]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(65, new LocalizedString("Acheron_Sanctuary"), 10000, 200, gates[357]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(66, new LocalizedString("Event_Square"), 5000, 100, gates[359]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(67, new LocalizedString("Acheron"), 15000, 250, gates[361]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(68, new LocalizedString("Debenter"), 15000, 260, gates[363]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(69, new LocalizedString("Ferea"), 20000, 300, gates[365]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(70, new LocalizedString("Custom_Arena"), 2000, 50, gates[367]));
     }
 
     /// <summary>
@@ -482,6 +491,21 @@ public class Gates : InitializerBase
         targetGates.Add(427, this.CreateExitGate(maps[83], 160, 152, 161, 153, 0));
         targetGates.Add(428, this.CreateExitGate(maps[83], 139, 125, 140, 126, 0));
 
+        // Additional native staging maps (75, 76, 82, 84, 85, 87, 92)
+        targetGates.Add(355, this.CreateExitGate(maps[75], 173, 149, 175, 151, 0, true)); // Uruk Coast spawn
+        targetGates.Add(357, this.CreateExitGate(maps[76], 126, 148, 128, 150, 0, true)); // Acheron Sanctuary spawn
+        targetGates.Add(359, this.CreateExitGate(maps[82], 123, 142, 125, 144, 0, true)); // Event Square spawn
+        targetGates.Add(361, this.CreateExitGate(maps[84], 124, 25, 126, 27, 0, true));   // Acheron spawn
+        targetGates.Add(363, this.CreateExitGate(maps[85], 232, 158, 234, 160, 0, true)); // Debenter spawn
+        targetGates.Add(365, this.CreateExitGate(maps[87], 31, 126, 33, 128, 0, true));   // Ferea spawn
+        targetGates.Add(367, this.CreateExitGate(maps[92], 65, 64, 67, 66, 0, true));     // Custom Arena spawn
+
+        // Debenter (Map 85) verified internal target gates from Gate.bmd
+        targetGates.Add(393, this.CreateExitGate(maps[85], 107, 67, 108, 68, 0));
+        targetGates.Add(394, this.CreateExitGate(maps[85], 201, 155, 202, 156, 0));
+        targetGates.Add(395, this.CreateExitGate(maps[85], 82, 226, 83, 227, 0));
+        targetGates.Add(396, this.CreateExitGate(maps[85], 201, 155, 202, 156, 0));
+
         return targetGates;
     }
 
@@ -673,5 +697,18 @@ public class Gates : InitializerBase
         maps[83].EnterGates.Add(this.CreateEnterGate(416, targetGates[428], 158, 150, 160, 151, 0));
         maps[83].EnterGates.Add(this.CreateEnterGate(417, targetGates[406], 241, 91, 242, 92, 0));
         maps[83].EnterGates.Add(this.CreateEnterGate(418, targetGates[406], 12, 158, 13, 158, 0));
+
+        // Additional native staging maps exit portals (-> Lorencia) & Debenter internal portals
+        maps[75].EnterGates.Add(this.CreateEnterGate(356, targetGates[17], 173, 144, 175, 146, 0));
+        maps[76].EnterGates.Add(this.CreateEnterGate(358, targetGates[17], 126, 143, 128, 145, 0));
+        maps[82].EnterGates.Add(this.CreateEnterGate(360, targetGates[17], 123, 137, 125, 139, 0));
+        maps[84].EnterGates.Add(this.CreateEnterGate(362, targetGates[17], 124, 20, 126, 22, 0));
+        maps[85].EnterGates.Add(this.CreateEnterGate(364, targetGates[17], 237, 158, 239, 160, 0));
+        maps[85].EnterGates.Add(this.CreateEnterGate(387, targetGates[393], 198, 173, 199, 175, 0));
+        maps[85].EnterGates.Add(this.CreateEnterGate(388, targetGates[394], 80, 233, 81, 235, 0));
+        maps[85].EnterGates.Add(this.CreateEnterGate(389, targetGates[395], 199, 137, 200, 138, 0));
+        maps[85].EnterGates.Add(this.CreateEnterGate(390, targetGates[396], 100, 66, 101, 68, 0));
+        maps[87].EnterGates.Add(this.CreateEnterGate(366, targetGates[17], 26, 126, 28, 128, 0));
+        maps[92].EnterGates.Add(this.CreateEnterGate(368, targetGates[17], 65, 59, 67, 61, 0));
     }
 }

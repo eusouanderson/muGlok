@@ -1,19 +1,25 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-18`
-- **Resumo:** **`TASK-038`** e **`TASK-042`** encerradas como **`DONE`**, e **`TASK-034`** (**Swamp of Darkness**, `Map 83` / `World84`) atualizada com a correção definitiva do congelamento nos portais (`v0.1.0-alpha.25`, `IMPLEMENTED_PENDING_VALIDATION`). Também foram commitadas em `7058169a` as 3 correções pendentes do Android (`w_PetProcess.cpp`, `android_bootstrap.cpp`, `tools/build-android-apk-safe.ps1`).
-- **Tarefa ativa:** `TASK-034` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando reteste ao vivo pelo usuário nos portais de **Swamp of Darkness** e saída para Lorencia na `v0.1.0-alpha.25`) e `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando recompilar APK com fix `7058169a` e testar no MuMu quando desejado).
+- **Resumo:** **`TASK-034`** (**Swamp of Darkness**, portais internos e saída) marcada como **`DONE`** após validação do usuário, e **`TASK-103`** (**Fase 1 de mapas faltantes**: todos os `7` mapas nativos do staging + `4` warps Season 6 desbloqueados) implementada e publicada na release **`v0.1.0-alpha.26`** (`IMPLEMENTED_PENDING_VALIDATION`). Registradas também `TASK-101` (bug intermitente `/move` e tecla `M`) e `TASK-102` (Fase 2: decifrador `ModulusCryptor` `ATT\x01`/`MAP\x01` + ~38 mapas Season 7–19 do `I:\RealMu`).
+- **Tarefa ativa:** `TASK-103` (`IMPLEMENTED_PENDING_VALIDATION` — validar ao vivo os `7` novos mapas + `4` warps S6 em `v0.1.0-alpha.26`) e `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — APK Android com fix `7058169a`).
 - **Último ponto de retomada:**
-  - `Main.exe` (`7.529.472` bytes, SHA-256 `dd1658db9b0f6a3d0a6f5b57d752eac5440a6acdb2948bc63554ec7bda9184b2`, `v0.1.0-alpha.25`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
-  - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`pid=114903`, portas `44405` / `45901` / `5080`).
-  - Patcher HTTP `127.0.0.1:8088` reiniciado e ativo (`515` arquivos / `46.057.403` bytes).
+  - `Main.exe` (`7.530.496` bytes, SHA-256 `01f13b7f1c96a09b773b8af077995915deb00d3607c8d0591ea8fb87bcbe2e26`, `v0.1.0-alpha.26`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
+  - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`pid=129930`, portas `44405` / `45901` / `5080`).
+  - Patcher HTTP `127.0.0.1:8088` reiniciado e ativo (`515` arquivos / `46.058.427` bytes, hash verificado no `/manifest.json`).
   - Host Windows com ~`7,1 GB` de RAM livre (MuMu Player fechado pelo usuário).
 - **Bloqueios:**
   - **Validação Android (`TASK-007`/`TASK-025`):** emulador MuMu fechado no momento.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Usuário validar ao vivo no PC os portais e retorno a Lorencia de **Swamp of Darkness** (`TASK-034`, `v0.1.0-alpha.25`), e em seguida retomar Android (`TASK-007`/`TASK-025`, compilando APK com `7058169a`) ou escolher entre `TASK-035`, `TASK-084` ou `TASK-048`.
+- **Próxima ação:** Usuário validar ao vivo os novos mapas e warps (`TASK-103`, `v0.1.0-alpha.26`), e em seguida decidir entre **Fase 2 mapas (`TASK-102` — `ModulusCryptor` + Season 7–19 do `I:\RealMu`)**, correção do `/move` (`TASK-101`) ou Android (`TASK-007`/`TASK-025`).
 
 ## Última Validação
+- **Fase 1 mapas nativos + warps S6 (`TASK-103`, `2026-12-18`, `v0.1.0-alpha.26`):**
+  - `tools/generate_staging_maps.py`: extraídos `7` arquivos `Terrain{76,77,83,85,86,88,93}.att` (`65.539` bytes cada) e validada caminabilidade de spawns/exits/NPCs/caça.
+  - `CustomMapRegistryTests.cpp`: `ALL PASSED (checks=124, failures=0)`; `TipTextColorTests.cpp`: `17/17 PASS`; `SkillScriptDecoderTests.cpp`: `22/22 PASS`.
+  - `dotnet test ...Persistence.Initialization.Tests.csproj -m:1 -p:ci=true --filter "FullyQualifiedName~ExtendedClassesSkillsDataTest" -- RunConfiguration.MaxCpuCount=1`: **`Passed! - Failed: 0, Passed: 5, Skipped: 0, Total: 5`** (`18s`, seguido de `dotnet build-server shutdown`).
+  - `dotnet build ...Startup.csproj -c Release -m:1 -p:ci=true`: **`0 Error(s)`** (`4m 16s`, seguido de `dotnet build-server shutdown`); OpenMU ativo (`pid=129930`, `44405`/`45901`/`5080`).
+  - `MSBuild Main.vcxproj "Global Release|Win32" /m:1`: `0 Error(s)` (`46s`), `Main.exe` `7.530.496` bytes (`SHA-256 01f13b7f1c96a09b773b8af077995915deb00d3607c8d0591ea8fb87bcbe2e26`), patcher `8088` verificado (`46.058.427` bytes) e prerelease **`v0.1.0-alpha.26`** publicada.
 - **Correção de portais `TASK-034` (`2026-12-18`, `v0.1.0-alpha.25`):**
   - `CustomMapRegistryTests.cpp`: `ALL PASSED (checks=54, failures=0)`; `TipTextColorTests.cpp`: `17/17 PASS`; `SkillScriptDecoderTests.cpp`: `22/22 PASS`.
   - `dotnet test ...Persistence.Initialization.Tests.csproj -m:1 -p:ci=true --filter "FullyQualifiedName~ExtendedClassesSkillsDataTest" -- RunConfiguration.MaxCpuCount=1`: **`Passed! - Failed: 0, Passed: 4, Skipped: 0, Total: 4`** (`15s`, seguido de `dotnet build-server shutdown`).

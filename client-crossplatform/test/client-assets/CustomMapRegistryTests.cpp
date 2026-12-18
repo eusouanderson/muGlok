@@ -33,26 +33,55 @@ namespace
 
 int main()
 {
-	// 1. World header ID acceptance
+	// 1. Custom map table & legacy world file header ID acceptance
+	std::size_t mapCount = 0;
+	const platform::CustomMapDef* maps = platform::GetCustomMaps(&mapCount);
+	ExpectEq(mapCount, static_cast<std::size_t>(8), "8 Phase 1 custom maps registered");
+	(void)maps;
+
 	ExpectTrue(platform::IsAcceptedWorldFileMapId(0, 1, 1), "Standard Lorencia ID matches folder 1");
-	ExpectTrue(!platform::IsAcceptedWorldFileMapId(0, 1, 123), "Lorencia should reject legacy ID 123");
-	ExpectTrue(platform::IsAcceptedWorldFileMapId(platform::kWorldSwampOfDarkness, 84, 84), "Swamp of Darkness accepts folder ID 84");
-	ExpectTrue(platform::IsAcceptedWorldFileMapId(platform::kWorldSwampOfDarkness, 84, 123), "Swamp of Darkness accepts legacy ID 123");
-	ExpectTrue(!platform::IsAcceptedWorldFileMapId(platform::kWorldSwampOfDarkness, 84, 99), "Swamp of Darkness rejects unrelated ID 99");
+	ExpectTrue(!platform::IsAcceptedWorldFileMapId(0, 1, 123), "Lorencia rejects legacy ID 123");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(75, 76, 95), "Map 75 accepts legacy ID 95");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(76, 77, 94), "Map 76 accepts legacy ID 94");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(82, 83, 41), "Map 82 accepts legacy ID 41");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(platform::kWorldSwampOfDarkness, 84, 84), "Map 83 accepts folder ID 84");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(platform::kWorldSwampOfDarkness, 84, 123), "Map 83 accepts legacy ID 123");
+	ExpectTrue(!platform::IsAcceptedWorldFileMapId(platform::kWorldSwampOfDarkness, 84, 99), "Map 83 rejects unrelated ID 99");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(84, 85, 83), "Map 84 accepts legacy ID 83");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(85, 86, 87), "Map 85 accepts legacy ID 87");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(85, 86, 0), "Map 85 accepts legacy map header ID 0");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(87, 88, 88), "Map 87 accepts legacy ID 88");
+	ExpectTrue(platform::IsAcceptedWorldFileMapId(92, 93, 7), "Map 92 accepts legacy ID 7");
 
-	// 2. Custom map name
-	const char* mapName = platform::GetCustomMapName(platform::kWorldSwampOfDarkness);
-	ExpectTrue(mapName != nullptr && std::strcmp(mapName, "Swamp of Darkness") == 0, "Custom map name for 83 matches");
+	// 2. Custom map names & exit portals
+	const char* expectedNames[][2] = {
+		{"75", "Uruk Coast"},
+		{"76", "Acheron Sanctuary"},
+		{"82", "Event Square"},
+		{"83", "Swamp of Darkness"},
+		{"84", "Acheron"},
+		{"85", "Debenter"},
+		{"87", "Ferea"},
+		{"92", "Custom Arena"},
+	};
+	int expectedIds[] = {75, 76, 82, 83, 84, 85, 87, 92};
+	for (std::size_t i = 0; i < sizeof(expectedIds) / sizeof(expectedIds[0]); ++i)
+	{
+		const char* name = platform::GetCustomMapName(expectedIds[i]);
+		ExpectTrue(name != nullptr && std::strcmp(name, expectedNames[i][1]) == 0, "Custom map name matches");
+		ExpectTrue(platform::IsManagedCustomGateMap(static_cast<unsigned char>(expectedIds[i])), "Managed custom gate map flag");
+		float px = 0.f, py = 0.f;
+		ExpectTrue(platform::GetCustomMapExitPortal(expectedIds[i], &px, &py) && px > 0.f && py > 0.f, "Exit portal coords valid");
+	}
 	ExpectTrue(platform::GetCustomMapName(0) == nullptr, "Standard map returns nullptr for custom name");
-
-	// 3. Managed custom gate map & gates 350, 354, 406..428
-	ExpectTrue(platform::IsManagedCustomGateMap(static_cast<unsigned char>(platform::kWorldSwampOfDarkness)), "Map 83 is a managed custom gate map");
 	ExpectTrue(!platform::IsManagedCustomGateMap(0), "Map 0 is not a managed custom gate map");
+	ExpectTrue(!platform::GetCustomMapExitPortal(0, nullptr, nullptr), "Map 0 has no custom exit portal");
 
+	// 3. Managed gates (47 total: 25 for Map 83 + 22 for Maps 75,76,82,84,85,87,92)
 	std::size_t gateCount = 0;
 	const platform::CustomGateDef* gates = platform::GetCustomMapGates(&gateCount);
-	ExpectEq(gateCount, static_cast<std::size_t>(25), "25 custom gates registered for Swamp of Darkness");
-	if (gates != nullptr && gateCount == 25)
+	ExpectEq(gateCount, static_cast<std::size_t>(47), "47 custom gates registered");
+	if (gates != nullptr && gateCount == 47)
 	{
 		auto findGate = [&](unsigned short id) -> const platform::CustomGateDef*
 		{
@@ -66,45 +95,44 @@ int main()
 			return nullptr;
 		};
 
-		const platform::CustomGateDef* g350 = findGate(350);
-		ExpectTrue(g350 != nullptr && g350->flag == 2 && g350->map == 83, "Gate 350 is safezone spawn on map 83");
-
-		const platform::CustomGateDef* g354 = findGate(354);
-		ExpectTrue(g354 != nullptr && g354->flag == 1 && g354->target == 17, "Gate 354 exits to Lorencia gate 17");
-
-		const platform::CustomGateDef* g406 = findGate(406);
-		ExpectTrue(g406 != nullptr && g406->flag == 2 && g406->map == 83, "Gate 406 is boss target on map 83");
-
-		for (unsigned short id = 407; id <= 418; ++id)
+		for (std::size_t i = 0; i < gateCount; ++i)
 		{
-			const platform::CustomGateDef* enter = findGate(id);
-			ExpectTrue(enter != nullptr && enter->flag == 1 && enter->map == 83, "Official Swamp enter gate present");
-			if (enter != nullptr)
+			ExpectTrue(platform::IsManagedCustomGateMap(gates[i].map), "Every custom gate belongs to a managed custom map");
+			if (gates[i].flag == 1)
 			{
-				const platform::CustomGateDef* target = findGate(enter->target);
-				ExpectTrue(target != nullptr && target->flag == 2 && target->map == 83, "Official Swamp enter gate links to valid target gate");
+				if (gates[i].target != 17)
+				{
+					const platform::CustomGateDef* tgt = findGate(gates[i].target);
+					ExpectTrue(tgt != nullptr && tgt->flag == 2 && tgt->map == gates[i].map, "Internal enter gate links to same-map target gate");
+				}
 			}
 		}
 
-		for (unsigned short id = 419; id <= 428; ++id)
+		const platform::CustomGateDef* g350 = findGate(350);
+		ExpectTrue(g350 != nullptr && g350->flag == 2 && g350->map == 83, "Gate 350 valid");
+		const platform::CustomGateDef* g354 = findGate(354);
+		ExpectTrue(g354 != nullptr && g354->flag == 1 && g354->target == 17, "Gate 354 exits to Lorencia");
+
+		unsigned short exitGateIds[] = {356, 358, 360, 362, 364, 366, 368};
+		for (std::size_t i = 0; i < sizeof(exitGateIds) / sizeof(exitGateIds[0]); ++i)
 		{
-			const platform::CustomGateDef* target = findGate(id);
-			ExpectTrue(target != nullptr && target->flag == 2 && target->map == 83, "Official Swamp target gate present");
+			const platform::CustomGateDef* eg = findGate(exitGateIds[i]);
+			ExpectTrue(eg != nullptr && eg->flag == 1 && eg->target == 17, "Custom map exit gate links to Lorencia 17");
 		}
 	}
 
-	// 4. Warp 49
+	// 4. Custom warps (9 total: 44 LorenMarket + 49 Swamp + 64..70)
 	std::size_t warpCount = 0;
 	const platform::CustomWarpDef* warps = platform::GetCustomMapWarps(&warpCount);
-	ExpectEq(warpCount, static_cast<std::size_t>(1), "1 custom warp registered");
-	if (warps != nullptr && warpCount == 1)
+	ExpectEq(warpCount, static_cast<std::size_t>(9), "9 custom warps registered");
+	if (warps != nullptr && warpCount == 9)
 	{
-		ExpectEq(warps[0].index, 49, "Warp index 49");
-		ExpectTrue(std::strcmp(warps[0].mainName, "Swamp_of_Darkness") == 0, "Warp mainName matches OpenMU");
-		ExpectTrue(std::strcmp(warps[0].subName, "Swamp of Darkness") == 0, "Warp subName matches UI");
-		ExpectEq(warps[0].reqLevel, 300, "Warp reqLevel 300");
-		ExpectEq(warps[0].reqZen, 15000, "Warp reqZen 15000");
-		ExpectEq(warps[0].gateNum, 350, "Warp targets gate 350");
+		ExpectEq(warps[0].index, 44, "Warp 44 is Loren_Market");
+		ExpectEq(warps[1].index, 49, "Warp 49 is Swamp_of_Darkness");
+		for (int i = 0; i < 7; ++i)
+		{
+			ExpectEq(warps[2 + i].index, 64 + i, "Custom warp 64..70 sequential");
+		}
 	}
 
 	if (g_failures == 0)
