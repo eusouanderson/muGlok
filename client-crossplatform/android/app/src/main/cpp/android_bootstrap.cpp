@@ -2326,6 +2326,14 @@ namespace
 
 		for (size_t i = 0; selected_root.empty() && i < candidates.size(); ++i)
 		{
+			if (FileExists(JoinPath(candidates[i].c_str(), "Configs/Configs.xtm").c_str()))
+			{
+				selected_root = candidates[i];
+			}
+		}
+
+		for (size_t i = 0; selected_root.empty() && i < candidates.size(); ++i)
+		{
 			if (DirectoryExists(candidates[i].c_str()))
 			{
 				selected_root = candidates[i];

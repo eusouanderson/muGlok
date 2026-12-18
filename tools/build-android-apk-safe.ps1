@@ -22,7 +22,7 @@ param(
     # Include the full game Data/ in the APK (playable build, ~1 GB).
     # Without it the APK is the small bootstrap-only alpha (no assets/Data).
     [switch]$WithClientData,
-    [string]$ClientDataDir = "I:\MuExemploComData\Data"
+    [string]$ClientDataDir = "I:\MuGlok-Dev\run-pc-test\Data"
 )
 
 $ErrorActionPreference = "Stop"
@@ -79,6 +79,9 @@ if ($WithClientData) {
     if (-not (Test-Path (Join-Path $ClientDataDir "World1"))) {
         throw "Client Data dir not found or incomplete (expected World1 under it): $ClientDataDir"
     }
+    if (-not (Test-Path (Join-Path $ClientDataDir "Configs\Configs.xtm"))) {
+        throw "Client Data dir missing Configs\Configs.xtm (required by Android bootstrap): $ClientDataDir"
+    }
     Write-Host "Including client Data from: $ClientDataDir"
     $gradleArgs += "-PmuAutoSyncClientData=true"
     $gradleArgs += "-PmuClientDataDir=$ClientDataDir"
@@ -96,7 +99,8 @@ Remove-Item $exitFile -ErrorAction SilentlyContinue
     "@echo off",
     "cd /d `"$ProjectDir`"",
     "call gradlew.bat $($gradleArgs -join ' ')",
-    "echo %errorlevel%> `"$exitFile`""
+    "set `"GRADLE_RC=%errorlevel%`"",
+    "> `"$exitFile`" echo(%GRADLE_RC%"
 ) | Set-Content -Path $wrapper -Encoding ASCII
 
 $proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c start /b /belownormal /wait cmd /c `"$wrapper`"" `

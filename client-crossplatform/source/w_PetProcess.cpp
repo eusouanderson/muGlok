@@ -64,7 +64,7 @@ void PetInfo::SetActions(int count, int *actions, float *speeds)
 	memcpy(m_actions, actions, sizeof(int)*m_count);
 
 	m_speeds = new float[count];
-	memcpy(m_speeds, speeds, sizeof(int)*m_count);
+	memcpy(m_speeds, speeds, sizeof(float)*m_count);
 }
 
 PetProcessPtr g_petProcess;
@@ -222,6 +222,7 @@ bool PetProcess::LoadData()
 
 	DWORD dwCheckSum;
 	fread(&dwCheckSum,sizeof ( DWORD),1,fp);
+	fclose(fp);
 
 	if ( dwCheckSum != GenerateCheckSum2( Buffer, Size*_listSize, 0x7F1D))
 	{
@@ -242,8 +243,8 @@ bool PetProcess::LoadData()
 			_scale = 0.0f;
 			_blendMesh = -1;
 			_count = 0;
-			ZeroMemory( _action, sizeof(_action) );
-			ZeroMemory( _speed, sizeof(_speed) );
+			ZeroMemory( _action, sizeof(int)*_array );
+			ZeroMemory( _speed, sizeof(float)*_array );
 
 			BuxConvert(pSeek,Size);
 
@@ -262,8 +263,11 @@ bool PetProcess::LoadData()
 			memcpy(_action, pSeek, sizeof(int)*_array);
 			pSeek += sizeof(int)*_array;
 			
-			memcpy(_speed, pSeek, sizeof(_speed)*_array);
-			pSeek += sizeof(_speed)*_array;
+			memcpy(_speed, pSeek, sizeof(float)*_array);
+			pSeek += sizeof(float)*_array;
+
+			if (_count < 0) _count = 0;
+			if (_count > _array) _count = _array;
 
 			PetInfoPtr petInfo = PetInfo::Make();
 			petInfo->SetBlendMesh( _blendMesh );
