@@ -741,6 +741,15 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** nenhuma p/ diagnosticar; correção pode tocar a importação de mundos da TASK-034 (mapa piloto) se faltar mundo no staging.
   - **Riscos:** escrever em junction de mundos altera o cliente de exemplo (verificar `LinkType` antes de qualquer escrita); modelos v15 sem suporte travam o loading (TASK-032 já trata, mas validar por mundo).
 
+- [ ] `TASK-105` — Bug ao vender item Excellent +15 no NPC: vende uma vez e as próximas vendas bugam
+  - **Status:** TODO (reportado pelo utilizador em 2026-12-18)
+  - **Prioridade:** P0 (risco de duplicação de zen/item se a venda não remover o item corretamente)
+  - **Descrição:** Ao vender um item **Excellent +15** para um NPC comerciante, a **primeira venda funciona**, mas as **vendas seguintes no NPC bugam** (comportamento exato a reproduzir/detalhar no diagnóstico: erro visual, item que não sai do inventário, zen que não credita, ou loja que trava). Sintoma típico de estado residual após a 1ª transação (ex.: slot da loja/inventário não liberado, pacote de venda seguinte dessincronizado, ou exceção no handler de sell que deixa a sessão da loja inconsistente). Hipóteses iniciais — só hipóteses, a confirmar reproduzindo: (1) item Excellent/+15 com preço/valor que estoura faixa esperada pelo cliente/servidor na 2ª venda; (2) `ItemSlot`/estado da loja não limpo após a 1ª venda no `MerchantNpc`/handler; (3) cliente não reenvia/atualiza o inventário após venda de item com opções excellents.
+  - **Plano:** (a) reproduzir com 2 itens Excellent +15 seguidos no mesmo NPC e registrar passos/resultado exato (zen antes/depois, slots); (b) conferir logs do servidor (`task-*.log`/OpenMU log) e do cliente (`MuError.log`) no momento da 2ª venda; (c) localizar o handler de venda (`SellItem` no GameLogic/handlers de NPC) e a resposta ao cliente, comparando 1ª × 2ª transação; (d) corrigir a causa raiz sem alterar o preço de venda dos demais itens.
+  - **Critérios de aceite:** vender 3+ itens Excellent +15 seguidos no mesmo NPC funciona repetidamente (item sai do inventário, zen credita 1× por venda, sem duplicar item/zen); vendas de itens comuns/+0 e de outros NPCs sem regressão; teste/validação ao vivo pelo utilizador.
+  - **Área/arquivos prováveis (confirmar no diagnóstico):** servidor `src/GameLogic` (handler de venda de NPC/`MerchantNpc`), cliente `source/NewUINPCShop.cpp`/`NewUIInventoryCtrl.cpp` somente se o log indicar dessincronia do cliente.
+  - **Dependências:** nenhuma. **Riscos:** corrigir no lugar errado pode mascarar duplicação — validar contabilidade de zen/item antes/depois de cada venda nos testes.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
