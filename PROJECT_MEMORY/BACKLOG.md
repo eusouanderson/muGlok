@@ -750,6 +750,15 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos prováveis (confirmar no diagnóstico):** servidor `src/GameLogic` (handler de venda de NPC/`MerchantNpc`), cliente `source/NewUINPCShop.cpp`/`NewUIInventoryCtrl.cpp` somente se o log indicar dessincronia do cliente.
   - **Dependências:** nenhuma. **Riscos:** corrigir no lugar errado pode mascarar duplicação — validar contabilidade de zen/item antes/depois de cada venda nos testes.
 
+- [ ] `TASK-106` — Bug do mapa (tecla `M`): lista de mapas abre, mas navegar só clicando no mapa não funciona
+  - **Status:** TODO (reportado pelo utilizador em 2026-12-18)
+  - **Prioridade:** P1
+  - **Descrição:** Ao apertar **`M`**, abre a janela/lista de mapas, porém a navegação **somente clicando no mapa não funciona** — clicar no destino não move/navega o personagem (comportamento exato a detalhar na reprodução: clique ignorado, clique que só fecha a janela, ou clique que tenta mover para tile inválido/bloqueado). Esperado: com o mapa aberto, **clicar num ponto do mapa navega o personagem até lá** (dentro do mesmo mapa, com validação do servidor — autoridade do servidor sobre posição, respeitando tiles bloqueados), e fechar com `M`/`ESC` volta ao jogo sem travar a entrada de movimento.
+  - **Plano:** (a) reproduzir no cliente atual (qualquer mapa, ex.: Lorencia): `M` abre → clicar em ponto visível do mapa → registrar o que acontece (nada/fecha/erro) + `MuError.log`; (b) localizar o handler do clique na janela do mapa (prováveis: `NewUIMiniMap`/janela de mapa em `ZzzInterface.cpp`) e o envio de movimento/warp correspondente; (c) corrigir o fluxo clique→destino→servidor reutilizando o caminho de movimento/warp já existente (sem teleporte client-side), tratando clique fora do mapa e tile bloqueado; (d) validar nos mapas da TASK-104 conforme forem corrigidos (o clique não pode mascarar warp quebrado).
+  - **Critérios de aceite:** `M` abre o mapa; clicar num ponto válido move o personagem até lá (ritmo normal de caminhada/warp do servidor); clicar em área bloqueada/fora do mapa não teleporta nem trava; `M`/`ESC` fecha e o controle volta ao normal; `/move` e clique-direito de movimento sem regressão; validação ao vivo pelo utilizador.
+  - **Área/arquivos prováveis (confirmar no diagnóstico):** `client-crossplatform/source/ZzzInterface.cpp` (janela de mapa/`M`), `NewUIMiniMap.cpp`; servidor somente leitura (validação de movimento/warp existente), salvo evidência de pacote faltando.
+  - **Dependências:** nenhuma. **Riscos:** implementar teleporte direto por clique no cliente quebraria a autoridade do servidor — a navegação deve passar pelo caminho de movimento/warp já validado no servidor.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE
