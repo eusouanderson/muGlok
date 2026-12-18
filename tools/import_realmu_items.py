@@ -448,9 +448,16 @@ SKILL_ITEM_CLASS_GROUPS = {
 
 def build_base_class_req_entries():
     entries = {
+        (0, 2, 7): 1,    # Rapier -> Grow Lancer
+        (6, 0, 7): 1,    # Small Shield -> Grow Lancer
+        (6, 1, 7): 1,    # Horn Shield -> Grow Lancer
+        (6, 2, 7): 1,    # Kite Shield -> Grow Lancer
+        (6, 4, 7): 1,    # Buckler -> Grow Lancer
+        (6, 5, 7): 1,    # Dragon Slayer Shield -> Grow Lancer
         (12, 2, 7): 1,   # Wings of Satan -> Grow Lancer
         (12, 5, 7): 1,   # Wings of Dragon -> Grow Lancer
         (12, 36, 7): 3,  # Wing of Storm -> Mirage Lancer
+        (12, 134, 7): 1, # Small Wings of Satan -> Grow Lancer
         (12, 1, 8): 1,   # Wings of Heaven -> Rune Wizard
         (12, 4, 8): 1,   # Wings of Soul -> Rune Wizard
         (12, 37, 8): 3,  # Wing of Eternal -> Grand Rune Master
@@ -481,6 +488,8 @@ def build_base_class_req_entries():
     for (grp, idx), cls_list in SKILL_ITEM_CLASS_GROUPS.items():
         for ci in cls_list:
             entries[(grp, idx, ci)] = 1
+    for ci in range(7, 16):
+        entries[(13, 37, ci)] = 1  # Horn of Fenrir -> all extended classes
     return entries
 
 
@@ -638,7 +647,8 @@ def run_import(args):
 
     write_class_req_file(class_req_path, class_req_entries)
 
-    armors_cs, weapons_cs = emit_openmu_files(targets, args.openmu_items)
+    all_imported_items = [items[k] for k in sorted(tsv_entries.keys()) if k in items]
+    armors_cs, weapons_cs = emit_openmu_files(all_imported_items, args.openmu_items)
     print(f"OK: Item_Eng.bmd CRC=0x{crc:08X} verified | RealMuModels.tsv ({len(tsv_entries)} entries) | RealMuClassReq.tsv ({len(class_req_entries)} entries)")
     print(f"OK: Generated {armors_cs}")
     print(f"OK: Generated {weapons_cs}")

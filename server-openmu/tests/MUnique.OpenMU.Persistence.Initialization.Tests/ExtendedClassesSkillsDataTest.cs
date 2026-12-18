@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
@@ -128,6 +129,103 @@ internal class ExtendedClassesSkillsDataTest
         Assert.That(gameConfiguration.Skills.Single(s => s.Number == 64).Requirements.Any(r => r.Attribute == Stats.TotalLeadership), Is.True);
         Assert.That(gameConfiguration.Skills.Single(s => s.Number == 65).Requirements.Any(r => r.Attribute == Stats.TotalLeadership), Is.True);
         Assert.That(gameConfiguration.Skills.Single(s => s.Number == 78).Requirements.Any(r => r.Attribute == Stats.TotalLeadership), Is.True);
+    }
+
+    /// <summary>
+    /// Verifies that Grow Lancer and Mirage Lancer have expected equipment, shield, lance, armor set,
+    /// wing, and Fenrir compatibility without duplicate item definitions.
+    /// </summary>
+    [Test]
+    public async Task GrowLancerEquipmentCompatibilityIsSynchronizedAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var gameConfiguration = await CreateSeasonSixConfigurationAsync(contextProvider).ConfigureAwait(false);
+
+        var duplicates = gameConfiguration.Items
+            .GroupBy(i => (i.Group, i.Number))
+            .Where(g => g.Count() > 1)
+            .Select(g => $"{g.Key.Group}:{g.Key.Number}")
+            .ToList();
+        Assert.That(duplicates, Is.Empty, () => $"Duplicate item definitions found: {string.Join(", ", duplicates)}");
+
+        var growLancer = gameConfiguration.CharacterClasses.Single(c => c.Number == (byte)CharacterClassNumber.GrowLancer);
+        var mirageLancer = gameConfiguration.CharacterClasses.Single(c => c.Number == (byte)CharacterClassNumber.MirageLancer);
+
+        ItemDefinition FindItem(byte group, short number) =>
+            gameConfiguration.Items.Single(i => i.Group == group && i.Number == number);
+
+        void AssertBothLancers(byte group, short number)
+        {
+            var item = FindItem(group, number);
+            Assert.That(item.QualifiedCharacters, Does.Contain(growLancer), () => $"GrowLancer should equip {item.Name} ({group}:{number}).");
+            Assert.That(item.QualifiedCharacters, Does.Contain(mirageLancer), () => $"MirageLancer should equip {item.Name} ({group}:{number}).");
+        }
+
+        void AssertMirageOnly(byte group, short number)
+        {
+            var item = FindItem(group, number);
+            Assert.That(item.QualifiedCharacters, Does.Not.Contain(growLancer), () => $"Base GrowLancer should not equip master item {item.Name} ({group}:{number}).");
+            Assert.That(item.QualifiedCharacters, Does.Contain(mirageLancer), () => $"MirageLancer should equip master item {item.Name} ({group}:{number}).");
+        }
+
+        // Classic shared weapons (Kris, Short Sword, Rapier, Small Axe, Hand Axe)
+        foreach (var (grp, num) in new (byte, short)[] { (0, 0), (0, 1), (0, 2), (1, 0), (1, 1) })
+        {
+            AssertBothLancers(grp, num);
+        }
+
+        // Classic shared shields (Small, Horn, Kite, Buckler, Dragon Slayer)
+        foreach (short shieldNum in new short[] { 0, 1, 2, 4, 5 })
+        {
+            AssertBothLancers((byte)ItemGroups.Shields, shieldNum);
+        }
+
+        // Starter / mid Lancer lances and shields
+        foreach (short lanceNum in new short[] { 13, 14, 15, 16, 17, 18, 22, 26 })
+        {
+            AssertBothLancers((byte)ItemGroups.Spears, lanceNum);
+        }
+
+        foreach (short shieldNum in new short[] { 29, 30, 31, 32, 40 })
+        {
+            AssertBothLancers((byte)ItemGroups.Shields, shieldNum);
+        }
+
+        // Starter / mid Lancer armor sets (#91..#95, #148)
+        foreach (short setNum in new short[] { 91, 92, 93, 94, 95, 148 })
+        {
+            for (byte grp = 7; grp <= 11; grp++)
+            {
+                AssertBothLancers(grp, setNum);
+            }
+        }
+
+        // Base/2nd wings + Fenrir
+        AssertBothLancers(12, 2);
+        AssertBothLancers(12, 5);
+        AssertBothLancers(12, 134);
+        AssertBothLancers(13, 37);
+
+        // Master-tier Mirage Lancer lances, shields, armor sets (#105, #145, #149, #157), and 3rd Wing
+        foreach (short lanceNum in new short[] { 19, 23, 24, 25 })
+        {
+            AssertMirageOnly((byte)ItemGroups.Spears, lanceNum);
+        }
+
+        foreach (short shieldNum in new short[] { 41, 60, 61, 62 })
+        {
+            AssertMirageOnly((byte)ItemGroups.Shields, shieldNum);
+        }
+
+        foreach (short setNum in new short[] { 105, 145, 149, 157 })
+        {
+            for (byte grp = 7; grp <= 11; grp++)
+            {
+                AssertMirageOnly(grp, setNum);
+            }
+        }
+
+        AssertMirageOnly(12, 36);
     }
 
     private static async Task<GameConfiguration> CreateSeasonSixConfigurationAsync(InMemoryPersistenceContextProvider contextProvider)

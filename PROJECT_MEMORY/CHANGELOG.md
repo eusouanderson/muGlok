@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-18 — Compatibilidade de sets, escudos e lanças da Grow Lancer / Mirage Lancer (`TASK-038`) + commit de fixes Android (`7058169a`)
+- **Tarefas:** `TASK-038` (`IMPLEMENTED_PENDING_VALIDATION`).
+- **Mudanças:**
+  - **Commit prévio Android (`7058169a`):** salvos fix de struct 64-bit em `w_PetProcess.cpp` (`sizeof(float*)` → `sizeof(float)`), detecção de root `Data/` em `android_bootstrap.cpp` (`Configs/Configs.xtm`) e melhorias no `tools/build-android-apk-safe.ps1`.
+  - **Compatibilidade clássica & Fenrir:** adicionada `CharacterClasses.AllLancers` em `Rapier (0:2)` ([Weapons.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Items/Weapons.cs)), `Small/Horn/Kite/Buckler/Dragon Slayer Shield (6:0,1,2,4,5)` ([Armors.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Items/Armors.cs)) e `Small Wings of Satan (12:134)` ([Wings.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Items/Wings.cs)); atualizado `tools/import_realmu_items.py` com essas regras, `Horn of Fenrir (13:37)` para classes `7..15` e emissão aditiva de `RealMuImported*.g.cs`.
+  - **58 itens nativos importados do `I:\RealMu`:** `10` lanças (`3:14..18`, `3:22..26`), `8` escudos Lancer (`6:30..32`, `6:40..41`, `6:60..62`) e `8` sets completos (`#92` Gru hill, `#93` Princie, `#94` Hirat, `#95` Sate, `#148` Grace, `#149` Constant, `#145` Darkangel Lancer, `#157` Holyangel Lancer); regenerados `RealMuImportedArmors.g.cs` (`148` itens) e `RealMuImportedWeapons.g.cs` (`33` armas), `Item_Eng.bmd` (`CRC=0x090CC0E9`), `RealMuModels.tsv` (`181` entradas) e `RealMuClassReq.tsv` (`343` entradas).
+  - **Vitrine & Teste (`Eusou.cs`, `ExtendedClassesSkillsDataTest.cs`):** `lancer` (`eusou`) equipada com `Bloodangel Lancer Shield (6:60)` + itens extras na mochila; adicionado teste automatizado `GrowLancerEquipmentCompatibilityIsSynchronizedAsync`.
+- **Validação:**
+  - Auditoria cruzada `86/86` itens OpenMU × `Item_Eng.bmd` × `RealMuClassReq.tsv` (`0` desyncs).
+  - `dotnet test` (`ExtendedClassesSkillsDataTest|SkillMasterStoreDataTest`, `-m:1`, `MaxCpuCount=1`): **`4/4 PASS, 0 Failed`** (`15s`).
+  - `dotnet build Startup -c Release -m:1`: **`0 Error(s)`** (`1m 33s` incremental); OpenMU iniciado via `tools/run-openmu.sh` (`44405`/`45901`/`5080`, `pid=91589`) e patcher `8088` recarregado (`515` arquivos / `46.092.219` bytes, hashes verificados).
+- **Pendências:** Teste visual ao vivo dos sets, escudos e lanças na conta `eusou` (`lancer`) e criação de nova Grow Lancer Lv 1.
+
 ## 2026-12-17 — Correção do crash `SIGSEGV` em `CCharSelMainWin::Create()` e desbloqueio do cliente original no APK Android (`TASK-007`, `TASK-025`)
 - **Tarefas:** `TASK-007`, `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION`).
 - **Causa raiz (`logcat` MuMu Player `pid 2239`):**

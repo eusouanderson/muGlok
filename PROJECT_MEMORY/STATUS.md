@@ -1,18 +1,24 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-17`
-- **Resumo:** **`TASK-083` (`v0.1.0-alpha.22`, PC)** e **`TASK-100` (`v0.1.0-alpha.23`, PC)** validadas ao vivo e **`DONE`**. No Android (`TASK-007`/`TASK-025`), diagnóstico do `logcat` (`pid 2239`) revelou crash `SIGSEGV 0x3b8` em `CCharSelMainWin::Create()` (`CharactersClient == NULL`) e gate `IsBootstrapReadyForOriginalGameClient()` bloqueado por exigir `config.ini`; ambos foram corrigidos (`CharSelMainWin.cpp`, `LegacyLoginUiRuntime.cpp`, `android_bootstrap.cpp`, `AndroidGameInit.cpp`) e recompilados no novo APK completo (`1.298.576.927` bytes, SHA-256 `c9851a99dc379d14cb5d62881cc88d3edff3cb78e4b81ad0e581a014d8b52dff`, `apksigner` v2 OK).
-- **Tarefa ativa:** `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando usuário iniciar a instância Android do MuMu Player em `127.0.0.1:16384` para `adb install -r` e validação ao vivo).
+- **Última atualização:** `2026-12-18`
+- **Resumo:** **`TASK-038`** (`IMPLEMENTED_PENDING_VALIDATION`) implementada de ponta a ponta: compatibilidade clássica (`Rapier`, 5 escudos compartilhados, `Small Wings of Satan`, correção do `Horn of Fenrir` para classes `7..15`), importador `tools/import_realmu_items.py` corrigido para emissão aditiva e importação de **58 novos equipamentos da Grow Lancer / Mirage Lancer** do `I:\RealMu` (`8` sets completos, `10` lanças e `8` escudos). As 3 correções pendentes do Android (`w_PetProcess.cpp`, `android_bootstrap.cpp`, `tools/build-android-apk-safe.ps1`) também foram salvas no commit `7058169a`.
+- **Tarefa ativa:** `TASK-038` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando teste visual ao vivo na `lancer` da conta `eusou` e em nova Grow Lancer Lv 1) e `TASK-007` + `TASK-025` (`IMPLEMENTED_PENDING_VALIDATION` — aguardando recompilar APK com fix `w_PetProcess.cpp` / `android_bootstrap.cpp` e testar no emulador quando desejado).
 - **Último ponto de retomada:**
-  - `Main.exe` (`7.527.936` bytes, SHA-256 `52da8e6f22b708a562de9c34e0f3d39b7dcee59d21d56f8583a045e9969c5f4f`, release `v0.1.0-alpha.23`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`.
-  - APK completo novo (`I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk`, `1.298.576.927` bytes, SHA-256 `c9851a99dc379d14cb5d62881cc88d3edff3cb78e4b81ad0e581a014d8b52dff`, assinatura v2 verificada) pronto no host; `127.0.0.1:16384` recusou conexão ADB porque `MuMuNxMain` está aberto sem a VM Android ligada.
-  - Serviços locais ativos: OpenMU (`44405`, `45901`, `5080`) e patch server HTTP (`127.0.0.1:8088`, `515` arquivos / `46.052.814` bytes, manifesto com SHA-256 `52da8e6f...`).
+  - OpenMU recompilado em `Release` (`0 Error(s)`) e ativo via `tools/run-openmu.sh` (`44405` / `45901` / `5080`, zero erros no log).
+  - Staging PC (`I:\MuGlok-Dev\run-pc-test`) atualizado com `Item_Eng.bmd` (`CRC=0x090CC0E9`), `RealMuModels.tsv` (`181` entradas), `RealMuClassReq.tsv` (`343` entradas) e patcher HTTP `127.0.0.1:8088` recarregado (`515` arquivos / `46.092.219` bytes, manifesto SHA-256 conferido).
+  - `Main.exe` (`7.527.936` bytes, SHA-256 `52da8e6f22b708a562de9c34e0f3d39b7dcee59d21d56f8583a045e9969c5f4f`, `v0.1.0-alpha.23`) inalterado e em uso no staging (`TASK-038` usa tabelas dinâmicas em `Data\Local`).
+  - Host Windows com `6,92 GB` de RAM livre após o usuário fechar o MuMu Player.
 - **Bloqueios:**
-  - **Instalação/teste Android (`TASK-007`/`TASK-025`):** porta ADB `127.0.0.1:16384` offline (VM Android do MuMu desligada).
+  - **Validação Android (`TASK-007`/`TASK-025`):** emulador MuMu fechado no momento (sem bloqueio de RAM para recompilar o APK de dev/full quando o usuário quiser retomar).
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** Após o usuário iniciar a instância Android no MuMu, executar `adb connect 127.0.0.1:16384`, `adb reverse tcp:44405/45901`, `adb install -r` do novo APK e validar `logcat` + screenshot; em seguida escolher entre `TASK-038`, `TASK-034`, `TASK-035`, `TASK-084` ou `TASK-048`.
+- **Próxima ação:** Usuário validar ao vivo no PC os novos sets, escudos e lanças na `lancer` (`eusou`) + criação Lv 1; ou recompilar/testar o APK Android corrigido (`7058169a`).
 
 ## Última Validação
+- **Auditoria & Testes OpenMU (`2026-12-18`, `TASK-038`):**
+  - Verificação cruzada Python (`86` itens OpenMU de Grow Lancer × `Item_Eng.bmd` × `RealMuClassReq.tsv`): `Client/Server desyncs: []` (`100%` sincronizado).
+  - `dotnet test ...Persistence.Initialization.Tests.csproj -m:1 -p:ci=true --filter "FullyQualifiedName~ExtendedClassesSkillsDataTest|FullyQualifiedName~SkillMasterStoreDataTest" -- RunConfiguration.MaxCpuCount=1`: **`Passed! - Failed: 0, Passed: 4, Skipped: 0, Total: 4`** (`15s`, seguido de `dotnet build-server shutdown`).
+  - `dotnet build ...Startup.csproj -c Release -m:1 -p:ci=true`: **`0 Error(s)`** (`1m 33s` incremental após `CommonEnums.cs` restaurado, seguido de `dotnet build-server shutdown`).
+  - OpenMU ativo (`44405`, `45901`, `5080`, `pid=91589`, zero erros de dados/itens; apenas 1 race isolada do `CastleSiegePlugIn` em memória no boot) e patcher `127.0.0.1:8088` verificado (`HTTP 200`, `515` arquivos / `46.092.219` bytes, hashes de `Item_Eng.bmd`, `RealMuModels.tsv` e `RealMuClassReq.tsv` batendo com o staging).
 - **Build Win32 & Testes Offline C++ (`MSBuild Main.vcxproj Global Release|Win32`, `/m:1`, `2026-12-17`):**
   - `TipTextColorTests.cpp`: `ALL PASSED (checks=17, failures=0)`.
   - `SkillScriptDecoderTests.cpp`: `22 passed, 0 failed`.

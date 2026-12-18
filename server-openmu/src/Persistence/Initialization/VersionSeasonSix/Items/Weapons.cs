@@ -137,7 +137,7 @@ internal partial class Weapons : InitializerBase
 
         this.CreateWeapon(0, 0, 0, 0, 1, 2, true, LocalizedString.FromResource(() => ItemNames.Kris), 6, 6, 11, 50, 20, 0, 0, 40, 40, 0, 0, CharacterClasses.All);
         this.CreateWeapon(0, 1, 0, 0, 1, 3, true, LocalizedString.FromResource(() => ItemNames.ShortSword), 3, 3, 7, 20, 22, 0, 0, 60, 0, 0, 0, CharacterClasses.All);
-        this.CreateWeapon(0, 2, 0, 0, 1, 3, true, LocalizedString.FromResource(() => ItemNames.Rapier), 9, 9, 15, 40, 23, 0, 0, 50, 40, 0, 0, CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs | CharacterClasses.AllSummoners);
+        this.CreateWeapon(0, 2, 0, 0, 1, 3, true, LocalizedString.FromResource(() => ItemNames.Rapier), 9, 9, 15, 40, 23, 0, 0, 50, 40, 0, 0, CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs | CharacterClasses.AllSummoners | CharacterClasses.AllLancers);
         this.CreateWeapon(0, 3, 0, 20, 1, 3, true, LocalizedString.FromResource(() => ItemNames.Katache), 16, 16, 26, 35, 27, 0, 0, 80, 40, 0, 0, CharacterClasses.AllKnightsLordsAndMGs);
         this.CreateWeapon(0, 4, 0, 21, 1, 3, true, LocalizedString.FromResource(() => ItemNames.SwordOfAssassin), 12, 12, 18, 30, 24, 0, 0, 60, 40, 0, 0, CharacterClasses.AllKnightsLordsAndMGs);
         this.CreateWeapon(0, 5, 0, 22, 1, 3, true, LocalizedString.FromResource(() => ItemNames.Blade), 36, 36, 47, 30, 39, 0, 0, 80, 50, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs);

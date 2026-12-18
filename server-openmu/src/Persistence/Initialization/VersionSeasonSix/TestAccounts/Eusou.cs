@@ -132,9 +132,9 @@ internal class Eusou : AccountInitializerBase
         character.LevelUpPoints = 0;
         character.Inventory!.Money = 1_000_000_000;
 
-        // Bloodangel Lance (3:19) + Lapid Shield (6:29) + Bloodangel Lancer Set (#105) + Wing of Storm (12:36)
+        // Bloodangel Lance (3:19) + Bloodangel Lancer Shield (6:60) + Bloodangel Lancer Set (#105) + Wing of Storm (12:36)
         character.Inventory.Items.Add(this.CreateFullExcWeapon(InventoryConstants.LeftHandSlot, 3, 19));
-        var shield = this.CreateArmorItem(InventoryConstants.RightHandSlot, 29, 6, null, 15, 4, true);
+        var shield = this.CreateArmorItem(InventoryConstants.RightHandSlot, 60, 6, null, 15, 4, true);
         this.AddAllOptionsOfType(shield, ItemOptionTypes.Excellent);
         character.Inventory.Items.Add(shield);
         this.AddFullExcArmorSet(
@@ -163,6 +163,25 @@ internal class Eusou : AccountInitializerBase
             new byte[] { 7, 8, 9, 10, 11 },
             new byte[] { 12, 14, 16, 18, 28 });
         character.Inventory.Items.Add(this.CreateFullExcWeapon(30, 3, 13));
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(31, 3, 26)); // Divine Lance of the Archangel
+
+        var smallShield = this.CreateArmorItem(32, 0, 6, null, 15, 4, true);
+        this.AddAllOptionsOfType(smallShield, ItemOptionTypes.Excellent);
+        character.Inventory.Items.Add(smallShield);
+
+        var dragonSlayerShield = this.CreateArmorItem(34, 5, 6, null, 15, 4, true);
+        this.AddAllOptionsOfType(dragonSlayerShield, ItemOptionTypes.Excellent);
+        character.Inventory.Items.Add(dragonSlayerShield);
+
+        var lapidShield = this.CreateArmorItem(44, 29, 6, null, 15, 4, true);
+        this.AddAllOptionsOfType(lapidShield, ItemOptionTypes.Excellent);
+        character.Inventory.Items.Add(lapidShield);
+
+        var graceShield = this.CreateArmorItem(48, 40, 6, null, 15, 4, true);
+        this.AddAllOptionsOfType(graceShield, ItemOptionTypes.Excellent);
+        character.Inventory.Items.Add(graceShield);
+
+        character.Inventory.Items.Add(this.CreateFullExcWeapon(50, 0, 2)); // Rapier
 
         // Bag row 7 (slots 68..75): Compact jewels & potions
         character.Inventory.Items.Add(this.CreateSimpleItem(68, 14, 13)); // Jewel of Bless

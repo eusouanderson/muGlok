@@ -147,7 +147,7 @@ public class Wings : WingsInitializerBase
             this.CreateSmallWing(131, 3, 2, LocalizedString.FromResource(() => ItemNames.SmallWingOfCurse), 10, CharacterClasses.AllSummoners, 12),
             this.CreateSmallWing(132, 3, 2, LocalizedString.FromResource(() => ItemNames.SmallWingsOfElf), 10, CharacterClasses.AllElfs, 12),
             this.CreateSmallWing(133, 3, 2, LocalizedString.FromResource(() => ItemNames.SmallWingsOfHeaven), 10, CharacterClasses.AllMagicians, 12),
-            this.CreateSmallWing(134, 3, 2, LocalizedString.FromResource(() => ItemNames.SmallWingsOfSatan), 20, CharacterClasses.AllKnights | CharacterClasses.AllMGs, 12),
+            this.CreateSmallWing(134, 3, 2, LocalizedString.FromResource(() => ItemNames.SmallWingsOfSatan), 20, CharacterClasses.AllKnights | CharacterClasses.AllMGs | CharacterClasses.AllLancers, 12),
             this.CreateSmallWing(135, 2, 2, LocalizedString.FromResource(() => ItemNames.LittleWarriorsCloak), 15, CharacterClasses.AllFighters, 20),
         };
 

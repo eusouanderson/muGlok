@@ -42,12 +42,12 @@ public partial class Armors : ArmorInitializerBase
         base.Initialize();
 
         // Shields:
-        this.CreateShield(0, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.SmallShield), 3, 1, 3, 22, 0, 70, 0, 0, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs);
-        this.CreateShield(1, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.HornShield), 9, 3, 9, 28, 0, 100, 0, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs);
-        this.CreateShield(2, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.KiteShield), 12, 4, 12, 32, 0, 110, 0, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs);
+        this.CreateShield(0, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.SmallShield), 3, 1, 3, 22, 0, 70, 0, 0, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs | CharacterClasses.AllLancers);
+        this.CreateShield(1, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.HornShield), 9, 3, 9, 28, 0, 100, 0, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllLancers);
+        this.CreateShield(2, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.KiteShield), 12, 4, 12, 32, 0, 110, 0, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllLancers);
         this.CreateShield(3, 1, 0, 2, 2, LocalizedString.FromResource(() => ItemNames.ElvenShield), 21, 8, 21, 36, 0, 30, 100, 0, 0, 0, CharacterClasses.AllElfs);
-        this.CreateShield(4, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.Buckler), 6, 2, 6, 24, 0, 80, 0, 0, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs);
-        this.CreateShield(5, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.DragonSlayerShield), 35, 10, 36, 44, 0, 100, 40, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs);
+        this.CreateShield(4, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.Buckler), 6, 2, 6, 24, 0, 80, 0, 0, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs | CharacterClasses.AllLancers);
+        this.CreateShield(5, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.DragonSlayerShield), 35, 10, 36, 44, 0, 100, 40, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllLancers);
         this.CreateShield(6, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.SkullShield), 15, 5, 15, 34, 0, 110, 0, 0, 0, 0, CharacterClasses.AllMagicians | CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs);
         this.CreateShield(7, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.SpikedShield), 30, 9, 30, 40, 0, 130, 0, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs);
         this.CreateShield(8, 1, 18, 2, 2, LocalizedString.FromResource(() => ItemNames.TowerShield), 40, 11, 40, 46, 0, 130, 0, 0, 0, 0, CharacterClasses.AllKnightsLordsAndMGs | CharacterClasses.AllElfs);
