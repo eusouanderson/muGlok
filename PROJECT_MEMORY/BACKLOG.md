@@ -759,6 +759,16 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Área/arquivos prováveis (confirmar no diagnóstico):** `client-crossplatform/source/ZzzInterface.cpp` (janela de mapa/`M`), `NewUIMiniMap.cpp`; servidor somente leitura (validação de movimento/warp existente), salvo evidência de pacote faltando.
   - **Dependências:** nenhuma. **Riscos:** implementar teleporte direto por clique no cliente quebraria a autoridade do servidor — a navegação deve passar pelo caminho de movimento/warp já validado no servidor.
 
+- [ ] `TASK-107` — Popular com monstros os mapas novos/custom vazios (UrukCoast, Acheron, Debenter, Ferea etc.)
+  - **Status:** TODO (levantamento em `docs/MAPS_AND_MOVES.md` §6, 2026-12-18)
+  - **Prioridade:** P2
+  - **Descrição:** Dos 81 mapas definidos no servidor, **18 não têm nenhum spawn de monstro no initializer**. Além dos intencionalmente vazios (cidades: LorenMarket/SantaVillage; PvP: Arena/DuelArena; evento com spawn em runtime: Doppelgaenger1-4 via minigame, ValleyOfLoren de siege), há **7 mapas novos/custom definidos e com `/move` funcionando, mas completamente vazios**: `UrukCoast` (75), `AcheronSanctuary` (76), `EventSquare` (82), `Acheron` (84), `Debenter` (85), `Ferea` (87) e `CustomArena` (92). `Exile` (5) e `SilentMap` (40) também estão sem spawn — confirmar se é intencional antes de popular.
+  - **Plano:** (a) para cada mapa-alvo, definir tema/nível/fronteira (comparando com mapas vizinhos de mesma faixa — ex.: UrukCoast/Acheron com SwampOfDarkness/Raklion), reusando definições de monstro existentes (não criar criatura nova sem necessidade); (b) implementar `CreateMonsterSpawns` (+ `CreateMonsters` apenas se faltar definição) no padrão já usado pelos mapas 075/S6 (`MonsterSpawnLayout`/áreas nomeadas), respeitando a safezone e os gates existentes; (c) validar em jogo por mapa: monstros visíveis, agro/respawn corretos, cliente renderiza os modelos (BMD presente no staging), sem atravessar geometria inválida; (d) `EventSquare` avaliar se deve continuar vazio como praça de evento — decisão registrada antes de popular.
+  - **Critérios de aceite:** os mapas-alvo confirmados pelo utilizador têm população de monstros coerente com a faixa (quantidade/nível/respawn), validados ao vivo um a um; safezone e gates/`/move` intactos; nenhum mapa hoje funcional regride; alteração restrita aos initializers dos mapas tocados.
+  - **Área/arquivos:** `server-openmu/src/Persistence/Initialization/VersionSeasonSix/Maps/{UrukCoast,AcheronSanctuary,EventSquare,Acheron,Debenter,Ferea,CustomArena}.cs` (+ `Exile`/`SilentMap` se confirmados como alvo); cliente somente se faltar modelo de monstro no staging (aí via pipeline já existente, sem assets commitados).
+  - **Dependências:** TASK-104 (os warps de Uruk_Coast/Acheron_Sanctuary/Event_Square/Ferea hoje caem na tela de login — popular antes/depois faz sentido só com o warp visualmente correto; diagnosticar em conjunto se necessário).
+  - **Riscos:** spawn em área errada (dentro de geometria indevida ou sobre gate/safezone) e balanceamento (densidade/nível incompatível com o mapa vizinho) — validar área por área em jogo.
+
 ## P2 — Média
 - [x] `TASK-006` — Fase 0/Build PC: Instalar VS 2022 Build Tools em `I:\MuGlok-Dev\`, compilar cliente C++ Windows (`Main.sln`) e montar staging
   - **Status:** DONE

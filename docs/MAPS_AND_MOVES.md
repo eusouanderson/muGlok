@@ -160,3 +160,25 @@ FortressOfImperialGuardian1-4 (69-72), DuelArena (64), RaklionBoss (58, dentro d
 KanturuEvent (39, dentro de Kanturu), Exile (5), SantaVillage (62), SilentMap (40),
 LandOfTrials (31), ValleyOfLoren (30) e Barragens/eventos correlatos — acesso e pré-requisitos
 são definidos pelos respectivos sistemas de evento/gates, fora da WarpList de `/move`.
+
+## 6. Spawn de monstros por mapa (levantamento 2026-12-18)
+
+Método: análise das classes de mapa registradas (cadeia de herança S6 → 095d → 075);
+conta como "tem spawn" quem define `CreateMonsterSpawns` com `yield return`,
+`MonsterSpawnLayout.Select(...)` ou spawns dinâmicos do initializer
+(ex.: `ImperialGuardianSpawns.GetSpawns(...)` nos Fortress of Imperial Guardian).
+
+**63 dos 81 mapas têm spawn de monstro no initializer**, incluindo as cidades de campo
+clássicas (Lorencia, Dungeon, Devias, Noria, LostTower, Atlans, Tarkan, Icarus, Elvenland)
+e todas as instâncias (Blood Castle, Chaos Castle, Devil Square, Kalima, Illusion Temple,
+Doppelganger via evento, Imperial Guardian).
+
+**18 mapas sem spawn de monstro no initializer:**
+
+| Grupo | Mapas | Observação |
+|---|---|---|
+| Cidades/áreas sem monstros por desenho | LorenMarket (79), SantaVillage (62), Arena (6), DuelArena (64), Exile (5), SilentMap (40) | Provavelmente intencional (mercado/evento/PvP/vazio); SilentMap e Exile a confirmar |
+| Mapas novos/custom vazios | UrukCoast (75), AcheronSanctuary (76), EventSquare (82), Acheron (84), Debenter (85), Ferea (87), CustomArena (92) | Definidos e com `/move`, mas sem nenhum monstro configurado — ver TASK-107 |
+| Monstros só em runtime (evento/minigame) | Doppelgaenger1-4 (65-68), ValleyOfLoren (30) | Doppelganger: spawns pelo minigame (`DoppelgangerMonsterSpawn.cs`); ValleyOfLoren: mapa de siege/evento, sem spawn estático |
+
+Popular os mapas novos vazios: `TASK-107` em `PROJECT_MEMORY/BACKLOG.md`.
