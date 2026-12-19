@@ -30,6 +30,7 @@
 #include "CSItemOption.h"
 #include "npcBreeder.h"
 #include "GIPetManager.h"
+#include "Platform/MapNameTokenMatch.h"
 #include "Platform/RenderColorCompat.h"
 #include "Platform/RenderStateCompat.h"
 #include "CSParts.h"
@@ -9577,12 +9578,15 @@ bool IsIllegalMovementByUsingMsg(const char *szChatText)
 
 		while (li != m_listMoveInfoData.end())
 		{
+			char cMainMapNameUpperChars[256];
+			strcpy(cMainMapNameUpperChars, (*li)->_ReqInfo.szMainMapName);
+			_strupr(cMainMapNameUpperChars);
 			char cMapNameUpperChars[256];
 			strcpy(cMapNameUpperChars, (*li)->_ReqInfo.szSubMapName);
 			_strupr(cMapNameUpperChars);
 			
-			if (strstr(szChatText, ((*li)->_ReqInfo.szMainMapName)) != NULL || 
-				strstr(szChatTextUpperChars, cMapNameUpperChars) != NULL)
+			if (platform::IsMapNameTokenInChatText(szChatTextUpperChars, cMainMapNameUpperChars) ||
+				platform::IsMapNameTokenInChatText(szChatTextUpperChars, cMapNameUpperChars))
 				break;
 
 			li++;
