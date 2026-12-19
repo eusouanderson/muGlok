@@ -2,19 +2,18 @@
 
 - **Última atualização:** `2026-12-19`
 - **Resumo:** **`TASK-158`** (**Ataque Automático do menu**) **`IMPLEMENTED_PENDING_VALIDATION`** em `v0.1.0-alpha.27`: passo 1 — `SaveOptions()` agora é chamado ao marcar os checkboxes (Auto Attack/Whisper/Slide Help) em `NewUIOptionWindow.cpp`; passo 2 — `CreateDefaultKeyConfiguration()` seta `AUTOATTACK_ON` (byte 20 = 0x01) no servidor. Validado: build servidor `0 Error(s)` + NUnit `11/11 PASS`, build cliente `0 Error(s)` (`Main.exe` `7.530.496` bytes, SHA-256 `76cd30f0...`), smoke `SMOKE_ALIVE_30S=True` conectando em `127.0.0.1:44405`. Passo 3 (gate `Attacking`/`SelectObjects` em runtime) segue em aberto caso o auto-ataque não sustente em jogo. Incidente: 1º build sem `-p:ci=true` regenerou `CommonEnums.cs` limpando enums da TASK-039 — restaurado do git e build refito.
-- **Tarefa ativa:** validação ao vivo da `TASK-158` pelo utilizador; decisão sobre subir o patch server `8088` (node do Windows) para publicar o `movereq` novo.
+- **Tarefa ativa:** validação ao vivo da `TASK-158` pelo utilizador (patch server `8088` já no ar com o manifest novo).
 - **Último ponto de retomada:**
   - OpenMU recompilado (`Release`, `0 Error(s)`) e ativo (`pid=450519`, portas `44405`/`45901`/`5080`, log sem erros em `/tmp/openmu_task158.log`).
   - `Main.exe` novo (`76cd30f0...`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`e2603000...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261218\`.
   - Checkout Windows `I:\MuGlok-Dev\mu-glok` re-sincronizado (`NewUIOptionWindow.cpp` copiado; árvore `source/` idêntica à do WSL).
-  - Patch server `8088` **parado**; `node` do WSL é shim quebrado do pnpm; binário Windows em `C:\Users\Administrador\AppData\Local\node-v20\node.exe`; manifesto ainda sem o `movereq` novo.
-  - Commits recentes enviados: `b1f8f43a`, `1603c503`, `eab876db`, `6c2dd9ff` (registro da TASK-158).
+  - **Patch server `8088` ATIVO** (`2026-12-19`, PID `6068`, node Windows `C:\Users\Administrador\AppData\Local\node-v20\node.exe` via `setsid` — node do WSL segue quebrado/shim do pnpm): `/health` `ok=true`, `515` arquivos / `46.058.091` bytes; manifest com `Main.exe` `76cd30f0...` (TASK-158) e `movereq.bmd`/`movereq_eng.bmd` `689e05e4...` (TASK-106). Log em `I:\MuGlok-Dev\patch-server.log`. **Nota:** `movereq_por.bmd`/`movereq_spn.bmd` continuam com o hash antigo (`44788db3...`) — fora do escopo corrigido (só `eng`+base).
+  - Commits recentes enviados: `6807b742` (fix TASK-158), `6451d21e` (docs), `6c2dd9ff` (registro TASK-158).
 - **Bloqueios:**
-  - Publicação do `movereq` corrigido depende de subir o patch server (decisão do utilizador).
   - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente.
   - **Validação Android (`TASK-007`/`TASK-025`):** `adb devices` vazio.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** utilizador validar ao vivo a `TASK-158` (marcar Ataque Automático → ataque sustentado → relogar com opção persistida); se o auto-ataque não sustentar, executar o passo 3 (instrumentar `Attacking`/`SelectedCharacter`/`MouseLButtonPush` em runtime); em paralelo, decisão do utilizador sobre o patch server `8088`. `movereq` novo segue aguardando publicação via patcher.
+- **Próxima ação:** utilizador validar ao vivo a `TASK-158` (marcar Ataque Automático → ataque sustentado → relogar com opção persistida) e os warps `TASK-106` via launcher (patch server ativo); se o auto-ataque não sustentar, executar o passo 3 (instrumentar `Attacking`/`SelectedCharacter`/`MouseLButtonPush` em runtime).
 
 ## Última Validação
 - **Fase 1 mapas nativos + warps S6 (`TASK-103`, `2026-12-18`, `v0.1.0-alpha.26`):**
