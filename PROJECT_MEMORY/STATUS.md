@@ -1,18 +1,20 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-18`
-- **Resumo:** Sessão de investigação/registro: **`TASK-158`** criada (bug da opção **Ataque Automático** no menu — não persiste porque o checkbox não chama `SaveOptions()` e o default do servidor `CreateDefaultKeyConfiguration()` zera o byte `20` do `KeyConfiguration`, forçando `SetAutoAttack(false)` em todo login; suspeita adicional de `SelectObjects()` zerar `SelectedCharacter` quando `MouseLButtonPush` fica preso). Anteriormente: `TASK-106` corrigido só com dados (`movereq_eng.bmd`/`movereq.bmd` regenerados da WarpList, commit `eab876db`, tecla `M` segue comentada), `TASK-157` (XP/spawns) e `TASK-108–156` (Masteries) registradas como planejamento.
-- **Tarefa ativa:** aguardar autorização do utilizador para implementar `TASK-158` (correção do ataque automático) e decisão sobre subir o patch server `8088` (node do Windows) para publicar o `movereq` novo.
+- **Última atualização:** `2026-12-19`
+- **Resumo:** **`TASK-158`** (**Ataque Automático do menu**) **`IMPLEMENTED_PENDING_VALIDATION`** em `v0.1.0-alpha.27`: passo 1 — `SaveOptions()` agora é chamado ao marcar os checkboxes (Auto Attack/Whisper/Slide Help) em `NewUIOptionWindow.cpp`; passo 2 — `CreateDefaultKeyConfiguration()` seta `AUTOATTACK_ON` (byte 20 = 0x01) no servidor. Validado: build servidor `0 Error(s)` + NUnit `11/11 PASS`, build cliente `0 Error(s)` (`Main.exe` `7.530.496` bytes, SHA-256 `76cd30f0...`), smoke `SMOKE_ALIVE_30S=True` conectando em `127.0.0.1:44405`. Passo 3 (gate `Attacking`/`SelectObjects` em runtime) segue em aberto caso o auto-ataque não sustente em jogo. Incidente: 1º build sem `-p:ci=true` regenerou `CommonEnums.cs` limpando enums da TASK-039 — restaurado do git e build refito.
+- **Tarefa ativa:** validação ao vivo da `TASK-158` pelo utilizador; decisão sobre subir o patch server `8088` (node do Windows) para publicar o `movereq` novo.
 - **Último ponto de retomada:**
-  - `movereq_eng.bmd`/`movereq.bmd` regenerados (`50` registros alinhados à WarpList) em `I:\MuGlok-Dev\run-pc-test\Data\Local(/eng)\`; backup originais em `I:\MuGlok-Dev\backups\movereq-20261218\`.
+  - OpenMU recompilado (`Release`, `0 Error(s)`) e ativo (`pid=450519`, portas `44405`/`45901`/`5080`, log sem erros em `/tmp/openmu_task158.log`).
+  - `Main.exe` novo (`76cd30f0...`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`e2603000...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261218\`.
+  - Checkout Windows `I:\MuGlok-Dev\mu-glok` re-sincronizado (`NewUIOptionWindow.cpp` copiado; árvore `source/` idêntica à do WSL).
   - Patch server `8088` **parado**; `node` do WSL é shim quebrado do pnpm; binário Windows em `C:\Users\Administrador\AppData\Local\node-v20\node.exe`; manifesto ainda sem o `movereq` novo.
-  - Commits recentes enviados: `b1f8f43a`, `1603c503`, `eab876db`; árvore limpa.
+  - Commits recentes enviados: `b1f8f43a`, `1603c503`, `eab876db`, `6c2dd9ff` (registro da TASK-158).
 - **Bloqueios:**
   - Publicação do `movereq` corrigido depende de subir o patch server (decisão do utilizador).
   - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente.
   - **Validação Android (`TASK-007`/`TASK-025`):** `adb devices` vazio.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** obter autorização e implementar `TASK-158` (1. `SaveOptions()` no toggle do checkbox; 2. default `AUTOATTACK_ON` no `CreateDefaultKeyConfiguration()`; 3. reprodução/instrumentação do gate `Attacking`/`SelectObjects` em runtime); em paralelo, decisão do utilizador sobre o patch server `8088`.
+- **Próxima ação:** utilizador validar ao vivo a `TASK-158` (marcar Ataque Automático → ataque sustentado → relogar com opção persistida); se o auto-ataque não sustentar, executar o passo 3 (instrumentar `Attacking`/`SelectedCharacter`/`MouseLButtonPush` em runtime); em paralelo, decisão do utilizador sobre o patch server `8088`. `movereq` novo segue aguardando publicação via patcher.
 
 ## Última Validação
 - **Fase 1 mapas nativos + warps S6 (`TASK-103`, `2026-12-18`, `v0.1.0-alpha.26`):**

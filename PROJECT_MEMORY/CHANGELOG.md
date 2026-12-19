@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-19 — Correção do Ataque Automático do menu de opções (`TASK-158`, `v0.1.0-alpha.27`)
+- **Tarefas:** `TASK-158` (`IMPLEMENTED_PENDING_VALIDATION`).
+- **Causa raiz:** o checkbox de Ataque Automático em `CNewUIOptionWindow::UpdateMouseEvent` ([NewUIOptionWindow.cpp](file:///home/bob/MuGlok/client-crossplatform/source/NewUIOptionWindow.cpp)) alternava `m_bAutoAttack` **sem chamar `SaveOptions()`** — a preferência nunca era enviada ao servidor (`C1 F3 30`) ao ser marcada; e `CreateDefaultKeyConfiguration()` ([CharacterInitialization.cs](file:///home/bob/MuGlok/server-openmu/src/GameLogic/CharacterInitialization.cs)) retornava `byte[20]=0`, fazendo `ReceiveOption` ([WSclient.cpp](file:///home/bob/MuGlok/client-crossplatform/source/WSclient.cpp)) forçar `SetAutoAttack(false)` em **todo login**. Resultado: a opção nunca persistia entre sessões.
+- **Mudanças:**
+  - **Cliente PC (`Main.exe`):** `SaveOptions()` chamado imediatamente após alternar os checkboxes de Ataque Automático, Whisper e Slide Help em [NewUIOptionWindow.cpp](file:///home/bob/MuGlok/client-crossplatform/source/NewUIOptionWindow.cpp) (+ include `ZzzOpenData.h`).
+  - **OpenMU:** `CreateDefaultKeyConfiguration()` agora seta `keyConfiguration[20] = 0x01` (`AUTOATTACK_ON`), alinhando o default do servidor ao `InitGame()` do cliente (`SetAutoAttack(true)`).
+- **Validação:**
+  - OpenMU `Release`: `0 Error(s)` (build single-worker `-m:1 -p:ci=true`); NUnit `CharacterInitializationTest`: **`11/11 PASS, 0 Failed`**; servidor reiniciado sem erros (`pid=450519`, portas `44405`/`45901`/`5080`).
+  - `MSBuild Main.vcxproj "Global Release|Win32" /m:1`: `0 Error(s)`, `Main.exe` `7.530.496` bytes (`SHA-256 76cd30f031bcbc88790b43379fff0c0035b4a1b0c62bbe3485c0036b5a9cab46`), `.obj` recompilado com `3` relocations `?SaveOptions@@YAXXZ` e smoke test `SMOKE_ALIVE_30S=True` com conexão em `127.0.0.1:44405` e `Login Scene init success.`
+  - Incidente de build: o 1º build (sem `-p:ci=true`) executou o target condicional `PreBuild` e regenerou `CommonEnums.cs` do XML, limpando os enums da `TASK-039` — arquivo restaurado do git (`git checkout --`) e build Release refeito (`0 Error(s)`); árvore `source/` re-sincronizada com o checkout Windows (`I:\MuGlok-Dev\mu-glok`).
+- **Pendências:** validação ao vivo (marcar a opção → auto-ataque sustentado → relogar com a opção persistida); contas existentes com `byte[20]=0` precisam marcar o checkbox uma vez (o default novo vale para personagens novos); passo 3 do plano (gate `Attacking`/`SelectObjects` em runtime) segue em aberto caso o auto-ataque não sustente em jogo; patch server `8088` segue parado (decisão do utilizador sobre node do Windows).
+
 ## 2026-12-18 — Fase 1 de mapas faltantes (`7` mapas nativos + `4` warps S6, `TASK-103`, `v0.1.0-alpha.26`) e encerramento `TASK-034`
 - **Tarefas:** `TASK-034` (`DONE`), `TASK-103` (`IMPLEMENTED_PENDING_VALIDATION`), registradas `TASK-101` e `TASK-102` (`TODO`).
 - **Mudanças:**
