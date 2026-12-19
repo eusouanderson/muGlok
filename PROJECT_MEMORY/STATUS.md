@@ -1,21 +1,27 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-19`
-- **Resumo:** **`TASK-158`** (**Ataque Automático do menu**) **`IMPLEMENTED_PENDING_VALIDATION`** em `v0.1.0-alpha.27`: passo 1 — `SaveOptions()` agora é chamado ao marcar os checkboxes (Auto Attack/Whisper/Slide Help) em `NewUIOptionWindow.cpp`; passo 2 — `CreateDefaultKeyConfiguration()` seta `AUTOATTACK_ON` (byte 20 = 0x01) no servidor. Validado: build servidor `0 Error(s)` + NUnit `11/11 PASS`, build cliente `0 Error(s)` (`Main.exe` `7.530.496` bytes, SHA-256 `76cd30f0...`), smoke `SMOKE_ALIVE_30S=True` conectando em `127.0.0.1:44405`. Passo 3 (gate `Attacking`/`SelectObjects` em runtime) segue em aberto caso o auto-ataque não sustente em jogo. Incidente: 1º build sem `-p:ci=true` regenerou `CommonEnums.cs` limpando enums da TASK-039 — restaurado do git e build refito.
-- **Tarefa ativa:** validação ao vivo da `TASK-158` pelo utilizador (patch server `8088` já no ar com o manifest novo).
+- **Resumo:** **`TASK-101`** (**`/move` intermitente + tecla `M`**) **`IMPLEMENTED_PENDING_VALIDATION`** em `v0.1.0-alpha.28` (`9071c50a`): `movereq_por.bmd`/`movereq_spn.bmd` alinhados à WarpList (os 4 `movereq*` agora com hash `689e05e4...`), tecla `M` reativada em `NewUIHotKey.cpp` (cadeia principal + `eBuff_DuelWatch`) e `IsIllegalMovementByUsingMsg` (`ZzzInterface.cpp`) com casamento por **token exato** (`Platform/MapNameTokenMatch.h`) para não bloquear `/move Atlans2`/`Atlans3` como `Atlans`. Validado: teste `MapNameTokenMatchTests` `19/19 PASS`, MSBuild `Global Release|Win32` `BUILD_EXIT=0`, `Main.exe` `7.531.008` bytes (`SHA-256 e53b6f71f6af9a12a3121c81fa82f764fc78bfff5f1dbb3506997ab62a1e7ddc`), patch server `8088` recarregado e smoke `SMOKE_ALIVE_30S=True`. `TASK-158` (Ataque Automático) segue `IMPLEMENTED_PENDING_VALIDATION` em `v0.1.0-alpha.27`.
+- **Tarefa ativa:** validação ao vivo da `TASK-101` pelo utilizador (`M` abre a janela; clique nas linhas e `/move <mapa>` determinísticos; `Por`/`Eng`/`Spn`).
 - **Último ponto de retomada:**
-  - OpenMU recompilado (`Release`, `0 Error(s)`) e ativo (`pid=450519`, portas `44405`/`45901`/`5080`, log sem erros em `/tmp/openmu_task158.log`).
-  - `Main.exe` novo (`76cd30f0...`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`e2603000...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261218\`.
-  - Checkout Windows `I:\MuGlok-Dev\mu-glok` re-sincronizado (`NewUIOptionWindow.cpp` copiado; árvore `source/` idêntica à do WSL).
-  - **Patch server `8088` ATIVO** (`2026-12-19`, PID `6068`, node Windows `C:\Users\Administrador\AppData\Local\node-v20\node.exe` via `setsid` — node do WSL segue quebrado/shim do pnpm): `/health` `ok=true`, `515` arquivos / `46.058.091` bytes; manifest com `Main.exe` `76cd30f0...` (TASK-158) e `movereq.bmd`/`movereq_eng.bmd` `689e05e4...` (TASK-106). Log em `I:\MuGlok-Dev\patch-server.log`. **Nota:** `movereq_por.bmd`/`movereq_spn.bmd` continuam com o hash antigo (`44788db3...`) — fora do escopo corrigido (só `eng`+base).
-  - Commits recentes enviados: `6807b742` (fix TASK-158), `6451d21e` (docs), `6c2dd9ff` (registro TASK-158).
+  - OpenMU ativo (`pid=7921` — processo atual rodando desde `2026-12-19 13:10`, portas `44405`/`45901`/`5080`; build Release com `-p:ci=true` da `TASK-158`; nenhuma mudança de servidor na `TASK-101`).
+  - `Main.exe` novo (`e53b6f71...`, `7.531.008` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.
+  - Checkout Windows `I:\MuGlok-Dev\mu-glok` sincronizado com `NewUIHotKey.cpp`, `ZzzInterface.cpp`, `Platform/MapNameTokenMatch.h` e o teste novo; árvore `source/` idêntica à do WSL (exceto `Global Release/`).
+  - **Patch server `8088` ATIVO** (`2026-12-19`, PID `6068`, node Windows via `setsid`): `/health` `ok=true`, `515` arquivos / `46.058.267` bytes; manifest com `Main.exe` `e53b6f71...` e `movereq.bmd`/`movereq_eng.bmd`/`movereq_por.bmd`/`movereq_spn.bmd` `689e05e4...`. Log em `I:\MuGlok-Dev\patch-server.log`.
+  - Backups: `movereq` originais (incluindo `por`/`spn`) em `I:\MuGlok-Dev\backups\movereq-20261218\`; `Main.exe.alpha27` em `I:\MuGlok-Dev\backups\main-exe-20261219\`.
+  - Commits recentes: `9071c50a` (fix TASK-101) + docs da TASK-101; antes `26932b1a` (patch server 8088), `6807b742` (fix TASK-158), `6451d21e` (docs TASK-158).
 - **Bloqueios:**
-  - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente.
+  - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente (bloqueia a validação visual final da `TASK-106`).
   - **Validação Android (`TASK-007`/`TASK-025`):** `adb devices` vazio.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** utilizador validar ao vivo a `TASK-158` (marcar Ataque Automático → ataque sustentado → relogar com opção persistida) e os warps `TASK-106` via launcher (patch server ativo); se o auto-ataque não sustentar, executar o passo 3 (instrumentar `Attacking`/`SelectedCharacter`/`MouseLButtonPush` em runtime).
+- **Próxima ação:** utilizador validar ao vivo a `TASK-101` (`M` abre/fecha a janela; clicar num mapa e testar `/move` em mapas de índice alinhado e nos novos como `Ferea`/`LorenMarket`/`Uruk_Coast`; conferir que `Atlans2`/`Atlans3` não são bloqueados com helper e `Atlans`/`Icarus` seguem com as regras); depois `TASK-104` (cena de destino cai na tela de login) ou `TASK-158` (se o auto-ataque não sustentar, passo 3).
 
 ## Última Validação
+- **Correção do `/move` + tecla `M` (`TASK-101`, `2026-12-19`, `v0.1.0-alpha.28`):**
+  - `movereq_por.bmd`/`movereq_spn.bmd` substituídos pelos 50 registros alinhados (`689e05e4...`), com backup dos originais em `I:\MuGlok-Dev\backups\movereq-20261218\`; patch server `8088` recarregado (`POST /reload`): `515` arquivos / `46.058.267` bytes, manifesto conferido com `Main.exe` `e53b6f71...` e os 4 `movereq*` `689e05e4...`.
+  - `MapNameTokenMatchTests.cpp` (`g++ -std=c++17 -Wall -Wextra -Werror -Isource`): **`ALL PASSED (checks=19, failures=0)`**.
+  - `MSBuild Main.vcxproj "Global Release|Win32"` (`/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`, `CL=/MP1`): **`BUILD_EXIT=0`**, `Main.exe` `7.531.008` bytes (`SHA-256 e53b6f71f6af9a12a3121c81fa82f764fc78bfff5f1dbb3506997ab62a1e7ddc`); `.obj` de `NewUIHotKey.cpp` e `ZzzInterface.cpp` recompilados (`13:24`).
+  - Deploy em `I:\MuGlok-Dev\run-pc-test\Main.exe` + smoke 30s: **`SMOKE_ALIVE_30S=True`**, `MuError.log` com `[Connect to Server] ip address = 127.0.0.1, port = 44405`, `Login Scene init success.`, `Character scene init success.`, `Main Scene init success. 2026/12/19 13:26`.
 - **Fase 1 mapas nativos + warps S6 (`TASK-103`, `2026-12-18`, `v0.1.0-alpha.26`):**
   - `tools/generate_staging_maps.py`: extraídos `7` arquivos `Terrain{76,77,83,85,86,88,93}.att` (`65.539` bytes cada) e validada caminabilidade de spawns/exits/NPCs/caça.
   - `CustomMapRegistryTests.cpp`: `ALL PASSED (checks=124, failures=0)`; `TipTextColorTests.cpp`: `17/17 PASS`; `SkillScriptDecoderTests.cpp`: `22/22 PASS`.

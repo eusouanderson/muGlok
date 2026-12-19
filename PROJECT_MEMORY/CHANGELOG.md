@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-19 — Correção do `/move` intermitente e tecla `M` (`TASK-101`, `v0.1.0-alpha.28`)
+- **Tarefas:** `TASK-101` (`IMPLEMENTED_PENDING_VALIDATION`); `TASK-106` (nota atualizada: `movereq_por`/`movereq_spn` alinhados e tecla `M` reativada).
+- **Causas raiz/ajustes:**
+  - **Dados por idioma:** `Data/Local/Por/movereq_por.bmd` e `Data/Local/Spn/movereq_spn.bmd` ainda tinham os `52` registros antigos (hash `44788db3...`), divergentes da WarpList do OpenMU; quando o cliente usava `Por`/`Spn`, `/move` e a janela de mapas falhavam/ficavam inconsistentes. Substituídos pelos mesmos `50` registros alinhados de `movereq.bmd`/`movereq_eng.bmd` (`689e05e4...`); originais salvos em `I:\MuGlok-Dev\backups\movereq-20261218\`.
+  - **Tecla `M`:** `NewUIHotKey.cpp` tinha os dois blocos `Toggle(INTERFACE_MOVEMAP)` comentados (cadeia principal e `eBuff_DuelWatch`) — reativados, restaurando o atalho de abrir/fechar a janela de mapas.
+  - **`/move` com prefixo:** `IsIllegalMovementByUsingMsg` (`ZzzInterface.cpp`) casava nomes por `strstr`, então `/move Atlans2` e `/move Atlans3` batiam no registro `Atlans` e eram bloqueados como se o personagem fosse para `Atlans` (inconsistente com a janela e com o servidor). Novo helper `Platform/MapNameTokenMatch.h` exige token exato; `Atlans`/`Icarus` mantêm as regras de helper/asa/anel.
+- **Validação:**
+  - `MapNameTokenMatchTests.cpp` (`-Wall -Wextra -Werror`): **`ALL PASSED (checks=19, failures=0)`**.
+  - `MSBuild Main.vcxproj "Global Release|Win32"` (`/m:1 /p:BuildInParallel=false /p:MultiProcessorCompilation=false`, `CL=/MP1`): **`BUILD_EXIT=0`**, `Main.exe` `7.531.008` bytes (`SHA-256 e53b6f71f6af9a12a3121c81fa82f764fc78bfff5f1dbb3506997ab62a1e7ddc`).
+  - Deploy em `I:\MuGlok-Dev\run-pc-test\Main.exe` (backup do `alpha.27` em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`); patch server `8088` recarregado (`515` arquivos / `46.058.267` bytes; manifesto com `Main.exe` `e53b6f71...` e os 4 `movereq*` `689e05e4...`); smoke test 30s **`SMOKE_ALIVE_30S=True`** (`127.0.0.1:44405`, `Login Scene init success`, `Main Scene init success`); prerelease **`v0.1.0-alpha.28`** publicada.
+- **Pendências:** validação ao vivo pelo utilizador (`M` abre/fecha a janela; clique nas linhas; `/move` nos mapas alinhados/novos e com helper para `Atlans2`/`Atlans3`). Cena de destino cair na tela de login em alguns mapas = `TASK-104` (fora do escopo).
+
 ## 2026-12-19 — Correção do Ataque Automático do menu de opções (`TASK-158`, `v0.1.0-alpha.27`)
 - **Tarefas:** `TASK-158` (`IMPLEMENTED_PENDING_VALIDATION`).
 - **Causa raiz:** o checkbox de Ataque Automático em `CNewUIOptionWindow::UpdateMouseEvent` ([NewUIOptionWindow.cpp](file:///home/bob/MuGlok/client-crossplatform/source/NewUIOptionWindow.cpp)) alternava `m_bAutoAttack` **sem chamar `SaveOptions()`** — a preferência nunca era enviada ao servidor (`C1 F3 30`) ao ser marcada; e `CreateDefaultKeyConfiguration()` ([CharacterInitialization.cs](file:///home/bob/MuGlok/server-openmu/src/GameLogic/CharacterInitialization.cs)) retornava `byte[20]=0`, fazendo `ReceiveOption` ([WSclient.cpp](file:///home/bob/MuGlok/client-crossplatform/source/WSclient.cpp)) forçar `SetAutoAttack(false)` em **todo login**. Resultado: a opção nunca persistia entre sessões.
