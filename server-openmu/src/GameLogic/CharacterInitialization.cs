@@ -115,6 +115,7 @@ public static class CharacterInitialization
         const byte unbound = 0xFF;
 
         var keyConfiguration = new byte[30];
+        keyConfiguration[20] = 0x01; // GameOption: AUTOATTACK_ON (bit 0) — matches client InitGame() default
         keyConfiguration[21] = healingPotion; // Q
         keyConfiguration[22] = manaPotion; // W
         keyConfiguration[23] = unbound; // E

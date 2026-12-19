@@ -6,6 +6,7 @@
 #include "NewUIOptionWindow.h"
 #include "NewUISystem.h"
 #include "ZzzTexture.h"
+#include "ZzzOpenData.h"
 #include "DSPlaySound.h"
 #include "Platform/RenderColorCompat.h"
 
@@ -85,14 +86,17 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 	if(SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(m_Pos.x+150, m_Pos.y+43, 15, 15))
 	{
 		m_bAutoAttack = !m_bAutoAttack;
+		SaveOptions();
 	}
 	if(SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(m_Pos.x+150, m_Pos.y+65, 15, 15))
 	{
 		m_bWhisperSound = !m_bWhisperSound;
+		SaveOptions();
 	}
 	if(SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(m_Pos.x+150, m_Pos.y+127, 15, 15))
 	{
 		m_bSlideHelp = !m_bSlideHelp;
+		SaveOptions();
 	}
 	
 	if(CheckMouseIn(m_Pos.x+33-8, m_Pos.y+104, 124+8, 16))
