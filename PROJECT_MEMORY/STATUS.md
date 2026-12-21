@@ -1,20 +1,19 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-19`
-- **Resumo:** **`TASK-101`** (**`/move` intermitente + tecla `M`**) **`IMPLEMENTED_PENDING_VALIDATION`** em `v0.1.0-alpha.28` (`9071c50a`): `movereq_por.bmd`/`movereq_spn.bmd` alinhados à WarpList (os 4 `movereq*` agora com hash `689e05e4...`), tecla `M` reativada em `NewUIHotKey.cpp` (cadeia principal + `eBuff_DuelWatch`) e `IsIllegalMovementByUsingMsg` (`ZzzInterface.cpp`) com casamento por **token exato** (`Platform/MapNameTokenMatch.h`) para não bloquear `/move Atlans2`/`Atlans3` como `Atlans`. Validado: teste `MapNameTokenMatchTests` `19/19 PASS`, MSBuild `Global Release|Win32` `BUILD_EXIT=0`, `Main.exe` `7.531.008` bytes (`SHA-256 e53b6f71f6af9a12a3121c81fa82f764fc78bfff5f1dbb3506997ab62a1e7ddc`), patch server `8088` recarregado e smoke `SMOKE_ALIVE_30S=True`. `TASK-158` (Ataque Automático) segue `IMPLEMENTED_PENDING_VALIDATION` em `v0.1.0-alpha.27`.
-- **Tarefa ativa:** validação ao vivo da `TASK-101` pelo utilizador (`M` abre a janela; clique nas linhas e `/move <mapa>` determinísticos; `Por`/`Eng`/`Spn`).
+- **Última atualização:** `2026-12-21`
+- **Resumo:** **`TASK-101`** (`v0.1.0-alpha.28`), **`TASK-158`** (`v0.1.0-alpha.27`) e **`TASK-103`** (`v0.1.0-alpha.26`) encerradas como **`DONE`** após validação ao vivo do usuário. Após reinício do ambiente, OpenMU e Patcher `8088` estão parados.
+- **Tarefa ativa:** Nenhuma em andamento — aguardando escolha da próxima frente (`TASK-105` P0, `TASK-104` P1 ou `TASK-157` P1).
 - **Último ponto de retomada:**
-  - OpenMU ativo (`pid=7921` — processo atual rodando desde `2026-12-19 13:10`, portas `44405`/`45901`/`5080`; build Release com `-p:ci=true` da `TASK-158`; nenhuma mudança de servidor na `TASK-101`).
-  - `Main.exe` novo (`e53b6f71...`, `7.531.008` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.
+  - OpenMU (`44405`/`45901`/`5080`) e Patch server `8088`: **parados** após reinício do servidor em `2026-12-21` (religar via `tools/run-openmu.sh` e `tools/patch-server.js` antes do próximo teste ao vivo).
+  - `Main.exe` (`e53b6f71...`, `7.531.008` bytes, `v0.1.0-alpha.28`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.
   - Checkout Windows `I:\MuGlok-Dev\mu-glok` sincronizado com `NewUIHotKey.cpp`, `ZzzInterface.cpp`, `Platform/MapNameTokenMatch.h` e o teste novo; árvore `source/` idêntica à do WSL (exceto `Global Release/`).
-  - **Patch server `8088` ATIVO** (`2026-12-19`, PID `6068`, node Windows via `setsid`): `/health` `ok=true`, `515` arquivos / `46.058.267` bytes; manifest com `Main.exe` `e53b6f71...` e `movereq.bmd`/`movereq_eng.bmd`/`movereq_por.bmd`/`movereq_spn.bmd` `689e05e4...`. Log em `I:\MuGlok-Dev\patch-server.log`.
   - Backups: `movereq` originais (incluindo `por`/`spn`) em `I:\MuGlok-Dev\backups\movereq-20261218\`; `Main.exe.alpha27` em `I:\MuGlok-Dev\backups\main-exe-20261219\`.
   - Commits recentes: `9071c50a` (fix TASK-101) + docs da TASK-101; antes `26932b1a` (patch server 8088), `6807b742` (fix TASK-158), `6451d21e` (docs TASK-158).
 - **Bloqueios:**
   - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente (bloqueia a validação visual final da `TASK-106`).
   - **Validação Android (`TASK-007`/`TASK-025`):** `adb devices` vazio.
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
-- **Próxima ação:** utilizador validar ao vivo a `TASK-101` (`M` abre/fecha a janela; clicar num mapa e testar `/move` em mapas de índice alinhado e nos novos como `Ferea`/`LorenMarket`/`Uruk_Coast`; conferir que `Atlans2`/`Atlans3` não são bloqueados com helper e `Atlans`/`Icarus` seguem com as regras); depois `TASK-104` (cena de destino cai na tela de login) ou `TASK-158` (se o auto-ataque não sustentar, passo 3).
+- **Próxima ação:** escolher próxima prioridade com o usuário: **`TASK-105`** (P0 — bug ao vender item Excellent +15 no NPC), **`TASK-104`** (P1 — 15 warps que caem na tela de login) ou **`TASK-157`** (P1 — aumento de XP e densidade de spawns, definir valores).
 
 ## Última Validação
 - **Correção do `/move` + tecla `M` (`TASK-101`, `2026-12-19`, `v0.1.0-alpha.28`):**

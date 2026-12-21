@@ -1112,8 +1112,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Dependências:** TASK-107 (mapas novos vazios — Ferea entra na onda de spawns após populado); decisão de valores do utilizador é pré-requisito de implementação.
   - **Riscos:** inflação de XP/zen/itens se taxa+densidade combinarem sem teto (medir economia junto); lag por excesso de monstros/pacotes de visão — subir em ondas e medir; spawn em tile bloqueado gera monstro preso na geometria — validar área a área.
 
-- [ ] `TASK-158` — Corrigir opção "Ataque Automático" do menu de opções (não persiste e pode não acionar)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-19`, `v0.1.0-alpha.27` — passos 1 e 2 implementados; passo 3 aguarda reprodução em runtime)
+- [x] `TASK-158` — Corrigir opção "Ataque Automático" do menu de opções (não persiste e pode não acionar)
+  - **Status:** DONE (`2026-12-21`, validada ao vivo pelo usuário em `v0.1.0-alpha.27`)
   - **Prioridade:** P1
   - **Descrição:** Pedido do utilizador: a opção de ataque automático no menu de opções não funciona. Diagnóstico no código real do cliente/servidor (re-verificar antes de implementar):
     - **Fluxo do checkbox:** `CNewUIOptionWindow::UpdateMouseEvent` (`NewUIOptionWindow.cpp:87`) alterna `m_bAutoAttack` **sem chamar `SaveOptions()`** — a mudança vale só na sessão atual. `SaveOptions()` (`ZzzOpenData.cpp:4935`) monta `options[20]` com `AUTOATTACK_ON/OFF` e envia `C1 F3 30` (`wsclientinline.h:1680`), mas só é chamado em logout/warp (`NewUICustomMessageBox.cpp:2439/2466/2495`, `NewUIMoveCommandWindow.cpp:509`, `ZzzInterface.cpp:7414`, `CSMapServer.cpp:74`) — nunca ao marcar o checkbox.
@@ -1166,8 +1166,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** Títulos de itens (Normal, `+7..+15`, Excellent, Ancient, Socket, Archangel, Joias, Asas) e atributos (requisitos não atendidos, incompatibilidade de classe, Luck/Skill/Add/Excellent, Harmony, 380 PvP, Sockets, Ancient set, expiração) exibem suas cores características do MU Online.
   - **Área/arquivos:** `client-crossplatform/source/Platform/TipTextColor.h`, `client-crossplatform/source/ZzzInventory.cpp`, `client-crossplatform/test/client-assets/TipTextColorTests.cpp`.
 
-- [ ] `TASK-101` — Investigar e corrigir comportamento intermitente do `/move` e tecla `M` (`movereq_eng.bmd` vs OpenMU `WarpList`)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-19`, `v0.1.0-alpha.28`, commit `9071c50a` — aguarda validação ao vivo do utilizador)
+- [x] `TASK-101` — Investigar e corrigir comportamento intermitente do `/move` e tecla `M` (`movereq_eng.bmd` vs OpenMU `WarpList`)
+  - **Status:** DONE (`2026-12-21`, validada ao vivo pelo usuário em `v0.1.0-alpha.28`, commit `9071c50a`)
   - **Prioridade:** P2
   - **Descrição:** Usuário relatou que `/move` às vezes funciona e às vezes falha; além disso `NewUIHotKey.cpp` está com o atalho `'M'` comentado e `movereq_eng.bmd` possui índices divergentes/ausentes em relação ao OpenMU (`LorenMarket` `48` vs `44`, `Crywolf` `26`, `LorenDeep` `24`, `Barracks` `53`, etc.). Pausada por decisão do usuário para priorizar a inclusão dos mapas faltantes (`TASK-103`/`TASK-102`).
   - **Implementado e publicado (`2026-12-19`, `v0.1.0-alpha.28`):**
@@ -1184,8 +1184,8 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** `I:\RealMu\Data` contém ~38 mundos pós-Season 6 adicionais (`World92` Acheron oficial, `World94..99`, `101`, `103`, `111..147`, `161`, `200`, incluindo Nars, Nixies Lake, Kubera Mine, Deep Dungeon, Atlans Abyss, Scorched Canyon, etc.) cifrados com cabeçalhos `ATT\x01`/`MAP\x01` (ModulusCryptor AES/Twofish/RC6/CAST5/IDEA + compressão) e objetos `Object*` em BMD v15. Implementar conversor `ATT\x01`/`MAP\x01`→legado ou suporte direto em `ZzzLodTerrain`/`ZzzObject` e importar cada mapa validando spawns, NPCs, gates e texturas sem quebrar o loading.
   - **Critérios de aceite:** Decifrador validado em lote sobre os `World*` do RealMu; cada mapa importado abre sem artefatos ou erro de textura e tem spawns/portais caminháveis no OpenMU.
 
-- [ ] `TASK-103` — Fase 1 de mapas: implementar todos os `7` mapas nativos do staging + desbloquear `4` warps Season 6 (`v0.1.0-alpha.26`)
-  - **Status:** IMPLEMENTED_PENDING_VALIDATION
+- [x] `TASK-103` — Fase 1 de mapas: implementar todos os `7` mapas nativos do staging + desbloquear `4` warps Season 6 (`v0.1.0-alpha.26`)
+  - **Status:** DONE (`2026-12-21`, validada ao vivo pelo usuário em `v0.1.0-alpha.26`)
   - **Prioridade:** P1
   - **Descrição:** Implementados ponta a ponta todos os `7` mapas nativos já presentes no staging (`I:\MuGlok-Dev\run-pc-test\Data`) e ausentes no OpenMU (`Map 75 Uruk Coast`, `Map 76 Acheron Sanctuary`, `Map 82 Event Square`, `Map 84 Acheron`, `Map 85 Debenter`, `Map 87 Ferea`, `Map 92 Custom Arena`), além do desbloqueio de `4` warps Season 6 faltantes/travados (`LorenDeep 24`, `Crywolf 26`, `Loren_Market 44`, `Barracks 53`).
     - **OpenMU (`VersionSeasonSix`):** criado [generate_staging_maps.py](file:///home/bob/MuGlok/tools/generate_staging_maps.py) extraindo `Terrain{76,77,83,85,86,88,93}.att` (`65.539` bytes cada, embutidos no `.csproj`); criada classe base [CustomStagingMapBase.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Maps/CustomStagingMapBase.cs) e os `7` inicializadores (`UrukCoast`, `AcheronSanctuary`, `EventSquare`, `Acheron`, `Debenter`, `Ferea`, `CustomArena`) registrados em [GameMapsInitializer.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/GameMapsInitializer.cs) com NPCs `240`/`253` e spawns caminháveis verificados (`441..449`); adicionados em [Gates.cs](file:///home/bob/MuGlok/server-openmu/src/Persistence/Initialization/VersionSeasonSix/Gates.cs) os target gates `355, 357, 359, 361, 363, 365, 367, 393..396`, enter gates de saída para Lorencia (`356, 358, 360, 362, 364, 366, 368`) + `4` portais internos de Debenter (`387..390`), e warps `24, 26, 44, 53, 64..70`.
@@ -1203,6 +1203,9 @@ Nenhuma.
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-007`, `TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-025`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
+- [x] `TASK-101` — Correção do `/move` intermitente + reativação da tecla `M` + alinhamento de `movereq*.bmd` (`Eng`/`Por`/`Spn`) e casamento por token exato (`MapNameTokenMatch.h`, `v0.1.0-alpha.28`, `9071c50a`), validada ao vivo em `2026-12-21`.
+- [x] `TASK-158` — Persistência da opção "Ataque Automático" (`SaveOptions()` no toggle + default `AUTOATTACK_ON` no servidor, `v0.1.0-alpha.27`, `6807b742`), validada ao vivo em `2026-12-21`.
+- [x] `TASK-103` — Fase 1 de mapas: `7` mapas nativos do staging (`Uruk_Coast`, `Acheron_Sanctuary`, `Event_Square`, `Acheron`, `Debenter`, `Ferea`, `Custom_Arena`) + `4` warps Season 6 (`LorenDeep`, `Crywolf`, `Loren_Market`, `Barracks`) (`v0.1.0-alpha.26`, `3f4c7079`), validada ao vivo em `2026-12-21`.
 - [x] `TASK-034` — Mapa piloto pós-Season 6 **Swamp of Darkness (`Map 83` / `World84`)** e sincronização completa de portais (`v0.1.0-alpha.24`/`alpha.25`), validada ao vivo em `2026-12-18`.
 - [x] `TASK-100` — Restauração das cores de títulos e atributos nos tooltips de itens (`RenderTipTextList` / `RenderTextList`, `v0.1.0-alpha.23`), validada ao vivo em `2026-12-17`.
 - [x] `TASK-083` — Enquadramento de classes novas no `CharMakeWin` (`Crusader`, `Mage_Lemuria` e `#8`–`#16`), pacotes `LevelUp`/`AddPoint` (HUD `C`) e colisão da arena em Lorencia (`World1`) (`v0.1.0-alpha.22`), validada ao vivo em `2026-12-17`.

@@ -1,5 +1,12 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-21 — Validação ao vivo concluída: `TASK-101`, `TASK-158` e `TASK-103` (`DONE`)
+- **Tarefas encerradas como `DONE`:**
+  - `TASK-101` (`v0.1.0-alpha.28`, `9071c50a`) — Tecla `M`, alinhamento de `movereq*.bmd` (`Eng`/`Por`/`Spn`) e casamento por token exato (`MapNameTokenMatch.h`).
+  - `TASK-158` (`v0.1.0-alpha.27`, `6807b742`) — Persistência do "Ataque Automático" (`SaveOptions()` no toggle + default `AUTOATTACK_ON` no servidor).
+  - `TASK-103` (`v0.1.0-alpha.26`, `3f4c7079`) — Fase 1 de mapas: `7` mapas nativos do staging (`Uruk_Coast`, `Acheron_Sanctuary`, `Event_Square`, `Acheron`, `Debenter`, `Ferea`, `Custom_Arena`) + `4` warps Season 6 (`LorenDeep`, `Crywolf`, `Loren_Market`, `Barracks`).
+- **Evidência:** validação ao vivo confirmada pelo usuário em `2026-12-21`. Serviços locais (OpenMU e Patcher `8088`) encontram-se parados após reinício.
+
 ## 2026-12-19 — Correção do `/move` intermitente e tecla `M` (`TASK-101`, `v0.1.0-alpha.28`)
 - **Tarefas:** `TASK-101` (`IMPLEMENTED_PENDING_VALIDATION`); `TASK-106` (nota atualizada: `movereq_por`/`movereq_spn` alinhados e tecla `M` reativada).
 - **Causas raiz/ajustes:**
