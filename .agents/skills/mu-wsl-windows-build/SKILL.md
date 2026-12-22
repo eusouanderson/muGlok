@@ -99,3 +99,17 @@ Git: 1 ambiente por checkout (nunca WSL e Windows simultâneos); sempre usar `< 
 
 - `./references/comandos-build.md` — receitas prontas (adaptativas e com log resumido).
 - `tools/build-android-apk-safe.ps1` — build Android adaptativo (auto-workers + log em arquivo).
+
+
+## 8. Tools
+
+Estamos as dias trabalhando no projeto, identifique o que for muito repetitivo e crie scripts documentados de como utilizar para economizar processamento e tokens durante o desenvolvimeto.
+
+## 9 . Comandos
+
+Quando for rodar comandos que vão demorar muito passe para mim rodar e economize tokens, não fique aguardando comandos gigantes de build por exemplo, gastando token esperando resultado.
+
+
+## 10. MCPS 
+
+Crie mcps quando precisar para economizar tokens, somente me especifique o porq criou esse mcp 
