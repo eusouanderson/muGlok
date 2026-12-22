@@ -1,5 +1,10 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-21 — Validação ao vivo Android concluída: `TASK-007` e `TASK-025` (`DONE`)
+- **Tarefas encerradas como `DONE`:** `TASK-007` (APK Android real com `Data/`) e `TASK-025` (correções visuais, boot, LP64, input, `OpenMonsterScript`, `CPhysicsClothMesh` e `CopyVersionDigits`).
+- **Artefato validado:** `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.969.334` bytes, `SHA-256 72f76faef3b818aa159beb7acc6407cb4c5d8790556888a18984676e83215560`, `apksigner verify` OK; commits `e8a7f5e9` e `bbf0acf9`).
+- **Evidência:** validação ao vivo confirmada pelo usuário no MuMu Player conectado ao OpenMU local (`44405`/`45901` via `adb reverse`). Comando de release `v0.1.0-alpha.29` entregue ao usuário (conforme §9 da skill `mu-wsl-windows-build`).
+
 ## 2026-12-21 — Correções pós-boot Android (`OpenMonsterScript`, `CPhysicsClothMesh`, `CopyVersionDigits`)
 - **Correções:**
   - `client-crossplatform/source/ZzzInfomation.cpp` (`OpenMonsterScript`): `strcpy`→`strncpy` com NUL terminator e limite `MAX_MONSTER`, corrigindo crash Bionic `FORTIFY: strcpy: prevented 33-byte write into 32-byte buffer` (`SIGABRT`) no loading.
