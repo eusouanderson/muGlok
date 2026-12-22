@@ -36,6 +36,7 @@
 #include "Platform/RenderBackend.h"
 #include "Platform/AndroidGameInit.h"
 #include "Platform/AndroidNetworkPollCompat.h"
+#include "Platform/LegacyAndroidUiCompat.h"
 #include "_define.h"
 
 // Forward declarations for original game loop (avoids pulling in stdafx.h/WSclient.h)
@@ -46,6 +47,7 @@ extern bool CheckRenderNextFrame();
 extern void RenderScene(HDC hDC);
 extern HDC g_hDC;
 extern int SceneFlag;
+extern bool g_bEnterPressed;
 
 namespace
 {
@@ -276,7 +278,90 @@ namespace
 		std::string preview_game_logged_message;
 		float phase;
 		bool original_game_initialized;
+		bool orig_touch_pending_push;
+		bool orig_touch_pending_pop;
+		bool orig_touch_down_now;
+		int orig_touch_x;
+		int orig_touch_y;
+		std::vector<int> orig_pending_key_releases;
 	};
+
+	void SoftKeyboardCallbackAdapter(bool show, void* context);
+	void ShowSoftKeyboard(android_app* app);
+	void HideSoftKeyboard(android_app* app);
+
+	int TranslateAndroidKeyCodeToVirtualKey(int32_t key_code)
+	{
+		if (key_code >= AKEYCODE_A && key_code <= AKEYCODE_Z)
+		{
+			return 'A' + (key_code - AKEYCODE_A);
+		}
+		if (key_code >= AKEYCODE_0 && key_code <= AKEYCODE_9)
+		{
+			return '0' + (key_code - AKEYCODE_0);
+		}
+		if (key_code >= AKEYCODE_F1 && key_code <= AKEYCODE_F12)
+		{
+			return VK_F1 + (key_code - AKEYCODE_F1);
+		}
+		switch (key_code)
+		{
+		case AKEYCODE_ENTER:
+		case AKEYCODE_NUMPAD_ENTER:
+			return VK_RETURN;
+		case AKEYCODE_ESCAPE:
+		case AKEYCODE_BACK:
+			return VK_ESCAPE;
+		case AKEYCODE_TAB:
+			return VK_TAB;
+		case AKEYCODE_DEL:
+			return VK_BACK;
+		case AKEYCODE_FORWARD_DEL:
+			return VK_DELETE;
+		case AKEYCODE_SPACE:
+			return VK_SPACE;
+		case AKEYCODE_DPAD_LEFT:
+			return VK_LEFT;
+		case AKEYCODE_DPAD_RIGHT:
+			return VK_RIGHT;
+		case AKEYCODE_DPAD_UP:
+			return VK_UP;
+		case AKEYCODE_DPAD_DOWN:
+			return VK_DOWN;
+		case AKEYCODE_SHIFT_LEFT:
+		case AKEYCODE_SHIFT_RIGHT:
+			return VK_SHIFT;
+		case AKEYCODE_CTRL_LEFT:
+		case AKEYCODE_CTRL_RIGHT:
+			return VK_CONTROL;
+		case AKEYCODE_ALT_LEFT:
+		case AKEYCODE_ALT_RIGHT:
+			return VK_MENU;
+		case AKEYCODE_HOME:
+			return VK_HOME;
+		case AKEYCODE_MOVE_END:
+			return VK_END;
+		case AKEYCODE_PAGE_UP:
+			return VK_PRIOR;
+		case AKEYCODE_PAGE_DOWN:
+			return VK_NEXT;
+		default:
+			return 0;
+		}
+	}
+
+	void SoftKeyboardCallbackAdapter(bool show, void* context)
+	{
+		android_app* app = static_cast<android_app*>(context);
+		if (show)
+		{
+			ShowSoftKeyboard(app);
+		}
+		else
+		{
+			HideSoftKeyboard(app);
+		}
+	}
 
 	bool CollectPreviewCharacterEntries(
 		const BootstrapState* state,
@@ -3011,6 +3096,10 @@ namespace
 			!state->runtime_config.connect_server_host.empty() ? state->runtime_config.connect_server_host : core_bootstrap_state.ip_address;
 		const unsigned short connect_server_port =
 			state->runtime_config.connect_server_port != 0 ? state->runtime_config.connect_server_port : core_bootstrap_state.ip_address_port;
+		platform::SetLegacyClientConnectServerEndpoint(connect_server_host.c_str(), connect_server_port);
+		platform::SetLegacyClientGameServerOverride(
+			state->runtime_config.game_server_host.empty() ? NULL : state->runtime_config.game_server_host.c_str(),
+			state->runtime_config.game_server_port);
 		__android_log_print(ANDROID_LOG_INFO, kLogTag, "WindowName = %s", core_bootstrap_state.window_name.c_str());
 		__android_log_print(ANDROID_LOG_INFO, kLogTag, "ConnectServer = %s:%u",
 			connect_server_host.c_str(),
@@ -6089,6 +6178,82 @@ log_preview_action:
 		const int32_t action = AKeyEvent_getAction(event);
 		const int32_t key_code = AKeyEvent_getKeyCode(event);
 		const int32_t meta_state = AKeyEvent_getMetaState(event);
+
+		if (state->original_game_initialized)
+		{
+			const bool is_down = (action == AKEY_EVENT_ACTION_DOWN);
+			const bool is_up = (action == AKEY_EVENT_ACTION_UP);
+			if (!is_down && !is_up)
+			{
+				return 0;
+			}
+
+			const int vk = TranslateAndroidKeyCodeToVirtualKey(key_code);
+			if (platform::GetFocusedAndroidTextInputBox() != NULL && is_down)
+			{
+				if (key_code == AKEYCODE_BACK)
+				{
+					platform::BlurAndroidTextInputBox();
+					return 1;
+				}
+				if (key_code == AKEYCODE_TAB)
+				{
+					platform::DispatchAndroidTextInputTab();
+					return 1;
+				}
+				if (key_code == AKEYCODE_ENTER || key_code == AKEYCODE_NUMPAD_ENTER)
+				{
+					if (platform::DispatchAndroidTextInputEnter())
+					{
+						return 1;
+					}
+					g_bEnterPressed = true;
+					platform::SetAndroidVirtualKeyState(VK_RETURN, true);
+					state->orig_pending_key_releases.push_back(VK_RETURN);
+					return 1;
+				}
+				if (key_code == AKEYCODE_DEL)
+				{
+					platform::DispatchAndroidTextInputBackspace();
+					return 1;
+				}
+				const char ch = TranslateAndroidKeyCodeToAscii(key_code, meta_state);
+				if (ch != '\0')
+				{
+					platform::DispatchAndroidTextInputChar(ch);
+					return 1;
+				}
+			}
+
+			if (key_code == AKEYCODE_BACK)
+			{
+				if (is_down)
+				{
+					platform::SetAndroidVirtualKeyState(VK_ESCAPE, true);
+					state->orig_pending_key_releases.push_back(VK_ESCAPE);
+				}
+				return 1;
+			}
+
+			if (vk != 0)
+			{
+				if (is_down)
+				{
+					if (vk == VK_RETURN)
+					{
+						g_bEnterPressed = true;
+					}
+					platform::SetAndroidVirtualKeyState(vk, true);
+				}
+				else if (is_up)
+				{
+					state->orig_pending_key_releases.push_back(vk);
+				}
+				return 1;
+			}
+			return 0;
+		}
+
 		if (action != AKEY_EVENT_ACTION_DOWN)
 		{
 			return 0;
@@ -6255,6 +6420,83 @@ log_preview_action:
 
 		state->touch_event_counter += 1;
 		state->multi_touch_active = (pointer_count > 1);
+
+		if (state->original_game_initialized)
+		{
+			const float gx_f = action_x / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
+			const float gy_f = action_y / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
+			const int max_x = state->game_mouse_metrics.max_mouse_x > 0 ? state->game_mouse_metrics.max_mouse_x : 0;
+			const int max_y = state->game_mouse_metrics.max_mouse_y > 0 ? state->game_mouse_metrics.max_mouse_y : 0;
+			const int clamped_x = std::max(0, std::min(static_cast<int>(gx_f), max_x));
+			const int clamped_y = std::max(0, std::min(static_cast<int>(gy_f), max_y));
+
+			switch (action_mask)
+			{
+			case AMOTION_EVENT_ACTION_DOWN:
+				state->touch_active = true;
+				state->touch_pointer_id = action_pointer_id;
+				state->touch_x = action_x;
+				state->touch_y = action_y;
+				state->orig_touch_x = clamped_x;
+				state->orig_touch_y = clamped_y;
+				state->orig_touch_down_now = true;
+				state->orig_touch_pending_push = true;
+				state->touch_move_log_counter = 0;
+				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
+				return 1;
+
+			case AMOTION_EVENT_ACTION_POINTER_DOWN:
+				state->touch_active = true;
+				return 1;
+
+			case AMOTION_EVENT_ACTION_MOVE:
+			{
+				int tracked_index = FindPointerIndex(event, state->touch_pointer_id);
+				if (tracked_index < 0)
+				{
+					tracked_index = 0;
+					state->touch_pointer_id = AMotionEvent_getPointerId(event, 0);
+				}
+				state->touch_x = AMotionEvent_getX(event, tracked_index);
+				state->touch_y = AMotionEvent_getY(event, tracked_index);
+				const float mx = state->touch_x / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
+				const float my = state->touch_y / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
+				state->orig_touch_x = std::max(0, std::min(static_cast<int>(mx), max_x));
+				state->orig_touch_y = std::max(0, std::min(static_cast<int>(my), max_y));
+				state->touch_move_log_counter += 1;
+				return 1;
+			}
+
+			case AMOTION_EVENT_ACTION_UP:
+			case AMOTION_EVENT_ACTION_CANCEL:
+				state->touch_x = action_x;
+				state->touch_y = action_y;
+				state->orig_touch_x = clamped_x;
+				state->orig_touch_y = clamped_y;
+				state->orig_touch_down_now = false;
+				if (action_mask == AMOTION_EVENT_ACTION_UP)
+				{
+					state->orig_touch_pending_pop = true;
+				}
+				else
+				{
+					state->orig_touch_pending_push = false;
+					state->orig_touch_pending_pop = false;
+				}
+				state->touch_active = false;
+				state->multi_touch_active = false;
+				state->touch_pointer_id = -1;
+				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
+				return 1;
+
+			case AMOTION_EVENT_ACTION_POINTER_UP:
+				return 1;
+
+			default:
+				return 0;
+			}
+		}
+
 		platform::PrepareGameMouseStateForMessage(&state->game_mouse_state);
 
 		switch (action_mask)
@@ -6427,6 +6669,12 @@ log_preview_action:
 		}
 
 		state->original_game_initialized = true;
+		state->orig_touch_pending_push = false;
+		state->orig_touch_pending_pop = false;
+		state->orig_touch_down_now = false;
+		state->orig_touch_x = state->game_mouse_state.x;
+		state->orig_touch_y = state->game_mouse_state.y;
+		state->orig_pending_key_releases.clear();
 		__android_log_print(ANDROID_LOG_INFO, kLogTag,
 			"Original game client initialized, SceneFlag=%d", SceneFlag);
 		return true;
@@ -6434,9 +6682,6 @@ log_preview_action:
 
 	void RenderOriginalGameFrame(BootstrapState* state)
 	{
-		// Sync touch/mouse input to legacy engine globals
-		platform::SyncLegacyClientMouseState(&state->game_mouse_state);
-
 		// Poll network I/O (replaces WSAAsyncSelect on Android)
 		platform::PollSocketIO(SocketClient);
 
@@ -6446,15 +6691,57 @@ log_preview_action:
 		// Render if frame pacing allows
 		if (CheckRenderNextFrame())
 		{
+			// Deliver latched touch/mouse edges so fast taps (<1 frame) never drop push or pop.
+			state->game_mouse_state.back_x = state->game_mouse_state.x;
+			state->game_mouse_state.back_y = state->game_mouse_state.y;
+			state->game_mouse_state.x = state->orig_touch_x;
+			state->game_mouse_state.y = state->orig_touch_y;
+
+			if (state->orig_touch_pending_push)
+			{
+				state->game_mouse_state.left_button = true;
+				state->game_mouse_state.left_button_push = true;
+				state->game_mouse_state.left_button_pop = false;
+				state->orig_touch_pending_push = false;
+			}
+			else if (state->orig_touch_pending_pop)
+			{
+				state->game_mouse_state.left_button = false;
+				state->game_mouse_state.left_button_push = false;
+				state->game_mouse_state.left_button_pop = true;
+				state->game_mouse_state.left_pop_x = state->orig_touch_x;
+				state->game_mouse_state.left_pop_y = state->orig_touch_y;
+				state->orig_touch_pending_pop = false;
+			}
+			else
+			{
+				state->game_mouse_state.left_button = state->orig_touch_down_now;
+				state->game_mouse_state.left_button_push = false;
+				state->game_mouse_state.left_button_pop = false;
+			}
+
+			platform::SetLegacyClientCursorPosition(state->game_mouse_state.x, state->game_mouse_state.y);
+			platform::SyncLegacyClientMouseState(&state->game_mouse_state);
+
 			RenderScene(g_hDC);
 			// NOTE: Do NOT call SwapBuffers() here — the game's own rendering
 			// pipeline calls PresentCurrentFrame() (eglSwapBuffers) inside
 			// MainScene()/RenderTitleSceneUI(). A second swap would display
 			// an undefined/black back buffer instead of the rendered content.
-		}
 
-		// Advance one-shot mouse events (push/pop/doubleclick)
-		platform::AdvanceLegacyClientMouseState(&state->game_mouse_state);
+			// Advance one-shot mouse events (push/pop/doubleclick) ONLY after a rendered frame
+			platform::AdvanceLegacyClientMouseState(&state->game_mouse_state);
+
+			// Release latched keys after this frame has observed them
+			if (!state->orig_pending_key_releases.empty())
+			{
+				for (size_t i = 0; i < state->orig_pending_key_releases.size(); ++i)
+				{
+					platform::SetAndroidVirtualKeyState(state->orig_pending_key_releases[i], false);
+				}
+				state->orig_pending_key_releases.clear();
+			}
+		}
 	}
 
 	void RenderBootstrapFrame(BootstrapState* state)
@@ -6726,6 +7013,12 @@ void android_main(struct android_app* app)
 	platform::InitializeGameServerBootstrapState(&state.game_server_bootstrap);
 	state.phase = 0.0f;
 	state.original_game_initialized = false;
+	state.orig_touch_pending_push = false;
+	state.orig_touch_pending_pop = false;
+	state.orig_touch_down_now = false;
+	state.orig_touch_x = 0;
+	state.orig_touch_y = 0;
+	platform::SetAndroidSoftKeyboardCallback(SoftKeyboardCallbackAdapter, app);
 
 	app->userData = &state;
 	app->onAppCmd = HandleCommand;

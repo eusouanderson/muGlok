@@ -2,7 +2,7 @@
 
 - **Última atualização:** `2026-12-21`
 - **Resumo:** **`TASK-101`** (`v0.1.0-alpha.28`), **`TASK-158`** (`v0.1.0-alpha.27`) e **`TASK-103`** (`v0.1.0-alpha.26`) encerradas como **`DONE`** após validação ao vivo do usuário. Após reinício do ambiente, OpenMU e Patcher `8088` estão parados.
-- **Tarefa ativa:** Nenhuma em andamento — aguardando escolha da próxima frente (`TASK-105` P0, `TASK-104` P1 ou `TASK-157` P1).
+- **Tarefa ativa:** Estabilização Android (`TASK-007` + `TASK-025`) — APK completo novo compilado e assinado (`ffe4607b...`); aguardando abrir a VM do MuMu Player + OpenMU para teste ao vivo com `logcat` e `screencap`.
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`) e Patch server `8088`: **parados** após reinício do servidor em `2026-12-21` (religar via `tools/run-openmu.sh` e `tools/patch-server.js` antes do próximo teste ao vivo).
   - `Main.exe` (`e53b6f71...`, `7.531.008` bytes, `v0.1.0-alpha.28`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.
@@ -16,6 +16,12 @@
 - **Próxima ação:** escolher próxima prioridade com o usuário: **`TASK-105`** (P0 — bug ao vender item Excellent +15 no NPC), **`TASK-104`** (P1 — 15 warps que caem na tela de login) ou **`TASK-157`** (P1 — aumento de XP e densidade de spawns, definir valores).
 
 ## Última Validação
+- **APK Android completo estabilizado (`TASK-007`/`TASK-025`, `2026-12-21`):**
+  - Correções aplicadas: bugs LP64 em `CameraMove.cpp` (`uint32_t` size + `fclose`) e `ZzzBMD.cpp` (`int32_t`), `memset(Buffer,0)` + `GL_UNPACK_ALIGNMENT=1`, ponte `GetAsyncKeyState`/`GetKeyState` (`AndroidWin32Compat`), `SEASON3B::MouseY` sync, `CUITextInputBox` nativo Android + soft keyboard callback, latching de toque rápido e encaminhamento de teclado em `android_bootstrap.cpp`, overrides de `ConnectServer`/`GameServer` (`client_runtime.ini` → `WSclient.cpp`), `m_socket=INVALID_SOCKET` + `connect()` não-bloqueante com timeout `3s` em `WSctlc.cpp`, além do fix prévio `7058169a` (`w_PetProcess.cpp`).
+  - Teste offline WSL (`AndroidLp64AndInputTests.cpp`, `g++ -std=c++17 -Wall -Wextra`): **`ALL PASSED (checks=8, failures=0, sizeof(size_t)=8)`**.
+  - Build Android full (`assembleDebug`, `arm64-v8a`, `WithClientData`, `JDK 21.0.12`): **`GRADLE_EXIT=0` (`30m 1s`, `9 executed, 29 up-to-date`)**; `apksigner verify`: **OK**; artefato `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.734.363` bytes, `SHA-256 ffe4607b6103168dca663e4791d68ad44fff2b62f3db48bf6f64e3c9e1e62f10`).
+  - Scripts otimizados `build-android-apk-safe.ps1` e `app/build.gradle` (`DEC-007`, commit `ce58cfb9`) já espelhados em `I:\MuGlok-Dev\mu-glok\`.
+  - Pendente: validação ao vivo (`adb connect 127.0.0.1:16384` recusou conexão — VM do MuMu Player desligada; OpenMU parado).
 - **Correção do `/move` + tecla `M` (`TASK-101`, `2026-12-19`, `v0.1.0-alpha.28`):**
   - `movereq_por.bmd`/`movereq_spn.bmd` substituídos pelos 50 registros alinhados (`689e05e4...`), com backup dos originais em `I:\MuGlok-Dev\backups\movereq-20261218\`; patch server `8088` recarregado (`POST /reload`): `515` arquivos / `46.058.267` bytes, manifesto conferido com `Main.exe` `e53b6f71...` e os 4 `movereq*` `689e05e4...`.
   - `MapNameTokenMatchTests.cpp` (`g++ -std=c++17 -Wall -Wextra -Werror -Isource`): **`ALL PASSED (checks=19, failures=0)`**.

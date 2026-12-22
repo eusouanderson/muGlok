@@ -47,6 +47,11 @@ namespace platform
 		SEASON3B::g_fScreenRate_x = g_fScreenRate_x;
 		SEASON3B::g_fScreenRate_y = g_fScreenRate_y;
 	}
+
+	void SyncSeason3BMouseY(int mouse_y)
+	{
+		SEASON3B::MouseY = mouse_y;
+	}
 }
 
 #endif

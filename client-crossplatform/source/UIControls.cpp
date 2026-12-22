@@ -23,6 +23,9 @@
 #include "Platform/RenderColorCompat.h"
 #include "Platform/RenderStateCompat.h"
 #include "Platform/TextureUploadCompat.h"
+#if defined(__ANDROID__)
+#include "Platform/LegacyAndroidUiCompat.h"
+#endif
 
 
 extern BYTE m_CrywolfState;
@@ -3013,6 +3016,11 @@ CUITextInputBox::CUITextInputBox()
 
 CUITextInputBox::~CUITextInputBox()
 {
+#if defined(__ANDROID__)
+	platform::UnregisterLegacyAndroidTextInputBox(this);
+	m_hEditWnd = NULL;
+	m_hOldProc = NULL;
+#else
 	SetWindowLongW(m_hEditWnd, GWL_WNDPROC, (LONG_PTR)m_hOldProc);
 	m_hOldProc = NULL;
 
@@ -3031,6 +3039,7 @@ CUITextInputBox::~CUITextInputBox()
 		DeleteObject(m_hBitmap);
 		m_hBitmap = NULL;
 	}
+#endif
 }
 
 BOOL ClipboardCheck(HWND hWnd)
@@ -3214,20 +3223,47 @@ void CUITextInputBox::SetIMEPosition()
 	ImmReleaseContext(m_hEditWnd, hIMC);
 }
 
+#if defined(__ANDROID__)
+BOOL CUITextInputBox::HaveFocus()
+{
+	return platform::IsLegacyAndroidTextInputFocused(this) ? TRUE : FALSE;
+}
+#endif
+
 void CUITextInputBox::GetText(char * pszText, int iGetLenght)
 {
 	if (pszText == NULL) return;
+#if defined(__ANDROID__)
+	platform::GetLegacyAndroidTextInputText(this, pszText, iGetLenght > 0 ? static_cast<size_t>(iGetLenght) : 0u);
+#else
 	GetWindowText(m_hEditWnd, pszText, iGetLenght);
+#endif
 }
 
 void CUITextInputBox::GetText(wchar_t * pwszText, int iGetLenght)
 {
 	if (pwszText == NULL) return;
+#if defined(__ANDROID__)
+	if (iGetLenght <= 0) return;
+	char szTemp[MAX_TEXT_LENGTH + 1] = { 0 };
+	const int copyCap = (iGetLenght < (MAX_TEXT_LENGTH + 1)) ? iGetLenght : (MAX_TEXT_LENGTH + 1);
+	platform::GetLegacyAndroidTextInputText(this, szTemp, static_cast<size_t>(copyCap));
+	int i = 0;
+	for (; szTemp[i] != '\0' && i < iGetLenght - 1; ++i)
+	{
+		pwszText[i] = static_cast<wchar_t>(static_cast<unsigned char>(szTemp[i]));
+	}
+	pwszText[i] = L'\0';
+#else
 	GetWindowTextW(m_hEditWnd, pwszText, iGetLenght);
+#endif
 }
 
 void CUITextInputBox::SetText(const char * pszText)
 {
+#if defined(__ANDROID__)
+	platform::SetLegacyAndroidTextInputText(this, pszText);
+#else
 	if (pszText == NULL)
 	{
 		SetWindowTextW(m_hEditWnd, L"");
@@ -3239,11 +3275,16 @@ void CUITextInputBox::SetText(const char * pszText)
 	
 	if (wstrText.length() > MAX_TEXT_LENGTH) return;
 	SetWindowTextW(m_hEditWnd, wstrText.c_str());
+#endif
 }
 
 void CUITextInputBox::SetTextLimit(int iLimit)
 {
+#if defined(__ANDROID__)
+	platform::SetLegacyAndroidTextInputLimit(this, iLimit);
+#else
 	SendMessageW(m_hEditWnd, EM_SETLIMITTEXT, iLimit, 0);
+#endif
 }
 
 void CUITextInputBox::SetSize(int iWidth, int iHeight)
@@ -3253,6 +3294,10 @@ void CUITextInputBox::SetSize(int iWidth, int iHeight)
 	
 	m_iWidth = iWidth;
 	m_iHeight = iHeight;
+
+#if defined(__ANDROID__)
+	return;
+#else
 	
 	if (m_hMemDC != NULL)
 	{
@@ -3310,11 +3355,23 @@ void CUITextInputBox::SetSize(int iWidth, int iHeight)
 		SetWindowPos(m_hEditWnd, 0, 0, 0, iWidth*g_fScreenRate_x, iHeight*g_fScreenRate_y, SWP_NOMOVE | SWP_NOZORDER);
 		SendMessageW(m_hEditWnd, EM_SETSEL, (WPARAM)0, (LPARAM)0);
 	}
+#endif
 }
 
 void CUITextInputBox::Init(HWND hWnd, int iWidth, int iHeight, int iMaxLength, BOOL bIsPassword)
 {
 	m_hParentWnd = hWnd;
+#if defined(__ANDROID__)
+	m_bPasswordInput = bIsPassword;
+	m_hEditWnd = reinterpret_cast<HWND>(this);
+	m_bIsReady = TRUE;
+	platform::RegisterLegacyAndroidTextInputBox(this, iMaxLength);
+	SetSize(iWidth, iHeight);
+#ifdef PBG_ADD_INGAMESHOPMSGBOX
+	m_bUseScrollbarRender = true;
+#endif //PBG_ADD_INGAMESHOPMSGBOX
+	return;
+#else
 	
 	DWORD dwOptionFlag = 0;
 	if (bIsPassword == TRUE)
@@ -3348,10 +3405,16 @@ void CUITextInputBox::Init(HWND hWnd, int iWidth, int iHeight, int iMaxLength, B
 #ifdef PBG_ADD_INGAMESHOPMSGBOX
 	m_bUseScrollbarRender = true;
 #endif //PBG_ADD_INGAMESHOPMSGBOX
+#endif
 }
 
 void CUITextInputBox::SetState(int iState)
 {
+#if defined(__ANDROID__)
+	m_iState = iState;
+	platform::SetLegacyAndroidTextInputVisible(this, iState != UISTATE_HIDE);
+	return;
+#else
 	if (m_hEditWnd == NULL) return;
 	m_iState = iState;
 	if (m_iState == UISTATE_HIDE)
@@ -3360,10 +3423,17 @@ void CUITextInputBox::SetState(int iState)
 	{
 		ShowWindow(m_hEditWnd, SW_SHOW);
 	}
+#endif
 }
 
 void CUITextInputBox::GiveFocus(BOOL SelectText)
 {
+#if defined(__ANDROID__)
+	(void)SelectText;
+	if (GetState() == UISTATE_HIDE) return;
+	platform::FocusLegacyAndroidTextInputBox(this);
+	return;
+#else
 	if (m_hEditWnd == NULL) return;
 
 	if (g_iChatInputType == 1 && GetFocus() == g_hWnd && !CheckOption(UIOPTION_SERIALNUMBER) && !CheckOption(UIOPTION_NUMBERONLY))
@@ -3379,6 +3449,7 @@ void CUITextInputBox::GiveFocus(BOOL SelectText)
 		PostMessageW(m_hEditWnd, EM_SETSEL, ( WPARAM)0, ( LPARAM)-1);
 	else
 		PostMessageW(m_hEditWnd, EM_SETSEL, ( WPARAM)-2, ( LPARAM)-1);
+#endif
 }
 
 void CUITextInputBox::UploadText(int sx,int sy,int Width,int Height)
@@ -3481,6 +3552,48 @@ void CUITextInputBox::WriteText(int iOffset, int iWidth, int iHeight)
 void CUITextInputBox::Render()
 {
 	m_bIsReady = TRUE;
+#if defined(__ANDROID__)
+	if (m_iState == UISTATE_HIDE) return;
+
+	if (CheckOption(UIOPTION_PAINTBACK) || GetAlpha(m_dwBackColor) > 0)
+	{
+		EnableAlphaTest();
+		if (CheckOption(UIOPTION_PAINTBACK))
+			glColor4f(0.f, 0.f, 0.f, 1.f);
+		else
+			glColor4ub(GetRed(m_dwBackColor), GetGreen(m_dwBackColor), GetBlue(m_dwBackColor), GetAlpha(m_dwBackColor));
+		RenderColor(m_iPos_x, m_iPos_y, m_iWidth, m_iHeight);
+		EndRenderColor();
+	}
+
+	char raw_text[MAX_TEXT_LENGTH + 1] = { 0 };
+	platform::GetLegacyAndroidTextInputText(this, raw_text, sizeof(raw_text));
+	std::string display_text = IsPassword() ? std::string(strlen(raw_text), '*') : std::string(raw_text);
+
+	SIZE text_size = { 0, 0 };
+	g_pRenderText->SetFont(g_hFixFont);
+	g_pRenderText->SetTextColor(m_dwTextColor);
+	g_pRenderText->SetBgColor(0);
+	if (!display_text.empty())
+	{
+		g_pRenderText->RenderText(m_iPos_x, m_iPos_y, display_text.c_str(), m_iWidth, m_iHeight, RT3_SORT_LEFT, &text_size);
+	}
+
+	if (HaveFocus() && (m_iCaretBlinkTemp % 30) < 15)
+	{
+		int caret_h = text_size.cy > 0 ? text_size.cy : (m_iHeight > 2 ? m_iHeight - 2 : 12);
+		int caret_x = m_iPos_x + text_size.cx + 1;
+		if (caret_x > m_iPos_x + m_iWidth - 2)
+			caret_x = m_iPos_x + m_iWidth - 2;
+		EnableAlphaTest();
+		glColor4f(1.f, 0.92f, 0.72f, 0.95f);
+		RenderColor(caret_x, m_iPos_y + 1, 2, caret_h);
+		EndRenderColor();
+	}
+
+	++m_iCaretBlinkTemp;
+	return;
+#else
 	if (m_hEditWnd == NULL || IsWindowVisible(m_hEditWnd) == FALSE) return;
 
 	POINT RealWndPos = { m_iPos_x*g_fScreenRate_x, m_iPos_y*g_fScreenRate_y };
@@ -3581,6 +3694,7 @@ void CUITextInputBox::Render()
 	}
 
 	++m_iCaretBlinkTemp;
+#endif
 }
 
 void CUITextInputBox::RenderScrollbar()
@@ -3626,15 +3740,36 @@ void CUITextInputBox::RenderScrollbar()
 
 void CUITextInputBox::SetFont(HFONT hFont)
 {
+#if defined(__ANDROID__)
+	(void)hFont;
+	return;
+#else
 	if (m_hEditWnd == NULL || hFont == NULL)
 		return;
 
 	SendMessageW(m_hEditWnd, WM_SETFONT, (WPARAM)(UINT_PTR)hFont, FALSE);
 	SelectObject(m_hMemDC, hFont);
+#endif
 }
 
 BOOL CUITextInputBox::DoMouseAction()
 {
+#if defined(__ANDROID__)
+	if (GetState() != UISTATE_NORMAL)
+		return FALSE;
+	if (::CheckMouseIn(m_iPos_x, m_iPos_y - 4, m_iWidth, m_iHeight + 8) == TRUE)
+	{
+		MouseOnWindow = true;
+		if (MouseLButtonPush)
+		{
+			GiveFocus(TRUE);
+			MouseUpdateTime = 0;
+			MouseUpdateTimeMax = 6;
+		}
+		return TRUE;
+	}
+	return FALSE;
+#else
 	BOOL bResult = FALSE;
 	if (::CheckMouseIn(m_iPos_x, m_iPos_y - 4, m_iWidth, m_iHeight + 8) == TRUE)
 	{
@@ -3764,6 +3899,7 @@ BOOL CUITextInputBox::DoMouseAction()
 	}
 	
 	return bResult;
+#endif
 }
 
 void CUIChatInputBox::Init(HWND hWnd)

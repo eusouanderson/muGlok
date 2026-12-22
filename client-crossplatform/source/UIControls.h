@@ -834,7 +834,11 @@ public:
 	virtual void GetText(wchar_t* pwszText, int iGetLenght = MAX_TEXT_LENGTH);
 	HWND GetHandle() { return m_hEditWnd; }
 	HWND GetParentHandle() { return m_hParentWnd; }
+#if defined(__ANDROID__)
+	BOOL HaveFocus();
+#else
 	BOOL HaveFocus() { return (GetHandle() == GetFocus()); }
+#endif
 	BOOL UseMultiline() { return m_bUseMultiLine; }
 	virtual void SetTabTarget(CUITextInputBox * pTabTarget) {  m_pTabTarget = pTabTarget; }
 	CUITextInputBox * GetTabTarget() { return m_pTabTarget; }

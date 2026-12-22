@@ -53,17 +53,28 @@ bool CCameraMove::LoadCameraWalkScript(const std::string& filename)
 		return false;
 
 	DWORD dwSign;
-	fread(&dwSign, 4, 1, fp);
-	if(dwSign != 0x00535743)
+	if (fread(&dwSign, 4, 1, fp) != 1 || dwSign != 0x00535743)
+	{
+		fclose(fp);
 		return false;
+	}
 
-	size_t size;
-	fread(&size, sizeof(size_t), 1, fp);
+	uint32_t size = 0;
+	if (fread(&size, sizeof(uint32_t), 1, fp) != 1 || size > 65536u)
+	{
+		fclose(fp);
+		return false;
+	}
 
 	for(int i=0; i<(int)size; i++) 
 	{
         auto* pWayPoint = new WAYPOINT;
-		fread(pWayPoint, sizeof(WAYPOINT), 1, fp);
+		if (fread(pWayPoint, sizeof(WAYPOINT), 1, fp) != 1)
+		{
+			delete pWayPoint;
+			fclose(fp);
+			return false;
+		}
 		m_listWayPoint.push_back(pWayPoint);
 	}
 	fclose(fp);
@@ -88,8 +99,8 @@ bool CCameraMove::SaveCameraWalkScript(const std::string& filename)
 
 		DWORD dwSign = 0x00535743;
 		fwrite(&dwSign, 4, 1, fp);
-		size_t size = m_listWayPoint.size();
-		fwrite(&size, sizeof(size_t), 1, fp);
+		uint32_t size = static_cast<uint32_t>(m_listWayPoint.size());
+		fwrite(&size, sizeof(uint32_t), 1, fp);
         auto iter = m_listWayPoint.begin();
 		for(; iter != m_listWayPoint.end(); iter++) {
 			fwrite((*iter), sizeof(WAYPOINT), 1, fp);

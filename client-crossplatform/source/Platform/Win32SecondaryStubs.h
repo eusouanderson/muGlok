@@ -216,14 +216,12 @@ typedef struct _SYSTEMTIME
 
 inline SHORT GetAsyncKeyState(int vKey)
 {
-	(void)vKey;
-	return 0;
+	return platform::GetAndroidAsyncKeyState(vKey);
 }
 
 inline SHORT GetKeyState(int vKey)
 {
-	(void)vKey;
-	return 0;
+	return platform::GetAndroidAsyncKeyState(vKey);
 }
 
 inline HIMC ImmGetContext(HWND hWnd)

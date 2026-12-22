@@ -27,6 +27,8 @@ extern BYTE Serial[SIZE_PROTOCOLSERIAL + 1];
 	namespace
 	{
 		char g_legacy_server_ip_storage[64] = { 0 };
+		char g_legacy_game_server_override_host[64] = { 0 };
+		unsigned short g_legacy_game_server_override_port = 0;
 
 		long ClampLong(long value, long minimum, long maximum)
 		{
@@ -353,6 +355,11 @@ namespace platform
 		MouseMButtonPush = mouse_state->middle_button_push;
 		MouseWheel = mouse_state->wheel;
 
+		platform::SetAndroidVirtualKeyState(VK_LBUTTON, mouse_state->left_button);
+		platform::SetAndroidVirtualKeyState(VK_RBUTTON, mouse_state->right_button);
+		platform::SetAndroidVirtualKeyState(VK_MBUTTON, mouse_state->middle_button);
+		platform::SyncSeason3BMouseY(MouseY);
+
 		const long input_width = CInput::Instance().GetScreenWidth();
 		const long input_height = CInput::Instance().GetScreenHeight();
 		POINT cursor = {
@@ -424,6 +431,49 @@ namespace platform
 	void SetLegacyClientSceneFlag(int scene_flag)
 	{
 		SceneFlag = scene_flag;
+	}
+
+	void SetLegacyClientConnectServerEndpoint(const char* host, unsigned short port)
+	{
+		if (host != NULL && host[0] != '\0')
+		{
+			CopyCString(g_legacy_server_ip_storage, sizeof(g_legacy_server_ip_storage), host);
+			szServerIpAddress = g_legacy_server_ip_storage;
+		}
+		if (port != 0)
+		{
+			g_ServerPort = port;
+		}
+	}
+
+	void SetLegacyClientGameServerOverride(const char* host, unsigned short port)
+	{
+		if (host != NULL && host[0] != '\0')
+		{
+			CopyCString(g_legacy_game_server_override_host, sizeof(g_legacy_game_server_override_host), host);
+		}
+		else
+		{
+			g_legacy_game_server_override_host[0] = '\0';
+		}
+		g_legacy_game_server_override_port = port;
+	}
+
+	bool GetLegacyClientGameServerOverride(char* out_host, size_t out_host_size, unsigned short* out_port)
+	{
+		if (g_legacy_game_server_override_host[0] == '\0' && g_legacy_game_server_override_port == 0)
+		{
+			return false;
+		}
+		if (out_host != NULL && out_host_size > 0 && g_legacy_game_server_override_host[0] != '\0')
+		{
+			CopyCString(out_host, out_host_size, g_legacy_game_server_override_host);
+		}
+		if (out_port != NULL && g_legacy_game_server_override_port != 0)
+		{
+			*out_port = g_legacy_game_server_override_port;
+		}
+		return true;
 	}
 }
 

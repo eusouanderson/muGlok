@@ -50,6 +50,8 @@ namespace
 
 	std::unordered_map<const CUITextInputBox*, AndroidInputBoxState> g_android_input_box_states;
 	CUITextInputBox* g_android_focused_input_box = NULL;
+	platform::AndroidSoftKeyboardCallback g_android_soft_keyboard_callback = NULL;
+	void* g_android_soft_keyboard_context = NULL;
 
 	AndroidInputBoxState& GetAndroidInputBoxState(const CUITextInputBox* input_box)
 	{
@@ -61,14 +63,163 @@ extern DWORD g_dwKeyFocusUIID;
 
 namespace platform
 {
+	void SetAndroidSoftKeyboardCallback(AndroidSoftKeyboardCallback callback, void* context)
+	{
+		g_android_soft_keyboard_callback = callback;
+		g_android_soft_keyboard_context = context;
+	}
+
+	void NotifyAndroidSoftKeyboard(bool show)
+	{
+		if (g_android_soft_keyboard_callback != NULL)
+		{
+			g_android_soft_keyboard_callback(show, g_android_soft_keyboard_context);
+		}
+	}
+
+	void RegisterLegacyAndroidTextInputBox(CUITextInputBox* input_box, int max_length)
+	{
+		if (input_box == NULL)
+		{
+			return;
+		}
+		AndroidInputBoxState& state = GetAndroidInputBoxState(input_box);
+		state.text_limit = max_length > 0 ? max_length : MAX_TEXT_LENGTH;
+		state.visible = false;
+		state.focused = false;
+	}
+
+	void UnregisterLegacyAndroidTextInputBox(CUITextInputBox* input_box)
+	{
+		if (input_box == NULL)
+		{
+			return;
+		}
+		const bool was_focused = (g_android_focused_input_box == input_box);
+		g_android_input_box_states.erase(input_box);
+		if (was_focused)
+		{
+			g_android_focused_input_box = NULL;
+			g_dwKeyFocusUIID = 0;
+			NotifyAndroidSoftKeyboard(false);
+		}
+	}
+
+	void SetLegacyAndroidTextInputLimit(CUITextInputBox* input_box, int max_length)
+	{
+		if (input_box == NULL)
+		{
+			return;
+		}
+		AndroidInputBoxState& state = GetAndroidInputBoxState(input_box);
+		state.text_limit = max_length > 0 ? max_length : MAX_TEXT_LENGTH;
+		if (static_cast<int>(state.text.size()) > state.text_limit)
+		{
+			state.text.resize(static_cast<size_t>(state.text_limit));
+		}
+	}
+
+	void SetLegacyAndroidTextInputVisible(CUITextInputBox* input_box, bool visible)
+	{
+		if (input_box == NULL)
+		{
+			return;
+		}
+		AndroidInputBoxState& state = GetAndroidInputBoxState(input_box);
+		state.visible = visible;
+		if (!visible && g_android_focused_input_box == input_box)
+		{
+			state.focused = false;
+			g_android_focused_input_box = NULL;
+			g_dwKeyFocusUIID = 0;
+			NotifyAndroidSoftKeyboard(false);
+		}
+	}
+
+	void SetLegacyAndroidTextInputText(CUITextInputBox* input_box, const char* text)
+	{
+		if (input_box == NULL)
+		{
+			return;
+		}
+		AndroidInputBoxState& state = GetAndroidInputBoxState(input_box);
+		state.text = text != NULL ? text : "";
+		if (state.text_limit > 0 && static_cast<int>(state.text.size()) > state.text_limit)
+		{
+			state.text.resize(static_cast<size_t>(state.text_limit));
+		}
+	}
+
+	void GetLegacyAndroidTextInputText(const CUITextInputBox* input_box, char* out_text, size_t out_size)
+	{
+		if (out_text == NULL || out_size == 0)
+		{
+			return;
+		}
+		out_text[0] = '\0';
+		if (input_box == NULL)
+		{
+			return;
+		}
+		std::unordered_map<const CUITextInputBox*, AndroidInputBoxState>::const_iterator found =
+			g_android_input_box_states.find(input_box);
+		if (found == g_android_input_box_states.end())
+		{
+			return;
+		}
+		const std::string& text = found->second.text;
+		const size_t copy_size = (std::min)(out_size - 1, text.size());
+		memcpy(out_text, text.c_str(), copy_size);
+		out_text[copy_size] = '\0';
+	}
+
+	void FocusLegacyAndroidTextInputBox(CUITextInputBox* input_box)
+	{
+		if (input_box == NULL)
+		{
+			ClearLegacyAndroidTextInputFocus();
+			return;
+		}
+		if (g_android_focused_input_box != NULL && g_android_focused_input_box != input_box)
+		{
+			GetAndroidInputBoxState(g_android_focused_input_box).focused = false;
+		}
+		g_android_focused_input_box = input_box;
+		AndroidInputBoxState& state = GetAndroidInputBoxState(input_box);
+		state.focused = true;
+		g_dwKeyFocusUIID = input_box->GetUIID();
+		NotifyAndroidSoftKeyboard(true);
+	}
+
+	CUITextInputBox* GetFocusedAndroidTextInputBox()
+	{
+		if (g_android_focused_input_box == NULL)
+		{
+			return NULL;
+		}
+		std::unordered_map<const CUITextInputBox*, AndroidInputBoxState>::const_iterator found =
+			g_android_input_box_states.find(g_android_focused_input_box);
+		if (found == g_android_input_box_states.end() || !found->second.focused)
+		{
+			return NULL;
+		}
+		return g_android_focused_input_box;
+	}
+
 	void ClearLegacyAndroidTextInputFocus()
 	{
 		if (g_android_focused_input_box != NULL)
 		{
 			GetAndroidInputBoxState(g_android_focused_input_box).focused = false;
 			g_android_focused_input_box = NULL;
+			NotifyAndroidSoftKeyboard(false);
 		}
 		g_dwKeyFocusUIID = 0;
+	}
+
+	void BlurAndroidTextInputBox()
+	{
+		ClearLegacyAndroidTextInputFocus();
 	}
 
 	bool IsLegacyAndroidTextInputFocused(const CUITextInputBox* input_box)
@@ -83,6 +234,22 @@ namespace platform
 		if (input_box == NULL || value < 32 || value > 126)
 		{
 			return false;
+		}
+
+		if (input_box->CheckOption(UIOPTION_NUMBERONLY) && (value < '0' || value > '9'))
+		{
+			return false;
+		}
+		if (input_box->CheckOption(UIOPTION_SERIALNUMBER))
+		{
+			if (value >= 'a' && value <= 'z')
+			{
+				value = static_cast<char>(value - 32);
+			}
+			else if (!((value >= '0' && value <= '9') || (value >= 'A' && value <= 'Z')))
+			{
+				return false;
+			}
 		}
 
 		AndroidInputBoxState& state = GetAndroidInputBoxState(input_box);
@@ -110,6 +277,67 @@ namespace platform
 
 		state.text.erase(state.text.size() - 1);
 		return true;
+	}
+
+	bool DispatchAndroidTextInputChar(char value)
+	{
+		CUITextInputBox* focused = GetFocusedAndroidTextInputBox();
+		if (focused == NULL)
+		{
+			return false;
+		}
+		focused->m_iCaretBlinkTemp = 0;
+		return AppendLegacyAndroidTextInputChar(focused, value);
+	}
+
+	bool DispatchAndroidTextInputBackspace()
+	{
+		CUITextInputBox* focused = GetFocusedAndroidTextInputBox();
+		if (focused == NULL)
+		{
+			return false;
+		}
+		focused->m_iCaretBlinkTemp = 0;
+		return BackspaceLegacyAndroidTextInput(focused);
+	}
+
+	bool DispatchAndroidTextInputTab()
+	{
+		CUITextInputBox* focused = GetFocusedAndroidTextInputBox();
+		if (focused == NULL)
+		{
+			return false;
+		}
+		CUITextInputBox* target = focused->GetTabTarget();
+		if (target != NULL && target->GetState() == UISTATE_NORMAL)
+		{
+			target->GiveFocus(TRUE);
+			target->m_iCaretBlinkTemp = 0;
+			return true;
+		}
+		return false;
+	}
+
+	bool DispatchAndroidTextInputEnter()
+	{
+		CUITextInputBox* focused = GetFocusedAndroidTextInputBox();
+		if (focused == NULL)
+		{
+			return false;
+		}
+		CUITextInputBox* target = focused->GetTabTarget();
+		if (target != NULL && !focused->IsPassword() && target->GetState() == UISTATE_NORMAL)
+		{
+			char target_text[MAX_TEXT_LENGTH + 1] = { 0 };
+			target->GetText(target_text, MAX_TEXT_LENGTH + 1);
+			if (target_text[0] == '\0')
+			{
+				target->GiveFocus(TRUE);
+				target->m_iCaretBlinkTemp = 0;
+				return true;
+			}
+		}
+		return false;
 	}
 }
 

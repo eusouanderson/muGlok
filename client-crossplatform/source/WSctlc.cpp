@@ -26,6 +26,7 @@ typedef struct
 CWsctlc::CWsctlc()
 { 
 	m_hWnd = NULL;
+	m_socket = INVALID_SOCKET;
 	m_bGame = FALSE;
 	m_iMaxSockets = 0;
 	m_SendBuf[0] = '\0';
@@ -73,7 +74,7 @@ BOOL CWsctlc::Startup()
 		MessageBox(NULL,"WINSOCK","Error",MB_OK);
 		return FALSE;
 	}
-	m_socket = NULL;
+	m_socket = INVALID_SOCKET;
 	m_iMaxSockets = wsaData.iMaxSockets;	
 	LogPrintOn();
 	return TRUE;
@@ -223,6 +224,41 @@ int CWsctlc::Connect(char *ip_addr, unsigned short port, DWORD WinMsgNum)
 		CopyMemory(&addr.sin_addr, host->h_addr_list[0], host->h_length);
 	}
 
+#if defined(__ANDROID__)
+	{
+		int flags = fcntl(m_socket, F_GETFL, 0);
+		if (flags >= 0)
+		{
+			fcntl(m_socket, F_SETFL, flags | O_NONBLOCK);
+		}
+	}
+	nResult = connect( m_socket, (LPSOCKADDR)&addr, sizeof(addr) );
+	if (nResult == SOCKET_ERROR)
+	{
+		const int err = WSAGetLastError();
+		if (err == EINPROGRESS || err == WSAEWOULDBLOCK)
+		{
+			struct pollfd pfd = {};
+			pfd.fd = m_socket;
+			pfd.events = POLLOUT;
+			const int poll_rc = poll(&pfd, 1, 3000);
+			int so_error = 0;
+			socklen_t so_len = sizeof(so_error);
+			if (poll_rc <= 0 || getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &so_error, &so_len) < 0 || so_error != 0)
+			{
+				closesocket(m_socket);
+				m_socket = INVALID_SOCKET;
+				return FALSE;
+			}
+		}
+		else
+		{
+			closesocket(m_socket);
+			m_socket = INVALID_SOCKET;
+			return FALSE;
+		}
+	}
+#else
 	nResult = connect( m_socket, (LPSOCKADDR)&addr, sizeof(addr) );
 	if( nResult == SOCKET_ERROR) 
 	{
@@ -232,14 +268,17 @@ int CWsctlc::Connect(char *ip_addr, unsigned short port, DWORD WinMsgNum)
 		if(WSAGetLastError() != WSAEWOULDBLOCK) 
 		{
 			closesocket(m_socket);
+			m_socket = INVALID_SOCKET;
 			return FALSE;
 		}
     }
+#endif
 
     nResult = WSAAsyncSelect( m_socket, m_hWnd, WinMsgNum, FD_READ | FD_WRITE | FD_CLOSE);
     if( nResult == SOCKET_ERROR) 
 	{
-		closesocket(m_socket);		
+		closesocket(m_socket);
+		m_socket = INVALID_SOCKET;
 		//cLogProc.Add("Client WSAAsyncSelect error %d", WSAGetLastError());
 		return FALSE;
     }

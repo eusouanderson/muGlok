@@ -49,6 +49,7 @@ namespace platform
 	inline void LegacyCompatibleTexImage2D(unsigned int target, int level, int components, int width, int height, int border, unsigned int fallback_format, unsigned int pixel_type, const void* pixels)
 	{
 		const unsigned int compatible_format = ResolveCompatibleTextureFormat(components, fallback_format);
+		(glPixelStorei)(GL_UNPACK_ALIGNMENT, 1);
 		(glTexImage2D)(target, level, compatible_format, width, height, border, compatible_format, pixel_type, pixels);
 	}
 }

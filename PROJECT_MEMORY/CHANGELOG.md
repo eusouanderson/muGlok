@@ -1,5 +1,13 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-21 — Estabilização do cliente Android (`TASK-007` + `TASK-025`, APK completo pronto)
+- **Correções:**
+  - **LP64 (64-bit) e texturas:** `CameraMove.cpp` (`uint32_t` size + `fclose`), `ZzzBMD.cpp` (`int32_t` em `Save2`), `GlobalBitmap.cpp` (`memset` em `OpenJpeg`), `TextureUploadCompat.h` (`GL_UNPACK_ALIGNMENT=1`).
+  - **Input Win32→Android:** `AndroidWin32Compat.{h,cpp}` + `Win32SecondaryStubs.h` (`GetAsyncKeyState`/`GetKeyState`), `Season3BNamespaceCompat.cpp` (`SEASON3B::MouseY`), `LegacyAndroidUiCompat.{h,cpp}` + `UIControls.{h,cpp}` (`CUITextInputBox` nativo Android com foco, texto, senha, limite, cursor e callback de soft keyboard).
+  - **Loop, teclado e rede:** `android_bootstrap.cpp` (latching de toque rápido sem perder push/pop, encaminhamento de teclado/soft keyboard no jogo original, overrides de ConnectServer/GameServer), `WSclient.cpp` (override de `GameServerHost`/`GameServerPort` em `ReceiveServerConnect`), `WSctlc.cpp` (`m_socket = INVALID_SOCKET` e `connect()` não-bloqueante com timeout `3s`).
+- **Validação:** `AndroidLp64AndInputTests.cpp` (`8/8 PASS`); `assembleDebug arm64-v8a` (`GRADLE_EXIT=0`, `30m 1s`, **19.827** assets de `Data/`); `apksigner verify` OK; `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.734.363` bytes, `SHA-256 ffe4607b6103168dca663e4791d68ad44fff2b62f3db48bf6f64e3c9e1e62f10`).
+- **Pendente:** validação ao vivo no MuMu Player + OpenMU (VM do emulador desligada; `adb connect 127.0.0.1:16384` recusou conexão).
+
 ## 2026-12-21 — Otimização da skill de build adaptativo e economia de tokens (`DEC-007`)
 - **Arquivos:** [SKILL.md](file:///home/bob/MuGlok/.agents/skills/mu-wsl-windows-build/SKILL.md), [comandos-build.md](file:///home/bob/MuGlok/.agents/skills/mu-wsl-windows-build/references/comandos-build.md), [AGENTS.md](file:///home/bob/MuGlok/AGENTS.md), [build-android-apk-safe.ps1](file:///home/bob/MuGlok/tools/build-android-apk-safe.ps1), [build.gradle](file:///home/bob/MuGlok/client-crossplatform/android/app/build.gradle).
 - **Melhorias:**

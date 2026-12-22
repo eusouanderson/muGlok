@@ -3200,11 +3200,11 @@ bool BMD::Save2(char* DirName, char* ModelFileName)
             }
         }
     }
-    long lSize = (long)(pbyCur - pbyBuffer);
-    long lEncSize = MapFileEncrypt(NULL, pbyBuffer, lSize);
+    int32_t lSize = static_cast<int32_t>(pbyCur - pbyBuffer);
+    int32_t lEncSize = static_cast<int32_t>(MapFileEncrypt(NULL, pbyBuffer, lSize));
     BYTE* pbyEnc = new BYTE[lEncSize];
     MapFileEncrypt(pbyEnc, pbyBuffer, lSize);
-    fwrite(&lEncSize, sizeof(long), 1, fp);
+    fwrite(&lEncSize, sizeof(int32_t), 1, fp);
     fwrite(pbyEnc, lEncSize, 1, fp);
     fclose(fp);
     delete[] pbyBuffer;

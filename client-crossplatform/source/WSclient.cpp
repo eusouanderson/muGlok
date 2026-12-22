@@ -1,4 +1,8 @@
 #include "stdafx.h"
+#if defined(__ANDROID__)
+#include "Platform/LegacyClientRuntime.h"
+#include <android/log.h>
+#endif
 #include "UIManager.h"
 #include "GuildCache.h"
 #include "ZzzBMD.h"
@@ -371,21 +375,44 @@ void ReceiveServerList(BYTE* ReceiveBuffer)
 void ReceiveServerConnect(BYTE* ReceiveBuffer) //Recebe informa��o do ConnectServer sobre a sala e envia a conex�o para a sala escolhida
 {
 	LPPRECEIVE_SERVER_ADDRESS Data = (LPPRECEIVE_SERVER_ADDRESS)ReceiveBuffer;
-	char IP[16];
-	memset(IP, 0, 16);
+	char IP[64];
+	memset(IP, 0, sizeof(IP));
 	memcpy(IP, (char*)Data->IP, 15);
+	unsigned short Port = Data->Port;
+#if defined(__ANDROID__)
+	{
+		char overrideHost[64] = { 0 };
+		unsigned short overridePort = 0;
+		if (platform::GetLegacyClientGameServerOverride(overrideHost, sizeof(overrideHost), &overridePort))
+		{
+			if (overrideHost[0] != '\0')
+			{
+				strncpy(IP, overrideHost, sizeof(IP) - 1);
+				IP[sizeof(IP) - 1] = '\0';
+			}
+			if (overridePort != 0)
+			{
+				Port = overridePort;
+			}
+			__android_log_print(ANDROID_LOG_INFO, "mu_android_net",
+				"ReceiveServerConnect: announced=%.15s:%u -> effective=%s:%u",
+				reinterpret_cast<const char*>(Data->IP), static_cast<unsigned>(Data->Port),
+				IP, static_cast<unsigned>(Port));
+		}
+	}
+#endif
 	g_ErrorReport.Write("[ReceiveServerConnect]");
 	SocketClient.Close();
 
 #ifndef NEW_PROTOCOL_SYSTEM
-	if (CreateSocket(IP, Data->Port))
+	if (CreateSocket(IP, Port))
 	{
 		g_bGameServerConnected = TRUE;
 	}
 #else
 	gProtocolSend.DisconnectServer();
 
-	if (gProtocolSend.ConnectServer(IP, Data->Port))
+	if (gProtocolSend.ConnectServer(IP, Port))
 	{
 		g_bGameServerConnected = TRUE;
 		g_ConsoleDebug->Write(MCD_NORMAL, " > ProtocolSend Connect");
@@ -393,7 +420,7 @@ void ReceiveServerConnect(BYTE* ReceiveBuffer) //Recebe informa��o do Connec
 #endif
 
 	char Text[100];
-	sprintf(Text, GlobalText[481], IP, Data->Port);
+	sprintf(Text, GlobalText[481], IP, Port);
 	g_pChatListBox->AddText("", Text, SEASON3B::TYPE_SYSTEM_MESSAGE);
 }
 

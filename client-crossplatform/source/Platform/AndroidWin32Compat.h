@@ -843,6 +843,9 @@ namespace platform
 	const char* GetLegacyClientAppDataRoot();
 	void SetLegacyClientCursorPosition(long x, long y);
 	void SetLegacyClientDoubleClickTimeMs(unsigned int milliseconds);
+	void SetAndroidVirtualKeyState(int virtual_key, bool is_down);
+	void ClearAllAndroidVirtualKeyStates();
+	SHORT GetAndroidAsyncKeyState(int virtual_key);
 }
 
 #endif

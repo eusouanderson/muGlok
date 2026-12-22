@@ -26,6 +26,7 @@ namespace
 	std::string g_legacy_client_app_data_root;
 	POINT g_legacy_client_cursor_position = { 0, 0 };
 	unsigned int g_legacy_client_double_click_time_ms = 500;
+	bool g_android_virtual_key_states[256] = { false };
 
 	std::string NormalizePath(const char* path)
 	{
@@ -630,6 +631,28 @@ namespace platform
 	void SetLegacyClientDoubleClickTimeMs(unsigned int milliseconds)
 	{
 		g_legacy_client_double_click_time_ms = milliseconds > 0 ? milliseconds : 500;
+	}
+
+	void SetAndroidVirtualKeyState(int virtual_key, bool is_down)
+	{
+		if (virtual_key >= 0 && virtual_key < 256)
+		{
+			g_android_virtual_key_states[virtual_key] = is_down;
+		}
+	}
+
+	void ClearAllAndroidVirtualKeyStates()
+	{
+		memset(g_android_virtual_key_states, 0, sizeof(g_android_virtual_key_states));
+	}
+
+	SHORT GetAndroidAsyncKeyState(int virtual_key)
+	{
+		if (virtual_key >= 0 && virtual_key < 256 && g_android_virtual_key_states[virtual_key])
+		{
+			return static_cast<SHORT>(0x8000);
+		}
+		return 0;
 	}
 }
 
