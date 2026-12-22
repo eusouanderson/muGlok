@@ -1,5 +1,13 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-21 — Otimização da skill de build adaptativo e economia de tokens (`DEC-007`)
+- **Arquivos:** [SKILL.md](file:///home/bob/MuGlok/.agents/skills/mu-wsl-windows-build/SKILL.md), [comandos-build.md](file:///home/bob/MuGlok/.agents/skills/mu-wsl-windows-build/references/comandos-build.md), [AGENTS.md](file:///home/bob/MuGlok/AGENTS.md), [build-android-apk-safe.ps1](file:///home/bob/MuGlok/tools/build-android-apk-safe.ps1), [build.gradle](file:///home/bob/MuGlok/client-crossplatform/android/app/build.gradle).
+- **Melhorias:**
+  - Skill `mu-wsl-windows-build` compactada (~115 linhas vs 588) com tabela adaptativa real (`2–4` workers Windows `BelowNormal` quando RAM livre ≥ 5 GB; `1` worker apenas abaixo de 3 GB; WSL2 `-m:2` com ≥ 2 GiB livres).
+  - `AGENTS.md` e `comandos-build.md` alinhados ao modo adaptativo (eliminando o gargalo de 1 worker fixo).
+  - `tools/build-android-apk-safe.ps1`: auto-detecção de `NativeJobs`, `GradleWorkers` e `--daemon` pela RAM livre; `-Quiet` com log redirecionado para `I:\MuGlok-Dev\logs\android-build.log` e saída resumida (economia de tokens); loop rápido sem `-WithClientData` documentado.
+  - `client-crossplatform/android/app/build.gradle`: removido `delete(generatedAssetsDir)` / `delete(generatedStaticAssetsDir)` antes do `project.sync` para cópia incremental real de assets.
+
 ## 2026-12-21 — Validação ao vivo concluída: `TASK-101`, `TASK-158` e `TASK-103` (`DONE`)
 - **Tarefas encerradas como `DONE`:**
   - `TASK-101` (`v0.1.0-alpha.28`, `9071c50a`) — Tecla `M`, alinhamento de `movereq*.bmd` (`Eng`/`Por`/`Spn`) e casamento por token exato (`MapNameTokenMatch.h`).

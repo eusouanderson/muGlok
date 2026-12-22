@@ -57,3 +57,10 @@
 - **Decisão:** Adotada Opção 2 (`Platform/Class16Codec.h` + `AppearanceSerializer.cs` + `ShowCreatedCharacterPlugIn.cs`), associada ao novo layout interno de `BYTE c->Class` (`0x0F` = base `0..15`, `0x10` = 2ª evolução, `0x20` = 3ª evolução), separando `MAX_BMD_CLASS = 7` (structs em disco) de `MAX_CLASS = 16` e `MUGLOK_ACTIVE_CLASS_COUNT` (atualmente `9`, ativando gradualmente as classes conforme assets existirem no staging).
 - **Justificativa:** Zero mudança de tamanho de pacotes de rede, zero impacto nos formatos `.bmd` legados e desbloqueio imediato de todas as 16 classes (`Rune Wizard` .. `Crusader`).
 - **Impacto:** `AppearanceSerializer.cs`, `ShowCreatedCharacterPlugIn.cs`, `CharacterClasses.cs` (`All = -1L`), `Platform/Class16Codec.h`, `_define.h`, `_enum.h`, `CharacterManager.*`, `WSclient.cpp`, `CharMakeWin.cpp`, `ZzzOpenData.cpp`.
+
+## DEC-007 — Política de build adaptativo + economia de tokens (`mu-wsl-windows-build`)
+- **Data:** `2026-12-21`
+- **Status:** Aceita
+- **Contexto:** `AGENTS.md` e `references/comandos-build.md` forçavam `1 worker` fixo (`--no-daemon`) mesmo com 6–9 GB livres no host (`i7-9700`, `15,93 GB` RAM), `build.gradle` apagava e recopiava `1,3 GB` de `Data/` em todo build, e logs verbosos de compilação entravam crus no contexto consumindo tokens em excesso.
+- **Decisão:** Adotar paralelismo adaptativo pela RAM livre (1 build pesado por vez + prioridade `BelowNormal` no Windows; 2–4 workers com ≥ 5 GB livres, caindo para 1 worker só abaixo de 3 GB; WSL2 `-m:2` com ≥ 2 GiB livre), loop rápido Android sem `-WithClientData` durante debug, `project.sync` incremental em `app/build.gradle` (sem `delete(generatedAssetsDir)`) e redirecionamento obrigatório de logs verbosos para arquivo (`I:\MuGlok-Dev\logs\` / `/tmp/`) retornando apenas resumo curto ao agente.
+- **Impacto:** `.agents/skills/mu-wsl-windows-build/SKILL.md`, `references/comandos-build.md`, `AGENTS.md`, `tools/build-android-apk-safe.ps1`, `client-crossplatform/android/app/build.gradle`.

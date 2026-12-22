@@ -94,7 +94,6 @@ tasks.register("prepareMuStaticAssets") {
         def generatedStaticAssetsDir = muGeneratedStaticAssetsDirProvider.get().asFile
         def sourceConfigIniFile = muClientConfigIniProvider.get()
         def sourceRuntimeConfigIniFile = muClientRuntimeConfigIniProvider.get()
-        delete(generatedStaticAssetsDir)
 
         generatedStaticAssetsDir.mkdirs()
         project.sync {
@@ -133,14 +132,14 @@ tasks.register("prepareMuClientDataAssets") {
         def autoSyncEnabled = muAutoSyncClientDataProvider.get()
         def manifestSourceDir = null
 
-        delete(generatedAssetsDir)
-
         if (muHasManualAssetsData) {
+            delete(generatedAssetsDir)
             manifestSourceDir = muManualAssetsDataDir
             generatedDataDir.mkdirs()
             logger.lifecycle("MU Android assets sync skipped. Manual Data found in src/main/assets/Data; generating manifest only")
         }
         else if (!autoSyncEnabled || !sourceDataDir.exists()) {
+            delete(generatedAssetsDir)
             logger.lifecycle("MU Android assets sync skipped. Source Data not found or disabled: ${sourceDataDir}")
             return
         }
