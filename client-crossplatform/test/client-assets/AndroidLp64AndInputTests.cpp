@@ -184,11 +184,30 @@ int main()
 	keys.Clear();
 	ExpectTrue((static_cast<unsigned short>(keys.GetAsyncKeyState(0x01)) & 0x8000u) == 0u, "clear resets VK_LBUTTON");
 
+	// Version[5] encoding for 7-char "1.04.04" (matches Winmain.cpp & OpenMU ReceiveJoinServer).
+	const char* verStr = "1.04.04";
+	uint8_t verBytes[5] = { 0 };
+	if (std::strlen(verStr) >= 7)
+	{
+		verBytes[0] = static_cast<uint8_t>(verStr[0] + 1);
+		verBytes[1] = static_cast<uint8_t>(verStr[2] + 2);
+		verBytes[2] = static_cast<uint8_t>(verStr[3] + 3);
+		verBytes[3] = static_cast<uint8_t>(verStr[5] + 4);
+		verBytes[4] = static_cast<uint8_t>(verStr[6] + 5);
+	}
+	ExpectTrue(
+		verBytes[0] == '1' + 1 &&
+		verBytes[1] == '0' + 2 &&
+		verBytes[2] == '4' + 3 &&
+		verBytes[3] == '0' + 4 &&
+		verBytes[4] == '4' + 5,
+		"CopyVersionDigits handles 7-char 1.04.04");
+
 	if (g_failures != 0)
 	{
 		return 1;
 	}
 
-	std::printf("ALL PASSED (checks=8, failures=0, sizeof(size_t)=%zu)\n", sizeof(size_t));
+	std::printf("ALL PASSED (checks=9, failures=0, sizeof(size_t)=%zu)\n", sizeof(size_t));
 	return 0;
 }

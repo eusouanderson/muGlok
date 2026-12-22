@@ -2,26 +2,26 @@
 
 - **Última atualização:** `2026-12-21`
 - **Resumo:** **`TASK-101`** (`v0.1.0-alpha.28`), **`TASK-158`** (`v0.1.0-alpha.27`) e **`TASK-103`** (`v0.1.0-alpha.26`) encerradas como **`DONE`** após validação ao vivo do usuário. Após reinício do ambiente, OpenMU e Patcher `8088` estão parados.
-- **Tarefa ativa:** Estabilização Android (`TASK-007` + `TASK-025`) — APK completo novo compilado e assinado (`ffe4607b...`); aguardando abrir a VM do MuMu Player + OpenMU para teste ao vivo com `logcat` e `screencap`.
+- **Tarefa ativa:** Estabilização Android (`TASK-007` + `TASK-025`) — APK completo corrigido (`72f76fae...`, `1.330.969.334` bytes, `mtime 2026-12-21 21:59:31`) copiado para `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` e validado com `apksigner`; aguardando o usuário reinstalar esse APK no MuMu Player e validar login/personagens/in-game.
 - **Último ponto de retomada:**
-  - OpenMU (`44405`/`45901`/`5080`) e Patch server `8088`: **parados** após reinício do servidor em `2026-12-21` (religar via `tools/run-openmu.sh` e `tools/patch-server.js` antes do próximo teste ao vivo).
+  - OpenMU (`44405`/`45901`/`5080`): reiniciado em background (`tools/run-openmu.sh`) para o teste ao vivo Android; `adb reverse` (`44405`/`45901`) ativo em `127.0.0.1:16384`. Patch server `8088`: **parado**.
   - `Main.exe` (`e53b6f71...`, `7.531.008` bytes, `v0.1.0-alpha.28`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.
   - Checkout Windows `I:\MuGlok-Dev\mu-glok` sincronizado com `NewUIHotKey.cpp`, `ZzzInterface.cpp`, `Platform/MapNameTokenMatch.h` e o teste novo; árvore `source/` idêntica à do WSL (exceto `Global Release/`).
   - Backups: `movereq` originais (incluindo `por`/`spn`) em `I:\MuGlok-Dev\backups\movereq-20261218\`; `Main.exe.alpha27` em `I:\MuGlok-Dev\backups\main-exe-20261219\`.
   - Commits recentes: `9071c50a` (fix TASK-101) + docs da TASK-101; antes `26932b1a` (patch server 8088), `6807b742` (fix TASK-158), `6451d21e` (docs TASK-158).
 - **Bloqueios:**
   - `TASK-040` (Skill Master) aguarda confirmação visual; `TASK-044–046` aguardam WIP do utilizador; `TASK-104` (warps caem na tela de login) depende de diagnóstico servidor×cliente (bloqueia a validação visual final da `TASK-106`).
-  - **Validação Android (`TASK-007`/`TASK-025`):** `adb devices` vazio.
+  - **Validação Android (`TASK-007`/`TASK-025`):** aguardando reinstalação do APK novo (`72f76fae...`) — o usuário ainda estava testando o APK anterior (`21:13:22`, `OpenMonsterScript` FORTIFY `SIGABRT`).
   - GitHub Actions na conta `eusouanderson` desabilitado (`HTTP 422`).
 - **Próxima ação:** escolher próxima prioridade com o usuário: **`TASK-105`** (P0 — bug ao vender item Excellent +15 no NPC), **`TASK-104`** (P1 — 15 warps que caem na tela de login) ou **`TASK-157`** (P1 — aumento de XP e densidade de spawns, definir valores).
 
 ## Última Validação
-- **APK Android completo estabilizado (`TASK-007`/`TASK-025`, `2026-12-21`):**
-  - Correções aplicadas: bugs LP64 em `CameraMove.cpp` (`uint32_t` size + `fclose`) e `ZzzBMD.cpp` (`int32_t`), `memset(Buffer,0)` + `GL_UNPACK_ALIGNMENT=1`, ponte `GetAsyncKeyState`/`GetKeyState` (`AndroidWin32Compat`), `SEASON3B::MouseY` sync, `CUITextInputBox` nativo Android + soft keyboard callback, latching de toque rápido e encaminhamento de teclado em `android_bootstrap.cpp`, overrides de `ConnectServer`/`GameServer` (`client_runtime.ini` → `WSclient.cpp`), `m_socket=INVALID_SOCKET` + `connect()` não-bloqueante com timeout `3s` em `WSctlc.cpp`, além do fix prévio `7058169a` (`w_PetProcess.cpp`).
-  - Teste offline WSL (`AndroidLp64AndInputTests.cpp`, `g++ -std=c++17 -Wall -Wextra`): **`ALL PASSED (checks=8, failures=0, sizeof(size_t)=8)`**.
-  - Build Android full (`assembleDebug`, `arm64-v8a`, `WithClientData`, `JDK 21.0.12`): **`GRADLE_EXIT=0` (`30m 1s`, `9 executed, 29 up-to-date`)**; `apksigner verify`: **OK**; artefato `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.734.363` bytes, `SHA-256 ffe4607b6103168dca663e4791d68ad44fff2b62f3db48bf6f64e3c9e1e62f10`).
-  - Scripts otimizados `build-android-apk-safe.ps1` e `app/build.gradle` (`DEC-007`, commit `ce58cfb9`) já espelhados em `I:\MuGlok-Dev\mu-glok\`.
-  - Pendente: validação ao vivo (`adb connect 127.0.0.1:16384` recusou conexão — VM do MuMu Player desligada; OpenMU parado).
+- **APK Android completo estabilizado (`TASK-007`/`TASK-025`, `2026-12-21`, revisão pós-boot ao vivo):**
+  - Correções adicionais: `ZzzInfomation.cpp` (`OpenMonsterScript`: `strcpy`→`strncpy` + `MAX_MONSTER` guard, corrigindo Bionic `FORTIFY` 33B em buffer de 32B), `PhysicsManager.cpp` (`CPhysicsClothMesh`: guards de ponteiro/índice em `Create`, `SetFixedVertices` e `NotifyVertexPos`, e `m_oOwner->Type`→`o->Type`), `Platform/LegacyClientRuntime.cpp` (`CopyVersionDigits`: `>= 8`→`>= 7` para `"1.04.04"`, corrigindo `"New version of game is required"`), `tools/build-android-apk-safe.ps1` (remove `app-debug.apk` antigo no loop dev sem `-WithClientData`).
+  - Teste offline WSL (`AndroidLp64AndInputTests.cpp`, `g++ -std=c++17 -Wall -Wextra`): **`ALL PASSED (checks=9, failures=0, sizeof(size_t)=8)`**.
+  - Build Android full (`assembleDebug`, `arm64-v8a`, `WithClientData`, `NativeJobs=2`, `GradleWorkers=2`, `JDK 21.0.12`): **`GRADLE_EXIT=0` (`666.7s`, `9 executed, 29 up-to-date`)**; `apksigner verify`: **OK** (`APKSIGNER_EXIT=0`); artefato `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.969.334` bytes, `SHA-256 72f76faef3b818aa159beb7acc6407cb4c5d8790556888a18984676e83215560`, `libmu_android_bootstrap.so` `14.137.416` bytes / CRC `0xe4653f8a`).
+  - Daemons Gradle encerrados (`gradlew.bat --stop`, exit `0`) para liberar RAM; `adb reverse tcp:44405` e `tcp:45901` ativos em `127.0.0.1:16384`.
+  - Pendente: reinstalação manual pelo usuário e validação ao vivo do fluxo Login → Seleção de Personagem → Lorencia (antes de publicar GitHub Release).
 - **Correção do `/move` + tecla `M` (`TASK-101`, `2026-12-19`, `v0.1.0-alpha.28`):**
   - `movereq_por.bmd`/`movereq_spn.bmd` substituídos pelos 50 registros alinhados (`689e05e4...`), com backup dos originais em `I:\MuGlok-Dev\backups\movereq-20261218\`; patch server `8088` recarregado (`POST /reload`): `515` arquivos / `46.058.267` bytes, manifesto conferido com `Main.exe` `e53b6f71...` e os 4 `movereq*` `689e05e4...`.
   - `MapNameTokenMatchTests.cpp` (`g++ -std=c++17 -Wall -Wextra -Werror -Isource`): **`ALL PASSED (checks=19, failures=0)`**.

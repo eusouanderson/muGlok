@@ -1080,6 +1080,10 @@ BOOL CPhysicsClothMesh::Create( OBJECT *o, int iMesh, int iBone, DWORD dwType, i
 
 	m_iBMDType = ( iBMDType == -1) ? m_oOwner->Type : iBMDType;
 	BMD *b = &Models[m_iBMDType];
+	if ( b == NULL || b->Meshs == NULL || m_iMesh < 0 || m_iMesh >= b->NumMeshs )
+	{
+		return ( FALSE );
+	}
 	assert( iMesh < b->NumMeshs);
 	Mesh_t *pMesh = &b->Meshs[m_iMesh];
 
@@ -1153,9 +1157,18 @@ BOOL CPhysicsClothMesh::Create( OBJECT *o, int iMesh, int iBone, DWORD dwType, i
 
 BOOL CPhysicsClothMesh::Create( OBJECT *o, int iMesh, int iBone, float fxPos, float fyPos, float fzPos, int iNumHor, int iNumVer, float fWidth, float fHeight, int iTexFront, int TexBack, DWORD dwType, int iBMDType)
 {
-	m_iBMDType = ( iBMDType == -1) ? m_oOwner->Type : iBMDType;
-
+	if ( o == NULL )
+	{
+		return ( FALSE );
+	}
+	m_iBMDType = ( iBMDType == -1) ? o->Type : iBMDType;
 	m_iMesh = iMesh;
+
+	BMD *b = &Models[m_iBMDType];
+	if ( b == NULL || b->Meshs == NULL || m_iMesh < 0 || m_iMesh >= b->NumMeshs )
+	{
+		return ( FALSE );
+	}
 
 	m_dwType |= PCT_OPT_MESHPROG;
 	if ( !CPhysicsCloth::Create( o, iBone, fxPos, fyPos, fzPos, iNumHor, iNumVer, fWidth, fHeight, iTexFront, TexBack, dwType))
@@ -1163,7 +1176,6 @@ BOOL CPhysicsClothMesh::Create( OBJECT *o, int iMesh, int iBone, float fxPos, fl
 		return ( FALSE);
 	}
 
-	BMD *b = &Models[m_iBMDType];
 	assert( iMesh < b->NumMeshs);
 	Mesh_t *pMesh = &b->Meshs[m_iMesh];
 
@@ -1246,8 +1258,16 @@ void CPhysicsClothMesh::SetFixedVertices( float Matrix[3][4])
 	}
 
 	BMD *b = &Models[m_iBMDType];
+	if ( b == NULL || b->Meshs == NULL || m_iMesh < 0 || m_iMesh >= b->NumMeshs )
+	{
+		return;
+	}
 	Mesh_t *pMesh = &b->Meshs[m_iMesh];
-	for ( int iVertex = 0; iVertex < m_iNumVertices; ++iVertex)
+	if ( pMesh->Vertices == NULL )
+	{
+		return;
+	}
+	for ( int iVertex = 0; iVertex < m_iNumVertices && iVertex < pMesh->NumVertices; ++iVertex)
 	{
 		Vertex_t *v = &pMesh->Vertices[iVertex];
 		if ( v->Node == m_iBone)
@@ -1263,7 +1283,15 @@ void CPhysicsClothMesh::NotifyVertexPos( int iVertex, vec3_t vPos)
 	if ( m_dwType & PCT_OPT_MESHPROG)
 	{
 		BMD *b = &Models[m_iBMDType];
+		if ( b == NULL || b->Meshs == NULL || m_iMesh < 0 || m_iMesh >= b->NumMeshs )
+		{
+			return;
+		}
 		Mesh_t *pMesh = &b->Meshs[m_iMesh];
+		if ( pMesh->Vertices == NULL || iVertex < 0 || iVertex >= pMesh->NumVertices )
+		{
+			return;
+		}
 
 		Vertex_t *v = &pMesh->Vertices[iVertex];
 		v->Position[0] = vPos[2];

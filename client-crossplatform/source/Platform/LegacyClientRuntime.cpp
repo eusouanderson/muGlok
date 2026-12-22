@@ -79,7 +79,7 @@ extern BYTE Serial[SIZE_PROTOCOLSERIAL + 1];
 	void CopyVersionDigits(const std::string& client_version)
 	{
 		ZeroMemory(Version, sizeof(Version));
-		if (client_version.size() >= 8)
+		if (client_version.size() >= 7)
 		{
 			Version[0] = static_cast<BYTE>(client_version[0] + 1);
 			Version[1] = static_cast<BYTE>(client_version[2] + 2);

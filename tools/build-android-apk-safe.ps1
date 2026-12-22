@@ -125,6 +125,11 @@ if ($WithClientData) {
     $gradleArgs += "-PmuClientDataDir=$ClientDataDir"
 } else {
     $gradleArgs += "-PmuAutoSyncClientData=false"
+    # Work around AGP 8.13 incremental zip leaving 1.3 GB of orphan padding when assets shrink.
+    $staleApk = Join-Path $ProjectDir "app\build\outputs\apk\debug\app-debug.apk"
+    if (Test-Path $staleApk) {
+        Remove-Item -Force $staleApk
+    }
 }
 
 $logDir = Split-Path -Parent $LogFile

@@ -2714,10 +2714,13 @@ void OpenMonsterScript(char *FileName)
 		Token = (*GetToken)();//��ȣ
 		if(Token == END) break;
 		if(Token == NAME && strcmp("end",TokenString)==NULL) break;
+		if(EditMonsterNumber >= MAX_MONSTER) break;
         MONSTER_SCRIPT *m = &MonsterScript[EditMonsterNumber++];
 		m->Type = (int)TokenNumber;
 		Token = (*GetToken)();
-		Token = (*GetToken)();strcpy(m->Name,TokenString);
+		Token = (*GetToken)();
+		strncpy(m->Name, TokenString, sizeof(m->Name) - 1);
+		m->Name[sizeof(m->Name) - 1] = '\0';
 		//Token = (*GetToken)();m->Level = (int)TokenNumber;
 		//for(int i=0;i<23;i++) Token = (*GetToken)();
 	}

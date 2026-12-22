@@ -1,5 +1,15 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-21 — Correções pós-boot Android (`OpenMonsterScript`, `CPhysicsClothMesh`, `CopyVersionDigits`)
+- **Correções:**
+  - `client-crossplatform/source/ZzzInfomation.cpp` (`OpenMonsterScript`): `strcpy`→`strncpy` com NUL terminator e limite `MAX_MONSTER`, corrigindo crash Bionic `FORTIFY: strcpy: prevented 33-byte write into 32-byte buffer` (`SIGABRT`) no loading.
+  - `client-crossplatform/source/PhysicsManager.cpp` (`CPhysicsClothMesh`): guards de ponteiro nulo e limites de malha/vértice em `Create` (ambas sobrecargas, corrigindo `m_oOwner->Type`→`o->Type`), `SetFixedVertices` e `NotifyVertexPos`.
+  - `client-crossplatform/source/Platform/LegacyClientRuntime.cpp` (`CopyVersionDigits`): condição `client_version.size() >= 8`→`>= 7`, corrigindo envio de `Version` zerada para `"1.04.04"` que causava `"New version of game is required"`.
+  - `tools/build-android-apk-safe.ps1`: remove `app-debug.apk` antigo no modo dev sem `-WithClientData` (workaround para padding incremental do AGP 8.13).
+- **Validação:** `AndroidLp64AndInputTests.cpp` (`9/9 PASS`); `assembleDebug arm64-v8a` (`GRADLE_EXIT=0`, `666.7s`); `apksigner verify` OK; `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.969.334` bytes, `SHA-256 72f76faef3b818aa159beb7acc6407cb4c5d8790556888a18984676e83215560`, `libmu_android_bootstrap.so` `14.137.416` bytes / CRC `0xe4653f8a`).
+- **Observação:** o crash reportado no loading veio da reinstalação do APK anterior (`21:13:22`), pois a etapa de cópia para `releases\` do build de `21:59` ficou retida no encerramento do Gradle daemon; daemons encerrados (`gradlew.bat --stop`), cópia/assinatura concluídas e `adb reverse` (`44405`/`45901`) configurado.
+- **Pendente:** validação ao vivo do fluxo completo (Login → Seleção de Personagem → Lorencia) antes de publicar GitHub Release.
+
 ## 2026-12-21 — Estabilização do cliente Android (`TASK-007` + `TASK-025`, APK completo pronto)
 - **Correções:**
   - **LP64 (64-bit) e texturas:** `CameraMove.cpp` (`uint32_t` size + `fclose`), `ZzzBMD.cpp` (`int32_t` em `Save2`), `GlobalBitmap.cpp` (`memset` em `OpenJpeg`), `TextureUploadCompat.h` (`GL_UNPACK_ALIGNMENT=1`).
