@@ -1,5 +1,77 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — Bloco 1 (PC `Main.exe`) validado ao vivo (`TASK-188` parcial)
+- **Deploy & backup:** `I:\MuGlok-Dev\run-pc-test\Main.exe` atualizado para `7.531.520` B (`SHA-256 33cfca71f79bcdae9cb7d83af7b026b60f3962cd29ebe0ff6217c4d001acaa9c`); versão anterior (`e53b6f71...`) salva em `I:\MuGlok-Dev\backups\main-exe-20261223\Main.exe`; `client_runtime.ini` preservado (`openmu_s6`, `Resolution=15`, `WindowMode=1`).
+- **Validação ao vivo aprovada pelo usuário:** login, seleção de servidor, seleção de personagens (`#1`–`#16`), cursor luva normal, clique esq/dir, hover de skills/itens, inventário drag/equip, tecla `M`/`/move`, tecla `C`, menu `ESC` e combate/ataque automático — **zero regressão desktop**.
+- **Pendente:** validação Android (**Bloco 2 — Celular Físico** e **Bloco 3 — MuMu Player + OpenMU**) no APK full `04f02a20...`.
+
+## 2026-12-23 — Etapas E + F (`TASK-183`, catálogo `TASK-184`, `TASK-186`–`TASK-189`) + Builds Finais PC & Android Full APK
+- **Implementado (`COMPILED_PENDING_LIVE_VALIDATION`, zero alteração em `Main.vcxproj`):**
+  - `ClassCombatCatalog.{h,cpp}` (`TASK-183` + catálogo `TASK-184`): 16 classes com IDs reais de `docs/SKILLS_16_CLASSES_MAP.md`, `available_on_android = (id < 7)`, `uses_ammo` (`ELF`), `uses_charisma` (`DL`) e `BuildRecommendedProfile` filtrado por `HasLearnedSkillFn`. Ativação Android `#8`–`#16` mantida adiada por segurança.
+  - `Platform/Telemetry/{TelemetryTypes.h,CombatHistoryRing.{h,cpp},CombatTelemetry.{h,cpp}}` (`TASK-186`): ring-buffer fixo (`256` eventos), contadores reais, exportação atômica com bloqueio de `client_runtime.ini` e hooks `#if defined(__ANDROID__)` em `WSclient.cpp` (`ReceiveDamage`, `ReceiveAttackDamage`, `ReceiveDieExp*`, `ReceiveDie`→`RecordHeroDied`, `ReceiveGetItem`).
+  - `MobileInputDevicePolicy.h` + `MobilePreferencesStore.{h,cpp}` (`TASK-187`): merge atômico preservando chaves de servidor/resolução em `client_runtime.ini` e override manual contra falso positivo de mouse virtual em emuladores.
+- **Testes offline & performance (`TASK-188`, WSL `g++ -std=c++17 -Wall -Wextra -Werror`):**
+  - **`24/24` suítes, `3.089/3.089 PASS`** (`0` warnings/erros).
+  - **`CombatEnginePerfTests` (`10.000` frames):** **`0.170 µs/frame`** (orçamento `500.000 µs/frame`).
+- **Build PC final (`MSBuild Main.vcxproj`, `Global Release|Win32`, `BelowNormal`, `3` workers):** **`MSBUILD_EXIT=0`** (`6.6s`), `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe` (`7.531.520` B, `SHA-256 33cfca71f79bcdae9cb7d83af7b026b60f3962cd29ebe0ff6217c4d001acaa9c`).
+- **Build Android Full APK final (`-WithClientData`, `-NoDaemon`, `NativeJobs=3`, `GradleWorkers=2`, `8.32 GB` RAM livre):** **`GRADLE_EXIT=0`** (`417.6s`), `I:\MuGlok-Dev\releases\MuGlok-android-full-combat-engine-arm64-v8a-debug.apk` (`1.330.803.136` B, `SHA-256 04f02a202cae0078d703a0ba4c0e072c992d07810ff5fecd1b0966b0a400bae7`), **`apksigner verify` OK (v2)**.
+
+## 2026-12-23 — Etapa D completa (`TASK-180`, `TASK-181`, `TASK-182`) + Gate PC/Android
+- **Implementado (`COMPILED_PENDING_LIVE_VALIDATION`, zero alteração em `Main.vcxproj`):**
+  - `AutoLootFilter.{h,cpp}` (`TASK-180`): categorias (`Zen`/`Jewel`/`Excellent`/`Ancient`/`Equipment`/`Potion`/`EventItem`), whitelist/blacklist (blacklist vence), inventário cheio bloqueia itens mas permite Zen, alcance `<= 2.5t` vs `MoveToDrop` na âncora, cooldown pós-recusa e anti-flood `0x22`.
+  - `AutoReturnPolicy.{h,cpp}` (`TASK-181`): prioridade `TownPortalScroll` → `WarpToCity` → `PauseOnly`, bloqueio em mapas de evento restritos, verificação de nível/Zen e SafeZone.
+  - `SmartHuntPanelModel.{h,cpp}` (`TASK-182`): painel compacto retrátil `HUNT` (topo-esquerdo, métricas reais `K/I/Z/P`, tempo `mm:ss`, limiares `HP%/MP%`, motivo real de pausa) integrado em `MobileHudLayout` (`26` botões sem sobreposição em `4:3`–`21:9`), `MobileControlsBridge`, `MobileHudOverlay` e `CMakeLists.txt`.
+- **Testes offline WSL (`g++ -std=c++17 -Wall -Wextra -Werror`):**
+  - 6 suítes Automation: `SmartHuntFsm` `21`, `AutoPotionController` `11`, `AutoBuffController` `8`, `AutoLootFilter` `13`, `AutoReturnPolicy` `8`, `SmartHuntPanelModel` `17` (`78/78 PASS`).
+  - 6 suítes Combat: `191/191 PASS`.
+  - 8 suítes MobileControls + LP64: `2.689/2.689 PASS` (`MobileHudLayout` `2424/2424`).
+  - **Total: `2.958/2.958 PASS` (`20/20` suítes, `0` warnings/erros).**
+- **Gate PC (`MSBuild Main.vcxproj`, `Global Release|Win32`, `BelowNormal`, `3` workers, `8.31 GB` RAM livre):** **`MSBUILD_EXIT=0`** (`1.8s`), `Main.exe` `7.531.520` B (`SHA-256 3ed635643609c0f037a63ebe5b9a2d40c86b382cf9afeac6e6bbcb5413917ae5`, inalterado).
+- **Gate Android dev (`build-android-apk-safe.ps1`, sem `-WithClientData`, `-NoDaemon`, `NativeJobs=3`, `GradleWorkers=2`, `8.3 GB` RAM livre):** **`GRADLE_EXIT=0`** (`14.2s`), `I:\MuGlok-Dev\releases\MuGlok-android-dev-etapa-d-arm64-v8a-debug.apk` (`4.712.007` B, `SHA-256 9f94f0ae92d615c03b1b6820a9563f6e8f144eb8a891ced5d827b8288e78d229`), `libmu_android_bootstrap.so` `14.277.120` B (`CRC 0xd89acd9c`, `+34.096` B sobre Etapa C), `DATA_ASSETS=0`, **`apksigner verify` OK (v2)**.
+
+## 2026-12-23 — Etapa D parte 1 (`TASK-176`–`TASK-179` — núcleo `Platform/Automation/`)
+- **Implementado (C++17 puro, zero heap, Android-only no `CMakeLists.txt`, `IMPLEMENTED_PENDING_VALIDATION`, zero alteração em `Main.vcxproj`):**
+  - `SmartHuntTypes.h` + `SmartHuntController.{h,cpp}` (`TASK-176`, `TASK-177`): FSM 9 estados, âncora + raio (`2..30` tiles) + leash, tick mínimo `150ms`, filtro estritamente PvE (`EntityKind::Monster` apenas), fallback para skill básica/sem mana, timeout + blacklist fixa (`16` slots) e pausa imediata em input manual, morte, troca de mapa e SafeZone.
+  - `AutoPotionController.{h,cpp}` (`TASK-178`): thresholds HP/MP com prioridade estrita `HP > MP`, intervalo mínimo `>= 250ms`, zero spam sem estoque, nunca consome em `100%` e proteção contra sobreposição de Secret Potions.
+  - `AutoBuffController.{h,cpp}` (`TASK-179`): reage exclusivamente à presença/ausência real do buff (`BuffActiveLookup`, sem timers inventados), backoff por slot, intervalo global e validação via `SkillController`.
+  - Registrados em `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- **Testes offline WSL (`g++ -std=c++17 -Wall -Wextra -Werror`):**
+  - 3 suítes Automation: `SmartHuntFsm` `21`, `AutoPotionController` `11`, `AutoBuffController` `8` (`40/40 PASS`).
+  - 6 suítes Combat: `191/191 PASS`.
+  - 8 suítes MobileControls + LP64: `2.569/2.569 PASS`.
+  - **Total: `2.800/2.800 PASS` (`17/17` suítes, `0` warnings/erros).**
+
+## 2026-12-23 — Etapa C completa (`TASK-173`, `TASK-174`, `TASK-175`) + Gate PC/Android
+- **Implementado (`COMPILED_PENDING_LIVE_VALIDATION`, zero alteração em `Main.vcxproj`):**
+  - `ComboAssistant.{h,cpp}` (`TASK-173`): progressão estritamente por confirmação de estado (`OnSkillCastConfirmed`), exige `player_action_active`, timeout de passo/troca de alvo/morte resetam, gate PvE/PvP e sem loop autônomo.
+  - `CombatProfileStore.{h,cpp}` (`TASK-174`): 6 perfis (`PvE`/`PvP`/`Arena`/`GuildWar`/`CastleSiege`/`BossHunt`), clamps seguros, round-trip texto determinístico tolerante a entrada corrompida, gravação atômica `.tmp` + `rename` e proteção contra sobrescrita de `client_runtime.ini`.
+  - `CombatHudIndicators.{h,cpp}` (`TASK-175`): banner compacto topo-central no `MobileHudOverlay` + cooldown real (`SkillDelay[]` arredondado `ceil(ms/1000)`) em `S1..S4`, contagem real de buffs/debuffs (`g_CharacterBuffSize`/`g_isCharacterBuff`) e flags `STUN`/`SLEEP` sem inventar timers/ping.
+  - Integrado apenas sob `#if defined(__ANDROID__)` em `MobileControlsBridge.{h,cpp}`, `MobileHudOverlay.cpp`, `ZzzInterface.cpp` e `CMakeLists.txt`.
+- **Correção de warning (`-Werror`):** `CombatHudIndicators.cpp` — `sec_bounded` (`0..99u`) com `%us` para eliminar `-Werror=format-truncation=`.
+- **Testes offline WSL (`g++ -std=c++17 -Wall -Wextra -Werror`):**
+  - 6 suítes Combat: `TargetManager` `37`, `SkillController` `28`, `SkillQueue` `32`, `ComboAssistant` `26`, `CombatProfileStore` `34`, `CombatHudIndicators` `34` (`191/191 PASS`).
+  - 8 suítes MobileControls + LP64: `2.569/2.569 PASS`.
+  - **Total: `2.760/2.760 PASS` (`14/14` suítes, `0` warnings/erros).**
+- **Gate PC (`MSBuild Main.vcxproj`, `Global Release|Win32`, `BelowNormal`, `3` workers, `8.53 GB` RAM livre):** **`MSBUILD_EXIT=0`** (`36.1s`), `Main.exe` `7.531.520` B (`SHA-256 3ed635643609c0f037a63ebe5b9a2d40c86b382cf9afeac6e6bbcb5413917ae5`).
+- **Gate Android dev (`build-android-apk-safe.ps1`, sem `-WithClientData`, `-NoDaemon`, `NativeJobs=3`, `GradleWorkers=2`, `8.32 GB` RAM livre):** **`GRADLE_EXIT=0`** (`14.6s`), `I:\MuGlok-Dev\releases\MuGlok-android-dev-etapa-c-arm64-v8a-debug.apk` (`4.699.443` B, `SHA-256 4a1c15be76a9aa4e00379fba629f750e54ae3214200a5a7f1825c6febfe54da`), `libmu_android_bootstrap.so` `14.243.024` B (`CRC 0x55f97f81`, `+41.096` B sobre Etapa B), `DATA_ASSETS=0`, **`apksigner verify` OK (v2)**.
+
+## 2026-12-23 — Etapa C (`TASK-170`, `TASK-171`, `TASK-172` — núcleo `Platform/Combat/`)
+- **Implementado (C++17 puro, zero heap, Android-only no `CMakeLists.txt`, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - `client-crossplatform/source/Platform/Combat/CombatTypes.h` (`CombatMode`, `EntityKind`, `CombatEntitySnapshot`, `HeroCombatSnapshot`, `SkillSpecSnapshot`, `SkillCastStatus` 14 estados, `SkillCastDecision`, `QueuedSkillCommand`).
+  - `TargetManager.{h,cpp}` (`TASK-170`): prioridade manual/lock imune a auto-seleção, ciclo determinístico O(N) sem heap, smart target por modo (`PvE`/`BossHunt`/`PvP`/`Arena`/`GuildWar`/`CastleSiege`), bloqueio de aliados em PvP e limpeza em morte/troca de mapa.
+  - `SkillController.{h,cpp}` (`TASK-171`): fachada consultiva com ordem determinística (14 status), alcance efetivo com bônus Dark Horse (`+2` tiles), regra `check_charisma` (Dark Lord) e `IsHardFailureStatus`.
+  - `SkillQueue.{h,cpp}` (`TASK-172`): ring-buffer fixo (`kMaxSkillQueueCapacity = 3`), dedup de cauda, TTL, janela mínima anti-spam, espera FIFO em `OnCooldown`, descarte em falha rígida e hooks `OnTargetDied`/`OnHeroDied`/`OnMapChanged`.
+  - Registrados em `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt` (zero alteração em `Main.vcxproj`).
+- **Testes offline WSL (`-std=c++17 -Wall -Wextra -Werror`):**
+  - `TargetManagerTests`: **`37/37 PASS`**
+  - `SkillControllerTests`: **`28/28 PASS`**
+  - `SkillQueueTests`: **`32/32 PASS`**
+  - 8 suítes existentes (MobileControls + LP64): **`2.569/2.569 PASS`**
+  - **Total: `2.666/2.666 PASS` (11/11 suítes, zero warnings/erros).**
+- **Pendências de validação ao vivo (não marcadas `DONE`):**
+  - Etapa A (`TASK-159`–`TASK-163`, `v0.1.0-alpha.29`): validar no celular físico (multi-touch, `MouseRButton`, skills 1-toque, inventário touch).
+  - Etapa B (`TASK-164`–`TASK-169`, `MuGlok-android-dev-etapa-b-arm64-v8a-debug.apk`): instalar/validar no MuMu Player (joystick, HUD, cluster combate, barra retrátil, `CHAT`/IME, menu contextual, câmera 2 dedos).
+
 ## 2026-12-23 — `TASK-168` (Câmera 3D touch) e Gate `TASK-169` (Etapa B compilada e verificada)
 - **Implementado (`TASK-168`, Android-only, `COMPILED_PENDING_LIVE_VALIDATION`):**
   - Criado `MobileCameraTouchController.h` (zoom/pitch clamped `-15..+12` / `-15..+10`, rotação normalizada `-180..+180°`, reset `F10`), ligado em `MobileTouchRouter` (suprime clique esquerdo durante gesto 2 dedos no mundo), `MobileHudLayout` (botão `CAM`, 25 botões sem sobreposição em `4:3`–`21:9`), `MobileControlsBridge`, `android_bootstrap.cpp` e `Camera3D.cpp` (`#if defined(__ANDROID__)`).

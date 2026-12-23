@@ -6,6 +6,8 @@
 #include <imm.h>
 #else
 #include "Platform/MobileControls/MobileControlsBridge.h"
+#include "Platform/Combat/CombatHudIndicators.h"
+#include "Platform/Combat/TargetManager.h"
 #include "NewUICustomMessageBox.h"
 #endif
 #include "UIManager.h"
@@ -7908,11 +7910,60 @@ void MoveHero()
 				platform::mobile::HudButtonId::SkillSlot3,
 				platform::mobile::HudButtonId::SkillSlot4
 			};
+			platform::combat::CombatHudSnapshot combatSnap;
+			if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT
+				&& CharactersClient[SelectedCharacter].Object.Live
+				&& CharactersClient[SelectedCharacter].Dead == 0)
+			{
+				CHARACTER* tc = &CharactersClient[SelectedCharacter];
+				combatSnap.has_target = true;
+				combatSnap.target_locked = false;
+				const char* tname = (tc->ID[0] != '\0') ? tc->ID : "Target";
+				std::strncpy(combatSnap.target_name, tname, sizeof(combatSnap.target_name) - 1);
+				combatSnap.target_name[sizeof(combatSnap.target_name) - 1] = '\0';
+				combatSnap.target_distance_tiles = platform::combat::TargetManager::DistanceTiles(
+					Hero->Object.Position[0], Hero->Object.Position[1],
+					tc->Object.Position[0], tc->Object.Position[1]);
+			}
+
 			for (int s = 0; s < 4; ++s)
 			{
 				const int bound = (g_pMainFrame != NULL) ? g_pMainFrame->GetSkillHotKey(s + 1) : -1;
 				hudLayout.SetButtonToggle(skillBtnIds[s], bound >= 0 && bound == Hero->CurrentSkill);
+				if (CharacterAttribute != NULL && bound >= 0 && bound < MAX_MAGIC)
+				{
+					const int cd = CharacterAttribute->SkillDelay[bound];
+					combatSnap.skill_cooldown_ms[s] = (cd > 0) ? cd : 0;
+				}
 			}
+
+			const int totalBuffs = static_cast<int>(g_CharacterBuffSize((&Hero->Object)));
+			int debuffCount = 0;
+			const eBuffState kKnownDebuffs[] = {
+				eDeBuff_Poison,
+				eDeBuff_Freeze,
+				eDeBuff_Harden,
+				eDeBuff_Defense,
+				eDeBuff_Attack,
+				eDeBuff_MagicPower,
+				eDeBuff_Stun,
+				eDeBuff_Sleep,
+				eDeBuff_Blind,
+				eDeBuff_AttackDown,
+				eDeBuff_DefenseDown
+			};
+			for (size_t d = 0; d < sizeof(kKnownDebuffs) / sizeof(kKnownDebuffs[0]); ++d)
+			{
+				if (g_isCharacterBuff((&Hero->Object), kKnownDebuffs[d]))
+				{
+					++debuffCount;
+				}
+			}
+			combatSnap.active_debuff_count = debuffCount;
+			combatSnap.active_buff_count = (totalBuffs > debuffCount) ? (totalBuffs - debuffCount) : 0;
+			combatSnap.hero_stunned = g_isCharacterBuff((&Hero->Object), eDeBuff_Stun);
+			combatSnap.hero_sleeping = g_isCharacterBuff((&Hero->Object), eDeBuff_Sleep);
+			platform::mobile::UpdateMobileCombatHudSnapshot(combatSnap, hudNowMs);
 		}
 	}
 #endif

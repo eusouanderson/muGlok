@@ -578,6 +578,51 @@ void SEASON3B::CNewUIMyInventory::SetRepairMode(bool bRepair)
 
 bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 {
+#if defined(__ANDROID__)
+	// CNewUISystem::Update() runs UpdateMouseEvent() before Update(), so refresh
+	// pointed inventory square and equipment slot first on touch devices.
+	if (m_pNewInventoryCtrl)
+	{
+		m_pNewInventoryCtrl->Update();
+	}
+	if (IsVisible())
+	{
+		m_iPointedSlot = -1;
+		if (gVisualInventory.InventoryVisualOpen == 0)
+		{
+			for (int i = 0; i < NEW_EQUIPMENT_WEAPON_RIGHT; i++)
+			{
+				if (i >= 0 && i < 12)
+				{
+					if (CheckMouseIn(m_EquipmentSlots[i].x + 1, m_EquipmentSlots[i].y, m_EquipmentSlots[i].width - 4, m_EquipmentSlots[i].height - 4))
+					{
+						m_iPointedSlot = i;
+						break;
+					}
+				}
+				if (i >= NEW_EQUIPMENT_HELPER_SP && i <= NEW_EQUIPMENT_RING_LEFT)
+				{
+					if (CheckMouseIn(m_EquipmentSlots[i].x + 1, m_EquipmentSlots[i].y, m_EquipmentSlots[i].width - 4, m_EquipmentSlots[i].height - 4))
+					{
+						m_iPointedSlot = i;
+						break;
+					}
+				}
+			}
+		}
+		else
+		{
+			for (int j = 0; j < 9; j++)
+			{
+				if (CheckMouseIn(m_EquipmentSlots[j].x + 1, m_EquipmentSlots[j].y, m_EquipmentSlots[j].width - 4, m_EquipmentSlots[j].height - 4))
+				{
+					m_iPointedSlot = NEW_EQUIPMENT_WEAPON_RIGHT + j;
+					break;
+				}
+			}
+		}
+	}
+#endif
 	if(m_pNewInventoryCtrl && false == m_pNewInventoryCtrl->UpdateMouseEvent())
 		return false;
 
@@ -590,7 +635,12 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 		return false;
 	
 	CNewUIPickedItem* pPickedItem = CNewUIInventoryCtrl::GetPickedItem();
+#if defined(__ANDROID__)
+	if(pPickedItem && SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(0, 0, GetScreenWidth(), 429)
+		&& !CheckMouseIn(m_Pos.x, m_Pos.y, INVENTORY_WIDTH, INVENTORY_HEIGHT))
+#else
 	if(pPickedItem && SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(0, 0, GetScreenWidth(), 429))
+#endif
 	{
 		if(g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCSHOP) == true
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADE) == true 

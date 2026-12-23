@@ -2353,7 +2353,24 @@ bool RenderMainScene()
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADE)
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHARACTER)
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MIXINVENTORY)
-			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADEX);
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADEX)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_PARTY)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_GUILDINFO)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_COMMAND)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MYQUEST)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCQUEST)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_FRIEND)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MOVEMAP)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_OPTION)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MYSHOP_INVENTORY)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_PURCHASESHOP_INVENTORY)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_PET)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_HELP)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCGUILDMASTER)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCBREEDER)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_DEVILSQUARE)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_BLOODCASTLE)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_REFINERY);
 		hudCtx.modal_or_chat_open = (g_pChatInputBox != NULL && g_pChatInputBox->HaveFocus());
 		platform::mobile::UpdateMobileHudFrameContext(hudCtx);
 		platform::mobile::RenderMobileHudOverlay();

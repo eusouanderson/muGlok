@@ -146,18 +146,28 @@ namespace mobile
 		layout_.joystick.center_x = safe_left + outer_r + 8.0f;
 		layout_.joystick.center_y = bottom_edge - outer_r - 8.0f;
 
-		// Top-right menu toggle + Chat button stay available even when right panel is open.
+		// Move MENU/CHAT to top-left when a right-side MU panel is open so
+		// close (X) and equipment slots on the right edge are never blocked.
 		const float menu_w = 44.0f * scale;
 		const float menu_h = 26.0f * scale;
 		const float gap = 6.0f * scale;
-		AddButton(HudButtonId::MenuToggle, right_edge - menu_w, safe_top, menu_w, menu_h, "MENU");
-		SetButtonToggle(HudButtonId::MenuToggle, menu_expanded_);
-
 		const float chat_w = 44.0f * scale;
-		AddButton(HudButtonId::ChatOpen, right_edge - menu_w - gap - chat_w, safe_top, chat_w, menu_h, "CHAT");
+		const bool dock_top_left = ctx.right_panel_open && config_.hide_right_cluster_when_panel_open;
+		if (dock_top_left)
+		{
+			AddButton(HudButtonId::MenuToggle, safe_left, safe_top, menu_w, menu_h, "MENU");
+			SetButtonToggle(HudButtonId::MenuToggle, menu_expanded_);
+			AddButton(HudButtonId::ChatOpen, safe_left + menu_w + gap, safe_top, chat_w, menu_h, "CHAT");
+		}
+		else
+		{
+			AddButton(HudButtonId::MenuToggle, right_edge - menu_w, safe_top, menu_w, menu_h, "MENU");
+			SetButtonToggle(HudButtonId::MenuToggle, menu_expanded_);
+			AddButton(HudButtonId::ChatOpen, right_edge - menu_w - gap - chat_w, safe_top, chat_w, menu_h, "CHAT");
+		}
 
 		const float pot_size = 26.0f * scale;
-		if (menu_expanded_)
+		if (menu_expanded_ && !dock_top_left)
 		{
 			const float sc_w = 34.0f * scale;
 			const float sc_h = 22.0f * scale;
@@ -197,6 +207,9 @@ namespace mobile
 				AddButton(row2_ids[i], rx, row2_y, sc_w, sc_h, row2_labels[i]);
 				rx -= (sc_w + sc_gap);
 			}
+
+			const float row3_y = row2_y + sc_h + sc_gap;
+			AddButton(HudButtonId::ShortcutSmartHunt, sc_right - sc_w, row3_y, sc_w, sc_h, "HUNT");
 		}
 
 		if (ctx.right_panel_open && config_.hide_right_cluster_when_panel_open)

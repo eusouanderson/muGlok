@@ -68,6 +68,12 @@ namespace
 		Check(layout.button_count == 2
 			&& layout.buttons[0].id == platform::mobile::HudButtonId::MenuToggle
 			&& layout.buttons[1].id == platform::mobile::HudButtonId::ChatOpen, "only MenuToggle and ChatOpen remain with right panel open");
+		Check(layout.buttons[0].bounds.x + layout.buttons[0].bounds.width < 220.0f
+			&& layout.buttons[1].bounds.x + layout.buttons[1].bounds.width < 220.0f,
+			"MenuToggle and ChatOpen dock top-left leaving right panel unobstructed");
+		Check(!RectOverlapsCircle(layout.buttons[0].bounds, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius)
+			&& !RectOverlapsCircle(layout.buttons[1].bounds, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius),
+			"top-left MenuToggle and ChatOpen do not overlap joystick");
 	}
 
 	void TestExpandedShortcutsNoOverlap()
@@ -81,7 +87,7 @@ namespace
 			hud.UpdateContext(ctx);
 
 			const auto& layout = hud.GetLayout();
-			Check(layout.button_count == 25, "expanded layout exposes all 25 buttons");
+			Check(layout.button_count == 26, "expanded layout exposes all 26 buttons");
 
 			const auto& safe = hud.GetConfig().safe_area;
 			const float bottom_limit = 480.0f - (56.0f + safe.bottom) + 0.01f;

@@ -529,6 +529,22 @@ add_library(mu_android_bootstrap SHARED
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileHudLayout.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileHudOverlay.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileCombatCluster.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobilePreferencesStore.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/TargetManager.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/SkillController.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/SkillQueue.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/ComboAssistant.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/CombatProfileStore.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/CombatHudIndicators.cpp
+    ${MU_ROOT_DIR}/source/Platform/Combat/ClassCombatCatalog.cpp
+    ${MU_ROOT_DIR}/source/Platform/Automation/SmartHuntController.cpp
+    ${MU_ROOT_DIR}/source/Platform/Automation/AutoPotionController.cpp
+    ${MU_ROOT_DIR}/source/Platform/Automation/AutoBuffController.cpp
+    ${MU_ROOT_DIR}/source/Platform/Automation/AutoLootFilter.cpp
+    ${MU_ROOT_DIR}/source/Platform/Automation/AutoReturnPolicy.cpp
+    ${MU_ROOT_DIR}/source/Platform/Automation/SmartHuntPanelModel.cpp
+    ${MU_ROOT_DIR}/source/Platform/Telemetry/CombatHistoryRing.cpp
+    ${MU_ROOT_DIR}/source/Platform/Telemetry/CombatTelemetry.cpp
     ${MU_ROOT_DIR}/source/Platform/GamePacketCryptoBootstrap.cpp
     ${MU_ROOT_DIR}/source/Platform/ProtocolProfile.cpp
     ${MU_ROOT_DIR}/source/Platform/BmdLea256.cpp

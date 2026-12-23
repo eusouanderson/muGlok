@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Platform/Automation/SmartHuntPanelModel.h"
+#include "Platform/Combat/CombatHudIndicators.h"
+#include "Platform/Telemetry/CombatTelemetry.h"
 #include "Platform/MobileControls/MobileCombatCluster.h"
 #include "Platform/MobileControls/MobileHudLayout.h"
 #include "Platform/MobileControls/MobileVirtualJoystick.h"
@@ -11,6 +14,13 @@ namespace mobile
 	MobileVirtualJoystick& GetVirtualJoystick();
 	MobileHudLayout& GetHudLayout();
 	MobileCombatCluster& GetCombatCluster();
+	platform::combat::CombatHudIndicators& GetCombatHudIndicators();
+	platform::automation::SmartHuntPanelModel& GetSmartHuntPanelModel();
+	platform::telemetry::CombatTelemetry& GetCombatTelemetry();
+
+	void ToggleSmartHuntPanel();
+	void UpdateMobileCombatHudSnapshot(const platform::combat::CombatHudSnapshot& snap, int64_t now_ms);
+	float GetMobileHudVirtualWidth();
 
 	void SetGameplayHudEnabled(bool enabled);
 	bool IsGameplayHudEnabled();

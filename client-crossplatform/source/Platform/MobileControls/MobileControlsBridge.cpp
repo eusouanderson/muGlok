@@ -9,6 +9,10 @@ namespace mobile
 		MobileVirtualJoystick g_virtual_joystick;
 		MobileHudLayout g_hud_layout;
 		MobileCombatCluster g_combat_cluster;
+		platform::combat::CombatHudIndicators g_combat_hud_indicators;
+		platform::automation::SmartHuntPanelModel g_smart_hunt_panel;
+		platform::telemetry::CombatTelemetry g_combat_telemetry;
+		float g_last_virtual_width = 640.0f;
 		bool g_gameplay_hud_enabled = false;
 		TwoFingerGestureDelta g_pending_camera_delta;
 		bool g_has_pending_camera_delta = false;
@@ -42,6 +46,42 @@ namespace mobile
 	MobileCombatCluster& GetCombatCluster()
 	{
 		return g_combat_cluster;
+	}
+
+	platform::combat::CombatHudIndicators& GetCombatHudIndicators()
+	{
+		return g_combat_hud_indicators;
+	}
+
+	platform::automation::SmartHuntPanelModel& GetSmartHuntPanelModel()
+	{
+		return g_smart_hunt_panel;
+	}
+
+	platform::telemetry::CombatTelemetry& GetCombatTelemetry()
+	{
+		return g_combat_telemetry;
+	}
+
+	void ToggleSmartHuntPanel()
+	{
+		const bool next = !g_smart_hunt_panel.IsVisible();
+		g_smart_hunt_panel.SetVisible(next);
+		g_hud_layout.SetButtonToggle(HudButtonId::ShortcutSmartHunt, next);
+	}
+
+	void UpdateMobileCombatHudSnapshot(const platform::combat::CombatHudSnapshot& snap, int64_t now_ms)
+	{
+		if (!g_gameplay_hud_enabled)
+		{
+			return;
+		}
+		g_combat_hud_indicators.Update(snap, now_ms, 120);
+	}
+
+	float GetMobileHudVirtualWidth()
+	{
+		return g_last_virtual_width;
 	}
 
 	void SetGameplayHudEnabled(bool enabled)
@@ -127,6 +167,10 @@ namespace mobile
 
 	void UpdateMobileHudFrameContext(const HudVisibilityContext& ctx)
 	{
+		if (ctx.virtual_width > 0.0f)
+		{
+			g_last_virtual_width = ctx.virtual_width;
+		}
 		g_hud_layout.UpdateContext(ctx);
 		const HudComputedLayout& layout = g_hud_layout.GetLayout();
 		g_virtual_joystick.SetConfig(layout.joystick);
@@ -138,6 +182,9 @@ namespace mobile
 		EnsureButtonPointersInit();
 		g_virtual_joystick.Reset();
 		g_combat_cluster.Reset();
+		g_combat_hud_indicators.Reset();
+		g_smart_hunt_panel.Reset();
+		g_hud_layout.SetButtonToggle(HudButtonId::ShortcutSmartHunt, false);
 		g_hud_layout.SetMenuExpanded(false);
 		g_hud_layout.SetButtonToggle(HudButtonId::ShortcutAltNames, false);
 		g_hud_layout.SetButtonToggle(HudButtonId::ShortcutCtrlPvp, false);
@@ -255,6 +302,10 @@ namespace mobile
 			case HudButtonId::ShortcutCamReset:
 				g_hud_layout.SetMenuExpanded(false);
 				RequestMobileCameraReset();
+				break;
+			case HudButtonId::ShortcutSmartHunt:
+				g_hud_layout.SetMenuExpanded(false);
+				ToggleSmartHuntPanel();
 				break;
 			default:
 				break;

@@ -1,0 +1,107 @@
+#include "Platform/MobileControls/MobileInputDevicePolicy.h"
+#include "Platform/MobileControls/MobilePreferencesStore.h"
+
+#include <cmath>
+#include <cstdio>
+
+namespace
+{
+	int g_checks = 0;
+	int g_failures = 0;
+
+	void Check(bool cond, const char* label)
+	{
+		++g_checks;
+		if (!cond)
+		{
+			++g_failures;
+			std::fprintf(stderr, "FAIL: %s\n", label);
+		}
+	}
+
+	using platform::combat::CombatMode;
+	using platform::mobile::ActiveInputDevice;
+	using platform::mobile::MobileInputDevicePolicy;
+	using platform::mobile::MobilePreferences;
+	using platform::mobile::MobilePreferencesStore;
+
+	void TestInputDevicePolicy()
+	{
+		MobileInputDevicePolicy policy;
+		Check(policy.GetLastDevice() == ActiveInputDevice::Touch, "defaults to Touch");
+		Check(policy.ShouldShowTouchHud(true, true, false), "shows HUD on Touch");
+
+		policy.OnPhysicalMouseInput();
+		Check(policy.GetLastDevice() == ActiveInputDevice::PhysicalMouse, "switches to PhysicalMouse");
+		Check(!policy.ShouldShowTouchHud(true, true, false), "auto-hides on mouse when enabled and no override");
+		Check(policy.ShouldShowTouchHud(true, true, true), "manual override keeps HUD visible on mouse");
+		Check(!policy.ShouldShowTouchHud(false, false, true), "disabled HUD stays hidden");
+
+		policy.OnPhysicalKeyboardInput();
+		Check(!policy.ShouldShowTouchHud(true, true, false), "auto-hides on physical keyboard");
+		policy.OnTouchInput();
+		Check(policy.ShouldShowTouchHud(true, true, false), "restores HUD on touch input");
+	}
+
+	void TestPreferencesPreserveServerKeys()
+	{
+		const std::string base_ini =
+			"[Login]\n"
+			"ProtocolProfile=openmu_s6\n"
+			"ConnectServerHost=127.0.0.1\n"
+			"ConnectServerPort=44405\n"
+			"Resolution=13\n"
+			"WindowMode=1\n";
+
+		MobilePreferences prefs;
+		prefs.hud_enabled = true;
+		prefs.hud_scale = 5.0f;   // clamped 1.35
+		prefs.hud_opacity = 0.0f; // clamped 0.20
+		prefs.joystick_floating = true;
+		prefs.auto_hide_on_physical_input = true;
+		prefs.manual_hud_override = false;
+		prefs.active_combat_mode = CombatMode::BossHunt;
+
+		const std::string merged = MobilePreferencesStore::MergeIntoIniString(base_ini, prefs);
+		Check(merged.find("ProtocolProfile=openmu_s6") != std::string::npos, "ProtocolProfile preserved");
+		Check(merged.find("ConnectServerHost=127.0.0.1") != std::string::npos, "ConnectServerHost preserved");
+		Check(merged.find("ConnectServerPort=44405") != std::string::npos, "ConnectServerPort preserved");
+		Check(merged.find("Resolution=13") != std::string::npos, "Resolution preserved");
+		Check(merged.find("WindowMode=1") != std::string::npos, "WindowMode preserved");
+
+		const MobilePreferences parsed = MobilePreferencesStore::LoadFromIniString(merged);
+		Check(std::fabs(parsed.hud_scale - 1.35f) < 0.01f, "hud_scale clamped max");
+		Check(std::fabs(parsed.hud_opacity - 0.20f) < 0.01f, "hud_opacity clamped min");
+		Check(parsed.joystick_floating && parsed.auto_hide_on_physical_input && !parsed.manual_hud_override, "booleans round-tripped");
+		Check(parsed.active_combat_mode == CombatMode::BossHunt, "combat mode round-tripped");
+
+		const char* path = "/tmp/muglok-prefs-test.ini";
+		std::remove(path);
+		std::FILE* seed = std::fopen(path, "wb");
+		std::fwrite(base_ini.data(), 1, base_ini.size(), seed);
+		std::fclose(seed);
+
+		Check(MobilePreferencesStore::SavePreservingIniFile(path, prefs), "atomic save preserving INI succeeded");
+		MobilePreferences loaded;
+		Check(MobilePreferencesStore::LoadFromIniFile(path, &loaded), "load saved INI succeeded");
+		Check(loaded.active_combat_mode == CombatMode::BossHunt, "file round-trip matches");
+
+		MobilePreferences missing;
+		Check(!MobilePreferencesStore::LoadFromIniFile("/tmp/muglok-no-such-prefs.ini", &missing), "missing file returns false");
+		std::remove(path);
+	}
+} // namespace
+
+int main()
+{
+	TestInputDevicePolicy();
+	TestPreferencesPreserveServerKeys();
+
+	if (g_failures == 0)
+	{
+		std::printf("MobilePreferencesStoreTests: ALL PASSED (checks=%d, failures=0)\n", g_checks);
+		return 0;
+	}
+	std::printf("MobilePreferencesStoreTests: FAILED (checks=%d, failures=%d)\n", g_checks, g_failures);
+	return 1;
+}

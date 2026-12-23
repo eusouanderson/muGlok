@@ -73,7 +73,11 @@ bool CNewUIBaseButton::RadioProcess()
 	{
 		if( SEASON3B::IsPress(VK_LBUTTON) )
 		{
+#if defined(__ANDROID__)
+			if( m_EventState == BUTTON_STATE_UP || m_EventState == BUTTON_STATE_OVER )
+#else
 			if( m_EventState == BUTTON_STATE_OVER )
+#endif
 			{
 				m_EventState = BUTTON_STATE_DOWN;
 				return true;
@@ -116,10 +120,21 @@ bool CNewUIBaseButton::Process()
 {
 	bool isMousein = CheckMouseIn(m_Pos.x, m_Pos.y, m_Size.x, m_Size.y);
 
+#if defined(__ANDROID__)
+	if (SEASON3B::IsPress(VK_LBUTTON) && isMousein)
+	{
+		m_EventState = BUTTON_STATE_DOWN;
+	}
+	else if (SEASON3B::IsNone(VK_LBUTTON) && isMousein)
+	{
+		m_EventState = BUTTON_STATE_OVER;
+	}
+#else
 	if(SEASON3B::IsNone(VK_LBUTTON) && isMousein)
 	{
 		m_EventState = BUTTON_STATE_OVER;
 	}
+#endif
 	else if(SEASON3B::IsRepeat(VK_LBUTTON) && isMousein)
 	{
 		m_EventState = BUTTON_STATE_DOWN;

@@ -34,7 +34,8 @@ namespace mobile
 		ShortcutAltNames,
 		ShortcutCtrlPvp,
 		ShortcutSystemMenu,
-		ShortcutCamReset
+		ShortcutCamReset,
+		ShortcutSmartHunt
 	};
 
 	struct HudSafeAreaInsets

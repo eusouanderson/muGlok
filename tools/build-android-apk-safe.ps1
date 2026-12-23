@@ -34,6 +34,9 @@ param(
     # Omit for fast C++/Java iteration when Data/ is already extracted on device.
     [switch]$WithClientData,
     [string]$ClientDataDir = "I:\MuGlok-Dev\run-pc-test\Data",
+    # Optional temporary ConnectServerHost/GameServerHost override injected into
+    # assets/client_runtime.ini only during this build (original file restored after).
+    [string]$ServerHost = "",
     # Redirect verbose output to file and print compact summary (saves tokens)
     [string]$LogFile = "I:\MuGlok-Dev\logs\android-build.log",
     [bool]$Quiet = $true
@@ -156,12 +159,30 @@ if ($Quiet) {
     "> `"$exitFile`" echo(%GRADLE_RC%"
 ) | Set-Content -Path $wrapper -Encoding ASCII
 
-$sw = [System.Diagnostics.Stopwatch]::StartNew()
-$proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c start /b /belownormal /wait cmd /c `"$wrapper`"" `
-    -WorkingDirectory $ProjectDir -NoNewWindow -PassThru
-$null = $proc.Handle
-$proc.WaitForExit()
-$sw.Stop()
+$runtimeIniPath = Join-Path $ProjectDir "app\src\main\assets\client_runtime.ini"
+$runtimeIniBackup = $null
+if ($ServerHost -and (Test-Path $runtimeIniPath)) {
+    $runtimeIniBackup = Get-Content -Path $runtimeIniPath -Raw
+    $patched = $runtimeIniBackup `
+        -replace '(?m)^ConnectServerHost=.*$', "ConnectServerHost=$ServerHost" `
+        -replace '(?m)^GameServerHost=.*$', "GameServerHost=$ServerHost"
+    Set-Content -Path $runtimeIniPath -Value $patched -NoNewline
+    Write-Host "Injected temporary ServerHost=$ServerHost into assets/client_runtime.ini (will restore on exit)."
+}
+
+try {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c start /b /belownormal /wait cmd /c `"$wrapper`"" `
+        -WorkingDirectory $ProjectDir -NoNewWindow -PassThru
+    $null = $proc.Handle
+    $proc.WaitForExit()
+    $sw.Stop()
+} finally {
+    if ($null -ne $runtimeIniBackup) {
+        Set-Content -Path $runtimeIniPath -Value $runtimeIniBackup -NoNewline
+        Write-Host "Restored original assets/client_runtime.ini."
+    }
+}
 
 $exitCode = 1
 if (Test-Path $exitFile) {

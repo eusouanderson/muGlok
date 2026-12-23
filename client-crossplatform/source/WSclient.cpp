@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyClientRuntime.h"
+#include "Platform/MobileControls/MobileControlsBridge.h"
 #include <android/log.h>
 #endif
 #include "UIManager.h"
@@ -3098,6 +3099,13 @@ void ReceiveDamage(BYTE* ReceiveBuffer)
 		CharacterAttribute->Shield = ShieldDamage;
 	else
 		CharacterAttribute->Shield = 0;
+
+#if defined(__ANDROID__)
+	if (Damage > 0)
+	{
+		platform::mobile::GetCombatTelemetry().RecordDamageTaken(static_cast<uint64_t>(Damage), 0);
+	}
+#endif
 }
 
 void ProcessDamageCastle(LPPRECEIVE_ATTACK Data)
@@ -3422,6 +3430,13 @@ void ReceiveAttackDamage(BYTE* ReceiveBuffer)
 		}
 	}
 	c->Hit = Damage;
+
+#if defined(__ANDROID__)
+	if (Damage > 0 && c != Hero)
+	{
+		platform::mobile::GetCombatTelemetry().RecordDamageDealt(static_cast<uint64_t>(Damage), 0);
+	}
+#endif
 
 	g_ConsoleDebug->Write(MCD_RECEIVE, "0x15 [ReceiveAttackDamage(%d %d)]", AttackPlayer, Damage);
 }
@@ -5647,6 +5662,10 @@ BOOL ReceiveDieExp(BYTE* ReceiveBuffer, BOOL bEncrypted)
 	c->Dead = true;
 	c->Movement = false;
 
+#if defined(__ANDROID__)
+	platform::mobile::GetCombatTelemetry().RecordMonsterKilled(Exp > 0 ? static_cast<uint64_t>(Exp) : 0, 0);
+#endif
+
 
 	if (gCharacterManager.IsMasterLevelExpCheck(Hero->Class) == true)
 	{
@@ -5708,6 +5727,10 @@ BOOL ReceiveDieExpLarge(BYTE* ReceiveBuffer, BOOL bEncrypted)
 	}
 	c->Dead = true;
 	c->Movement = false;
+
+#if defined(__ANDROID__)
+	platform::mobile::GetCombatTelemetry().RecordMonsterKilled(Exp > 0 ? static_cast<uint64_t>(Exp) : 0, 0);
+#endif
 
 	if (gCharacterManager.IsMasterLevelExpCheck(Hero->Class) == true)
 	{
@@ -5800,6 +5823,13 @@ void ReceiveDie(BYTE* ReceiveBuffer, int Size)
 	OBJECT* o = &c->Object;
 	c->Dead = true;
 	c->Movement = false;
+
+#if defined(__ANDROID__)
+	if (c == Hero)
+	{
+		platform::mobile::GetCombatTelemetry().RecordHeroDied(0);
+	}
+#endif
 
 	WORD SkillType = ((int)(Data->MagicH) << 8) + Data->MagicL;
 
@@ -5921,6 +5951,9 @@ void ReceiveGetItem(BYTE* ReceiveBuffer)
 			{
 				sprintf(szMessage, "%d %s %s", getGold, GlobalText[224], GlobalText[918]);
 				g_pChatListBox->AddText("", szMessage, SEASON3B::TYPE_SYSTEM_MESSAGE);
+#if defined(__ANDROID__)
+				platform::mobile::GetCombatTelemetry().RecordZenLooted(static_cast<uint64_t>(getGold), 0);
+#endif
 			}
 		}
 		else
@@ -5934,6 +5967,9 @@ void ReceiveGetItem(BYTE* ReceiveBuffer)
 			char szItem[64] = { 0, };
 			int level = (Items[ItemKey].Item.Level >> 3) & 15;
 			GetItemName(Items[ItemKey].Item.Type, level, szItem);
+#if defined(__ANDROID__)
+			platform::mobile::GetCombatTelemetry().RecordItemLooted(Items[ItemKey].Item.Type, 0);
+#endif
 
 			char szMessage[128];
 			sprintf(szMessage, "%s %s", szItem, GlobalText[918]);

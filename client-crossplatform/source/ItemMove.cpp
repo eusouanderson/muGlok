@@ -50,10 +50,22 @@ int cItemMove::GetFlag()
 
 void cItemMove::RightClickMoveItem()
 {
+#if defined(__ANDROID__)
+	const bool rightTrigger = SEASON3B::IsPress(VK_RBUTTON) || MouseLButtonDBClick;
+	if (!rightTrigger || g_pPickedItem || ItemMove)
+	{
+		return;
+	}
+	if (MouseLButtonDBClick)
+	{
+		MouseLButtonDBClick = false;
+	}
+#else
 	if (!SEASON3B::IsPress(VK_RBUTTON) || g_pPickedItem || ItemMove)
 	{
 		return;
 	}
+#endif
 
 	if (!g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_INVENTORY))
 	{

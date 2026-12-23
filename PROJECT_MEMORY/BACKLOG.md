@@ -1240,11 +1240,82 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
 - [ ] `TASK-169` — Gate de validação simultânea da Etapa B (PC `MSBuild` + APK dev Android + MuMu)
   - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `MSBuild` `exit 0` `7.531.520B` `98aad031...`; Gradle `exit 0` `107.4s` `4.680.627B` `40287b95...`; `apksigner` v2 OK; `2569/2569 PASS` offline; instalação pendente pois o MuMu está offline).
   - **Prioridade:** P0
-- [ ] `TASK-170`–`TASK-175` — **Etapa C (Competitive Combat Engine):** `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore`, indicadores reais (`TODO`).
-- [ ] `TASK-176`–`TASK-182` — **Etapa D (Smart Hunt PvE):** FSM `SmartHuntController`, `AutoAttack`, `AutoPotionController`, `AutoBuffController`, `AutoLootFilter`, `AutoReturnPolicy`, UI e monitoramento real (`TODO`).
-- [ ] `TASK-183`–`TASK-185` — **Etapa E (Inteligência por Classe):** `ClassCombatCatalog` (7 clássicas), paridade opcional `#8`–`#16` no Android, validação por classe (`TODO`).
-- [ ] `TASK-186`–`TASK-189` — **Etapa F (Telemetria, Otimização & Release):** `CombatTelemetry`/`CombatHistoryRing`, persistência/auto-hide teclado físico, auditoria de performance/regressão, APK full `-WithClientData` + Release (`TODO`).
-- [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor:** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
+- [ ] `TASK-170` — Etapa C: `CombatTypes.h` e `TargetManager` (Lock, Cycle, Smart Target)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `TargetManagerTests` `37/37 PASS`; compilada/assinada no gate Etapa C: PC `MSBUILD_EXIT=0` + APK dev `4a1c15be...`, `.so` `14.243.024B` `CRC 0x55f97f81`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{CombatTypes.h,TargetManager.h,TargetManager.cpp}`, `client-crossplatform/test/combat/TargetManagerTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-171` — Etapa C: `SkillController` unificado sobre snapshots de `CSkillManager`
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `SkillControllerTests` `28/28 PASS`; 14 status determinísticos + bônus Dark Horse `+2` + regra Charisma DL; compilada/assinada no gate Etapa C).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{SkillController.h,SkillController.cpp}`, `client-crossplatform/test/combat/SkillControllerTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-172` — Etapa C: `SkillQueue` limitada e anti-spam (buffer fixo `max=3`, TTL, limpeza em morte/warp)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `SkillQueueTests` `32/32 PASS`; ring-buffer sem alocação; compilada/assinada no gate Etapa C).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{SkillQueue.h,SkillQueue.cpp}`, `client-crossplatform/test/combat/SkillQueueTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-173` — Etapa C: `ComboAssistant` orientado a estado (sem macro cego)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `ComboAssistantTests` `26/26 PASS`; avança apenas por confirmação real de estado, exige `player_action_active`, timeout/troca de alvo/morte resetam; compilada/assinada no gate Etapa C).
+  - **Prioridade:** P2
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{ComboAssistant.h,ComboAssistant.cpp}`, `client-crossplatform/test/combat/ComboAssistantTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-174` — Etapa C: `CombatProfileStore` (6 perfis + serialização atômica `.tmp` + rename)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `CombatProfileStoreTests` `34/34 PASS`; bloqueia sobrescrita de `client_runtime.ini`, clamps seguros e tolerância a entrada corrompida; compilada/assinada no gate Etapa C).
+  - **Prioridade:** P2
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{CombatProfileStore.h,CombatProfileStore.cpp}`, `client-crossplatform/test/combat/CombatProfileStoreTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-175` — Etapa C: `CombatHudIndicators` + banner compacto topo-central no `MobileHudOverlay` (dados reais)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `CombatHudIndicatorsTests` `34/34 PASS`; target/distância, `SkillDelay[]` real em `S1..S4`, contagem real de buffs/debuffs sem timer/ping falso; compilada/assinada no gate Etapa C).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{CombatHudIndicators.h,CombatHudIndicators.cpp}`, `client-crossplatform/test/combat/CombatHudIndicatorsTests.cpp`, `client-crossplatform/source/Platform/MobileControls/{MobileControlsBridge.h,MobileControlsBridge.cpp,MobileHudOverlay.cpp}`, `client-crossplatform/source/ZzzInterface.cpp` (`#if defined(__ANDROID__)`), `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-176` — Etapa D: FSM `SmartHuntController` (área, raio, âncora e interrupções)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `SmartHuntFsmTests` `21/21 PASS`; compilada/assinada no gate Etapa D: PC `MSBUILD_EXIT=0` `3ed63564...`, APK dev `9f94f0ae...`, `.so` `14.277.120B` `CRC 0xd89acd9c`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/Automation/{SmartHuntTypes.h,SmartHuntController.h,SmartHuntController.cpp}`, `client-crossplatform/test/automation/SmartHuntFsmTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-177` — Etapa D: Seleção estritamente PvE e fallback de skill (`SmartHuntController`)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `SmartHuntFsmTests` `21/21 PASS`; filtro estrito `EntityKind::Monster`, fallback sem mana/CD, blacklist fixa, leash; compilada/assinada no gate Etapa D).
+  - **Prioridade:** P0
+- [ ] `TASK-178` — Etapa D: `AutoPotionController` (HP/MP, prioridade `HP > MP`, intervalo seguro e Secret Potions)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `AutoPotionControllerTests` `11/11 PASS`; compilada/assinada no gate Etapa D).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/Automation/{AutoPotionController.h,AutoPotionController.cpp}`, `client-crossplatform/test/automation/AutoPotionControllerTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-179` — Etapa D: `AutoBuffController` (presença real do buff sem timers inventados + retry-backoff)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `AutoBuffControllerTests` `8/8 PASS`; compilada/assinada no gate Etapa D).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Automation/{AutoBuffController.h,AutoBuffController.cpp}`, `client-crossplatform/test/automation/AutoBuffControllerTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-180` — Etapa D: `AutoLootFilter` (categorias, whitelist/blacklist, espaço livre e cooldown anti-flood)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `AutoLootFilterTests` `13/13 PASS`; blacklist vence whitelist, Zen ignora inventário cheio, cooldown pós-recusa `0x22`; compilada/assinada no gate Etapa D).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Automation/{AutoLootFilter.h,AutoLootFilter.cpp}`, `client-crossplatform/test/automation/AutoLootFilterTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-181` — Etapa D: `AutoReturnPolicy` (`TownPortalScroll` → `WarpToCity` → `PauseOnly` e bloqueio em evento)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `AutoReturnPolicyTests` `8/8 PASS`; verifica nível/Zen/mapa restrito; compilada/assinada no gate Etapa D).
+  - **Prioridade:** P2
+  - **Arquivos:** `client-crossplatform/source/Platform/Automation/{AutoReturnPolicy.h,AutoReturnPolicy.cpp}`, `client-crossplatform/test/automation/AutoReturnPolicyTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-182` — Etapa D: `SmartHuntPanelModel` + painel compacto retrátil `HUNT` no `MobileHudOverlay`
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `SmartHuntPanelModelTests` `17/17 PASS`, `MobileHudLayoutTests` `2424/2424 PASS` com 26 botões sem sobreposição em `4:3`–`21:9`; compilada/assinada no gate Etapa D).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Automation/{SmartHuntPanelModel.h,SmartHuntPanelModel.cpp}`, `client-crossplatform/test/automation/SmartHuntPanelModelTests.cpp`, `client-crossplatform/source/Platform/MobileControls/{MobileHudLayout.h,MobileHudLayout.cpp,MobileControlsBridge.h,MobileControlsBridge.cpp,MobileHudOverlay.cpp}`, `client-crossplatform/test/mobile-controls/MobileHudLayoutTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-183` — Etapa E: `ClassCombatCatalog` (7 classes clássicas)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `ClassCombatCatalogTests` `91/91 PASS`; IDs 100% reais de `docs/SKILLS_16_CLASSES_MAP.md`, filtro `HasLearnedSkillFn`, compilada no PC `33cfca71...` e APK full `04f02a20...`).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Combat/{ClassCombatCatalog.h,ClassCombatCatalog.cpp}`, `client-crossplatform/test/combat/ClassCombatCatalogTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`.
+- [ ] `TASK-184` — Etapa E: Catálogo 16 classes (`#8`–`#16` `available_on_android=false`) + ativação Android opcional
+  - **Status:** PARTIAL_CATALOG_ONLY (`2026-12-23` — metadados `#8`–`#16` validados em `ClassCombatCatalogTests` `91/91 PASS`; ativação das flags experimentais `#8`–`#16` no Android mantida adiada para preservar boot estável).
+  - **Prioridade:** P2
+- [ ] `TASK-185` — Etapa E: Validação prática por classe (PvE e PvP assistido)
+  - **Status:** PENDING_LIVE_VALIDATION (`2026-12-23` — aguardando teste ao vivo nas 7 classes clássicas no APK full).
+  - **Prioridade:** P1
+- [ ] `TASK-186` — Etapa F: `CombatTelemetry` + `CombatHistoryRing` (`256` eventos reais) + hooks Android em `WSclient.cpp`
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `CombatTelemetryTests` `18/18 PASS`; ganchos `#if defined(__ANDROID__)` em `ReceiveDamage`/`ReceiveAttackDamage`/`ReceiveDieExp*`/`ReceiveDie`/`ReceiveGetItem`; exportação atômica com bloqueio de `client_runtime.ini`).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/Telemetry/{TelemetryTypes.h,CombatHistoryRing.h,CombatHistoryRing.cpp,CombatTelemetry.h,CombatTelemetry.cpp}`, `client-crossplatform/test/telemetry/CombatTelemetryTests.cpp`, `client-crossplatform/source/WSclient.cpp` (`#if defined(__ANDROID__)`), `client-crossplatform/source/Platform/MobileControls/MobileControlsBridge.{h,cpp}`.
+- [ ] `TASK-187` — Etapa F: `MobilePreferencesStore` + `MobileInputDevicePolicy` (preservando `client_runtime.ini`)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `MobilePreferencesStoreTests` `21/21 PASS`; merge atômico preservando `ProtocolProfile`/`ConnectServerHost`/`Resolution`/`WindowMode` e override manual anti-falso-positivo de emulador).
+  - **Prioridade:** P2
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileInputDevicePolicy.h,MobilePreferencesStore.h,MobilePreferencesStore.cpp}`, `client-crossplatform/test/mobile-controls/MobilePreferencesStoreTests.cpp`.
+- [ ] `TASK-188` — Etapa F: Auditoria de performance, regressão PC × Android
+  - **Status:** PC_VALIDATED_PENDING_ANDROID_LIVE (`2026-12-23` — **Bloco 1 PC aprovado ao vivo pelo usuário** em `I:\MuGlok-Dev\run-pc-test\Main.exe` `33cfca71...` com zero regressão desktop; `CombatEnginePerfTests`: **`0.170 µs/frame`** vs orçamento `500 µs/frame`; `24/24` suítes `3.089/3.089 PASS`; falta sessão Android ao vivo 30 min e `/tmp/openmu-live.log`).
+  - **Prioridade:** P0
+- [ ] `TASK-189` — Etapa F: Build final APK completo (`-WithClientData`), assinatura v2 e validação limpa
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `GRADLE_EXIT=0` `417.6s`, `I:\MuGlok-Dev\releases\MuGlok-android-full-combat-engine-arm64-v8a-debug.apk`, `1.330.803.136B`, `SHA-256 04f02a202cae0078d703a0ba4c0e072c992d07810ff5fecd1b0966b0a400bae7`, `apksigner` v2 OK; pendente instalação/teste ao vivo e release opcional).
+  - **Prioridade:** P1
+- [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor (fora do caminho crítico):** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
 
 ## Em andamento
 Nenhuma.
@@ -1258,7 +1329,8 @@ Nenhuma.
 - `TASK-165` — `MobileHudLayout` + `MobileHudOverlay` OpenGL ES (offline `528/528 PASS`, zero sobreposição em `4:3`–`21:9`; aguardando gate Android).
 - `TASK-166` — `MobileCombatCluster` + ações `ATK`/`TGT`/`LOOT`/`S1..S4`/`Q..R` (offline `50/50 PASS`; aguardando gate Android).
 - `TASK-167` — Barra retrátil 11 atalhos + `CHAT`/IME + menu contextual de jogador (offline `2188/2188`→`2304/2304 PASS`; compilada/assinada no gate `TASK-169`).
-- `TASK-168`–`TASK-169` — Câmera 3D touch (`15/15 PASS`) + gate Etapa B (PC `exit 0` + APK dev `40287b95...`, `apksigner` v2 OK; pendente validação ao vivo no MuMu).
+- `TASK-170`–`TASK-175` — **Etapa C Competitive Combat Engine (`COMPILED_PENDING_LIVE_VALIDATION`)**: `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore` e `CombatHudIndicators` integrados ao HUD Android (`14/14` suítes `2.760/2.760 PASS`; PC `MSBuild exit 0` `3ed63564...`; APK dev `4a1c15be...`, `.so` `14.243.024B` `CRC 0x55f97f81`, `apksigner` v2 OK; pendente validação ao vivo).
+- `TASK-183`–`TASK-189` — **Etapas E + F (`COMPILED_PENDING_LIVE_VALIDATION`)**: `ClassCombatCatalog` (16 classes, Android `0..6`), `CombatTelemetry` + `CombatHistoryRing` (`WSclient.cpp` Android), `MobilePreferencesStore` + `MobileInputDevicePolicy`, perf bench **`0.170 µs/frame`**, PC `MuGlok-pc-Main.exe` (`33cfca71...`) e APK full `MuGlok-android-full-combat-engine-arm64-v8a-debug.apk` (`04f02a20...`, `apksigner` v2 OK); aguardando lista mestra de validação ao vivo (`TASK-184` ativação Android `#8`–`#16` adiada).
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
