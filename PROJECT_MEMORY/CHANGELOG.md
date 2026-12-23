@@ -1,5 +1,20 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — `TASK-193` + `TASK-194` e GitHub Release `v0.1.0-alpha.30` (Fix Touch Inventário/HUDs + LAN)
+- **Validação parcial no MuMu Player:** usuário confirmou joystick esquerdo OK, seleção de skills OK e abertura de `MENU`/HUDs OK; reportou travamento ao equipar/desequipar armadura no inventário e dificuldade de interação com HUDs abertos.
+- **Correções (`TASK-193`, `#if defined(__ANDROID__)`, commit `ea3742b4`):**
+  - `NewUIMyInventory.cpp`: refresh de `m_pNewInventoryCtrl->Update()` e `m_iPointedSlot` no início de `UpdateMouseEvent()` + bloqueio de drop acidental dentro do retângulo do inventário.
+  - `ItemMove.cpp`: double-tap (`MouseLButtonDBClick`) habilitado em `RightClickMoveItem()`.
+  - `NewUIButton.cpp`: remoção de hover-gate em `RadioProcess()` e transição `BUTTON_STATE_DOWN` em `Process()`.
+  - `ZzzScene.cpp`: `right_panel_open` expandido para `24` janelas interativas do MU.
+  - `MobileHudLayout.cpp` + `MobileHudLayoutTests.cpp`: `MENU`/`CHAT` movidos para o topo-esquerdo quando um painel direito está aberto (liberando `X` e slots de equipamento na direita).
+- **Rota LAN (`TASK-194`):** criado `tools/setup-lan-mobile-forward.ps1` (`portproxy` + Firewall TCP `44405`/`45901` com `TCP_TEST=True` em ambas as portas) e flag `-ServerHost` em `tools/build-android-apk-safe.ps1` (injeta host temporariamente no APK e restaura `127.0.0.1` no checkout Git).
+- **Testes & builds:**
+  - Offline WSL (`-std=c++17 -Wall -Wextra -Werror`): **`24/24` suítes, `3.091/3.091 PASS`** (`perf 0.161 µs/frame`).
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`51.7s`, `7.531.520` B, `SHA-256 424571fc5cb492783f26b0b0018b382cba75f6cfc3d57bbb4a86a6193e95528d`).
+  - Android Full APK LAN: **`GRADLE_EXIT=0`** (`363.8s`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.30-arm64-v8a-debug.apk` (`1.335.283.271` B, `SHA-256 bf9686421ad86ecc0d4d9f493d3608605664947082830efae25029ac91ca0765`), `.so` `14.301.928` B (`CRC 0xf5e98cba`), `19.828` assets `Data/`, **`apksigner verify` OK (v2)**.
+- **GitHub Release publicada:** https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.30 (`isPrerelease: true`).
+
 ## 2026-12-23 — Bloco 1 (PC `Main.exe`) validado ao vivo (`TASK-188` parcial)
 - **Deploy & backup:** `I:\MuGlok-Dev\run-pc-test\Main.exe` atualizado para `7.531.520` B (`SHA-256 33cfca71f79bcdae9cb7d83af7b026b60f3962cd29ebe0ff6217c4d001acaa9c`); versão anterior (`e53b6f71...`) salva em `I:\MuGlok-Dev\backups\main-exe-20261223\Main.exe`; `client_runtime.ini` preservado (`openmu_s6`, `Resolution=15`, `WindowMode=1`).
 - **Validação ao vivo aprovada pelo usuário:** login, seleção de servidor, seleção de personagens (`#1`–`#16`), cursor luva normal, clique esq/dir, hover de skills/itens, inventário drag/equip, tecla `M`/`/move`, tecla `C`, menu `ESC` e combate/ataque automático — **zero regressão desktop**.

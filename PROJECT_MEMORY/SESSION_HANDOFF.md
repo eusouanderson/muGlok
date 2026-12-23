@@ -1,13 +1,10 @@
 # Handoff de Sessão — MuGlok
 
 - **Data:** `2026-12-23`
-- **Estado geral:** **Bloco 1 (PC `Main.exe` `33cfca71...`) VALIDADO AO VIVO pelo usuário com zero regressão desktop.** Offline `24/24` suítes (`3.089/3.089 PASS`, `0.170 µs/frame`) + Android Full APK (`-WithClientData`) compilado e assinado.
-  - **PC (validado ao vivo):** `I:\MuGlok-Dev\run-pc-test\Main.exe` (`7.531.520` B, `SHA-256 33cfca71f79bcdae9cb7d83af7b026b60f3962cd29ebe0ff6217c4d001acaa9c`). Backup: `I:\MuGlok-Dev\backups\main-exe-20261223\Main.exe`.
-  - **Android Full (com `Data/`, pendente teste ao vivo):** `I:\MuGlok-Dev\releases\MuGlok-android-full-combat-engine-arm64-v8a-debug.apk` (`1.330.803.136` B, `SHA-256 04f02a202cae0078d703a0ba4c0e072c992d07810ff5fecd1b0966b0a400bae7`, `apksigner` v2 OK).
-- **Pendências mantidas explicitamente NÃO `DONE`:**
-  - `TASK-159`–`TASK-189` aguardam validação ao vivo **Android** (**Bloco 2 — Celular Físico** e **Bloco 3 — MuMu Player + OpenMU**).
-  - Adiados/opcionais: `TASK-184` (ativação Android `#8`–`#16`) e `TASK-190`–`TASK-192` (servidor/protocolo).
-- **Serviços ativos no ambiente local:**
-  - OpenMU Season 6 (`44405`/`45901`/`5080`): online (`dotnet` pid `4649`).
-  - MuMu Player (`127.0.0.1:16384`): **offline**.
-- **Próximo passo:** Abrir MuMu Player (ou conectar celular físico) para instalar/validar `MuGlok-android-full-combat-engine-arm64-v8a-debug.apk`, e/ou commitar/pushar no `main`.
+- **Estado geral:** **GitHub Release `v0.1.0-alpha.30` PUBLICADA** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.30) com código no `origin/main` (`ea3742b4`).
+  - **APK Full LAN (`v0.1.0-alpha.30`):** `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.30-arm64-v8a-debug.apk` (`1.335.283.271` B, `SHA-256 bf9686421ad86ecc0d4d9f493d3608605664947082830efae25029ac91ca0765`, `.so` `14.301.928` B `CRC 0xf5e98cba`, `19.828` assets `Data/`, `apksigner` v2 OK).
+  - **Rota LAN local:** `portproxy` + Firewall TCP `44405`/`45901` ativos (`TCP_TEST=True`), checkout Git preservado em `127.0.0.1`.
+  - **PC (`Main.exe`, Bloco 1 validado ao vivo):** `MSBUILD_EXIT=0` (`424571fc...`, `I:\MuGlok-Dev\mu-glok\client-crossplatform\Global Release\Main.exe`).
+- **Validação parcial registrada no MuMu:** joystick esquerdo OK, seleção de skills OK e abertura de `MENU`/HUDs OK.
+- **Pendente no celular físico (não `DONE`):** validar `TASK-193` (equipar/desequipar armadura, uso de itens/poções, double-tap/drag, abas/botões `X` em inventário/baú/loja/personagem/guild/party) e conexão Wi-Fi local (`TASK-194`).
+- **Próximo passo:** Usuário baixar/instalar `v0.1.0-alpha.30` no celular físico conectado ao Wi-Fi local e reportar o teste de inventário/HUDs e conexão.
