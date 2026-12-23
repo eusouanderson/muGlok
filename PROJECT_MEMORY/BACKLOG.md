@@ -1193,6 +1193,37 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Critérios de aceite:** entrar nos `7` novos mapas e nos `4` warps S6 via `/move`, andar/renderizar sem travar, caçar monstros, usar NPCs e retornar pelo portal de saída — validado ao vivo pelo usuário.
   - **Validação parcial (`2026-12-18`):** `CustomMapRegistryTests.cpp` (`124/124 PASS`), OpenMU `ExtendedClassesSkillsDataTest` (**`5/5 PASS`**, incluindo `AllStagingCustomMapsAreConfiguredAsync`), OpenMU Release (`0 Error(s)`, `pid=129930`, `44405`/`45901`/`5080`), MSBuild `Global Release|Win32` (`0 Error(s)`, `46s`, `Main.exe` `7.530.496` bytes SHA-256 `01f13b7f...`), patcher `8088` verificado (`46.058.427` bytes) e prerelease **`v0.1.0-alpha.26`** publicada.
 
+## Combat Engine + Smart Hunt Roadmap (`TASK-159`–`TASK-192`)
+> Especificação completa, riscos, testes e critérios de aceite em [docs/combat-engine/TASKS_BACKLOG.md](file:///home/bob/MuGlok/docs/combat-engine/TASKS_BACKLOG.md) (ver também [PROJECT_AUDIT.md](file:///home/bob/MuGlok/docs/combat-engine/PROJECT_AUDIT.md), [COMBAT_ENGINE_ARCHITECTURE.md](file:///home/bob/MuGlok/docs/combat-engine/COMBAT_ENGINE_ARCHITECTURE.md), [IMPLEMENTATION_ROADMAP.md](file:///home/bob/MuGlok/docs/combat-engine/IMPLEMENTATION_ROADMAP.md), [TEST_STRATEGY.md](file:///home/bob/MuGlok/docs/combat-engine/TEST_STRATEGY.md) e [FEASIBILITY_REPORT.md](file:///home/bob/MuGlok/docs/combat-engine/FEASIBILITY_REPORT.md)).
+
+- [ ] `TASK-159` — Fundação Mobile: `MobileControlsTypes.h` e `MobileTouchRouter` (multi-touch real por `pointerId` + `ReleaseAllPointers()`)
+  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; offline `100/100 PASS` + compilada/assinada; pendente validação multi-touch no celular físico)
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileControlsTypes.h,MobileTouchRouter.h,MobileTouchRouter.cpp}`, `client-crossplatform/test/mobile-controls/MobileTouchRouterTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`, `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`.
+  - **Isolamento PC:** zero arquivos Win32/`Main.vcxproj` alterados.
+- [ ] `TASK-160` — Fundação Mobile: emissão real de `MouseRButton` no Android + `MobileGestureRecognizer` (`Tap`, `LongPress`, `DoubleTap`, pinça/rotação 2 dedos)
+  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; offline `32/32` + `100/100 PASS` + compilada/assinada; pendente teste de gestos no celular físico)
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileControlsTypes.h,MobileGestureRecognizer.h,MobileGestureRecognizer.cpp,MobileTouchRouter.h,MobileTouchRouter.cpp}`, `client-crossplatform/test/mobile-controls/{MobileGestureRecognizerTests.cpp,MobileTouchRouterTests.cpp}`, `client-crossplatform/android/app/src/main/cpp/{CMakeLists.txt,android_bootstrap.cpp}`.
+  - **Isolamento PC:** zero arquivos Win32/`Main.vcxproj` alterados.
+- [ ] `TASK-161` — Fundação Mobile: remoção de hover-gate em `CNewUISkillList::UpdateMouseEvent()` e ocultação de `RenderCursor()` em modo touch
+  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; **ocultação de `RenderCursor()` validada ao vivo no MuMu**, troca de skills em 1 toque pendente de validação no celular físico)
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/NewUIMainFrameWindow.cpp`, `client-crossplatform/source/ZzzScene.cpp`.
+- [ ] `TASK-162` — Fundação Mobile: toque, tooltip e drag-and-drop no `CNewUIMyInventory` / `CNewUIInventoryCtrl`
+  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; offline `16/16 PASS` + compilada/assinada; pendente teste no celular físico)
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/MobileInventoryTouchPolicy.h`, `client-crossplatform/test/mobile-controls/MobileInventoryTouchPolicyTests.cpp`, `client-crossplatform/source/{NewUIInventoryCtrl.h,NewUIInventoryCtrl.cpp,NewUIMyInventory.cpp}`.
+- [ ] `TASK-163` — Gate de regressão da Etapa A (Android dev/full APK + PC `MSBuild`)
+  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; `MSBuild` `exit 0` `7.531.520B` `3bc1fc73...`, APK dev `exit 0` `4.658.919B` `eb3ab2ea...` instalado no MuMu com cursor oculto validado; gerando APK full `v0.1.0-alpha.29` para teste no celular físico).
+  - **Prioridade:** P0
+- [ ] `TASK-164`–`TASK-169` — **Etapa B (Controles de Combate & HUD Mobile):** joystick virtual sobre `PathFinding2`, HUD responsivo/safe-area, cluster ataque/skills/poções/loot, barra retrátil/chat IME/menu jogador, câmera 3D touch, validação simultânea (`TODO`).
+- [ ] `TASK-170`–`TASK-175` — **Etapa C (Competitive Combat Engine):** `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore`, indicadores reais (`TODO`).
+- [ ] `TASK-176`–`TASK-182` — **Etapa D (Smart Hunt PvE):** FSM `SmartHuntController`, `AutoAttack`, `AutoPotionController`, `AutoBuffController`, `AutoLootFilter`, `AutoReturnPolicy`, UI e monitoramento real (`TODO`).
+- [ ] `TASK-183`–`TASK-185` — **Etapa E (Inteligência por Classe):** `ClassCombatCatalog` (7 clássicas), paridade opcional `#8`–`#16` no Android, validação por classe (`TODO`).
+- [ ] `TASK-186`–`TASK-189` — **Etapa F (Telemetria, Otimização & Release):** `CombatTelemetry`/`CombatHistoryRing`, persistência/auto-hide teclado físico, auditoria de performance/regressão, APK full `-WithClientData` + Release (`TODO`).
+- [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor:** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
+
 ## Em andamento
 Nenhuma.
 
@@ -1200,7 +1231,8 @@ Nenhuma.
 Nenhuma.
 
 ## Implementadas, aguardando validação
-- Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-007`, `TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-025`, `TASK-028`–`TASK-030`).
+- `TASK-159`–`TASK-163` — **Etapa A Fundação Mobile (`PARTIAL_PENDING_PHONE_VALIDATION`)**: ocultação do cursor validada no MuMu; gestos multi-touch, `MouseRButton`, skills sem hover e inventário touch pendentes de teste no celular físico.
+- Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
 - [x] `TASK-101` — Correção do `/move` intermitente + reativação da tecla `M` + alinhamento de `movereq*.bmd` (`Eng`/`Por`/`Spn`) e casamento por token exato (`MapNameTokenMatch.h`, `v0.1.0-alpha.28`, `9071c50a`), validada ao vivo em `2026-12-21`.

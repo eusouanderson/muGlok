@@ -1721,7 +1721,11 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 		m_EventState = EVENT_NONE;
 		return true;
 	}
+#if defined(__ANDROID__)
+	if ((m_EventState == EVENT_BTN_HOVER_CURRENTSKILL || m_EventState == EVENT_NONE) && (MouseLButtonPush == true || MouseLButtonDBClick == true) && SEASON3B::CheckMouseIn(x, y, width, height) == true)
+#else
 	if (m_EventState == EVENT_BTN_HOVER_CURRENTSKILL && (MouseLButtonPush == true || MouseLButtonDBClick == true) && SEASON3B::CheckMouseIn(x, y, width, height) == true)
+#endif
 	{
 		m_EventState = EVENT_BTN_DOWN_CURRENTSKILL;
 		return false;
@@ -1783,10 +1787,16 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 		m_EventState = EVENT_NONE;
 		return true;
 	}
+#if defined(__ANDROID__)
+	if ((m_EventState == EVENT_BTN_HOVER_SKILLHOTKEY || m_EventState == EVENT_NONE) && MouseLButtonPush == true && SEASON3B::CheckMouseIn(x, y, width, height) == true)
+#else
 	if (m_EventState == EVENT_BTN_HOVER_SKILLHOTKEY && MouseLButtonPush == true && SEASON3B::CheckMouseIn(x, y, width, height) == true)
+#endif
 	{
 		m_EventState = EVENT_BTN_DOWN_SKILLHOTKEY;
+#if !defined(__ANDROID__)
 		return false;
+#endif
 	}
 	
 	int hotkeySlots = HasCustomMainFrameTextures() ? 0 : 5;
@@ -1847,6 +1857,13 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 			}
 			if(m_EventState == EVENT_BTN_DOWN_SKILLHOTKEY)
 			{
+#if defined(__ANDROID__)
+				if(MouseLButtonPush == true)
+				{
+					m_iRenderSkillInfoType = m_iHotKeySkillType[iIndex];
+					return false;
+				}
+#endif
 				if(MouseLButtonPush == false)
 				{
 					if(m_iRenderSkillInfoType == m_iHotKeySkillType[iIndex])
@@ -1955,11 +1972,20 @@ bool SEASON3B::CNewUISkillList::UpdateMouseEvent()
 			}
 		}
 		
+#if defined(__ANDROID__)
+		if ((m_EventState == EVENT_BTN_HOVER_SKILLLIST || m_EventState == EVENT_NONE) && MouseLButtonPush == true && SEASON3B::CheckMouseIn(fOrigX, y, width, height) == true)
+		{
+			m_iRenderSkillInfoType = i;
+			m_EventState = EVENT_BTN_DOWN_SKILLLIST;
+			break;
+		}
+#else
 		if (m_EventState == EVENT_BTN_HOVER_SKILLLIST && MouseLButtonPush == true && SEASON3B::CheckMouseIn(fOrigX, y, width, height) == true)
 		{
 			m_EventState = EVENT_BTN_DOWN_SKILLLIST;
 			break;
 		}
+#endif
 		
 		if (m_EventState == EVENT_BTN_HOVER_SKILLLIST && MouseLButtonPush == false && SEASON3B::CheckMouseIn(fOrigX, y, width, height) == true)
 		{

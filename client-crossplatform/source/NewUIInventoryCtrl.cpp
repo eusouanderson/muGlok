@@ -789,6 +789,65 @@ int SEASON3B::CNewUIInventoryCtrl::GetEmptySlotCount()
 
 bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 {
+#if defined(__ANDROID__)
+	platform::mobile::InventoryTouchInput touchInput;
+	touchInput.pointed_square = m_iPointedSquareIndex;
+	touchInput.has_item_at_square = (m_iPointedSquareIndex != -1 && m_pdwItemCheckBox[m_iPointedSquareIndex] > 1);
+	touchInput.has_picked_item = (NULL != GetPickedItem());
+	touchInput.locked = IsLocked();
+	touchInput.repair_mode = m_bRepairMode;
+	touchInput.is_currently_hovered = (m_EventState == EVENT_HOVER);
+	touchInput.left_press = SEASON3B::IsPress(VK_LBUTTON);
+	touchInput.left_repeat = SEASON3B::IsRepeat(VK_LBUTTON);
+	touchInput.left_release = SEASON3B::IsRelease(VK_LBUTTON);
+	touchInput.left_none = SEASON3B::IsNone(VK_LBUTTON);
+	touchInput.left_double_click = MouseLButtonDBClick;
+	touchInput.right_active =
+		SEASON3B::IsPress(VK_RBUTTON)
+		|| SEASON3B::IsRepeat(VK_RBUTTON)
+		|| SEASON3B::IsRelease(VK_RBUTTON)
+		|| MouseRButton
+		|| MouseRButtonPush
+		|| MouseRButtonPop;
+	touchInput.mouse_x = MouseX;
+	touchInput.mouse_y = MouseY;
+
+	const platform::mobile::InventoryTouchAction touchAction = m_TouchPolicy.Evaluate(touchInput);
+	if (touchAction == platform::mobile::InventoryTouchAction::PreviewTooltip)
+	{
+		m_EventState = EVENT_HOVER;
+		if (g_pNewUIMng)
+		{
+			ITEM* pItem = FindItemByKey(m_pdwItemCheckBox[m_iPointedSquareIndex]);
+			if (pItem && pItem != m_pToolTipItem)
+			{
+				CreateItemToolTip(pItem);
+				if ((pItem->Type == ITEM_HELPER + 4) || (pItem->Type == ITEM_HELPER + 5))
+				{
+					ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[m_pToolTipItem->Type];
+					int iTargetX = m_Pos.x + m_pToolTipItem->x * INVENTORY_SQUARE_WIDTH + pItemAttr->Width * INVENTORY_SQUARE_WIDTH / 2;
+					int iTargetY = m_Pos.y + m_pToolTipItem->y * INVENTORY_SQUARE_HEIGHT;
+					giPetManager::RequestPetInfo(iTargetX, iTargetY, pItem);
+				}
+			}
+		}
+	}
+	else if (touchAction == platform::mobile::InventoryTouchAction::DragPick
+		|| touchAction == platform::mobile::InventoryTouchAction::TapPick)
+	{
+		m_EventState = EVENT_PICKING;
+		ITEM* pItem = FindItemByKey(m_pdwItemCheckBox[m_iPointedSquareIndex]);
+		if (pItem)
+		{
+			if (CreatePickedItem(this, pItem))
+			{
+				RemoveItem(pItem);
+				return false;
+			}
+		}
+	}
+	return true;
+#else
 	if(m_EventState == EVENT_NONE 
 		&& SEASON3B::IsNone(VK_LBUTTON) 
 		&& m_iPointedSquareIndex != -1)
@@ -835,6 +894,7 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 		}
 	}
 	return true;
+#endif
 }
 
 bool SEASON3B::CNewUIInventoryCtrl::Update()
@@ -854,12 +914,18 @@ void SEASON3B::CNewUIInventoryCtrl::UpdateProcess()
 		if( (GetPickedItem() == NULL) && (g_pMyShopInventory->IsEnableInputValueTextBox() == false) )
 			giPetManager::InitItemBackup();
 		m_iPointedSquareIndex = iCurSquareIndex;
+#if defined(__ANDROID__)
+		m_TouchPolicy.OnPointedSquareChanged(iCurSquareIndex);
+#endif
 	}
 	
 	if(m_iPointedSquareIndex == -1 
 		|| (m_iPointedSquareIndex != -1 && m_pdwItemCheckBox[m_iPointedSquareIndex] == 0))
 	{
 		m_EventState = EVENT_NONE;
+#if defined(__ANDROID__)
+		m_TouchPolicy.Reset();
+#endif
 		DeleteItemToolTip();
 	}
 }

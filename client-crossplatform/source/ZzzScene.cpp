@@ -2345,7 +2345,9 @@ bool RenderMainScene()
 	EndBitmap();
 	BeginBitmap();
 
+#if !defined(__ANDROID__)
     RenderCursor();
+#endif
 
 	EndBitmap();
     EndOpengl();

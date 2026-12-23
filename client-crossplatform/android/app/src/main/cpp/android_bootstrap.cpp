@@ -14,6 +14,7 @@
 #include <sstream>
 #include <string>
 #include <sys/stat.h>
+#include <time.h>
 #include <vector>
 
 #include "Platform/AndroidEglWindow.h"
@@ -31,6 +32,7 @@
 #include "Platform/LegacyLoginUiRuntime.h"
 #include "Platform/LegacyLoginServerListRuntime.h"
 #include "Platform/GameMouseInput.h"
+#include "Platform/MobileControls/MobileTouchRouter.h"
 #include "Platform/GamePacketCryptoBootstrap.h"
 #include "Platform/GameServerBootstrap.h"
 #include "Platform/RenderBackend.h"
@@ -278,13 +280,33 @@ namespace
 		std::string preview_game_logged_message;
 		float phase;
 		bool original_game_initialized;
-		bool orig_touch_pending_push;
-		bool orig_touch_pending_pop;
-		bool orig_touch_down_now;
+		platform::mobile::MobileTouchRouter mobile_touch_router;
 		int orig_touch_x;
 		int orig_touch_y;
 		std::vector<int> orig_pending_key_releases;
 	};
+
+	int64_t GetMonotonicTimeMs()
+	{
+		struct timespec ts = {};
+		if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0)
+		{
+			return static_cast<int64_t>(ts.tv_sec) * 1000LL + static_cast<int64_t>(ts.tv_nsec) / 1000000LL;
+		}
+		return 0;
+	}
+
+	float ScaleTouchCoord(float px, float pointer_scale, int max_val)
+	{
+		const float safe_scale = pointer_scale > 0.0f ? pointer_scale : 1.0f;
+		const float scaled = px / safe_scale;
+		if (scaled < 0.0f)
+		{
+			return 0.0f;
+		}
+		const float max_f = static_cast<float>(max_val > 0 ? max_val : 0);
+		return scaled > max_f ? max_f : scaled;
+	}
 
 	void SoftKeyboardCallbackAdapter(bool show, void* context);
 	void ShowSoftKeyboard(android_app* app);
@@ -6355,7 +6377,25 @@ log_preview_action:
 			break;
 
 		case APP_CMD_TERM_WINDOW:
+			if (state != NULL)
+			{
+				state->mobile_touch_router.ReleaseAllPointers();
+				state->touch_active = false;
+				state->multi_touch_active = false;
+				state->touch_pointer_id = -1;
+			}
 			DestroySurface(state);
+			break;
+
+		case APP_CMD_PAUSE:
+			if (state != NULL)
+			{
+				state->mobile_touch_router.ReleaseAllPointers();
+				platform::ApplyInactiveWindowMouseState(&state->game_mouse_state);
+				state->touch_active = false;
+				state->multi_touch_active = false;
+				state->touch_pointer_id = -1;
+			}
 			break;
 
 		case APP_CMD_GAINED_FOCUS:
@@ -6369,7 +6409,11 @@ log_preview_action:
 			if (state != NULL)
 			{
 				state->has_focus = false;
+				state->mobile_touch_router.ReleaseAllPointers();
 				platform::ApplyInactiveWindowMouseState(&state->game_mouse_state);
+				state->touch_active = false;
+				state->multi_touch_active = false;
+				state->touch_pointer_id = -1;
 				HideSoftKeyboard(app);
 			}
 			break;
@@ -6423,78 +6467,67 @@ log_preview_action:
 
 		if (state->original_game_initialized)
 		{
-			const float gx_f = action_x / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
-			const float gy_f = action_y / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
+			const float pointer_scale = state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f;
 			const int max_x = state->game_mouse_metrics.max_mouse_x > 0 ? state->game_mouse_metrics.max_mouse_x : 0;
 			const int max_y = state->game_mouse_metrics.max_mouse_y > 0 ? state->game_mouse_metrics.max_mouse_y : 0;
-			const int clamped_x = std::max(0, std::min(static_cast<int>(gx_f), max_x));
-			const int clamped_y = std::max(0, std::min(static_cast<int>(gy_f), max_y));
+			const float gx_f = ScaleTouchCoord(action_x, pointer_scale, max_x);
+			const float gy_f = ScaleTouchCoord(action_y, pointer_scale, max_y);
+			const int64_t now_ms = GetMonotonicTimeMs();
 
+			bool handled = true;
 			switch (action_mask)
 			{
 			case AMOTION_EVENT_ACTION_DOWN:
-				state->touch_active = true;
-				state->touch_pointer_id = action_pointer_id;
-				state->touch_x = action_x;
-				state->touch_y = action_y;
-				state->orig_touch_x = clamped_x;
-				state->orig_touch_y = clamped_y;
-				state->orig_touch_down_now = true;
-				state->orig_touch_pending_push = true;
+			case AMOTION_EVENT_ACTION_POINTER_DOWN:
+				state->mobile_touch_router.OnPointerDown(action_pointer_id, gx_f, gy_f, now_ms);
 				state->touch_move_log_counter = 0;
 				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
-				return 1;
-
-			case AMOTION_EVENT_ACTION_POINTER_DOWN:
-				state->touch_active = true;
-				return 1;
+				break;
 
 			case AMOTION_EVENT_ACTION_MOVE:
-			{
-				int tracked_index = FindPointerIndex(event, state->touch_pointer_id);
-				if (tracked_index < 0)
+				for (size_t i = 0; i < pointer_count; ++i)
 				{
-					tracked_index = 0;
-					state->touch_pointer_id = AMotionEvent_getPointerId(event, 0);
+					const int pid = AMotionEvent_getPointerId(event, i);
+					const float px = ScaleTouchCoord(AMotionEvent_getX(event, i), pointer_scale, max_x);
+					const float py = ScaleTouchCoord(AMotionEvent_getY(event, i), pointer_scale, max_y);
+					state->mobile_touch_router.OnPointerMove(pid, px, py, now_ms);
 				}
-				state->touch_x = AMotionEvent_getX(event, tracked_index);
-				state->touch_y = AMotionEvent_getY(event, tracked_index);
-				const float mx = state->touch_x / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
-				const float my = state->touch_y / (state->game_mouse_metrics.pointer_scale > 0.0f ? state->game_mouse_metrics.pointer_scale : 1.0f);
-				state->orig_touch_x = std::max(0, std::min(static_cast<int>(mx), max_x));
-				state->orig_touch_y = std::max(0, std::min(static_cast<int>(my), max_y));
 				state->touch_move_log_counter += 1;
-				return 1;
-			}
+				break;
 
 			case AMOTION_EVENT_ACTION_UP:
-			case AMOTION_EVENT_ACTION_CANCEL:
-				state->touch_x = action_x;
-				state->touch_y = action_y;
-				state->orig_touch_x = clamped_x;
-				state->orig_touch_y = clamped_y;
-				state->orig_touch_down_now = false;
-				if (action_mask == AMOTION_EVENT_ACTION_UP)
-				{
-					state->orig_touch_pending_pop = true;
-				}
-				else
-				{
-					state->orig_touch_pending_push = false;
-					state->orig_touch_pending_pop = false;
-				}
-				state->touch_active = false;
-				state->multi_touch_active = false;
-				state->touch_pointer_id = -1;
-				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
-				return 1;
-
 			case AMOTION_EVENT_ACTION_POINTER_UP:
-				return 1;
+				state->mobile_touch_router.OnPointerUp(action_pointer_id, gx_f, gy_f, now_ms);
+				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
+				break;
+
+			case AMOTION_EVENT_ACTION_CANCEL:
+				state->mobile_touch_router.ReleaseAllPointers();
+				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
+				break;
 
 			default:
-				return 0;
+				handled = false;
+				break;
 			}
+
+			if (handled)
+			{
+				const int active_count = state->mobile_touch_router.GetActivePointerCount();
+				const int32_t primary_id = state->mobile_touch_router.GetPrimaryPointerId();
+				state->touch_active = (active_count > 0);
+				state->multi_touch_active = (active_count > 1);
+				state->touch_pointer_id = primary_id;
+				if (const platform::mobile::TouchPointState* primary = state->mobile_touch_router.FindPointer(primary_id))
+				{
+					state->orig_touch_x = static_cast<int>(primary->x);
+					state->orig_touch_y = static_cast<int>(primary->y);
+					state->touch_x = primary->x * pointer_scale;
+					state->touch_y = primary->y * pointer_scale;
+				}
+				return 1;
+			}
+			return 0;
 		}
 
 		platform::PrepareGameMouseStateForMessage(&state->game_mouse_state);
@@ -6669,9 +6702,7 @@ log_preview_action:
 		}
 
 		state->original_game_initialized = true;
-		state->orig_touch_pending_push = false;
-		state->orig_touch_pending_pop = false;
-		state->orig_touch_down_now = false;
+		state->mobile_touch_router.ReleaseAllPointers();
 		state->orig_touch_x = state->game_mouse_state.x;
 		state->orig_touch_y = state->game_mouse_state.y;
 		state->orig_pending_key_releases.clear();
@@ -6691,34 +6722,33 @@ log_preview_action:
 		// Render if frame pacing allows
 		if (CheckRenderNextFrame())
 		{
-			// Deliver latched touch/mouse edges so fast taps (<1 frame) never drop push or pop.
+			// Deliver latched multi-touch mouse projection so fast taps (<1 frame) never drop push or pop.
+			const platform::mobile::TouchMouseProjection proj = state->mobile_touch_router.ConsumeFrameMouseProjection(GetMonotonicTimeMs());
+			const int max_x = state->game_mouse_metrics.max_mouse_x > 0 ? state->game_mouse_metrics.max_mouse_x : 0;
+			const int max_y = state->game_mouse_metrics.max_mouse_y > 0 ? state->game_mouse_metrics.max_mouse_y : 0;
+			if (proj.has_primary_pointer || proj.left_push || proj.left_pop || proj.right_push || proj.right_pop)
+			{
+				state->orig_touch_x = std::max(0, std::min(static_cast<int>(proj.x), max_x));
+				state->orig_touch_y = std::max(0, std::min(static_cast<int>(proj.y), max_y));
+			}
+
 			state->game_mouse_state.back_x = state->game_mouse_state.x;
 			state->game_mouse_state.back_y = state->game_mouse_state.y;
 			state->game_mouse_state.x = state->orig_touch_x;
 			state->game_mouse_state.y = state->orig_touch_y;
 
-			if (state->orig_touch_pending_push)
+			state->game_mouse_state.left_button = proj.left_down;
+			state->game_mouse_state.left_button_push = proj.left_push;
+			state->game_mouse_state.left_button_pop = proj.left_pop;
+			state->game_mouse_state.left_button_double_click = proj.left_double_click;
+			if (proj.left_pop)
 			{
-				state->game_mouse_state.left_button = true;
-				state->game_mouse_state.left_button_push = true;
-				state->game_mouse_state.left_button_pop = false;
-				state->orig_touch_pending_push = false;
-			}
-			else if (state->orig_touch_pending_pop)
-			{
-				state->game_mouse_state.left_button = false;
-				state->game_mouse_state.left_button_push = false;
-				state->game_mouse_state.left_button_pop = true;
 				state->game_mouse_state.left_pop_x = state->orig_touch_x;
 				state->game_mouse_state.left_pop_y = state->orig_touch_y;
-				state->orig_touch_pending_pop = false;
 			}
-			else
-			{
-				state->game_mouse_state.left_button = state->orig_touch_down_now;
-				state->game_mouse_state.left_button_push = false;
-				state->game_mouse_state.left_button_pop = false;
-			}
+			state->game_mouse_state.right_button = proj.right_down;
+			state->game_mouse_state.right_button_push = proj.right_push;
+			state->game_mouse_state.right_button_pop = proj.right_pop;
 
 			platform::SetLegacyClientCursorPosition(state->game_mouse_state.x, state->game_mouse_state.y);
 			platform::SyncLegacyClientMouseState(&state->game_mouse_state);
@@ -7013,9 +7043,7 @@ void android_main(struct android_app* app)
 	platform::InitializeGameServerBootstrapState(&state.game_server_bootstrap);
 	state.phase = 0.0f;
 	state.original_game_initialized = false;
-	state.orig_touch_pending_push = false;
-	state.orig_touch_pending_pop = false;
-	state.orig_touch_down_now = false;
+	state.mobile_touch_router.ReleaseAllPointers();
 	state.orig_touch_x = 0;
 	state.orig_touch_y = 0;
 	platform::SetAndroidSoftKeyboardCallback(SoftKeyboardCallbackAdapter, app);

@@ -105,9 +105,16 @@ Git: 1 ambiente por checkout (nunca WSL e Windows simultâneos); sempre usar `< 
 
 Estamos as dias trabalhando no projeto, identifique o que for muito repetitivo e crie scripts documentados de como utilizar para economizar processamento e tokens durante o desenvolvimeto.
 
-## 9 . Comandos
+## 9. Comandos (Execução pelo Agente com Economia de Tokens)
 
-Quando for rodar comandos que vão demorar muito passe para mim rodar e economize tokens, não fique aguardando comandos gigantes de build por exemplo, gastando token esperando resultado.
+- **Executar diretamente:** o agente deve rodar os comandos de build, teste e deploy (`MSBuild`, `tools/build-android-apk-safe.ps1`, `adb.exe`, `apksigner.bat`) diretamente, sem repassar sequências de PowerShell ao usuário (evitando erros de `PATH`, parâmetros obrigatórios ou sintaxe).
+- **Caminhos explícitos obrigatórios (não depender de `PATH` global):**
+  - `adb.exe`: `I:\MuGlok-Dev\Android\Sdk\platform-tools\adb.exe`
+  - `apksigner.bat`: localizar em `I:\MuGlok-Dev\Android\Sdk\build-tools\*\apksigner.bat`
+  - Script Android: `I:\MuGlok-Dev\mu-glok\tools\build-android-apk-safe.ps1 -ProjectDir I:\MuGlok-Dev\mu-glok\client-crossplatform\android`
+  - Ao chamar `powershell.exe` do WSL: sempre passar `-NoProfile -ExecutionPolicy Bypass` e `< /dev/null`; em builds Gradle a partir do WSL, preferir `-NoDaemon` para o interop não ficar preso em handles abertos do daemon.
+- **Economia de tokens e estabilidade:** redirecionar logs verbosos para `I:\MuGlok-Dev\logs\<nome>.log`, imprimir apenas resumo curto (RAM livre, workers, tempo, exit code, artefato/SHA-256 e erros finais só se falhar), usar `NotificationTimeoutSeconds` sem polling e manter **1 build pesado por vez** (nunca MSBuild + Gradle em paralelo).
+- **Exceção:** comandos que exijam interação do usuário (ex.: login/OTP, abrir emulador GUI ou upload muito grande opcional de release) podem ser repassados com caminho completo e testados em 1 linha cada.
 
 
 ## 10. MCPS 

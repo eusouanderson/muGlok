@@ -2200,7 +2200,11 @@ bool SEASON3B::CNewUIMyInventory::EquipmentWindowProcess()
 
 			}
 		}
+#if defined(__ANDROID__)
+		if (IsRelease(VK_RBUTTON) || (MouseLButtonDBClick && GetRepairMode() != REPAIR_MODE_ON && CNewUIInventoryCtrl::GetPickedItem() == NULL))
+#else
 		if (IsRelease(VK_RBUTTON))
+#endif
 		{
 			CNewUIPickedItem* pPickedItem = CNewUIInventoryCtrl::GetPickedItem();
 
@@ -2208,6 +2212,9 @@ bool SEASON3B::CNewUIMyInventory::EquipmentWindowProcess()
 				&& pPickedItem == NULL)
 			{
 				ResetMouseRButton();
+#if defined(__ANDROID__)
+				MouseLButtonDBClick = false;
+#endif
 
 				if (gVisualInventory.InventoryVisualOpen == 1)
 				{
@@ -2585,9 +2592,17 @@ bool SEASON3B::CNewUIMyInventory::InventoryProcess()
 			}
 		}
 }
+#if defined(__ANDROID__)
+	else if (m_pNewInventoryCtrl && GetRepairMode() == REPAIR_MODE_OFF
+		&& (SEASON3B::IsRelease(VK_RBUTTON) || (MouseLButtonDBClick && CNewUIInventoryCtrl::GetPickedItem() == NULL)))
+	{
+		ResetMouseRButton();
+		MouseLButtonDBClick = false;
+#else
 	else if (m_pNewInventoryCtrl && GetRepairMode() == REPAIR_MODE_OFF && SEASON3B::IsRelease(VK_RBUTTON))
 	{
 		ResetMouseRButton();
+#endif
 
 		if (g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE))
 		{

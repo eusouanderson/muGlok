@@ -1,5 +1,51 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — Etapa A (`TASK-159`–`TASK-163`) marcada como semi-concluída (`PARTIAL_PENDING_PHONE_VALIDATION`)
+- **Validação ao vivo no MuMu Player:** APK dev `eb3ab2ea...` instalado via `adb install -r` (`Success`, `reverse 44405/45901`, OpenMU `pid 4649`). Usuário confirmou que a ocultação do cursor luva do PC (`RenderCursor()`) está correta.
+- **Pendente no celular físico:** validação de multi-touch (`MobileTouchRouter`), `MouseRButton` por long-press (`MobileGestureRecognizer`), troca de skills em 1 toque sem hover (`CNewUISkillList`) e inventário touch (`MobileInventoryTouchPolicy`). Gerando APK completo (`-WithClientData`) para Release `v0.1.0-alpha.29`.
+
+## 2026-12-23 — Gate `TASK-163` compilado e verificado (PC `MSBuild` + APK dev Android) + §9 da skill atualizada
+- **Skill:** atualizada §9 de `.agents/skills/mu-wsl-windows-build/SKILL.md` para que o agente execute diretamente builds/testes/deploy (`MSBuild`, `build-android-apk-safe.ps1`, `adb.exe`, `apksigner.bat`) com caminhos explícitos e logs em `I:\MuGlok-Dev\logs\`.
+- **Gate PC (`MSBuild Main.vcxproj`, `Global Release|Win32`, `BelowNormal`, `3` workers, `8.3 GB` RAM livre):** **`MSBUILD_EXIT=0`** (`1m34s`), `I:\MuGlok-Dev\mu-glok\client-crossplatform\Global Release\Main.exe` (`7.531.520` bytes, `SHA-256 3bc1fc73df56481e608d7f2d8041b51cd3e00ab5b3e08c21bb8a8baee67a77dd`). Log: `I:\MuGlok-Dev\logs\msbuild-etapa-a.log`.
+- **Gate Android (`build-android-apk-safe.ps1`, `arm64-v8a`, dev sem `-WithClientData`, `-NoDaemon`, `NativeJobs=3`, `GradleWorkers=2`, `8.2 GB` RAM livre):** **`GRADLE_EXIT=0`** (`314.2s`, `JDK 21.0.12`), `I:\MuGlok-Dev\releases\MuGlok-android-dev-etapa-a-arm64-v8a-debug.apk` (`4.658.919` bytes / `4.4 MB`, `SHA-256 eb3ab2ea02a3ae5b4cfcb00a84e49a5308b0d5a74242d138b1aa21b57b599413`), `lib/arm64-v8a/libmu_android_bootstrap.so` (`14.157.568` bytes, `CRC 0x03dcc568`), **`apksigner verify` OK (`APKSIGNER_EXIT=0`, v2)**. Log: `I:\MuGlok-Dev\logs\android-etapa-a.log`.
+- **Status de instalação:** `adb install -r` pulado (MuMu Player offline em `127.0.0.1:16384`). Aguardando abrir o emulador para instalar e validar ao vivo, ou seguir para **Etapa B (`TASK-164`)**.
+
+## 2026-12-23 — `TASK-162` (`MobileInventoryTouchPolicy` + inventário touch) e preparação do gate `TASK-163`
+- **Implementado (`TASK-162`, `#if defined(__ANDROID__)`, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - Criado `MobileInventoryTouchPolicy.h` (header-only C++17 puro, zero heap): 1º toque exibe tooltip (`PreviewTooltip`), 2º toque deliberado pega item (`TapPick`), arraste ≥ 12 px pega em 1 gesto (`DragPick`), guardas anti-colisão contra `right_active` (long-press) e `left_double_click` (double-tap).
+  - Integrado em `NewUIInventoryCtrl.{h,cpp}` (`UpdateMouseEvent` + `UpdateProcess`) e `NewUIMyInventory.cpp` (`EquipmentWindowProcess` + `InventoryProcess` aceitando `MouseLButtonDBClick` além de `VK_RBUTTON` sob `#if defined(__ANDROID__)`). Zero alteração em `Main.vcxproj` / caminhos `_WIN32`.
+- **Sync & Testes offline WSL:**
+  - `MobileInventoryTouchPolicyTests.cpp` (`-Wall -Wextra -Werror`): **`ALL PASSED (checks=16, failures=0)`**.
+  - Regressão: `MobileGestureRecognizerTests` (`32/32`), `MobileTouchRouterTests` (`100/100`), `AndroidLp64AndInputTests` (`9/9`) — total **`157/157 PASS`**.
+  - Arquivos da Etapa A sincronizados para `I:\MuGlok-Dev\mu-glok\client-crossplatform\` (`MIRROR_SYNC=OK`).
+- **Pendente:** usuário rodar o gate **`TASK-163`** (APK dev incremental sem `-WithClientData` + `adb install -r` + check `MSBuild`) ou autorizar avanço direto para **Etapa B (`TASK-164`)**.
+
+## 2026-12-23 — `TASK-160` (`MouseRButton` + `MobileGestureRecognizer`) e `TASK-161` (Hover-gate `CNewUISkillList` + Cursor Touch)
+- **Implementado (`TASK-160`, Android-only, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - Expandido `MobileControlsTypes.h` (`left_double_click`, `GestureConfig`, `TwoFingerGestureDelta`, `GestureFrameOutput`).
+  - Criado `MobileGestureRecognizer.{h,cpp}` (`Tap`, `LongPress` 350 ms com move slop 14 px, `DoubleTap` 300 ms / 24 px, supressão multi-touch e cálculo delta de pinça/rotação 2 dedos com normalização `-180..180°`).
+  - Integrado em `MobileTouchRouter.{h,cpp}` (`SetVirtualRightButton`, `TriggerRightClickPulse`, supressão de `MouseLButton` durante `MouseRButton` conforme `ZzzInterface.cpp:6913`, limpeza em `ReleaseAllPointers()`).
+  - Ligado em `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt` e `android_bootstrap.cpp` (`RenderOriginalGameFrame` propagando `right_button*` e `left_button_double_click`). Zero alteração em `Main.vcxproj`.
+- **Implementado (`TASK-161`, `#if defined(__ANDROID__)`, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - `NewUIMainFrameWindow.cpp` (`CNewUISkillList::UpdateMouseEvent`): clique direto sem hover prévio no botão de skill atual, barra de hotkeys `1..5`/`6..0` e popup expandido de skills (Windows `#else` inalterado).
+  - `ZzzScene.cpp`: `RenderCursor()` envolvido por `#if !defined(__ANDROID__)`.
+- **Testes offline WSL:**
+  - `MobileGestureRecognizerTests.cpp` (`g++ -std=c++17 -Wall -Wextra -Werror`): **`ALL PASSED (checks=32, failures=0)`**.
+  - `MobileTouchRouterTests.cpp` (`g++ -std=c++17 -Wall -Wextra -Werror`): **`ALL PASSED (checks=100, failures=0)`**.
+  - `AndroidLp64AndInputTests.cpp` (`g++ -std=c++17 -Wall -Wextra`): **`ALL PASSED (checks=9, failures=0, sizeof(size_t)=8)`**.
+- **Pendente:** `TASK-162` (toque/tooltip/drag-and-drop em `CNewUIMyInventory`) e gate `TASK-163` (APK dev incremental sem `-WithClientData` + MuMu + check `MSBuild`).
+
+## 2026-12-21 — Auditoria/Plano Combat Engine + Smart Hunt e implementação da `TASK-159` (`MobileTouchRouter`)
+- **Planejamento (`docs/combat-engine/`):** criados 6 documentos (`PROJECT_AUDIT.md`, `COMBAT_ENGINE_ARCHITECTURE.md`, `IMPLEMENTATION_ROADMAP.md`, `TASKS_BACKLOG.md`, `TEST_STRATEGY.md`, `FEASIBILITY_REPORT.md`) cobrindo `TASK-159`–`TASK-192` e registrados em `PROJECT_MEMORY/BACKLOG.md`.
+- **Implementado (`TASK-159` — Android-only, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - Criado domínio `client-crossplatform/source/Platform/MobileControls/` com `MobileControlsTypes.h` e `MobileTouchRouter.{h,cpp}` (até 10 ponteiros `pointerId` independentes, owners `HudJoystick`/`HudButton`/`NativeUi`/`WorldGesture`/`WorldTap`, prevenção de duplicidade, preservação de toques `< 1 frame`, `ReleaseAllPointers()` e zero alocações dinâmicas).
+  - Integrado em `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt` e `android_bootstrap.cpp` (`ACTION_DOWN/POINTER_DOWN/MOVE/UP/POINTER_UP/CANCEL`, `APP_CMD_TERM_WINDOW`, `APP_CMD_PAUSE`, `APP_CMD_LOST_FOCUS`, `RenderOriginalGameFrame`).
+  - Zero alterações em `Main.vcxproj` ou arquivos Windows (`Main.exe`).
+- **Testes offline WSL:**
+  - `MobileTouchRouterTests.cpp` (`g++ -std=c++17 -Wall -Wextra -Werror`): **`ALL PASSED (checks=75, failures=0)`**.
+  - `AndroidLp64AndInputTests.cpp` (`g++ -std=c++17 -Wall -Wextra`): **`ALL PASSED (checks=9, failures=0, sizeof(size_t)=8)`**.
+- **Pendente:** build/validação no emulador Android (gate `TASK-163`) e próxima task **`TASK-160`** (`MouseRButton` + `MobileGestureRecognizer`).
+
 ## 2026-12-21 — Validação ao vivo Android concluída: `TASK-007` e `TASK-025` (`DONE`)
 - **Tarefas encerradas como `DONE`:** `TASK-007` (APK Android real com `Data/`) e `TASK-025` (correções visuais, boot, LP64, input, `OpenMonsterScript`, `CPhysicsClothMesh` e `CopyVersionDigits`).
 - **Artefato validado:** `I:\MuGlok-Dev\releases\MuGlok-android-full-arm64-v8a-debug.apk` (`1.330.969.334` bytes, `SHA-256 72f76faef3b818aa159beb7acc6407cb4c5d8790556888a18984676e83215560`, `apksigner verify` OK; commits `e8a7f5e9` e `bbf0acf9`).

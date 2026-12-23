@@ -11,6 +11,9 @@
 
 #include "NewUI3DRenderMng.h"
 #include "ZzzTexture.h"
+#if defined(__ANDROID__)
+#include "Platform/MobileControls/MobileInventoryTouchPolicy.h"
+#endif
 
 namespace SEASON3B
 {
@@ -140,6 +143,9 @@ namespace SEASON3B
 		bool m_bRepairMode;
 
 		bool m_bCanPushItem;
+#if defined(__ANDROID__)
+		platform::mobile::MobileInventoryTouchPolicy m_TouchPolicy;
+#endif
 		
 		void Init();
 
