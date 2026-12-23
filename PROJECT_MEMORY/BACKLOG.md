@@ -1320,9 +1320,17 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/source/{NewUIMyInventory.cpp,ItemMove.cpp,NewUIButton.cpp,ZzzScene.cpp}`, `client-crossplatform/source/Platform/MobileControls/MobileHudLayout.cpp`, `client-crossplatform/test/mobile-controls/MobileHudLayoutTests.cpp`.
 - [ ] `TASK-194` — Rota LAN Windows → WSL2 (`44405`/`45901`) + flag `-ServerHost` no build Android + Release `v0.1.0-alpha.30`
-  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-23` — `tools/setup-lan-mobile-forward.ps1` com `portproxy` + Firewall TCP e `TCP_TEST` `True` em `44405`/`45901`; flag `-ServerHost` em `tools/build-android-apk-safe.ps1` restaura `127.0.0.1` no checkout; GitHub Release **`v0.1.0-alpha.30`** publicada e verificada: https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.30).
+  - **Status:** PARTIAL_SERVER_LIST_OK (`2026-12-23` — usuário confirmou no celular físico que o APK abre e exibe o servidor para conectar via Wi-Fi local; falta login/entrada em jogo após `TASK-195`/`TASK-196`).
   - **Prioridade:** P0
   - **Arquivos:** `tools/setup-lan-mobile-forward.ps1`, `tools/build-android-apk-safe.ps1`.
+- [ ] `TASK-195` — Android: Teclado virtual IME via `MuNativeActivity` (`EditText` sentinela + ponte JNI thread-safe)
+  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-23` — `MuNativeActivity.java`, `AndroidManifest.xml`, fila JNI thread-safe em `android_bootstrap.cpp` e `NotifyAndroidSoftKeyboard(true)` em `CUITextInputBox::GiveFocus`; `classes.dex`+`classes2.dex` verificados no APK `v0.1.0-alpha.31`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/android/app/src/main/java/com/roxgaming/mu/MuNativeActivity.java`, `client-crossplatform/android/app/src/main/AndroidManifest.xml`, `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`, `client-crossplatform/source/Platform/LegacyAndroidUiCompat.cpp`.
+- [ ] `TASK-196` — Android: Tela de Login responsiva e tocável (`340×216`, `y=34` acima do teclado)
+  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-23` — `LoginWin.cpp` sob `#if defined(__ANDROID__)`, caixas `204×30`, botões `114×38`, zero mudança PC; `MSBUILD_EXIT=0` `93855cdc...`, APK full `v0.1.0-alpha.31` `78fa1117...`, `apksigner` v2 OK).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/LoginWin.cpp`.
 - [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor (fora do caminho crítico):** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
 
 ## Em andamento
@@ -1338,7 +1346,7 @@ Nenhuma.
 - `TASK-166` — `MobileCombatCluster` + ações `ATK`/`TGT`/`LOOT`/`S1..S4`/`Q..R` (offline `50/50 PASS`; aguardando gate Android).
 - `TASK-167` — Barra retrátil 11 atalhos + `CHAT`/IME + menu contextual de jogador (offline `2188/2188`→`2304/2304 PASS`; compilada/assinada no gate `TASK-169`).
 - `TASK-170`–`TASK-175` — **Etapa C Competitive Combat Engine (`COMPILED_PENDING_LIVE_VALIDATION`)**: `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore` e `CombatHudIndicators` integrados ao HUD Android (`14/14` suítes `2.760/2.760 PASS`; PC `MSBuild exit 0` `3ed63564...`; APK dev `4a1c15be...`, `.so` `14.243.024B` `CRC 0x55f97f81`, `apksigner` v2 OK; pendente validação ao vivo).
-- `TASK-193`–`TASK-194` — **Fix touch Inventário/HUDs + Rota LAN + Release `v0.1.0-alpha.30` (`COMPILED_PENDING_PHONE_VALIDATION`)**: `ea3742b4`, `24/24` suítes `3.091/3.091 PASS`, PC `424571fc...`, APK full `bf968642...` (`1.335.283.271B`, `.so` `14.301.928B` `CRC 0xf5e98cba`, `apksigner` v2 OK); no MuMu já validados joystick esquerdo, seleção de skills e abertura de `MENU`/HUDs.
+- `TASK-195`–`TASK-196` — **Teclado IME (`MuNativeActivity`) + Login Responsivo Android (`v0.1.0-alpha.31`, `COMPILED_PENDING_PHONE_VALIDATION`)**: `78fa1117...` (`1.335.289.068B`, `classes.dex`+`classes2.dex`, `.so` `14.318.256B` `CRC 0x8895cfb8`, `apksigner` v2 OK); PC `93855cdc...`.
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas

@@ -21,9 +21,28 @@
 #include "Widescreen.h"
 #include "Platform/RenderBackend.h"
 #include "Platform/RenderColorCompat.h"
+#if defined(__ANDROID__)
+#include "Platform/LegacyAndroidUiCompat.h"
+#include "ZzzOpenglUtil.h"
+#endif
 
 namespace
 {
+#if defined(__ANDROID__)
+	void ComputeAndroidLoginLayout(int* out_x, int* out_y, int* out_w, int* out_h)
+	{
+		const int dlgW = 340;
+		const int dlgH = 216;
+		const int screenW = static_cast<int>(GetWindowsX);
+		const int dlgX = (screenW > dlgW) ? (screenW - dlgW) / 2 : 10;
+		const int dlgY = 34; // Keep well above soft keyboard in landscape
+		if (out_x != NULL) *out_x = dlgX;
+		if (out_y != NULL) *out_y = dlgY;
+		if (out_w != NULL) *out_w = dlgW;
+		if (out_h != NULL) *out_h = dlgH;
+	}
+#endif
+
 	bool HasCustomLoginTextures()
 	{
 		static int cached = -1;
@@ -74,6 +93,15 @@ CLoginWin::~CLoginWin()
 void CLoginWin::Create()
 {
 	const bool useCustomLogin = HasCustomLoginTextures();
+#if defined(__ANDROID__)
+	CWin::Create(329, 245, -2);
+	m_asprInputBox[LIW_ACCOUNT].Create(156, 23, BITMAP_LOG_IN + 8);
+	m_asprInputBox[LIW_PASSWORD].Create(156, 23, BITMAP_LOG_IN + 8);
+	for (int i = 0; i < 2; ++i)
+	{
+		m_aBtn[i].Create(54, 30, BITMAP_BUTTON + i, 3, 2, 1);
+	}
+#else
 	CWin::Create(329, 245, useCustomLogin ? -2 : (BITMAP_LOG_IN + 7));
 
 	m_asprInputBox[LIW_ACCOUNT].Create(156, 23, BITMAP_LOG_IN + 8);
@@ -84,15 +112,21 @@ void CLoginWin::Create()
 		m_aBtn[i].Create(54, 30, BITMAP_BUTTON + i, 3, 2, 1);
 		CWin::RegisterButton(&m_aBtn[i]);
 	}
+#endif
 
 	char Acc[32], Pass[32];
 	GetPrivateProfileString("AutoLogin", "User", "", Acc, 32, ".\\config.ini");
 	GetPrivateProfileString("AutoLogin", "Password", "", Pass, 32, ".\\config.ini");
 
+#if defined(__ANDROID__)
+	const int inputW = 192;
+	const int inputH = 22;
+#else
 	const int scaledInputW = (g_fScreenRate_x > 0.0f) ? int(144.0f / g_fScreenRate_x) : 140;
 	const int scaledInputH = (g_fScreenRate_y > 0.0f) ? int(16.0f / g_fScreenRate_y) : 14;
 	const int inputW = useCustomLogin ? 140 : (scaledInputW > 70 ? scaledInputW : 70);
 	const int inputH = useCustomLogin ? 14 : (scaledInputH > 12 ? scaledInputH : 12);
+#endif
 
 	SAFE_DELETE(m_pIDInputBox);
 
@@ -173,6 +207,34 @@ void CLoginWin::Show(bool bShow)
 		m_aBtn[i].Show(bShow);
 	}
 
+#if defined(__ANDROID__)
+	if (bShow)
+	{
+		int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
+		ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
+		this->FirstLoad = 1;
+		if (m_pIDInputBox != NULL)
+		{
+			m_pIDInputBox->SetState(UISTATE_NORMAL);
+			m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 58);
+		}
+		if (m_pPassInputBox != NULL)
+		{
+			m_pPassInputBox->SetState(UISTATE_NORMAL);
+			m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 102);
+		}
+	}
+	else
+	{
+		platform::BlurAndroidTextInputBox();
+		if (m_pIDInputBox != NULL)
+			m_pIDInputBox->SetState(UISTATE_HIDE);
+		if (m_pPassInputBox != NULL)
+			m_pPassInputBox->SetState(UISTATE_HIDE);
+	}
+	return;
+#endif
+
 	if (!HasCustomLoginTextures())
 	{
 		if (bShow)
@@ -223,11 +285,17 @@ void CLoginWin::UpdateWhileActive(double dDeltaTick)
 	else if (CInput::Instance().IsKeyDown(VK_RETURN))
 	{
 		::PlayBuffer(SOUND_CLICK01);
+#if defined(__ANDROID__)
+		platform::BlurAndroidTextInputBox();
+#endif
 		RequestLogin();
 	}
 	else if (CInput::Instance().IsKeyDown(VK_ESCAPE))
 	{
 		::PlayBuffer(SOUND_CLICK01);
+#if defined(__ANDROID__)
+		platform::BlurAndroidTextInputBox();
+#endif
 		CancelLogin();
 		CUIMng::Instance().SetSysMenuWinShow(false);
 	}
@@ -235,6 +303,48 @@ void CLoginWin::UpdateWhileActive(double dDeltaTick)
 
 void CLoginWin::UpdateWhileShow(double dDeltaTick)
 {
+#if defined(__ANDROID__)
+	int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
+	ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
+	if (m_pIDInputBox != NULL)
+		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 58);
+	if (m_pPassInputBox != NULL)
+		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 102);
+
+	if (MouseLButtonPush)
+	{
+		if (CheckMouseIn(dlgX + 114, dlgY + 52, 204, 30))
+		{
+			MouseLButtonPush = false;
+			if (m_pIDInputBox != NULL)
+				m_pIDInputBox->GiveFocus(TRUE);
+			return;
+		}
+		if (CheckMouseIn(dlgX + 114, dlgY + 96, 204, 30))
+		{
+			MouseLButtonPush = false;
+			if (m_pPassInputBox != NULL)
+				m_pPassInputBox->GiveFocus(TRUE);
+			return;
+		}
+		if (CheckMouseIn(dlgX + 46, dlgY + 152, 114, 38))
+		{
+			MouseLButtonPush = false;
+			platform::BlurAndroidTextInputBox();
+			::PlayBuffer(SOUND_CLICK01);
+			RequestLogin();
+			return;
+		}
+		if (CheckMouseIn(dlgX + 180, dlgY + 152, 114, 38))
+		{
+			MouseLButtonPush = false;
+			platform::BlurAndroidTextInputBox();
+			::PlayBuffer(SOUND_CLICK01);
+			CancelLogin();
+			return;
+		}
+	}
+#endif
 	m_pIDInputBox->DoAction();
 	m_pPassInputBox->DoAction();
 }
@@ -249,6 +359,73 @@ void CLoginWin::RenderControls()
 			CUIMng::Instance().m_LoginWin.GetIDInputBox()->GiveFocus();
 		this->FirstLoad = 0;
 	}
+
+#if defined(__ANDROID__)
+	int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
+	ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
+
+	if (m_pIDInputBox != NULL)
+		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 58);
+	if (m_pPassInputBox != NULL)
+		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 102);
+
+	::EnableAlphaTest();
+	// Gold border + translucent dark panel (large, legible, above soft keyboard)
+	glColor4f(0.78f, 0.64f, 0.30f, 0.90f);
+	RenderColorRadius(static_cast<float>(dlgX - 2), static_cast<float>(dlgY - 2), static_cast<float>(dlgW + 4), static_cast<float>(dlgH + 4), 0.90f, 0, 10.0f);
+	glColor4f(0.06f, 0.08f, 0.13f, 0.92f);
+	RenderColorRadius(static_cast<float>(dlgX), static_cast<float>(dlgY), static_cast<float>(dlgW), static_cast<float>(dlgH), 0.92f, 0, 8.0f);
+
+	const bool idFocused = (m_pIDInputBox != NULL && m_pIDInputBox->HaveFocus());
+	const bool passFocused = (m_pPassInputBox != NULL && m_pPassInputBox->HaveFocus());
+
+	// Account box
+	glColor4f(idFocused ? 0.92f : 0.38f, idFocused ? 0.76f : 0.42f, idFocused ? 0.30f : 0.50f, 0.95f);
+	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 50), 208.0f, 34.0f, 0.95f, 0, 6.0f);
+	glColor4f(0.03f, 0.04f, 0.07f, 0.96f);
+	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 52), 204.0f, 30.0f, 0.96f, 0, 5.0f);
+
+	// Password box
+	glColor4f(passFocused ? 0.92f : 0.38f, passFocused ? 0.76f : 0.42f, passFocused ? 0.30f : 0.50f, 0.95f);
+	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 94), 208.0f, 34.0f, 0.95f, 0, 6.0f);
+	glColor4f(0.03f, 0.04f, 0.07f, 0.96f);
+	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 96), 204.0f, 30.0f, 0.96f, 0, 5.0f);
+
+	// OK / Cancel buttons
+	const bool okHover = CheckMouseIn(dlgX + 46, dlgY + 152, 114, 38);
+	const bool cancelHover = CheckMouseIn(dlgX + 180, dlgY + 152, 114, 38);
+	glColor4f(okHover ? 0.78f : 0.22f, okHover ? 0.56f : 0.46f, okHover ? 0.22f : 0.24f, 0.94f);
+	RenderColorRadius(static_cast<float>(dlgX + 46), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.94f, 0, 7.0f);
+	glColor4f(cancelHover ? 0.72f : 0.44f, cancelHover ? 0.24f : 0.16f, cancelHover ? 0.22f : 0.16f, 0.94f);
+	RenderColorRadius(static_cast<float>(dlgX + 180), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.94f, 0, 7.0f);
+	EndRenderColor();
+
+	unicode::t_char szAndroidServerName[MAX_TEXT_LENGTH] = { 0, };
+	const int serverIdx = g_ServerListManager->GetSelectServerIndex();
+	if (serverIdx > 0)
+		sprintf(szAndroidServerName, "%s-%d", g_ServerListManager->GetSelectServerName(), serverIdx);
+	else
+		sprintf(szAndroidServerName, "%s", g_ServerListManager->GetSelectServerName());
+
+	g_pRenderText->SetFont(g_hFixFont);
+	g_pRenderText->SetBgColor(0);
+	g_pRenderText->SetTextColor(ARGB(255, 255, 224, 140));
+	g_pRenderText->RenderText(dlgX, dlgY + 16, szAndroidServerName, dlgW, 0, RT3_SORT_CENTER);
+
+	g_pRenderText->SetTextColor(CLRDW_WHITE);
+	g_pRenderText->RenderText(dlgX + 16, dlgY + 61, GlobalText[450], 90, 0, RT3_SORT_RIGHT);
+	g_pRenderText->RenderText(dlgX + 16, dlgY + 105, GlobalText[451], 90, 0, RT3_SORT_RIGHT);
+
+	g_pRenderText->SetTextColor(ARGB(255, 255, 245, 210));
+	g_pRenderText->RenderText(dlgX + 46, dlgY + 165, GlobalText[452], 114, 0, RT3_SORT_CENTER);
+	g_pRenderText->RenderText(dlgX + 180, dlgY + 165, GlobalText[453], 114, 0, RT3_SORT_CENTER);
+
+	if (m_pIDInputBox != NULL)
+		m_pIDInputBox->Render();
+	if (m_pPassInputBox != NULL)
+		m_pPassInputBox->Render();
+	return;
+#endif
 
 	::EnableAlphaTest();
 	platform::GetRenderBackend().SetCurrentColor(1.0f, 1.0f, 1.0f, 1.0f);

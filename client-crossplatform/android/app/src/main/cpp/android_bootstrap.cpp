@@ -3,6 +3,7 @@
 #include <android/native_activity.h>
 #include <android_native_app_glue.h>
 #include <GLES2/gl2.h>
+#include <jni.h>
 
 #include <algorithm>
 #include <cctype>
@@ -11,6 +12,7 @@
 #include <cstdlib>
 #include <cmath>
 #include <cstdint>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <sys/stat.h>
@@ -1640,14 +1642,99 @@ namespace
 			state->game_server_bootstrap.status_message.c_str());
 	}
 
+	enum class PendingImeEventType : uint8_t
+	{
+		CommitChar = 0,
+		Backspace,
+		Enter
+	};
+
+	struct PendingImeEvent
+	{
+		PendingImeEventType type = PendingImeEventType::CommitChar;
+		char ch = '\0';
+	};
+
+	std::mutex g_ime_mutex;
+	std::vector<PendingImeEvent> g_ime_queue;
+
+	void EnqueueImeEvent(PendingImeEventType type, char ch = '\0')
+	{
+		std::lock_guard<std::mutex> lock(g_ime_mutex);
+		if (g_ime_queue.size() < 256)
+		{
+			g_ime_queue.push_back(PendingImeEvent{ type, ch });
+		}
+	}
+
+	bool CallActivityVoidMethod(android_app* app, const char* method_name)
+	{
+		if (app == NULL || app->activity == NULL || app->activity->vm == NULL || app->activity->clazz == NULL)
+		{
+			return false;
+		}
+		JavaVM* vm = app->activity->vm;
+		JNIEnv* env = NULL;
+		bool attached = false;
+		const jint get_res = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+		if (get_res == JNI_EDETACHED)
+		{
+			if (vm->AttachCurrentThread(&env, NULL) != JNI_OK || env == NULL)
+			{
+				return false;
+			}
+			attached = true;
+		}
+		else if (get_res != JNI_OK || env == NULL)
+		{
+			return false;
+		}
+
+		bool invoked = false;
+		jclass clazz = env->GetObjectClass(app->activity->clazz);
+		if (clazz != NULL)
+		{
+			jmethodID method = env->GetMethodID(clazz, method_name, "()V");
+			if (method != NULL)
+			{
+				env->CallVoidMethod(app->activity->clazz, method);
+				if (env->ExceptionCheck())
+				{
+					env->ExceptionClear();
+				}
+				else
+				{
+					invoked = true;
+				}
+			}
+			else if (env->ExceptionCheck())
+			{
+				env->ExceptionClear();
+			}
+			env->DeleteLocalRef(clazz);
+		}
+		else if (env->ExceptionCheck())
+		{
+			env->ExceptionClear();
+		}
+
+		if (attached)
+		{
+			vm->DetachCurrentThread();
+		}
+		return invoked;
+	}
+
 	void ShowSoftKeyboard(android_app* app)
 	{
 		if (app == NULL || app->activity == NULL)
 		{
 			return;
 		}
-
-		ANativeActivity_showSoftInput(app->activity, ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);
+		if (!CallActivityVoidMethod(app, "showSoftKeyboard"))
+		{
+			ANativeActivity_showSoftInput(app->activity, ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);
+		}
 	}
 
 	void HideSoftKeyboard(android_app* app)
@@ -1656,8 +1743,10 @@ namespace
 		{
 			return;
 		}
-
-		ANativeActivity_hideSoftInput(app->activity, ANATIVEACTIVITY_HIDE_SOFT_INPUT_NOT_ALWAYS);
+		if (!CallActivityVoidMethod(app, "hideSoftKeyboard"))
+		{
+			ANativeActivity_hideSoftInput(app->activity, ANATIVEACTIVITY_HIDE_SOFT_INPUT_NOT_ALWAYS);
+		}
 	}
 
 	void SetPreviewFocus(BootstrapState* state, android_app* app, PreviewHitTarget target)
@@ -6819,6 +6908,52 @@ log_preview_action:
 				platform::SetAndroidVirtualKeyState(VK_CONTROL, true);
 			}
 
+			// Drain thread-safe IME events delivered from MuNativeActivity
+			std::vector<PendingImeEvent> ime_events;
+			{
+				std::lock_guard<std::mutex> lock(g_ime_mutex);
+				if (!g_ime_queue.empty())
+				{
+					ime_events.swap(g_ime_queue);
+				}
+			}
+			for (size_t i = 0; i < ime_events.size(); ++i)
+			{
+				const PendingImeEvent& ev = ime_events[i];
+				if (ev.type == PendingImeEventType::CommitChar)
+				{
+					if (platform::GetFocusedAndroidTextInputBox() != NULL && ev.ch >= 0x20 && ev.ch <= 0x7E)
+					{
+						platform::DispatchAndroidTextInputChar(ev.ch);
+					}
+				}
+				else if (ev.type == PendingImeEventType::Backspace)
+				{
+					if (platform::GetFocusedAndroidTextInputBox() != NULL)
+					{
+						platform::DispatchAndroidTextInputBackspace();
+					}
+				}
+				else if (ev.type == PendingImeEventType::Enter)
+				{
+					if (platform::GetFocusedAndroidTextInputBox() != NULL)
+					{
+						if (!platform::DispatchAndroidTextInputEnter())
+						{
+							g_bEnterPressed = true;
+							platform::SetAndroidVirtualKeyState(VK_RETURN, true);
+							state->orig_pending_key_releases.push_back(VK_RETURN);
+						}
+					}
+					else
+					{
+						g_bEnterPressed = true;
+						platform::SetAndroidVirtualKeyState(VK_RETURN, true);
+						state->orig_pending_key_releases.push_back(VK_RETURN);
+					}
+				}
+			}
+
 			RenderScene(g_hDC);
 			// NOTE: Do NOT call SwapBuffers() here — the game's own rendering
 			// pipeline calls PresentCurrentFrame() (eglSwapBuffers) inside
@@ -7158,4 +7293,38 @@ void android_main(struct android_app* app)
 			RenderBootstrapFrame(&state);
 		}
 	}
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeCommitText(JNIEnv* env, jclass /*clazz*/, jstring text)
+{
+	if (env == NULL || text == NULL)
+	{
+		return;
+	}
+	const char* utf = env->GetStringUTFChars(text, NULL);
+	if (utf != NULL)
+	{
+		for (const char* p = utf; *p != '\0'; ++p)
+		{
+			const unsigned char c = static_cast<unsigned char>(*p);
+			if (c >= 0x20 && c <= 0x7E)
+			{
+				EnqueueImeEvent(PendingImeEventType::CommitChar, static_cast<char>(c));
+			}
+		}
+		env->ReleaseStringUTFChars(text, utf);
+	}
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeBackspace(JNIEnv* /*env*/, jclass /*clazz*/)
+{
+	EnqueueImeEvent(PendingImeEventType::Backspace);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeEnter(JNIEnv* /*env*/, jclass /*clazz*/)
+{
+	EnqueueImeEvent(PendingImeEventType::Enter);
 }

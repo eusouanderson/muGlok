@@ -2,7 +2,7 @@
 
 - **Última atualização:** `2026-12-23`
 - **Resumo:** **Etapa A (`TASK-159`–`TASK-163`) marcada como semi-concluída (`PARTIAL_PENDING_PHONE_VALIDATION`)** — ocultação de `RenderCursor()` validada ao vivo no MuMu Player; demais gestos touch serão testados no celular físico com o APK completo `v0.1.0-alpha.29`.
-- **Tarefa ativa:** **Release `v0.1.0-alpha.30` PUBLICADA e verificada** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.30) com `TASK-193` (fix touch inventário/equipamentos/HUDs) e `TASK-194` (rota LAN Windows→WSL2 `44405`/`45901` + flag `-ServerHost`). Código no `origin/main` (`ea3742b4`). No MuMu foram validados parcialmente: joystick esquerdo, seleção de skills e abertura de `MENU`/HUDs; Bloco 1 PC (`Main.exe`) validado ao vivo. Pendente validação completa no **celular físico** via Wi-Fi.
+- **Tarefa ativa:** **Release `v0.1.0-alpha.31` compilada, assinada e em publicação** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.31) com `TASK-195` (`MuNativeActivity` + ponte JNI IME para teclado Android) e `TASK-196` (tela de login responsiva `340×216`, `y=34`). No celular físico, a lista de servidores carregou via Wi-Fi local (`TASK-194` parcial). Pendente validar login/teclado, inventário/HUDs (`TASK-193`) e entrada em jogo no celular físico.
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`); `adb reverse` (`44405`/`45901`) ativo em `127.0.0.1:16384`. Patch server `8088`: **parado**.
   - `Main.exe` (`e53b6f71...`, `7.531.008` bytes, `v0.1.0-alpha.28`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.

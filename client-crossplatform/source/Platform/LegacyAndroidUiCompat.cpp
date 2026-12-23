@@ -540,6 +540,7 @@ void CUITextInputBox::GiveFocus(BOOL SelectText)
 	g_android_focused_input_box = this;
 	GetAndroidInputBoxState(this).focused = true;
 	g_dwKeyFocusUIID = GetUIID();
+	platform::NotifyAndroidSoftKeyboard(true);
 }
 
 void CUITextInputBox::SetState(int iState)

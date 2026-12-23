@@ -1,5 +1,15 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — `TASK-195` + `TASK-196` e GitHub Release `v0.1.0-alpha.31` (Teclado IME + Login Responsivo Android)
+- **Validação parcial no celular físico (`v0.1.0-alpha.30`):** conexão LAN OK — servidor apareceu normalmente para conectar via Wi-Fi; usuário reportou caixa de login muito pequena e ausência de abertura do teclado ao tocar em login/senha.
+- **Implementado (`COMPILED_PENDING_PHONE_VALIDATION`, zero alteração em `Main.vcxproj`):**
+  - `TASK-195`: `MuNativeActivity.java` (subclasse `NativeActivity`, `EditText` sentinela transparente, `IME_FLAG_NO_EXTRACT_UI`, `SHOW_FORCED` + `WindowInsetsController` API 30+), `AndroidManifest.xml` (`hasCode="true"`, `adjustNothing`), fila JNI thread-safe em `android_bootstrap.cpp` e `NotifyAndroidSoftKeyboard(true)` em `CUITextInputBox::GiveFocus`.
+  - `TASK-196`: `LoginWin.cpp` (`#if defined(__ANDROID__)`) com painel responsivo `340×216` em coordenadas virtuais (`y=34`, acima do teclado), inputs `204×30` e botões `OK`/`Cancel` `114×38` com hitboxes 1:1. Corrigida redefinição local de `szServerName` → `szAndroidServerName`.
+- **Verificação:**
+  - Offline C++17: `23/23` suítes de regressão PASS (`0` warnings).
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`43.2s`, `7.531.520` B, `SHA-256 93855cdc5006eef66021956b3e05e1f7dd1af899da900d6293c734d38337752d`).
+  - Android Full APK LAN: **`GRADLE_EXIT=0`** (`227.4s`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.31-arm64-v8a-debug.apk` (`1.335.289.068` B, `SHA-256 78fa11171349959712fa493c73067d479bbfdeff742d86d2475ee14a2cc89f00`), `classes.dex`+`classes2.dex`, `.so` `14.318.256` B (`CRC 0x8895cfb8`), `19.828` assets `Data/`, **`apksigner verify` OK (v2)**.
+
 ## 2026-12-23 — `TASK-193` + `TASK-194` e GitHub Release `v0.1.0-alpha.30` (Fix Touch Inventário/HUDs + LAN)
 - **Validação parcial no MuMu Player:** usuário confirmou joystick esquerdo OK, seleção de skills OK e abertura de `MENU`/HUDs OK; reportou travamento ao equipar/desequipar armadura no inventário e dificuldade de interação com HUDs abertos.
 - **Correções (`TASK-193`, `#if defined(__ANDROID__)`, commit `ea3742b4`):**
