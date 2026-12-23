@@ -4,6 +4,8 @@
 #include "stdafx.h"
 #if !defined(__ANDROID__)
 #include <imm.h>
+#else
+#include "Platform/MobileControls/MobileControlsBridge.h"
 #endif
 #include "UIManager.h"
 #include "ZzzOpenglUtil.h"
@@ -7635,6 +7637,55 @@ void MoveHero()
 	}
 		
 	CheckGate();
+
+#if defined(__ANDROID__)
+	if (platform::mobile::IsGameplayHudEnabled()
+		&& platform::mobile::GetVirtualJoystick().IsActive()
+		&& c->Object.Live
+		&& !g_isCharacterBuff(o, eDeBuff_Stun)
+		&& !g_isCharacterBuff(o, eDeBuff_Sleep)
+		&& !g_isCharacterBuff(o, eDeBuff_Harden)
+		&& !g_isCharacterBuff(o, eDeBuff_CursedTempleRestraint))
+	{
+		auto isJoystickWalkable = [](int tx, int ty, void*) -> bool
+		{
+			if (tx < 0 || tx >= 256 || ty < 0 || ty >= 256)
+			{
+				return false;
+			}
+			const WORD attr = TerrainWall[ty * 256 + tx];
+			if ((attr & TW_NOMOVE) == TW_NOMOVE)
+			{
+				return false;
+			}
+			if (attr >= TW_NOGROUND && (attr & TW_ACTION) != TW_ACTION && (attr & TW_HEIGHT) != TW_HEIGHT)
+			{
+				return false;
+			}
+			return true;
+		};
+		int joyTargetX = 0;
+		int joyTargetY = 0;
+		if (platform::mobile::TryConsumeJoystickMoveTarget(
+			c->PositionX,
+			c->PositionY,
+			c->Movement,
+			CameraAngle[2],
+			static_cast<int64_t>(GetTickCount()),
+			+isJoystickWalkable,
+			NULL,
+			&joyTargetX,
+			&joyTargetY))
+		{
+			if (PathFinding2(c->PositionX, c->PositionY, joyTargetX, joyTargetY, &c->Path))
+			{
+				g_iFollowCharacter = -1;
+				c->MovementType = MOVEMENT_MOVE;
+				SendMove(c, o);
+			}
+		}
+	}
+#endif
 		
 		if(!MouseOnWindow && false == g_pNewUISystem->CheckMouseUse())
 		{

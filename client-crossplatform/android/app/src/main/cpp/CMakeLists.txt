@@ -524,6 +524,10 @@ add_library(mu_android_bootstrap SHARED
     ${MU_ROOT_DIR}/source/Platform/GameMouseInput.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileTouchRouter.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileGestureRecognizer.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileVirtualJoystick.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileControlsBridge.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileHudLayout.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileHudOverlay.cpp
     ${MU_ROOT_DIR}/source/Platform/GamePacketCryptoBootstrap.cpp
     ${MU_ROOT_DIR}/source/Platform/ProtocolProfile.cpp
     ${MU_ROOT_DIR}/source/Platform/BmdLea256.cpp

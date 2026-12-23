@@ -26,6 +26,10 @@
 #include "Platform/RenderBackend.h"
 #include "Platform/RenderColorCompat.h"
 #include "Platform/RenderStateCompat.h"
+#if defined(__ANDROID__)
+#include "Platform/MobileControls/MobileControlsBridge.h"
+#include "Platform/MobileControls/MobileHudOverlay.h"
+#endif
 #include "./Utilities/Log/ErrorReport.h"
 #include "CSQuest.h"
 #include "PersonalShopTitleImp.h"
@@ -2335,6 +2339,26 @@ bool RenderMainScene()
 	g_pNewUISystem->Render();
 	
 	BeginBitmap();
+
+#if defined(__ANDROID__)
+	{
+		platform::mobile::HudVisibilityContext hudCtx;
+		hudCtx.virtual_width = static_cast<float>(GetScreenWidth());
+		hudCtx.virtual_height = static_cast<float>(GetWindowsY);
+		hudCtx.in_main_scene = (SceneFlag == MAIN_SCENE);
+		hudCtx.right_panel_open =
+			g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_INVENTORY)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCSHOP)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADE)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHARACTER)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MIXINVENTORY)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADEX);
+		hudCtx.modal_or_chat_open = (g_pChatInputBox != NULL && g_pChatInputBox->HaveFocus());
+		platform::mobile::UpdateMobileHudFrameContext(hudCtx);
+		platform::mobile::RenderMobileHudOverlay();
+	}
+#endif
 
 	RenderInfomation();
 

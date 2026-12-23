@@ -1,0 +1,339 @@
+#include "Platform/MobileControls/MobileHudLayout.h"
+
+namespace platform
+{
+namespace mobile
+{
+	namespace
+	{
+		constexpr float kClassicBottomBarHeight = 56.0f;
+
+		float ClampFloat(float value, float min_v, float max_v)
+		{
+			if (value < min_v)
+			{
+				return min_v;
+			}
+			if (value > max_v)
+			{
+				return max_v;
+			}
+			return value;
+		}
+	} // namespace
+
+	MobileHudLayout::MobileHudLayout()
+		: stored_pressed_{}
+		, stored_toggle_{}
+		, stored_badge_{}
+	{
+		for (int i = 0; i < kMaxHudButtons; ++i)
+		{
+			stored_badge_[i] = -1;
+		}
+	}
+
+	void MobileHudLayout::SetConfig(const HudLayoutConfig& config)
+	{
+		config_ = config;
+		config_.hud_scale = ClampFloat(config_.hud_scale, 0.70f, 1.35f);
+		config_.hud_opacity = ClampFloat(config_.hud_opacity, 0.20f, 1.00f);
+		if (config_.safe_area.left < 0.0f) config_.safe_area.left = 0.0f;
+		if (config_.safe_area.right < 0.0f) config_.safe_area.right = 0.0f;
+		if (config_.safe_area.top < 0.0f) config_.safe_area.top = 0.0f;
+		if (config_.safe_area.bottom < 0.0f) config_.safe_area.bottom = 0.0f;
+	}
+
+	const HudLayoutConfig& MobileHudLayout::GetConfig() const
+	{
+		return config_;
+	}
+
+	int MobileHudLayout::FindButtonIndex(HudButtonId id) const
+	{
+		for (int i = 0; i < layout_.button_count; ++i)
+		{
+			if (layout_.buttons[i].id == id)
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	void MobileHudLayout::AddButton(HudButtonId id, float x, float y, float w, float h, const char* label)
+	{
+		if (layout_.button_count >= kMaxHudButtons)
+		{
+			return;
+		}
+		const int raw_id = static_cast<int>(id);
+		HudButtonSlot& slot = layout_.buttons[layout_.button_count++];
+		slot.id = id;
+		slot.bounds = TouchRect{ x, y, w, h };
+		slot.visible = true;
+		slot.enabled = true;
+		slot.label = label;
+		if (raw_id >= 0 && raw_id < kMaxHudButtons)
+		{
+			slot.pressed = stored_pressed_[raw_id];
+			slot.active_toggle = stored_toggle_[raw_id];
+			slot.badge_count = stored_badge_[raw_id];
+		}
+	}
+
+	void MobileHudLayout::CaptureButtonStates(bool* out_pressed, bool* out_toggle, int* out_badge) const
+	{
+		for (int i = 0; i < kMaxHudButtons; ++i)
+		{
+			out_pressed[i] = stored_pressed_[i];
+			out_toggle[i] = stored_toggle_[i];
+			out_badge[i] = stored_badge_[i];
+		}
+	}
+
+	void MobileHudLayout::RestoreButtonStates(const bool* pressed, const bool* toggle, const int* badge)
+	{
+		for (int i = 0; i < kMaxHudButtons; ++i)
+		{
+			stored_pressed_[i] = pressed[i];
+			stored_toggle_[i] = toggle[i];
+			stored_badge_[i] = badge[i];
+		}
+	}
+
+	void MobileHudLayout::UpdateContext(const HudVisibilityContext& ctx)
+	{
+		const float width = ctx.virtual_width > 320.0f ? ctx.virtual_width : 640.0f;
+		const float height = ctx.virtual_height > 240.0f ? ctx.virtual_height : 480.0f;
+
+		bool prev_pressed[kMaxHudButtons];
+		bool prev_toggle[kMaxHudButtons];
+		int prev_badge[kMaxHudButtons];
+		CaptureButtonStates(prev_pressed, prev_toggle, prev_badge);
+
+		layout_ = HudComputedLayout{};
+		layout_.opacity = ClampFloat(config_.hud_opacity, 0.20f, 1.00f);
+
+		if (!ctx.in_main_scene || ctx.modal_or_chat_open)
+		{
+			ClearAllButtonPresses();
+			return;
+		}
+
+		RestoreButtonStates(prev_pressed, prev_toggle, prev_badge);
+
+		// Auto-shrink on narrow 4:3 viewports so left joystick and right cluster never collide.
+		float scale = ClampFloat(config_.hud_scale, 0.70f, 1.35f);
+		if (width <= 680.0f && scale > 0.88f)
+		{
+			scale = 0.88f;
+		}
+
+		const float safe_left = config_.safe_area.left;
+		const float safe_right = config_.safe_area.right;
+		const float safe_top = config_.safe_area.top;
+		const float bottom_edge = height - (kClassicBottomBarHeight + config_.safe_area.bottom);
+		const float right_edge = width - safe_right;
+
+		layout_.hud_visible = true;
+		layout_.joystick_visible = true;
+
+		const float outer_r = 48.0f * scale;
+		const float knob_r = 19.0f * scale;
+		layout_.joystick.outer_radius = outer_r;
+		layout_.joystick.knob_radius = knob_r;
+		layout_.joystick.center_x = safe_left + outer_r + 8.0f;
+		layout_.joystick.center_y = bottom_edge - outer_r - 8.0f;
+
+		// Top-right menu toggle stays available even when right panel is open.
+		const float menu_w = 44.0f * scale;
+		const float menu_h = 26.0f * scale;
+		AddButton(HudButtonId::MenuToggle, right_edge - menu_w, safe_top, menu_w, menu_h, "MENU");
+
+		if (ctx.right_panel_open && config_.hide_right_cluster_when_panel_open)
+		{
+			return;
+		}
+
+		const float gap = 6.0f * scale;
+		const float atk_size = 54.0f * scale;
+		const float sub_size = 34.0f * scale;
+		const float skill_size = 28.0f * scale;
+		const float pot_size = 26.0f * scale;
+
+		// Primary Attack/Skill button anchored bottom-right above classic bar.
+		const float atk_x = right_edge - atk_size;
+		const float atk_y = bottom_edge - atk_size;
+		AddButton(HudButtonId::AttackSkill, atk_x, atk_y, atk_size, atk_size, "ATK");
+
+		// Target Cycle (left of Attack) and Loot Pickup (above-left of Attack).
+		const float tgt_x = atk_x - gap - sub_size;
+		const float tgt_y = bottom_edge - sub_size;
+		AddButton(HudButtonId::TargetCycle, tgt_x, tgt_y, sub_size, sub_size, "TGT");
+
+		const float loot_x = tgt_x;
+		const float loot_y = tgt_y - gap - sub_size;
+		AddButton(HudButtonId::LootPickup, loot_x, loot_y, sub_size, sub_size, "LOOT");
+
+		// Potion column Q/W/E/R stacked cleanly above AttackSkill, below MenuToggle.
+		const float pot_x = right_edge - pot_size;
+		float pot_y = atk_y - gap - pot_size;
+		const char* pot_labels[4] = { "R", "E", "W", "Q" };
+		const HudButtonId pot_ids[4] = {
+			HudButtonId::PotionR,
+			HudButtonId::PotionE,
+			HudButtonId::PotionW,
+			HudButtonId::PotionQ
+		};
+		for (int i = 0; i < 4; ++i)
+		{
+			if (pot_y >= (safe_top + menu_h + gap))
+			{
+				AddButton(pot_ids[i], pot_x, pot_y, pot_size, pot_size, pot_labels[i]);
+			}
+			pot_y -= (pot_size + gap);
+		}
+
+		// Quick Skill slots S1..S4 in a horizontal strip left of the potion column, above Loot/Target.
+		const float skills_right = pot_x - gap;
+		const float skills_y = loot_y - gap - skill_size;
+		const char* skill_labels[4] = { "S4", "S3", "S2", "S1" };
+		const HudButtonId skill_ids[4] = {
+			HudButtonId::SkillSlot4,
+			HudButtonId::SkillSlot3,
+			HudButtonId::SkillSlot2,
+			HudButtonId::SkillSlot1
+		};
+		float sx = skills_right - skill_size;
+		for (int i = 0; i < 4; ++i)
+		{
+			AddButton(skill_ids[i], sx, skills_y, skill_size, skill_size, skill_labels[i]);
+			sx -= (skill_size + gap);
+		}
+	}
+
+	const HudComputedLayout& MobileHudLayout::GetLayout() const
+	{
+		return layout_;
+	}
+
+	HudButtonId MobileHudLayout::HitTestButton(float x, float y) const
+	{
+		if (!layout_.hud_visible)
+		{
+			return HudButtonId::None;
+		}
+		for (int i = 0; i < layout_.button_count; ++i)
+		{
+			const HudButtonSlot& slot = layout_.buttons[i];
+			if (slot.visible && slot.enabled && slot.bounds.Contains(x, y))
+			{
+				return slot.id;
+			}
+		}
+		return HudButtonId::None;
+	}
+
+	bool MobileHudLayout::HitTestJoystick(float x, float y) const
+	{
+		if (!layout_.hud_visible || !layout_.joystick_visible)
+		{
+			return false;
+		}
+		const float r = layout_.joystick.outer_radius * 1.15f;
+		const float dx = x - layout_.joystick.center_x;
+		const float dy = y - layout_.joystick.center_y;
+		return (dx * dx + dy * dy) <= (r * r);
+	}
+
+	TouchRouteDecision MobileHudLayout::RouteTouch(int32_t pointer_id, float x, float y) const
+	{
+		(void)pointer_id;
+		TouchRouteDecision decision;
+		if (!layout_.hud_visible)
+		{
+			decision.owner = TouchOwner::WorldTap;
+			decision.owner_tag = -1;
+			decision.consumed = false;
+			return decision;
+		}
+
+		const HudButtonId hit_btn = HitTestButton(x, y);
+		if (hit_btn != HudButtonId::None)
+		{
+			decision.owner = TouchOwner::HudButton;
+			decision.owner_tag = static_cast<int32_t>(hit_btn);
+			decision.consumed = true;
+			return decision;
+		}
+
+		if (HitTestJoystick(x, y))
+		{
+			decision.owner = TouchOwner::HudJoystick;
+			decision.owner_tag = 0;
+			decision.consumed = true;
+			return decision;
+		}
+
+		decision.owner = TouchOwner::WorldTap;
+		decision.owner_tag = -1;
+		decision.consumed = false;
+		return decision;
+	}
+
+	void MobileHudLayout::SetButtonPressed(HudButtonId id, bool pressed)
+	{
+		const int raw = static_cast<int>(id);
+		if (raw >= 0 && raw < kMaxHudButtons)
+		{
+			stored_pressed_[raw] = pressed;
+		}
+		const int idx = FindButtonIndex(id);
+		if (idx >= 0)
+		{
+			layout_.buttons[idx].pressed = pressed;
+		}
+	}
+
+	void MobileHudLayout::SetButtonBadge(HudButtonId id, int count)
+	{
+		const int raw = static_cast<int>(id);
+		if (raw >= 0 && raw < kMaxHudButtons)
+		{
+			stored_badge_[raw] = count;
+		}
+		const int idx = FindButtonIndex(id);
+		if (idx >= 0)
+		{
+			layout_.buttons[idx].badge_count = count;
+		}
+	}
+
+	void MobileHudLayout::SetButtonToggle(HudButtonId id, bool active)
+	{
+		const int raw = static_cast<int>(id);
+		if (raw >= 0 && raw < kMaxHudButtons)
+		{
+			stored_toggle_[raw] = active;
+		}
+		const int idx = FindButtonIndex(id);
+		if (idx >= 0)
+		{
+			layout_.buttons[idx].active_toggle = active;
+		}
+	}
+
+	void MobileHudLayout::ClearAllButtonPresses()
+	{
+		for (int i = 0; i < kMaxHudButtons; ++i)
+		{
+			stored_pressed_[i] = false;
+		}
+		for (int i = 0; i < layout_.button_count; ++i)
+		{
+			layout_.buttons[i].pressed = false;
+		}
+	}
+} // namespace mobile
+} // namespace platform

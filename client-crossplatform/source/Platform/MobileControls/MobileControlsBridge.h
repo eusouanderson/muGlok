@@ -1,0 +1,35 @@
+#pragma once
+
+#include "Platform/MobileControls/MobileHudLayout.h"
+#include "Platform/MobileControls/MobileVirtualJoystick.h"
+
+namespace platform
+{
+namespace mobile
+{
+	MobileVirtualJoystick& GetVirtualJoystick();
+	MobileHudLayout& GetHudLayout();
+
+	void SetGameplayHudEnabled(bool enabled);
+	bool IsGameplayHudEnabled();
+
+	void UpdateMobileHudFrameContext(const HudVisibilityContext& ctx);
+	void ResetMobileControlsRuntime();
+
+	TouchRouteDecision ResolveMobileTouchOwner(int32_t pointer_id, float x, float y, void* user_data);
+	void DispatchMobileHudPointerDown(int32_t pointer_id, TouchOwner owner, int32_t owner_tag, float x, float y);
+	void DispatchMobileHudPointerMove(int32_t pointer_id, float x, float y);
+	void DispatchMobileHudPointerUp(int32_t pointer_id);
+
+	bool TryConsumeJoystickMoveTarget(
+		int hero_tile_x,
+		int hero_tile_y,
+		bool hero_is_moving,
+		float camera_angle_z_deg,
+		int64_t now_ms,
+		TileWalkablePredicate is_walkable,
+		void* user_data,
+		int* out_target_x,
+		int* out_target_y);
+} // namespace mobile
+} // namespace platform

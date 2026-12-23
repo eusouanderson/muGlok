@@ -33,6 +33,7 @@
 #include "Platform/LegacyLoginServerListRuntime.h"
 #include "Platform/GameMouseInput.h"
 #include "Platform/MobileControls/MobileTouchRouter.h"
+#include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/GamePacketCryptoBootstrap.h"
 #include "Platform/GameServerBootstrap.h"
 #include "Platform/RenderBackend.h"
@@ -6380,6 +6381,7 @@ log_preview_action:
 			if (state != NULL)
 			{
 				state->mobile_touch_router.ReleaseAllPointers();
+				platform::mobile::ResetMobileControlsRuntime();
 				state->touch_active = false;
 				state->multi_touch_active = false;
 				state->touch_pointer_id = -1;
@@ -6391,6 +6393,7 @@ log_preview_action:
 			if (state != NULL)
 			{
 				state->mobile_touch_router.ReleaseAllPointers();
+				platform::mobile::ResetMobileControlsRuntime();
 				platform::ApplyInactiveWindowMouseState(&state->game_mouse_state);
 				state->touch_active = false;
 				state->multi_touch_active = false;
@@ -6410,6 +6413,7 @@ log_preview_action:
 			{
 				state->has_focus = false;
 				state->mobile_touch_router.ReleaseAllPointers();
+				platform::mobile::ResetMobileControlsRuntime();
 				platform::ApplyInactiveWindowMouseState(&state->game_mouse_state);
 				state->touch_active = false;
 				state->multi_touch_active = false;
@@ -6479,7 +6483,13 @@ log_preview_action:
 			{
 			case AMOTION_EVENT_ACTION_DOWN:
 			case AMOTION_EVENT_ACTION_POINTER_DOWN:
-				state->mobile_touch_router.OnPointerDown(action_pointer_id, gx_f, gy_f, now_ms);
+				if (state->mobile_touch_router.OnPointerDown(action_pointer_id, gx_f, gy_f, now_ms))
+				{
+					if (const platform::mobile::TouchPointState* pt = state->mobile_touch_router.FindPointer(action_pointer_id))
+					{
+						platform::mobile::DispatchMobileHudPointerDown(action_pointer_id, pt->owner, pt->owner_tag, gx_f, gy_f);
+					}
+				}
 				state->touch_move_log_counter = 0;
 				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
 				break;
@@ -6491,6 +6501,7 @@ log_preview_action:
 					const float px = ScaleTouchCoord(AMotionEvent_getX(event, i), pointer_scale, max_x);
 					const float py = ScaleTouchCoord(AMotionEvent_getY(event, i), pointer_scale, max_y);
 					state->mobile_touch_router.OnPointerMove(pid, px, py, now_ms);
+					platform::mobile::DispatchMobileHudPointerMove(pid, px, py);
 				}
 				state->touch_move_log_counter += 1;
 				break;
@@ -6498,11 +6509,13 @@ log_preview_action:
 			case AMOTION_EVENT_ACTION_UP:
 			case AMOTION_EVENT_ACTION_POINTER_UP:
 				state->mobile_touch_router.OnPointerUp(action_pointer_id, gx_f, gy_f, now_ms);
+				platform::mobile::DispatchMobileHudPointerUp(action_pointer_id);
 				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
 				break;
 
 			case AMOTION_EVENT_ACTION_CANCEL:
 				state->mobile_touch_router.ReleaseAllPointers();
+				platform::mobile::ResetMobileControlsRuntime();
 				LogTouchEvent(state, GetMotionActionName(action_mask), action_pointer_id, action_x, action_y, pointer_count);
 				break;
 
@@ -6702,7 +6715,9 @@ log_preview_action:
 		}
 
 		state->original_game_initialized = true;
+		state->mobile_touch_router.SetOwnerResolver(&platform::mobile::ResolveMobileTouchOwner, NULL);
 		state->mobile_touch_router.ReleaseAllPointers();
+		platform::mobile::ResetMobileControlsRuntime();
 		state->orig_touch_x = state->game_mouse_state.x;
 		state->orig_touch_y = state->game_mouse_state.y;
 		state->orig_pending_key_releases.clear();

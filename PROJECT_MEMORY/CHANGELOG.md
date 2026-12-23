@@ -1,5 +1,26 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — GitHub Release `v0.1.0-alpha.29` publicada (Android full APK — Etapa A semi-concluída)
+- **URL:** https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.29 (`isPrerelease: true`).
+- **Artefatos:** `MuGlok-android-full-v0.1.0-alpha.29-arm64-v8a-debug.apk` (`1.330.746.342` B / `1269.1 MB`, `19.828` assets `assets/Data/`, `libmu_android_bootstrap.so` `14.157.568` B / `CRC 0x78e5be34`, `SHA-256 1b6e52732dade02e100d0d1f28e171c0ea75495c30bbdced2e641960392a04b4`, `apksigner verify` OK v2) + `.sha256`.
+- **Nota:** `TASK-159`–`TASK-163` permanecem como `PARTIAL_PENDING_PHONE_VALIDATION` (ocultação do cursor validada no MuMu; gestos multi-touch, `MouseRButton`, skills sem hover e inventário touch pendentes no celular físico).
+
+## 2026-12-23 — `TASK-165` (`MobileHudLayout` responsivo + `MobileHudOverlay` OpenGL ES)
+- **Implementado (`TASK-165`, Android-only, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - Criados `MobileHudLayout.{h,cpp}` (layout responsivo com safe-area, auto-shrink em `4:3`, ocultação fora de `MAIN_SCENE`/chat e ocultação do cluster direito com inventário/loja/baú/trade/personagem abertos) e `MobileHudOverlay.{h,cpp}` (OpenGL ES via `RenderColorRadius` + `g_pRenderText`).
+  - Expandido `MobileControlsBridge.{h,cpp}` (`ResolveMobileTouchOwner`, `DispatchMobileHudPointer*`, `UpdateMobileHudFrameContext`) e ligado em `CMakeLists.txt`, `ZzzScene.cpp` (`#if defined(__ANDROID__)`) e `android_bootstrap.cpp`. Zero alteração em `Main.vcxproj`.
+  - Mantido apenas no WSL até término de `task-8905` (`v0.1.0-alpha.29`).
+- **Testes offline WSL:** `MobileHudLayoutTests` (`528/528 PASS` em `4:3`/`16:9`/`20:9`/`21:9`), total **`718/718 PASS`** em 6 suítes C++17 (`-Wall -Wextra -Werror`).
+- **Próximo passo:** publicar `v0.1.0-alpha.29` ao concluir `task-8905` e seguir para `TASK-166` (ligar ações de ataque/alvo/loot/4 skills/poções `Q/W/E/R`).
+
+## 2026-12-23 — `TASK-164` (`MobileVirtualJoystick` sobre `PathFinding2` + `MobileControlsBridge`) em paralelo ao build `v0.1.0-alpha.29`
+- **Implementado (`TASK-164`, Android-only, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - Criados `MobileVirtualJoystick.{h,cpp}` (zona morta, clamp de raio, projeção tela→mundo via `CameraAngle[2]`, throttling anti-spam compatível com `WalkSpeedValidator`, wall-slide `±35°/±60°`, clamp `[1..254]`, modo fixo/flutuante) e `MobileControlsBridge.{h,cpp}`.
+  - Ligado em `CMakeLists.txt` e em `ZzzInterface.cpp` (`MoveHero()`, estritamente sob `#if defined(__ANDROID__)`, zero alteração em `Main.vcxproj`).
+  - **Não** sincronizado ainda para `I:\MuGlok-Dev\mu-glok` para não interferir no build `v0.1.0-alpha.29` em andamento (`task-8905`).
+- **Testes offline WSL:** `MobileVirtualJoystickTests` (`33/33 PASS`), `MobileInventoryTouchPolicyTests` (`16/16`), `MobileGestureRecognizerTests` (`32/32`), `MobileTouchRouterTests` (`100/100`), `AndroidLp64AndInputTests` (`9/9`) — total **`190/190 PASS`**.
+- **Próximo passo:** aguardar `task-8905` concluir para publicar `v0.1.0-alpha.29`, e seguir para `TASK-165` (`MobileHudOverlay` base + layout responsivo/safe area).
+
 ## 2026-12-23 — Etapa A (`TASK-159`–`TASK-163`) marcada como semi-concluída (`PARTIAL_PENDING_PHONE_VALIDATION`)
 - **Validação ao vivo no MuMu Player:** APK dev `eb3ab2ea...` instalado via `adb install -r` (`Success`, `reverse 44405/45901`, OpenMU `pid 4649`). Usuário confirmou que a ocultação do cursor luva do PC (`RenderCursor()`) está correta.
 - **Pendente no celular físico:** validação de multi-touch (`MobileTouchRouter`), `MouseRButton` por long-press (`MobileGestureRecognizer`), troca de skills em 1 toque sem hover (`CNewUISkillList`) e inventário touch (`MobileInventoryTouchPolicy`). Gerando APK completo (`-WithClientData`) para Release `v0.1.0-alpha.29`.

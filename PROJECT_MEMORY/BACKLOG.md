@@ -1215,9 +1215,17 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Prioridade:** P1
   - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/MobileInventoryTouchPolicy.h`, `client-crossplatform/test/mobile-controls/MobileInventoryTouchPolicyTests.cpp`, `client-crossplatform/source/{NewUIInventoryCtrl.h,NewUIInventoryCtrl.cpp,NewUIMyInventory.cpp}`.
 - [ ] `TASK-163` — Gate de regressão da Etapa A (Android dev/full APK + PC `MSBuild`)
-  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; `MSBuild` `exit 0` `7.531.520B` `3bc1fc73...`, APK dev `exit 0` `4.658.919B` `eb3ab2ea...` instalado no MuMu com cursor oculto validado; gerando APK full `v0.1.0-alpha.29` para teste no celular físico).
+  - **Status:** PARTIAL_PENDING_PHONE_VALIDATION (`2026-12-23` — semi-concluída; `MSBuild` `exit 0` `7.531.520B` `3bc1fc73...`; APK full **`v0.1.0-alpha.29`** publicado em https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.29 — `1.330.746.342B`, SHA-256 `1b6e5273...`, `apksigner` v2 OK, `19.828` assets; ocultação do cursor validada no MuMu, demais gestos pendentes no celular físico).
   - **Prioridade:** P0
-- [ ] `TASK-164`–`TASK-169` — **Etapa B (Controles de Combate & HUD Mobile):** joystick virtual sobre `PathFinding2`, HUD responsivo/safe-area, cluster ataque/skills/poções/loot, barra retrátil/chat IME/menu jogador, câmera 3D touch, validação simultânea (`TODO`).
+- [ ] `TASK-164` — Etapa B: `MobileVirtualJoystick` sobre `PathFinding2` + `MobileControlsBridge`
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-23` — `MobileVirtualJoystickTests` `33/33 PASS`, total `190/190 PASS` em 5 suítes offline; código apenas no WSL enquanto `task-8905` empacota `v0.1.0-alpha.29`; ativação visual virá em `TASK-165` `MobileHudOverlay`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileVirtualJoystick.h,MobileVirtualJoystick.cpp,MobileControlsBridge.h,MobileControlsBridge.cpp}`, `client-crossplatform/test/mobile-controls/MobileVirtualJoystickTests.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`, `client-crossplatform/source/ZzzInterface.cpp` (`#if defined(__ANDROID__)`).
+- [ ] `TASK-165` — Etapa B: `MobileHudLayout` responsivo/safe-area + `MobileHudOverlay` OpenGL ES + bridge multi-touch
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-23` — `MobileHudLayoutTests` `528/528 PASS`, total `718/718 PASS` em 6 suítes offline; zero sobreposição em `4:3`, `16:9`, `20:9`, `21:9`; código apenas no WSL enquanto `task-8905` finaliza `v0.1.0-alpha.29`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileHudLayout.h,MobileHudLayout.cpp,MobileHudOverlay.h,MobileHudOverlay.cpp,MobileControlsBridge.h,MobileControlsBridge.cpp}`, `client-crossplatform/test/mobile-controls/MobileHudLayoutTests.cpp`, `client-crossplatform/android/app/src/main/cpp/{CMakeLists.txt,android_bootstrap.cpp}`, `client-crossplatform/source/ZzzScene.cpp` (`#if defined(__ANDROID__)`).
+- [ ] `TASK-166`–`TASK-169` — **Etapa B (Controles de Combate & HUD Mobile):** ligar ações do cluster ataque/skills/poções/loot, barra retrátil/chat IME/menu jogador, câmera 3D touch, validação simultânea (`TODO`).
 - [ ] `TASK-170`–`TASK-175` — **Etapa C (Competitive Combat Engine):** `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore`, indicadores reais (`TODO`).
 - [ ] `TASK-176`–`TASK-182` — **Etapa D (Smart Hunt PvE):** FSM `SmartHuntController`, `AutoAttack`, `AutoPotionController`, `AutoBuffController`, `AutoLootFilter`, `AutoReturnPolicy`, UI e monitoramento real (`TODO`).
 - [ ] `TASK-183`–`TASK-185` — **Etapa E (Inteligência por Classe):** `ClassCombatCatalog` (7 clássicas), paridade opcional `#8`–`#16` no Android, validação por classe (`TODO`).
@@ -1232,6 +1240,8 @@ Nenhuma.
 
 ## Implementadas, aguardando validação
 - `TASK-159`–`TASK-163` — **Etapa A Fundação Mobile (`PARTIAL_PENDING_PHONE_VALIDATION`)**: ocultação do cursor validada no MuMu; gestos multi-touch, `MouseRButton`, skills sem hover e inventário touch pendentes de teste no celular físico.
+- `TASK-164` — `MobileVirtualJoystick` + `MobileControlsBridge` (offline `33/33 PASS`; aguardando gate Android).
+- `TASK-165` — `MobileHudLayout` + `MobileHudOverlay` OpenGL ES (offline `528/528 PASS`, zero sobreposição em `4:3`–`21:9`; aguardando gate Android).
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas
