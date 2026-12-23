@@ -6,6 +6,7 @@
 #include <imm.h>
 #else
 #include "Platform/MobileControls/MobileControlsBridge.h"
+#include "NewUICustomMessageBox.h"
 #endif
 #include "UIManager.h"
 #include "ZzzOpenglUtil.h"
@@ -7682,6 +7683,235 @@ void MoveHero()
 				g_iFollowCharacter = -1;
 				c->MovementType = MOVEMENT_MOVE;
 				SendMove(c, o);
+			}
+		}
+	}
+
+	if (platform::mobile::IsGameplayHudEnabled())
+	{
+		const int64_t hudNowMs = static_cast<int64_t>(GetTickCount());
+		auto collectMonsters = [](CHARACTER* heroChar, platform::mobile::NearbyCandidate* out, int maxCount) -> int
+		{
+			if (heroChar == NULL || out == NULL || maxCount <= 0)
+			{
+				return 0;
+			}
+			int count = 0;
+			for (int i = 0; i < MAX_CHARACTERS_CLIENT && count < maxCount; ++i)
+			{
+				CHARACTER* tc = &CharactersClient[i];
+				OBJECT* to = &tc->Object;
+				if (tc == heroChar || !to->Live || !to->Visible || tc->Dead > 0 || to->Kind != KIND_MONSTER)
+				{
+					continue;
+				}
+				if (g_isCharacterBuff(to, eBuff_CrywolfNPCHide))
+				{
+					continue;
+				}
+				const float dx = to->Position[0] - heroChar->Object.Position[0];
+				const float dy = to->Position[1] - heroChar->Object.Position[1];
+				out[count].client_index = i;
+				out[count].dist_sq = dx * dx + dy * dy;
+				out[count].is_monster = true;
+				++count;
+			}
+			return count;
+		};
+
+		platform::mobile::CombatHudAction hudAction;
+		while (platform::mobile::PopMobileCombatAction(&hudAction))
+		{
+			switch (hudAction.type)
+			{
+			case platform::mobile::CombatHudActionType::UsePotionSlot:
+				if (g_pMainFrame != NULL)
+				{
+					g_pMainFrame->UseHotKeyItemMobile(hudAction.slot_index);
+				}
+				break;
+
+			case platform::mobile::CombatHudActionType::SelectSkillSlot:
+			{
+				int skillIndex = (g_pMainFrame != NULL) ? g_pMainFrame->GetSkillHotKey(hudAction.slot_index) : -1;
+				if (skillIndex < 0)
+				{
+					int validSeen = 0;
+					for (int si = 0; si < MAX_MAGIC; ++si)
+					{
+						const WORD st = CharacterAttribute->Skill[si];
+						if (st == 0 || (st >= AT_SKILL_STUN && st <= AT_SKILL_REMOVAL_BUFF))
+						{
+							continue;
+						}
+						if (SkillAttribute[st].SkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
+						{
+							continue;
+						}
+						++validSeen;
+						if (validSeen == hudAction.slot_index)
+						{
+							skillIndex = si;
+							break;
+						}
+					}
+				}
+				if (skillIndex >= 0 && skillIndex < MAX_MAGIC)
+				{
+					Hero->CurrentSkill = skillIndex;
+					PlayBuffer(SOUND_CLICK01);
+				}
+				break;
+			}
+
+			case platform::mobile::CombatHudActionType::LootPickup:
+				if (SEASON3B::CNewUIInventoryCtrl::GetPickedItem() == NULL)
+				{
+					for (int ii = 0; ii < MAX_ITEMS; ++ii)
+					{
+						OBJECT* pItemObj = &Items[ii].Object;
+						if (pItemObj->Live && pItemObj->Visible)
+						{
+							vec3_t vDir;
+							VectorSubtract(pItemObj->Position, Hero->Object.Position, vDir);
+							if (VectorLength(vDir) < 300.0f)
+							{
+								Hero->MovementType = MOVEMENT_GET;
+								ItemKey = ii;
+								g_bAutoGetItem = true;
+								Action(Hero, pItemObj, true);
+								Hero->MovementType = MOVEMENT_MOVE;
+								g_bAutoGetItem = false;
+								break;
+							}
+						}
+					}
+				}
+				break;
+
+			case platform::mobile::CombatHudActionType::TargetCycle:
+			{
+				platform::mobile::NearbyCandidate candidates[32];
+				const int found = collectMonsters(c, candidates, 32);
+				SelectedCharacter = platform::mobile::MobileCombatCluster::PickNextNearbyTarget(SelectedCharacter, candidates, found);
+				if (SelectedCharacter >= 0)
+				{
+					Attacking = 2;
+				}
+				break;
+			}
+
+			case platform::mobile::CombatHudActionType::OpenChat:
+				if (g_pNewUISystem != NULL)
+				{
+					g_pNewUISystem->Show(SEASON3B::INTERFACE_CHATINPUTBOX);
+					PlayBuffer(SOUND_CLICK01);
+				}
+				break;
+
+			case platform::mobile::CombatHudActionType::ToggleShortcutWindow:
+				if (g_pNewUISystem != NULL)
+				{
+					switch (static_cast<platform::mobile::HudButtonId>(hudAction.slot_index))
+					{
+					case platform::mobile::HudButtonId::ShortcutMap:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_MOVEMAP);
+						break;
+					case platform::mobile::HudButtonId::ShortcutMinimap:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_MINI_MAP);
+						break;
+					case platform::mobile::HudButtonId::ShortcutInventory:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_INVENTORY);
+						break;
+					case platform::mobile::HudButtonId::ShortcutCharacter:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_CHARACTER);
+						break;
+					case platform::mobile::HudButtonId::ShortcutParty:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_PARTY);
+						break;
+					case platform::mobile::HudButtonId::ShortcutGuild:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_GUILDINFO);
+						break;
+					case platform::mobile::HudButtonId::ShortcutCommand:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_COMMAND);
+						break;
+					default:
+						break;
+					}
+					PlayBuffer(SOUND_CLICK01);
+				}
+				break;
+
+			case platform::mobile::CombatHudActionType::ToggleAutoAttack:
+				if (g_pOption != NULL)
+				{
+					const bool nextAuto = !g_pOption->IsAutoAttack();
+					g_pOption->SetAutoAttack(nextAuto);
+					SaveOptions();
+					platform::mobile::GetHudLayout().SetButtonToggle(platform::mobile::HudButtonId::ShortcutAutoAttack, nextAuto);
+					PlayBuffer(SOUND_CLICK01);
+				}
+				break;
+
+			case platform::mobile::CombatHudActionType::OpenSystemMenu:
+				if (g_MessageBox != NULL && g_MessageBox->IsEmpty())
+				{
+					SEASON3B::CreateMessageBox(MSGBOX_LAYOUT_CLASS(SEASON3B::CSystemMenuMsgBoxLayout));
+					PlayBuffer(SOUND_CLICK01);
+				}
+				break;
+
+			default:
+				break;
+			}
+		}
+
+		if (platform::mobile::IsMobileAttackHeld())
+		{
+			bool targetValid = (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT
+				&& CharactersClient[SelectedCharacter].Object.Live
+				&& CharactersClient[SelectedCharacter].Dead == 0
+				&& CharactersClient[SelectedCharacter].Object.Kind == KIND_MONSTER);
+			if (!targetValid)
+			{
+				platform::mobile::NearbyCandidate candidates[32];
+				const int found = collectMonsters(c, candidates, 32);
+				SelectedCharacter = platform::mobile::MobileCombatCluster::PickBestAutoTarget(SelectedCharacter, candidates, found);
+				targetValid = (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT);
+			}
+			if (targetValid)
+			{
+				CHARACTER* tc = &CharactersClient[SelectedCharacter];
+				VectorCopy(tc->Object.Position, c->TargetPosition);
+				o->Angle[2] = CreateAngle(o->Position[0], o->Position[1], tc->Object.Position[0], tc->Object.Position[1]);
+			}
+		}
+
+		if (platform::mobile::GetCombatCluster().ShouldRefreshBadges(hudNowMs, 250))
+		{
+			auto& hudLayout = platform::mobile::GetHudLayout();
+			if (g_pMainFrame != NULL)
+			{
+				hudLayout.SetButtonBadge(platform::mobile::HudButtonId::PotionQ, g_pMainFrame->GetHotKeyItemCountMobile(0));
+				hudLayout.SetButtonBadge(platform::mobile::HudButtonId::PotionW, g_pMainFrame->GetHotKeyItemCountMobile(1));
+				hudLayout.SetButtonBadge(platform::mobile::HudButtonId::PotionE, g_pMainFrame->GetHotKeyItemCountMobile(2));
+				hudLayout.SetButtonBadge(platform::mobile::HudButtonId::PotionR, g_pMainFrame->GetHotKeyItemCountMobile(3));
+			}
+			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::TargetCycle, SelectedCharacter >= 0);
+			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::ShortcutAutoAttack, g_pOption != NULL && g_pOption->IsAutoAttack());
+			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::ShortcutAltNames, platform::mobile::IsMobileAltModifierActive());
+			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::ShortcutCtrlPvp, platform::mobile::IsMobileCtrlModifierActive());
+
+			const platform::mobile::HudButtonId skillBtnIds[4] = {
+				platform::mobile::HudButtonId::SkillSlot1,
+				platform::mobile::HudButtonId::SkillSlot2,
+				platform::mobile::HudButtonId::SkillSlot3,
+				platform::mobile::HudButtonId::SkillSlot4
+			};
+			for (int s = 0; s < 4; ++s)
+			{
+				const int bound = (g_pMainFrame != NULL) ? g_pMainFrame->GetSkillHotKey(s + 1) : -1;
+				hudLayout.SetButtonToggle(skillBtnIds[s], bound >= 0 && bound == Hero->CurrentSkill);
 			}
 		}
 	}

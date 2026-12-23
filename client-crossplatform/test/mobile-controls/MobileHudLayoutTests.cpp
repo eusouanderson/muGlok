@@ -65,7 +65,53 @@ namespace
 
 		const auto& layout = hud.GetLayout();
 		Check(layout.hud_visible && layout.joystick_visible, "joystick stays visible with right panel open");
-		Check(layout.button_count == 1 && layout.buttons[0].id == platform::mobile::HudButtonId::MenuToggle, "only MenuToggle remains with right panel open");
+		Check(layout.button_count == 2
+			&& layout.buttons[0].id == platform::mobile::HudButtonId::MenuToggle
+			&& layout.buttons[1].id == platform::mobile::HudButtonId::ChatOpen, "only MenuToggle and ChatOpen remain with right panel open");
+	}
+
+	void TestExpandedShortcutsNoOverlap()
+	{
+		const float widths[] = { 640.0f, 853.3f, 1066.7f, 1146.7f };
+		for (int w_idx = 0; w_idx < 4; ++w_idx)
+		{
+			platform::mobile::MobileHudLayout hud;
+			hud.SetMenuExpanded(true);
+			platform::mobile::HudVisibilityContext ctx{ widths[w_idx], 480.0f, true, false, false };
+			hud.UpdateContext(ctx);
+
+			const auto& layout = hud.GetLayout();
+			Check(layout.button_count == 25, "expanded layout exposes all 25 buttons");
+
+			const auto& safe = hud.GetConfig().safe_area;
+			const float bottom_limit = 480.0f - (56.0f + safe.bottom) + 0.01f;
+			for (int i = 0; i < layout.button_count; ++i)
+			{
+				const auto& bi = layout.buttons[i].bounds;
+				Check(bi.x >= safe.left - 0.01f, "expanded btn safe left");
+				Check(bi.x + bi.width <= widths[w_idx] - safe.right + 0.01f, "expanded btn safe right");
+				Check(bi.y >= safe.top - 0.01f, "expanded btn safe top");
+				Check(bi.y + bi.height <= bottom_limit, "expanded btn above bottom bar");
+				Check(!RectOverlapsCircle(bi, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius), "expanded btn clear of joystick");
+				for (int j = i + 1; j < layout.button_count; ++j)
+				{
+					Check(!RectsOverlap(bi, layout.buttons[j].bounds), "expanded buttons do not overlap");
+				}
+			}
+
+			// Route hits ShortcutMap when expanded
+			bool foundMap = false;
+			for (int i = 0; i < layout.button_count; ++i)
+			{
+				if (layout.buttons[i].id == platform::mobile::HudButtonId::ShortcutMap)
+				{
+					const auto& mb = layout.buttons[i].bounds;
+					auto d = hud.RouteTouch(0, mb.x + mb.width * 0.5f, mb.y + mb.height * 0.5f);
+					foundMap = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(platform::mobile::HudButtonId::ShortcutMap));
+				}
+			}
+			Check(foundMap, "route hits ShortcutMap when expanded");
+		}
 	}
 
 	void TestNoOverlapAcrossAspectRatios()
@@ -128,7 +174,7 @@ namespace
 		auto dj = hud.RouteTouch(0, layout.joystick.center_x, layout.joystick.center_y);
 		Check(dj.owner == platform::mobile::TouchOwner::HudJoystick && dj.consumed, "route hits joystick");
 
-		const auto& atk = layout.buttons[1]; // AttackSkill
+		const auto& atk = layout.buttons[2]; // AttackSkill (0=MenuToggle, 1=ChatOpen, 2=AttackSkill)
 		auto da = hud.RouteTouch(1, atk.bounds.x + atk.bounds.width * 0.5f, atk.bounds.y + atk.bounds.height * 0.5f);
 		Check(da.owner == platform::mobile::TouchOwner::HudButton && da.owner_tag == static_cast<int32_t>(platform::mobile::HudButtonId::AttackSkill) && da.consumed, "route hits AttackSkill");
 
@@ -139,9 +185,9 @@ namespace
 		hud.SetButtonBadge(platform::mobile::HudButtonId::PotionQ, 42);
 		hud.SetButtonToggle(platform::mobile::HudButtonId::TargetCycle, true);
 		hud.UpdateContext(ctx);
-		Check(hud.GetLayout().buttons[1].pressed, "pressed state preserved across update");
+		Check(hud.GetLayout().buttons[2].pressed, "pressed state preserved across update");
 		hud.ClearAllButtonPresses();
-		Check(!hud.GetLayout().buttons[1].pressed, "ClearAllButtonPresses resets pressed");
+		Check(!hud.GetLayout().buttons[2].pressed, "ClearAllButtonPresses resets pressed");
 	}
 } // namespace
 
@@ -149,6 +195,7 @@ int main()
 {
 	TestHiddenOutsideMainSceneAndModal();
 	TestRightPanelHidesCombatCluster();
+	TestExpandedShortcutsNoOverlap();
 	TestNoOverlapAcrossAspectRatios();
 	TestRoutingAndClamps();
 

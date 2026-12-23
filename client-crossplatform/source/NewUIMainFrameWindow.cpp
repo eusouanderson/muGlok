@@ -1078,6 +1078,51 @@ void SEASON3B::CNewUIMainFrameWindow::UseHotKeyItemRButton()
 	m_ItemHotKey.UseItemRButton();
 }
 
+#if defined(__ANDROID__)
+int SEASON3B::CNewUIMainFrameWindow::GetHotKeyItemCountMobile(int iHotKey)
+{
+	if (iHotKey < 0 || iHotKey >= HOTKEY_COUNT)
+	{
+		return 0;
+	}
+	return m_ItemHotKey.GetHotKeyItemCount(iHotKey);
+}
+
+bool SEASON3B::CNewUIMainFrameWindow::UseHotKeyItemMobile(int iHotKey)
+{
+	if (iHotKey < 0 || iHotKey >= HOTKEY_COUNT)
+	{
+		return false;
+	}
+	const int iIndex = m_ItemHotKey.GetHotKeyItemIndex(iHotKey);
+	if (iIndex == -1)
+	{
+		return false;
+	}
+	ITEM* pItem = g_pMyInventory->FindItem(iIndex);
+	if (pItem == NULL)
+	{
+		return false;
+	}
+	if (pItem->Type >= ITEM_POTION + 78 && pItem->Type <= ITEM_POTION + 82)
+	{
+		std::list<eBuffState> secretPotionbufflist;
+		secretPotionbufflist.push_back(eBuff_SecretPotion1);
+		secretPotionbufflist.push_back(eBuff_SecretPotion2);
+		secretPotionbufflist.push_back(eBuff_SecretPotion3);
+		secretPotionbufflist.push_back(eBuff_SecretPotion4);
+		secretPotionbufflist.push_back(eBuff_SecretPotion5);
+		if (g_isCharacterBufflist((&Hero->Object), secretPotionbufflist) != eBuffNone)
+		{
+			SEASON3B::CreateOkMessageBox(GlobalText[2530], RGBA(255, 30, 0, 255));
+			return false;
+		}
+	}
+	SendRequestUse(iIndex, 0);
+	return true;
+}
+#endif
+
 void SEASON3B::CNewUIMainFrameWindow::UpdateItemHotKey()
 {
 	m_ItemHotKey.UpdateKeyEvent();

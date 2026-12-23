@@ -1225,7 +1225,21 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-23` — `MobileHudLayoutTests` `528/528 PASS`, total `718/718 PASS` em 6 suítes offline; zero sobreposição em `4:3`, `16:9`, `20:9`, `21:9`; código apenas no WSL enquanto `task-8905` finaliza `v0.1.0-alpha.29`).
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileHudLayout.h,MobileHudLayout.cpp,MobileHudOverlay.h,MobileHudOverlay.cpp,MobileControlsBridge.h,MobileControlsBridge.cpp}`, `client-crossplatform/test/mobile-controls/MobileHudLayoutTests.cpp`, `client-crossplatform/android/app/src/main/cpp/{CMakeLists.txt,android_bootstrap.cpp}`, `client-crossplatform/source/ZzzScene.cpp` (`#if defined(__ANDROID__)`).
-- [ ] `TASK-166`–`TASK-169` — **Etapa B (Controles de Combate & HUD Mobile):** ligar ações do cluster ataque/skills/poções/loot, barra retrátil/chat IME/menu jogador, câmera 3D touch, validação simultânea (`TODO`).
+- [ ] `TASK-166` — Etapa B: Ações reais do cluster de combate (`ATK`, `TGT`, `LOOT`, `S1..S4`, poções `Q/W/E/R`)
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-23` — `MobileCombatClusterTests` `39/39 PASS`, total `757/757 PASS` em 7 suítes offline; 100% isolado do `Main.exe`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileCombatCluster.h,MobileCombatCluster.cpp,MobileControlsBridge.h,MobileControlsBridge.cpp}`, `client-crossplatform/test/mobile-controls/MobileCombatClusterTests.cpp`, `client-crossplatform/android/app/src/main/cpp/{CMakeLists.txt,android_bootstrap.cpp}`, `client-crossplatform/source/{NewUIMainFrameWindow.h,NewUIMainFrameWindow.cpp,ZzzInterface.cpp}` (`#if defined(__ANDROID__)`).
+- [ ] `TASK-167` — Etapa B: Barra retrátil de atalhos (`MAP/MINI/INV/CHAR/PTY/GLD/CMD/AUTO/ALT/PVP/ESC`), botão `CHAT`/IME e menu contextual de jogador
+  - **Status:** IMPLEMENTED_PENDING_VALIDATION (`2026-12-23` — `MobileHudLayoutTests` `2188/2188 PASS`, `MobileCombatClusterTests` `50/50 PASS`, total **`2428/2428 PASS`** em 7 suítes offline; 100% isolado do `Main.exe`).
+  - **Prioridade:** P1
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileHudLayout.h,MobileHudLayout.cpp,MobileCombatCluster.h,MobileCombatCluster.cpp,MobileControlsBridge.h,MobileControlsBridge.cpp}`, `client-crossplatform/test/mobile-controls/{MobileHudLayoutTests.cpp,MobileCombatClusterTests.cpp}`, `client-crossplatform/source/{ZzzInterface.cpp,NewUIHotKey.cpp}` (`#if defined(__ANDROID__)`), `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`.
+- [ ] `TASK-168` — Etapa B: Câmera 3D touch (pinça zoom, rotação 2 dedos e botão `CAM` reset `F10`)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `MobileCameraTouchControllerTests` `15/15 PASS`, `MobileTouchRouterTests` `110/110 PASS`, `MobileHudLayoutTests` `2304/2304 PASS`; compilada/assinada no gate `TASK-169`).
+  - **Prioridade:** P2
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/{MobileCameraTouchController.h,MobileTouchRouter.h,MobileTouchRouter.cpp,MobileHudLayout.h,MobileHudLayout.cpp,MobileCombatCluster.h,MobileControlsBridge.h,MobileControlsBridge.cpp}`, `client-crossplatform/test/mobile-controls/{MobileCameraTouchControllerTests.cpp,MobileTouchRouterTests.cpp,MobileHudLayoutTests.cpp}`, `client-crossplatform/source/Camera3D.cpp` (`#if defined(__ANDROID__)`), `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`.
+- [ ] `TASK-169` — Gate de validação simultânea da Etapa B (PC `MSBuild` + APK dev Android + MuMu)
+  - **Status:** COMPILED_PENDING_LIVE_VALIDATION (`2026-12-23` — `MSBuild` `exit 0` `7.531.520B` `98aad031...`; Gradle `exit 0` `107.4s` `4.680.627B` `40287b95...`; `apksigner` v2 OK; `2569/2569 PASS` offline; instalação pendente pois o MuMu está offline).
+  - **Prioridade:** P0
 - [ ] `TASK-170`–`TASK-175` — **Etapa C (Competitive Combat Engine):** `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore`, indicadores reais (`TODO`).
 - [ ] `TASK-176`–`TASK-182` — **Etapa D (Smart Hunt PvE):** FSM `SmartHuntController`, `AutoAttack`, `AutoPotionController`, `AutoBuffController`, `AutoLootFilter`, `AutoReturnPolicy`, UI e monitoramento real (`TODO`).
 - [ ] `TASK-183`–`TASK-185` — **Etapa E (Inteligência por Classe):** `ClassCombatCatalog` (7 clássicas), paridade opcional `#8`–`#16` no Android, validação por classe (`TODO`).
@@ -1242,6 +1256,9 @@ Nenhuma.
 - `TASK-159`–`TASK-163` — **Etapa A Fundação Mobile (`PARTIAL_PENDING_PHONE_VALIDATION`)**: ocultação do cursor validada no MuMu; gestos multi-touch, `MouseRButton`, skills sem hover e inventário touch pendentes de teste no celular físico.
 - `TASK-164` — `MobileVirtualJoystick` + `MobileControlsBridge` (offline `33/33 PASS`; aguardando gate Android).
 - `TASK-165` — `MobileHudLayout` + `MobileHudOverlay` OpenGL ES (offline `528/528 PASS`, zero sobreposição em `4:3`–`21:9`; aguardando gate Android).
+- `TASK-166` — `MobileCombatCluster` + ações `ATK`/`TGT`/`LOOT`/`S1..S4`/`Q..R` (offline `50/50 PASS`; aguardando gate Android).
+- `TASK-167` — Barra retrátil 11 atalhos + `CHAT`/IME + menu contextual de jogador (offline `2188/2188`→`2304/2304 PASS`; compilada/assinada no gate `TASK-169`).
+- `TASK-168`–`TASK-169` — Câmera 3D touch (`15/15 PASS`) + gate Etapa B (PC `exit 0` + APK dev `40287b95...`, `apksigner` v2 OK; pendente validação ao vivo no MuMu).
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas

@@ -146,21 +146,67 @@ namespace mobile
 		layout_.joystick.center_x = safe_left + outer_r + 8.0f;
 		layout_.joystick.center_y = bottom_edge - outer_r - 8.0f;
 
-		// Top-right menu toggle stays available even when right panel is open.
+		// Top-right menu toggle + Chat button stay available even when right panel is open.
 		const float menu_w = 44.0f * scale;
 		const float menu_h = 26.0f * scale;
+		const float gap = 6.0f * scale;
 		AddButton(HudButtonId::MenuToggle, right_edge - menu_w, safe_top, menu_w, menu_h, "MENU");
+		SetButtonToggle(HudButtonId::MenuToggle, menu_expanded_);
+
+		const float chat_w = 44.0f * scale;
+		AddButton(HudButtonId::ChatOpen, right_edge - menu_w - gap - chat_w, safe_top, chat_w, menu_h, "CHAT");
+
+		const float pot_size = 26.0f * scale;
+		if (menu_expanded_)
+		{
+			const float sc_w = 34.0f * scale;
+			const float sc_h = 22.0f * scale;
+			const float sc_gap = 4.0f * scale;
+			const float sc_right = right_edge - pot_size - gap;
+			const float row1_y = safe_top + menu_h + gap;
+			const float row2_y = row1_y + sc_h + sc_gap;
+
+			const HudButtonId row1_ids[6] = {
+				HudButtonId::ShortcutGuild,
+				HudButtonId::ShortcutParty,
+				HudButtonId::ShortcutCharacter,
+				HudButtonId::ShortcutInventory,
+				HudButtonId::ShortcutMinimap,
+				HudButtonId::ShortcutMap
+			};
+			const char* row1_labels[6] = { "GLD", "PTY", "CHAR", "INV", "MINI", "MAP" };
+			float rx = sc_right - sc_w;
+			for (int i = 0; i < 6; ++i)
+			{
+				AddButton(row1_ids[i], rx, row1_y, sc_w, sc_h, row1_labels[i]);
+				rx -= (sc_w + sc_gap);
+			}
+
+			const HudButtonId row2_ids[6] = {
+				HudButtonId::ShortcutSystemMenu,
+				HudButtonId::ShortcutCamReset,
+				HudButtonId::ShortcutCtrlPvp,
+				HudButtonId::ShortcutAltNames,
+				HudButtonId::ShortcutAutoAttack,
+				HudButtonId::ShortcutCommand
+			};
+			const char* row2_labels[6] = { "ESC", "CAM", "PVP", "ALT", "AUTO", "CMD" };
+			rx = sc_right - sc_w;
+			for (int i = 0; i < 6; ++i)
+			{
+				AddButton(row2_ids[i], rx, row2_y, sc_w, sc_h, row2_labels[i]);
+				rx -= (sc_w + sc_gap);
+			}
+		}
 
 		if (ctx.right_panel_open && config_.hide_right_cluster_when_panel_open)
 		{
 			return;
 		}
 
-		const float gap = 6.0f * scale;
 		const float atk_size = 54.0f * scale;
 		const float sub_size = 34.0f * scale;
 		const float skill_size = 28.0f * scale;
-		const float pot_size = 26.0f * scale;
 
 		// Primary Attack/Skill button anchored bottom-right above classic bar.
 		const float atk_x = right_edge - atk_size;
@@ -322,6 +368,17 @@ namespace mobile
 		{
 			layout_.buttons[idx].active_toggle = active;
 		}
+	}
+
+	void MobileHudLayout::SetMenuExpanded(bool expanded)
+	{
+		menu_expanded_ = expanded;
+		SetButtonToggle(HudButtonId::MenuToggle, expanded);
+	}
+
+	bool MobileHudLayout::IsMenuExpanded() const
+	{
+		return menu_expanded_;
 	}
 
 	void MobileHudLayout::ClearAllButtonPresses()

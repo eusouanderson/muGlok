@@ -67,16 +67,27 @@ bool SEASON3B::CNewUIHotKey::UpdateMouseEvent()
 
 	if(SelectedCharacter >= 0)
 	{
+#if defined(__ANDROID__)
+		if(SEASON3B::IsRelease(VK_RBUTTON)
+			&& gMapManager.InChaosCastle() == false
+			&& gMapManager.IsCursedTemple() == false
+			)
+#else
 		if(SEASON3B::IsRepeat(VK_MENU) && SEASON3B::IsRelease(VK_RBUTTON)
 			&& gMapManager.InChaosCastle() == false
 			&& gMapManager.IsCursedTemple() == false
 			)
+#endif
 		{
 			CHARACTER* pCha = &CharactersClient[SelectedCharacter];	
 			
 			if(pCha->Object.Kind != KIND_PLAYER)
 			{
+#if defined(__ANDROID__)
+				return true;
+#else
 				return false;
+#endif
 			}
 			
 			if( (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_DEER)
@@ -103,6 +114,12 @@ bool SEASON3B::CNewUIHotKey::UpdateMouseEvent()
 				{
 					y = 0;
 				}
+#if defined(__ANDROID__)
+				const int maxPopupX = GetScreenWidth() - 120;
+				const int maxPopupY = GetWindowsY - 140;
+				if (x > maxPopupX && maxPopupX > 0) x = maxPopupX;
+				if (y > maxPopupY && maxPopupY > 0) y = maxPopupY;
+#endif
 				g_pQuickCommand->OpenQuickCommand(pCha->ID, SelectedCharacter, x, y);
 			}
 			else

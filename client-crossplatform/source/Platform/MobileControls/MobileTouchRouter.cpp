@@ -279,6 +279,7 @@ namespace mobile
 		pending_right_push_ = false;
 		pending_right_pop_ = false;
 		pending_right_coords_ = false;
+		pending_camera_delta_ = TwoFingerGestureDelta{};
 	}
 
 	void MobileTouchRouter::SetVirtualRightButton(bool down)
@@ -316,6 +317,12 @@ namespace mobile
 	TouchMouseProjection MobileTouchRouter::ConsumeFrameMouseProjection(int64_t now_ms)
 	{
 		const GestureFrameOutput gesture = gesture_recognizer_.ConsumeFrame(now_ms);
+		pending_camera_delta_ = gesture.two_finger;
+		if (gesture.two_finger.active)
+		{
+			pending_left_push_ = false;
+			pending_left_pop_ = false;
+		}
 		if (long_press_right_click_enabled_)
 		{
 			if (gesture.long_press_triggered)
@@ -381,7 +388,8 @@ namespace mobile
 		}
 
 		// Attack() in ZzzInterface.cpp requires !(MouseLButtonPush || MouseLButton) when casting skills.
-		const bool suppress_left = proj.right_down || proj.right_push || proj.right_pop || long_press_right_active_ || virtual_right_down_;
+		// Also suppress left-click movement while two-finger camera gesture is active on world.
+		const bool suppress_left = gesture.two_finger.active || proj.right_down || proj.right_push || proj.right_pop || long_press_right_active_ || virtual_right_down_;
 		if (suppress_left)
 		{
 			proj.left_down = false;
@@ -467,6 +475,13 @@ namespace mobile
 	const TwoFingerGestureDelta& MobileTouchRouter::GetLastTwoFingerDelta() const
 	{
 		return gesture_recognizer_.GetLastTwoFingerDelta();
+	}
+
+	TwoFingerGestureDelta MobileTouchRouter::ConsumeTwoFingerCameraDelta()
+	{
+		const TwoFingerGestureDelta out = pending_camera_delta_;
+		pending_camera_delta_ = TwoFingerGestureDelta{};
+		return out;
 	}
 } // namespace mobile
 } // namespace platform

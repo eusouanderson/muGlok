@@ -36,6 +36,7 @@ namespace mobile
 		const TouchPointState* FindPointerByOwner(TouchOwner owner, int32_t owner_tag = -1) const;
 		int32_t GetPrimaryPointerId() const;
 		const TwoFingerGestureDelta& GetLastTwoFingerDelta() const;
+		TwoFingerGestureDelta ConsumeTwoFingerCameraDelta();
 
 		static bool IsMouseMappedOwner(TouchOwner owner);
 
@@ -66,6 +67,7 @@ namespace mobile
 		bool pending_right_coords_ = false;
 		float right_x_ = 0.0f;
 		float right_y_ = 0.0f;
+		TwoFingerGestureDelta pending_camera_delta_;
 	};
 } // namespace mobile
 } // namespace platform

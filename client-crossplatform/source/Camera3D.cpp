@@ -6,6 +6,10 @@
 #include "Camera3D.h"
 #include "ZzzLodTerrain.h"
 #include "NewUISystem.h"
+#if defined(__ANDROID__)
+#include "Platform/MobileControls/MobileCameraTouchController.h"
+#include "Platform/MobileControls/MobileControlsBridge.h"
+#endif
 
 CCamera gCamera;
 //////////////////////////////////////////////////////////////////////
@@ -41,6 +45,27 @@ void CCamera::Restore() // OK
 void CCamera::Update() // OK
 {
 	if (SceneFlag != MAIN_SCENE) return;
+
+#if defined(__ANDROID__)
+	if (platform::mobile::ConsumeMobileCameraReset())
+	{
+		this->Restore();
+	}
+	platform::mobile::TwoFingerGestureDelta touchCamDelta;
+	if (platform::mobile::PopTwoFingerCameraDelta(&touchCamDelta) && touchCamDelta.active)
+	{
+		m_CameraOnOff = 1;
+		static const platform::mobile::MobileCameraTouchController s_cameraTouch;
+		platform::mobile::CameraTouchState camState{ CameraZoom, CameraAngle[2], AngleY3D, AngleZ3D };
+		if (s_cameraTouch.ApplyTwoFingerDelta(touchCamDelta, &camState))
+		{
+			CameraZoom = camState.zoom;
+			CameraAngle[2] = camState.angle_z;
+			AngleY3D = camState.angle_y_3d;
+			AngleZ3D = camState.angle_z_3d;
+		}
+	}
+#endif
 
 	if (HIBYTE(GetAsyncKeyState(VK_F11)) == 128)
 	{

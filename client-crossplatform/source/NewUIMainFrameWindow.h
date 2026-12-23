@@ -61,6 +61,9 @@ namespace SEASON3B
 		void RenderItemCount();
 
 	private:
+#if defined(__ANDROID__)
+		friend class CNewUIMainFrameWindow;
+#endif
 		int GetHotKeyItemIndex(int iType, bool bItemCount = false);
 		bool GetHotKeyCommonItem(IN int iHotKey, OUT int& iStart, OUT int& iEnd);
 		int GetHotKeyItemCount(int iType);
@@ -216,6 +219,10 @@ namespace SEASON3B
 		int GetItemHotKey(int iHotKey);
 		int GetItemHotKeyLevel(int iHotKey);
 		void UseHotKeyItemRButton();
+#if defined(__ANDROID__)
+		int GetHotKeyItemCountMobile(int iHotKey);
+		bool UseHotKeyItemMobile(int iHotKey);
+#endif
 		//void RenderHotKeyItems();
 		void UpdateItemHotKey();
 

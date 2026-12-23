@@ -1,5 +1,29 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — `TASK-168` (Câmera 3D touch) e Gate `TASK-169` (Etapa B compilada e verificada)
+- **Implementado (`TASK-168`, Android-only, `COMPILED_PENDING_LIVE_VALIDATION`):**
+  - Criado `MobileCameraTouchController.h` (zoom/pitch clamped `-15..+12` / `-15..+10`, rotação normalizada `-180..+180°`, reset `F10`), ligado em `MobileTouchRouter` (suprime clique esquerdo durante gesto 2 dedos no mundo), `MobileHudLayout` (botão `CAM`, 25 botões sem sobreposição em `4:3`–`21:9`), `MobileControlsBridge`, `android_bootstrap.cpp` e `Camera3D.cpp` (`#if defined(__ANDROID__)`).
+- **Correções durante o gate `TASK-169`:** adicionado `#include "NewUICustomMessageBox.h"` em `ZzzInterface.cpp` (`#if defined(__ANDROID__)`) e `friend class CNewUIMainFrameWindow;` / `HOTKEY_COUNT` em `NewUIMainFrameWindow.{h,cpp}` (`#if defined(__ANDROID__)`).
+- **Testes offline WSL:** **8/8 suítes, `2.569/2.569 PASS`** (`-Wall -Wextra -Werror`).
+- **Gate PC (`MSBuild Main.vcxproj`, `Global Release|Win32`, `BelowNormal`, `3` workers, `8.4 GB` RAM livre):** **`MSBUILD_EXIT=0`** (`1m5s`), `Main.exe` `7.531.520` B (`SHA-256 98aad031e131fb3b8ca0393d68dfaadb99e212581d168e9bfe1aee23cd288f84`).
+- **Gate Android dev (`build-android-apk-safe.ps1`, sem `-WithClientData`, `-NoDaemon`, `NativeJobs=3`, `GradleWorkers=2`):** **`GRADLE_EXIT=0`** (`107.4s`), `I:\MuGlok-Dev\releases\MuGlok-android-dev-etapa-b-arm64-v8a-debug.apk` (`4.680.627` B / `4.5 MB`, `SHA-256 40287b957c59560758b57a32f5bed7fe28a68412c6b22ceed384fceab0df3883`), **`apksigner verify` OK (v2)**.
+- **Instalação:** `adb install -r` pulado (MuMu Player offline em `127.0.0.1:16384`).
+
+## 2026-12-23 — `TASK-167` (Barra retrátil de atalhos, `CHAT`/IME Android e menu contextual de jogador)
+- **Implementado (`TASK-167`, Android-only, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - `MobileHudLayout.{h,cpp}`: `kMaxHudButtons=32`, botão fixo `CHAT` ao lado de `MENU` e barra retrátil com 11 atalhos (`MAP`, `MINI`, `INV`, `CHAR`, `PTY`, `GLD`, `CMD`, `AUTO`, `ALT`, `PVP`, `ESC`), zero sobreposição em `4:3`–`21:9`.
+  - `MobileCombatCluster.{h,cpp}` + `MobileControlsBridge.{h,cpp}`: ações `OpenChat`, `ToggleShortcutWindow`, `ToggleAutoAttack`, `OpenSystemMenu` e modificadores virtuais `Alt`/`Ctrl` (resetados em `Reset()`).
+  - `ZzzInterface.cpp` (`#if defined(__ANDROID__)`), `NewUIHotKey.cpp` (`#if defined(__ANDROID__)`: menu contextual `OpenQuickCommand` por long-press `VK_RBUTTON` em jogador próximo sem precisar de `Alt`, com clamp de tela) e `android_bootstrap.cpp` (`AKEY_EVENT_ACTION_MULTIPLE`, símbolos/numpad adicionais e propagação de `VK_MENU`/`VK_CONTROL`). Zero alteração em `Main.vcxproj`.
+- **Testes offline WSL:** `MobileHudLayoutTests` (`2188/2188 PASS`), `MobileCombatClusterTests` (`50/50 PASS`), total **`2428/2428 PASS`** em 7 suítes (`-Wall -Wextra -Werror`).
+- **Próximo passo:** `TASK-168` (Câmera 3D touch: pinça + rotação 2 dedos + reset) e gate `TASK-169` (compilação/validação Etapa B).
+
+## 2026-12-23 — `TASK-166` (`MobileCombatCluster` + ações reais `ATK`/`TGT`/`LOOT`/`S1..S4`/`Q..R`)
+- **Implementado (`TASK-166`, Android-only, `IMPLEMENTED_PENDING_VALIDATION`):**
+  - Criado `MobileCombatCluster.{h,cpp}` (ring-buffer fixo de 8 ações, hold `ATK`, ciclo determinístico de alvos monstros `PickNextNearbyTarget`, auto-alvo `PickBestAutoTarget` e throttle de badges `250 ms`).
+  - Expandido `MobileControlsBridge.{h,cpp}` e ligado em `CMakeLists.txt`, `android_bootstrap.cpp` (`SetVirtualRightButton(IsMobileAttackHeld())`), `NewUIMainFrameWindow.{h,cpp}` (`GetHotKeyItemCountMobile`/`UseHotKeyItemMobile` sob `#if defined(__ANDROID__)`) e `ZzzInterface.cpp` (`MoveHero()` sob `#if defined(__ANDROID__)`, mantendo `Main.exe` intacto).
+- **Testes offline WSL:** `MobileCombatClusterTests` (`39/39 PASS`), total **`757/757 PASS`** em 7 suítes C++17 (`-Wall -Wextra -Werror`).
+- **Próximo passo:** `TASK-167` (barra retrátil de atalhos, Chat/IME UTF-8 e menu contextual de jogador).
+
 ## 2026-12-23 — GitHub Release `v0.1.0-alpha.29` publicada (Android full APK — Etapa A semi-concluída)
 - **URL:** https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.29 (`isPrerelease: true`).
 - **Artefatos:** `MuGlok-android-full-v0.1.0-alpha.29-arm64-v8a-debug.apk` (`1.330.746.342` B / `1269.1 MB`, `19.828` assets `assets/Data/`, `libmu_android_bootstrap.so` `14.157.568` B / `CRC 0x78e5be34`, `SHA-256 1b6e52732dade02e100d0d1f28e171c0ea75495c30bbdced2e641960392a04b4`, `apksigner verify` OK v2) + `.sha256`.

@@ -1751,30 +1751,53 @@ namespace
 			return IsShiftPressed(meta_state) ? kShiftDigits[index] : static_cast<char>('0' + index);
 		}
 
+		if (key_code >= AKEYCODE_NUMPAD_0 && key_code <= AKEYCODE_NUMPAD_9)
+		{
+			return static_cast<char>('0' + (key_code - AKEYCODE_NUMPAD_0));
+		}
+
 		switch (key_code)
 		{
 		case AKEYCODE_SPACE:
 			return ' ';
 		case AKEYCODE_PERIOD:
 			return IsShiftPressed(meta_state) ? '>' : '.';
+		case AKEYCODE_NUMPAD_DOT:
+			return '.';
 		case AKEYCODE_COMMA:
 			return IsShiftPressed(meta_state) ? '<' : ',';
 		case AKEYCODE_MINUS:
 			return IsShiftPressed(meta_state) ? '_' : '-';
+		case AKEYCODE_NUMPAD_SUBTRACT:
+			return '-';
 		case AKEYCODE_EQUALS:
 			return IsShiftPressed(meta_state) ? '+' : '=';
+		case AKEYCODE_NUMPAD_EQUALS:
+			return '=';
+		case AKEYCODE_PLUS:
+		case AKEYCODE_NUMPAD_ADD:
+			return '+';
+		case AKEYCODE_STAR:
+		case AKEYCODE_NUMPAD_MULTIPLY:
+			return '*';
 		case AKEYCODE_SEMICOLON:
 			return IsShiftPressed(meta_state) ? ':' : ';';
 		case AKEYCODE_APOSTROPHE:
 			return IsShiftPressed(meta_state) ? '"' : '\'';
 		case AKEYCODE_SLASH:
 			return IsShiftPressed(meta_state) ? '?' : '/';
+		case AKEYCODE_NUMPAD_DIVIDE:
+			return '/';
 		case AKEYCODE_BACKSLASH:
 			return IsShiftPressed(meta_state) ? '|' : '\\';
 		case AKEYCODE_LEFT_BRACKET:
 			return IsShiftPressed(meta_state) ? '{' : '[';
 		case AKEYCODE_RIGHT_BRACKET:
 			return IsShiftPressed(meta_state) ? '}' : ']';
+		case AKEYCODE_NUMPAD_LEFT_PAREN:
+			return '(';
+		case AKEYCODE_NUMPAD_RIGHT_PAREN:
+			return ')';
 		case AKEYCODE_GRAVE:
 			return IsShiftPressed(meta_state) ? '~' : '`';
 		case AKEYCODE_AT:
@@ -6206,8 +6229,26 @@ log_preview_action:
 		{
 			const bool is_down = (action == AKEY_EVENT_ACTION_DOWN);
 			const bool is_up = (action == AKEY_EVENT_ACTION_UP);
-			if (!is_down && !is_up)
+			const bool is_multiple = (action == AKEY_EVENT_ACTION_MULTIPLE);
+			if (!is_down && !is_up && !is_multiple)
 			{
+				return 0;
+			}
+
+			if (is_multiple && platform::GetFocusedAndroidTextInputBox() != NULL && key_code != AKEYCODE_UNKNOWN)
+			{
+				const char ch = TranslateAndroidKeyCodeToAscii(key_code, meta_state);
+				if (ch != '\0')
+				{
+					int repeat = AKeyEvent_getRepeatCount(event);
+					if (repeat < 1) repeat = 1;
+					if (repeat > 16) repeat = 16;
+					for (int r = 0; r < repeat; ++r)
+					{
+						platform::DispatchAndroidTextInputChar(ch);
+					}
+					return 1;
+				}
 				return 0;
 			}
 
@@ -6738,7 +6779,9 @@ log_preview_action:
 		if (CheckRenderNextFrame())
 		{
 			// Deliver latched multi-touch mouse projection so fast taps (<1 frame) never drop push or pop.
+			state->mobile_touch_router.SetVirtualRightButton(platform::mobile::IsMobileAttackHeld());
 			const platform::mobile::TouchMouseProjection proj = state->mobile_touch_router.ConsumeFrameMouseProjection(GetMonotonicTimeMs());
+			platform::mobile::PushTwoFingerCameraDelta(state->mobile_touch_router.ConsumeTwoFingerCameraDelta());
 			const int max_x = state->game_mouse_metrics.max_mouse_x > 0 ? state->game_mouse_metrics.max_mouse_x : 0;
 			const int max_y = state->game_mouse_metrics.max_mouse_y > 0 ? state->game_mouse_metrics.max_mouse_y : 0;
 			if (proj.has_primary_pointer || proj.left_push || proj.left_pop || proj.right_push || proj.right_pop)
@@ -6767,6 +6810,14 @@ log_preview_action:
 
 			platform::SetLegacyClientCursorPosition(state->game_mouse_state.x, state->game_mouse_state.y);
 			platform::SyncLegacyClientMouseState(&state->game_mouse_state);
+			if (platform::mobile::IsMobileAltModifierActive())
+			{
+				platform::SetAndroidVirtualKeyState(VK_MENU, true);
+			}
+			if (platform::mobile::IsMobileCtrlModifierActive())
+			{
+				platform::SetAndroidVirtualKeyState(VK_CONTROL, true);
+			}
 
 			RenderScene(g_hDC);
 			// NOTE: Do NOT call SwapBuffers() here — the game's own rendering

@@ -2,7 +2,7 @@
 
 - **Última atualização:** `2026-12-23`
 - **Resumo:** **Etapa A (`TASK-159`–`TASK-163`) marcada como semi-concluída (`PARTIAL_PENDING_PHONE_VALIDATION`)** — ocultação de `RenderCursor()` validada ao vivo no MuMu Player; demais gestos touch serão testados no celular físico com o APK completo `v0.1.0-alpha.29`.
-- **Tarefa ativa:** **`v0.1.0-alpha.29`** publicada (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.29); **`TASK-164`–`TASK-165`** (`MobileVirtualJoystick` + `MobileHudOverlay`) concluídas offline (**`718/718 PASS`**); próxima de código: **`TASK-166`** (ações do cluster de combate/skills/poções/loot).
+- **Tarefa ativa:** **Etapa B (`TASK-164`–`TASK-169`) compilada, assinada e testada offline (`2569/2569 PASS`)** — PC `MSBuild` `exit 0` (`98aad031...`) + APK dev `4.680.627B` (`40287b95...`, `apksigner` v2 OK); aguardando abrir o MuMu para instalar/testar, ou seguir para **Etapa C — `TASK-170`** (`TargetManager`).
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`); `adb reverse` (`44405`/`45901`) ativo em `127.0.0.1:16384`. Patch server `8088`: **parado**.
   - `Main.exe` (`e53b6f71...`, `7.531.008` bytes, `v0.1.0-alpha.28`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.

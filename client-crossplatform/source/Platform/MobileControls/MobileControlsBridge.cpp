@@ -8,8 +8,25 @@ namespace mobile
 	{
 		MobileVirtualJoystick g_virtual_joystick;
 		MobileHudLayout g_hud_layout;
+		MobileCombatCluster g_combat_cluster;
 		bool g_gameplay_hud_enabled = false;
-		int32_t g_button_pointers[kMaxHudButtons] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+		TwoFingerGestureDelta g_pending_camera_delta;
+		bool g_has_pending_camera_delta = false;
+		bool g_pending_camera_reset = false;
+		int32_t g_button_pointers[kMaxHudButtons];
+		bool g_button_pointers_initialized = false;
+
+		void EnsureButtonPointersInit()
+		{
+			if (!g_button_pointers_initialized)
+			{
+				for (int i = 0; i < kMaxHudButtons; ++i)
+				{
+					g_button_pointers[i] = -1;
+				}
+				g_button_pointers_initialized = true;
+			}
+		}
 	} // namespace
 
 	MobileVirtualJoystick& GetVirtualJoystick()
@@ -20,6 +37,11 @@ namespace mobile
 	MobileHudLayout& GetHudLayout()
 	{
 		return g_hud_layout;
+	}
+
+	MobileCombatCluster& GetCombatCluster()
+	{
+		return g_combat_cluster;
 	}
 
 	void SetGameplayHudEnabled(bool enabled)
@@ -36,6 +58,73 @@ namespace mobile
 		return g_gameplay_hud_enabled;
 	}
 
+	bool IsMobileAttackHeld()
+	{
+		return g_gameplay_hud_enabled && g_combat_cluster.IsAttackHeld();
+	}
+
+	bool IsMobileAltModifierActive()
+	{
+		return g_gameplay_hud_enabled && g_combat_cluster.IsAltModifierActive();
+	}
+
+	bool IsMobileCtrlModifierActive()
+	{
+		return g_gameplay_hud_enabled && g_combat_cluster.IsCtrlModifierActive();
+	}
+
+	bool PopMobileCombatAction(CombatHudAction* out_action)
+	{
+		return g_combat_cluster.PopAction(out_action);
+	}
+
+	void PushTwoFingerCameraDelta(const TwoFingerGestureDelta& delta)
+	{
+		if (!delta.active)
+		{
+			return;
+		}
+		if (!g_has_pending_camera_delta)
+		{
+			g_pending_camera_delta = delta;
+			g_has_pending_camera_delta = true;
+		}
+		else
+		{
+			g_pending_camera_delta.pinch_scale_delta += delta.pinch_scale_delta;
+			g_pending_camera_delta.rotation_deg_delta += delta.rotation_deg_delta;
+			g_pending_camera_delta.center_x = delta.center_x;
+			g_pending_camera_delta.center_y = delta.center_y;
+		}
+	}
+
+	bool PopTwoFingerCameraDelta(TwoFingerGestureDelta* out_delta)
+	{
+		if (!g_has_pending_camera_delta || out_delta == nullptr)
+		{
+			return false;
+		}
+		*out_delta = g_pending_camera_delta;
+		g_pending_camera_delta = TwoFingerGestureDelta{};
+		g_has_pending_camera_delta = false;
+		return true;
+	}
+
+	void RequestMobileCameraReset()
+	{
+		g_pending_camera_reset = true;
+	}
+
+	bool ConsumeMobileCameraReset()
+	{
+		if (!g_pending_camera_reset)
+		{
+			return false;
+		}
+		g_pending_camera_reset = false;
+		return true;
+	}
+
 	void UpdateMobileHudFrameContext(const HudVisibilityContext& ctx)
 	{
 		g_hud_layout.UpdateContext(ctx);
@@ -46,8 +135,16 @@ namespace mobile
 
 	void ResetMobileControlsRuntime()
 	{
+		EnsureButtonPointersInit();
 		g_virtual_joystick.Reset();
+		g_combat_cluster.Reset();
+		g_hud_layout.SetMenuExpanded(false);
+		g_hud_layout.SetButtonToggle(HudButtonId::ShortcutAltNames, false);
+		g_hud_layout.SetButtonToggle(HudButtonId::ShortcutCtrlPvp, false);
 		g_hud_layout.ClearAllButtonPresses();
+		g_pending_camera_delta = TwoFingerGestureDelta{};
+		g_has_pending_camera_delta = false;
+		g_pending_camera_reset = false;
 		for (int i = 0; i < kMaxHudButtons; ++i)
 		{
 			g_button_pointers[i] = -1;
@@ -77,8 +174,91 @@ namespace mobile
 		}
 		if (owner == TouchOwner::HudButton && owner_tag >= 0 && owner_tag < kMaxHudButtons)
 		{
+			EnsureButtonPointersInit();
 			g_button_pointers[owner_tag] = pointer_id;
-			g_hud_layout.SetButtonPressed(static_cast<HudButtonId>(owner_tag), true);
+			const HudButtonId id = static_cast<HudButtonId>(owner_tag);
+			g_hud_layout.SetButtonPressed(id, true);
+
+			switch (id)
+			{
+			case HudButtonId::AttackSkill:
+				g_combat_cluster.SetAttackHeld(true);
+				break;
+			case HudButtonId::TargetCycle:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::TargetCycle);
+				break;
+			case HudButtonId::LootPickup:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::LootPickup);
+				break;
+			case HudButtonId::SkillSlot1:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::SelectSkillSlot, 1);
+				break;
+			case HudButtonId::SkillSlot2:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::SelectSkillSlot, 2);
+				break;
+			case HudButtonId::SkillSlot3:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::SelectSkillSlot, 3);
+				break;
+			case HudButtonId::SkillSlot4:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::SelectSkillSlot, 4);
+				break;
+			case HudButtonId::PotionQ:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::UsePotionSlot, 0);
+				break;
+			case HudButtonId::PotionW:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::UsePotionSlot, 1);
+				break;
+			case HudButtonId::PotionE:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::UsePotionSlot, 2);
+				break;
+			case HudButtonId::PotionR:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::UsePotionSlot, 3);
+				break;
+			case HudButtonId::MenuToggle:
+				g_hud_layout.SetMenuExpanded(!g_hud_layout.IsMenuExpanded());
+				break;
+			case HudButtonId::ChatOpen:
+				g_hud_layout.SetMenuExpanded(false);
+				g_combat_cluster.EnqueueAction(CombatHudActionType::OpenChat);
+				break;
+			case HudButtonId::ShortcutMap:
+			case HudButtonId::ShortcutMinimap:
+			case HudButtonId::ShortcutInventory:
+			case HudButtonId::ShortcutCharacter:
+			case HudButtonId::ShortcutParty:
+			case HudButtonId::ShortcutGuild:
+			case HudButtonId::ShortcutCommand:
+				g_hud_layout.SetMenuExpanded(false);
+				g_combat_cluster.EnqueueAction(CombatHudActionType::ToggleShortcutWindow, static_cast<int>(id));
+				break;
+			case HudButtonId::ShortcutAutoAttack:
+				g_combat_cluster.EnqueueAction(CombatHudActionType::ToggleAutoAttack);
+				break;
+			case HudButtonId::ShortcutAltNames:
+			{
+				const bool nextAlt = !g_combat_cluster.IsAltModifierActive();
+				g_combat_cluster.SetAltModifier(nextAlt);
+				g_hud_layout.SetButtonToggle(HudButtonId::ShortcutAltNames, nextAlt);
+				break;
+			}
+			case HudButtonId::ShortcutCtrlPvp:
+			{
+				const bool nextCtrl = !g_combat_cluster.IsCtrlModifierActive();
+				g_combat_cluster.SetCtrlModifier(nextCtrl);
+				g_hud_layout.SetButtonToggle(HudButtonId::ShortcutCtrlPvp, nextCtrl);
+				break;
+			}
+			case HudButtonId::ShortcutSystemMenu:
+				g_hud_layout.SetMenuExpanded(false);
+				g_combat_cluster.EnqueueAction(CombatHudActionType::OpenSystemMenu);
+				break;
+			case HudButtonId::ShortcutCamReset:
+				g_hud_layout.SetMenuExpanded(false);
+				RequestMobileCameraReset();
+				break;
+			default:
+				break;
+			}
 		}
 	}
 
@@ -92,6 +272,7 @@ namespace mobile
 
 	void DispatchMobileHudPointerUp(int32_t pointer_id)
 	{
+		EnsureButtonPointersInit();
 		if (g_virtual_joystick.GetPointerId() == pointer_id)
 		{
 			g_virtual_joystick.OnPointerUp(pointer_id);
@@ -102,7 +283,12 @@ namespace mobile
 			if (g_button_pointers[i] == pointer_id)
 			{
 				g_button_pointers[i] = -1;
-				g_hud_layout.SetButtonPressed(static_cast<HudButtonId>(i), false);
+				const HudButtonId id = static_cast<HudButtonId>(i);
+				g_hud_layout.SetButtonPressed(id, false);
+				if (id == HudButtonId::AttackSkill)
+				{
+					g_combat_cluster.SetAttackHeld(false);
+				}
 			}
 		}
 	}

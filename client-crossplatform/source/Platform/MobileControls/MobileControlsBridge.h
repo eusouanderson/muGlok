@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Platform/MobileControls/MobileCombatCluster.h"
 #include "Platform/MobileControls/MobileHudLayout.h"
 #include "Platform/MobileControls/MobileVirtualJoystick.h"
 
@@ -9,9 +10,20 @@ namespace mobile
 {
 	MobileVirtualJoystick& GetVirtualJoystick();
 	MobileHudLayout& GetHudLayout();
+	MobileCombatCluster& GetCombatCluster();
 
 	void SetGameplayHudEnabled(bool enabled);
 	bool IsGameplayHudEnabled();
+
+	bool IsMobileAttackHeld();
+	bool IsMobileAltModifierActive();
+	bool IsMobileCtrlModifierActive();
+	bool PopMobileCombatAction(CombatHudAction* out_action);
+
+	void PushTwoFingerCameraDelta(const TwoFingerGestureDelta& delta);
+	bool PopTwoFingerCameraDelta(TwoFingerGestureDelta* out_delta);
+	void RequestMobileCameraReset();
+	bool ConsumeMobileCameraReset();
 
 	void UpdateMobileHudFrameContext(const HudVisibilityContext& ctx);
 	void ResetMobileControlsRuntime();

@@ -21,7 +21,20 @@ namespace mobile
 		PotionW,
 		PotionE,
 		PotionR,
-		MenuToggle
+		MenuToggle,
+		ChatOpen,
+		ShortcutMap,
+		ShortcutMinimap,
+		ShortcutInventory,
+		ShortcutCharacter,
+		ShortcutParty,
+		ShortcutGuild,
+		ShortcutCommand,
+		ShortcutAutoAttack,
+		ShortcutAltNames,
+		ShortcutCtrlPvp,
+		ShortcutSystemMenu,
+		ShortcutCamReset
 	};
 
 	struct HudSafeAreaInsets
@@ -61,7 +74,7 @@ namespace mobile
 		const char* label = "";
 	};
 
-	constexpr int kMaxHudButtons = 16;
+	constexpr int kMaxHudButtons = 32;
 
 	struct HudComputedLayout
 	{
@@ -91,6 +104,8 @@ namespace mobile
 		void SetButtonPressed(HudButtonId id, bool pressed);
 		void SetButtonBadge(HudButtonId id, int count);
 		void SetButtonToggle(HudButtonId id, bool active);
+		void SetMenuExpanded(bool expanded);
+		bool IsMenuExpanded() const;
 		void ClearAllButtonPresses();
 
 	private:
@@ -101,6 +116,7 @@ namespace mobile
 
 		HudLayoutConfig config_;
 		HudComputedLayout layout_;
+		bool menu_expanded_ = false;
 		bool stored_pressed_[kMaxHudButtons];
 		bool stored_toggle_[kMaxHudButtons];
 		int stored_badge_[kMaxHudButtons];

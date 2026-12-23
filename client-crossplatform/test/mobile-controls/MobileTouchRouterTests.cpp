@@ -268,6 +268,30 @@ namespace
 		auto dt2 = router.ConsumeFrameMouseProjection(1236);
 		Check(!dt2.left_double_click, "dt is one-shot");
 	}
+	void TestTwoFingerWorldCameraSuppressesLeftClick()
+	{
+		MockLayout layout;
+		platform::mobile::MobileTouchRouter router;
+		router.SetOwnerResolver(&ResolveTestOwner, &layout);
+
+		// Two HUD fingers must NOT trigger camera gesture
+		Check(router.OnPointerDown(0, 60.0f, 350.0f, 10), "cam hud 0");
+		Check(router.OnPointerDown(1, 550.0f, 350.0f, 20), "cam hud 1");
+		(void)router.ConsumeFrameMouseProjection(25);
+		Check(!router.ConsumeTwoFingerCameraDelta().active, "hud fingers do not trigger camera gesture");
+		router.ReleaseAllPointers();
+
+		// Two world fingers activate camera gesture and suppress left-click movement
+		Check(router.OnPointerDown(2, 200.0f, 200.0f, 100), "cam world 0 down");
+		Check(router.OnPointerDown(3, 300.0f, 200.0f, 110), "cam world 1 down");
+		Check(router.OnPointerMove(2, 180.0f, 200.0f, 120), "cam world 0 pinch out");
+		Check(router.OnPointerMove(3, 320.0f, 200.0f, 120), "cam world 1 pinch out");
+		auto fp = router.ConsumeFrameMouseProjection(125);
+		Check(!fp.left_down && !fp.left_push && !fp.left_pop, "2f world camera suppresses left click");
+		auto cd = router.ConsumeTwoFingerCameraDelta();
+		Check(cd.active && cd.pinch_scale_delta > 30.0f, "2f world camera reports positive pinch delta");
+		Check(!router.ConsumeTwoFingerCameraDelta().active, "camera delta consumed once");
+	}
 } // namespace
 
 int main()
@@ -279,6 +303,7 @@ int main()
 	TestDuplicateInvalidCancelAndCapacity();
 	TestLongPressRightClickAndDragGuard();
 	TestVirtualRightButtonPulseAndDoubleTap();
+	TestTwoFingerWorldCameraSuppressesLeftClick();
 
 	if (g_failures == 0)
 	{
