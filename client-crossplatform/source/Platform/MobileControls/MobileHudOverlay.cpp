@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "Platform/MobileControls/MobileHudOverlay.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
+#include "Platform/RenderBackend.h"
+#include "Platform/RenderColorCompat.h"
 #include "ZzzOpenglUtil.h"
 #include "UIControls.h"
 
@@ -17,8 +19,8 @@ namespace mobile
 	{
 		void DrawFilledPanel(float x, float y, float w, float h, float r, float g, float b, float a, float radius)
 		{
-			glColor4f(r, g, b, a);
-			RenderColorRadius(x, y, w, h, a, 0, radius);
+			platform::GetRenderBackend().SetCurrentColor(r, g, b, a);
+			RenderColorRadius(x, y, w, h, 0.0f, 0, radius);
 		}
 	} // namespace
 

@@ -3571,7 +3571,7 @@ void CUITextInputBox::Render()
 	std::string display_text = IsPassword() ? std::string(strlen(raw_text), '*') : std::string(raw_text);
 
 	SIZE text_size = { 0, 0 };
-	g_pRenderText->SetFont(g_hFixFont);
+	g_pRenderText->SetFont(g_hFontBold);
 	g_pRenderText->SetTextColor(m_dwTextColor);
 	g_pRenderText->SetBgColor(0);
 	if (!display_text.empty())
@@ -3586,8 +3586,8 @@ void CUITextInputBox::Render()
 		if (caret_x > m_iPos_x + m_iWidth - 2)
 			caret_x = m_iPos_x + m_iWidth - 2;
 		EnableAlphaTest();
-		glColor4f(1.f, 0.92f, 0.72f, 0.95f);
-		RenderColor(caret_x, m_iPos_y + 1, 2, caret_h);
+		platform::GetRenderBackend().SetCurrentColor(1.f, 0.92f, 0.72f, 0.95f);
+		RenderColor(caret_x, m_iPos_y + 1, 2, caret_h, 0.0f, 0);
 		EndRenderColor();
 	}
 

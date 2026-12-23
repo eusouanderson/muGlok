@@ -1328,9 +1328,9 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/android/app/src/main/java/com/roxgaming/mu/MuNativeActivity.java`, `client-crossplatform/android/app/src/main/AndroidManifest.xml`, `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`, `client-crossplatform/source/Platform/LegacyAndroidUiCompat.cpp`.
 - [ ] `TASK-196` — Android: Tela de Login responsiva e tocável (`340×216`, `y=34` acima do teclado)
-  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-23` — `LoginWin.cpp` sob `#if defined(__ANDROID__)`, caixas `204×30`, botões `114×38`, zero mudança PC; `MSBUILD_EXIT=0` `93855cdc...`, APK full `v0.1.0-alpha.31` `78fa1117...`, `apksigner` v2 OK).
+  - **Status:** PARTIAL_MUMU_OK_PENDING_PHONE_VALIDATION (`2026-12-23` — corrigido bug de painel branco sólido em `LoginWin.cpp` / `MobileHudOverlay.cpp` (`RenderColorRadius` com `Alpha=0.0f` + `SetCurrentColor` + `#include "Platform/RenderColorCompat.h"`), inputs centralizados `dlgY+60`/`dlgY+104`, fontes `g_hFontBig`/`g_hFontBold` em `LoginWin.cpp` e `UIControls.cpp`; `MobileHudLayoutTests` `2426/2426 PASS`, APK full `v0.1.0-alpha.32` `06ab59c6...` `apksigner` v2 OK e `INSTALL_EXIT=0` no MuMu Player; falta validação completa no celular físico).
   - **Prioridade:** P0
-  - **Arquivos:** `client-crossplatform/source/LoginWin.cpp`.
+  - **Arquivos:** `client-crossplatform/source/LoginWin.cpp`, `client-crossplatform/source/UIControls.cpp`, `client-crossplatform/source/Platform/MobileControls/MobileHudOverlay.cpp`.
 - [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor (fora do caminho crítico):** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
 
 ## Em andamento
@@ -1346,7 +1346,7 @@ Nenhuma.
 - `TASK-166` — `MobileCombatCluster` + ações `ATK`/`TGT`/`LOOT`/`S1..S4`/`Q..R` (offline `50/50 PASS`; aguardando gate Android).
 - `TASK-167` — Barra retrátil 11 atalhos + `CHAT`/IME + menu contextual de jogador (offline `2188/2188`→`2304/2304 PASS`; compilada/assinada no gate `TASK-169`).
 - `TASK-170`–`TASK-175` — **Etapa C Competitive Combat Engine (`COMPILED_PENDING_LIVE_VALIDATION`)**: `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore` e `CombatHudIndicators` integrados ao HUD Android (`14/14` suítes `2.760/2.760 PASS`; PC `MSBuild exit 0` `3ed63564...`; APK dev `4a1c15be...`, `.so` `14.243.024B` `CRC 0x55f97f81`, `apksigner` v2 OK; pendente validação ao vivo).
-- `TASK-195`–`TASK-196` — **Teclado IME (`MuNativeActivity`) + Login Responsivo Android (`v0.1.0-alpha.31`, `COMPILED_PENDING_PHONE_VALIDATION`)**: `78fa1117...` (`1.335.289.068B`, `classes.dex`+`classes2.dex`, `.so` `14.318.256B` `CRC 0x8895cfb8`, `apksigner` v2 OK); PC `93855cdc...`.
+- `TASK-195`–`TASK-196` — **Teclado IME (`MuNativeActivity`) + Login Responsivo Android (`v0.1.0-alpha.32`, `PARTIAL_MUMU_OK_PENDING_PHONE_VALIDATION`)**: corrigido painel branco sólido (`RenderColorRadius(..., 0.0f, 0, radius)` + `SetCurrentColor` + `RenderColorCompat.h`) e legibilidade (`g_hFontBig`/`g_hFontBold`); APK full `06ab59c6...` (`1.335.289.103B`, `.so` `14.318.104B` `CRC 0x4bf8fb64`, `apksigner` v2 OK, `INSTALL_EXIT=0` no MuMu Player).
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas

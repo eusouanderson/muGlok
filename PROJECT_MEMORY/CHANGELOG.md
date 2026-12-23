@@ -1,5 +1,16 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-23 — Fix RenderColorRadius (Login Branco + HUD Mobile) e GitHub Release `v0.1.0-alpha.32`
+- **Causa-raiz:** `RenderColorRadius` (`ZzzOpenglUtil.cpp:1291-1305`) sobrescrevia RGB para branco `(1,1,1)` sempre que `Alpha > 0.f` e `Flag == 0`, ignorando `glColor4f`/`SetCurrentColor`. Além disso, `MobileHudOverlay.cpp` não incluía `Platform/RenderColorCompat.h`.
+- **Correções (zero alteração no Windows; mudanças em `LoginWin.cpp` e `UIControls.cpp` estritamente dentro de `#if defined(__ANDROID__)`):**
+  - `client-crossplatform/source/LoginWin.cpp`: `SetCurrentColor` + `RenderColorRadius(..., 0.0f, 0, radius)` nas 8 camadas do painel/inputs/botões, inputs centralizados (`dlgY+60`/`dlgY+104`), fontes `g_hFontBig`/`g_hFontBold` e `DisableAlphaBlend()`.
+  - `client-crossplatform/source/UIControls.cpp`: texto digitado em `g_hFontBold` e caret com `SetCurrentColor` + `RenderColor(..., 0.0f, 0)`.
+  - `client-crossplatform/source/Platform/MobileControls/MobileHudOverlay.cpp`: `#include "Platform/RenderBackend.h"` e `"Platform/RenderColorCompat.h"` + `DrawFilledPanel` usando `SetCurrentColor` e `Alpha = 0.0f`.
+- **Verificação:**
+  - `MobileHudLayoutTests`: **`ALL PASSED (checks=2426, failures=0)`**.
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`509.3s`, log `I:\MuGlok-Dev\logs\android-build-alpha32.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.32-arm64-v8a-debug.apk` (`1.335.289.103` B, `SHA-256 06ab59c6c33a899c752a8c641f6e831f811cad5939e2e5daa0f7c94c6f451458`), `.so` `14.318.104` B (`CRC 0x4bf8fb64`), checkout `assets/client_runtime.ini` restaurado para `127.0.0.1` e APK com `192.168.0.7`, **`apksigner verify` OK (v2)**.
+  - MuMu Player (`127.0.0.1:16384`): **`INSTALL_EXIT=0`** (`31.3s`), OpenMU online (PID `75472`, `44405`/`45901`/`5080`).
+
 ## 2026-12-23 — `TASK-195` + `TASK-196` e GitHub Release `v0.1.0-alpha.31` (Teclado IME + Login Responsivo Android)
 - **Validação parcial no celular físico (`v0.1.0-alpha.30`):** conexão LAN OK — servidor apareceu normalmente para conectar via Wi-Fi; usuário reportou caixa de login muito pequena e ausência de abertura do teclado ao tocar em login/senha.
 - **Implementado (`COMPILED_PENDING_PHONE_VALIDATION`, zero alteração em `Main.vcxproj`):**

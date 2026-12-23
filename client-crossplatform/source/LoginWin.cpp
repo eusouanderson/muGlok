@@ -216,12 +216,12 @@ void CLoginWin::Show(bool bShow)
 		if (m_pIDInputBox != NULL)
 		{
 			m_pIDInputBox->SetState(UISTATE_NORMAL);
-			m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 58);
+			m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 60);
 		}
 		if (m_pPassInputBox != NULL)
 		{
 			m_pPassInputBox->SetState(UISTATE_NORMAL);
-			m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 102);
+			m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 104);
 		}
 	}
 	else
@@ -307,9 +307,9 @@ void CLoginWin::UpdateWhileShow(double dDeltaTick)
 	int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
 	ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
 	if (m_pIDInputBox != NULL)
-		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 58);
+		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 60);
 	if (m_pPassInputBox != NULL)
-		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 102);
+		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 104);
 
 	if (MouseLButtonPush)
 	{
@@ -365,39 +365,39 @@ void CLoginWin::RenderControls()
 	ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
 
 	if (m_pIDInputBox != NULL)
-		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 58);
+		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 60);
 	if (m_pPassInputBox != NULL)
-		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 102);
+		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 104);
 
 	::EnableAlphaTest();
-	// Gold border + translucent dark panel (large, legible, above soft keyboard)
-	glColor4f(0.78f, 0.64f, 0.30f, 0.90f);
-	RenderColorRadius(static_cast<float>(dlgX - 2), static_cast<float>(dlgY - 2), static_cast<float>(dlgW + 4), static_cast<float>(dlgH + 4), 0.90f, 0, 10.0f);
-	glColor4f(0.06f, 0.08f, 0.13f, 0.92f);
-	RenderColorRadius(static_cast<float>(dlgX), static_cast<float>(dlgY), static_cast<float>(dlgW), static_cast<float>(dlgH), 0.92f, 0, 8.0f);
+	// Gold border + translucent dark panel (pass Alpha=0.0f so RenderColorRadius keeps SetCurrentColor RGB)
+	platform::GetRenderBackend().SetCurrentColor(0.78f, 0.64f, 0.30f, 0.90f);
+	RenderColorRadius(static_cast<float>(dlgX - 2), static_cast<float>(dlgY - 2), static_cast<float>(dlgW + 4), static_cast<float>(dlgH + 4), 0.0f, 0, 10.0f);
+	platform::GetRenderBackend().SetCurrentColor(0.06f, 0.08f, 0.13f, 0.92f);
+	RenderColorRadius(static_cast<float>(dlgX), static_cast<float>(dlgY), static_cast<float>(dlgW), static_cast<float>(dlgH), 0.0f, 0, 8.0f);
 
 	const bool idFocused = (m_pIDInputBox != NULL && m_pIDInputBox->HaveFocus());
 	const bool passFocused = (m_pPassInputBox != NULL && m_pPassInputBox->HaveFocus());
 
 	// Account box
-	glColor4f(idFocused ? 0.92f : 0.38f, idFocused ? 0.76f : 0.42f, idFocused ? 0.30f : 0.50f, 0.95f);
-	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 50), 208.0f, 34.0f, 0.95f, 0, 6.0f);
-	glColor4f(0.03f, 0.04f, 0.07f, 0.96f);
-	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 52), 204.0f, 30.0f, 0.96f, 0, 5.0f);
+	platform::GetRenderBackend().SetCurrentColor(idFocused ? 0.92f : 0.38f, idFocused ? 0.76f : 0.42f, idFocused ? 0.30f : 0.50f, 0.95f);
+	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 50), 208.0f, 34.0f, 0.0f, 0, 6.0f);
+	platform::GetRenderBackend().SetCurrentColor(0.02f, 0.03f, 0.06f, 0.98f);
+	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 52), 204.0f, 30.0f, 0.0f, 0, 5.0f);
 
 	// Password box
-	glColor4f(passFocused ? 0.92f : 0.38f, passFocused ? 0.76f : 0.42f, passFocused ? 0.30f : 0.50f, 0.95f);
-	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 94), 208.0f, 34.0f, 0.95f, 0, 6.0f);
-	glColor4f(0.03f, 0.04f, 0.07f, 0.96f);
-	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 96), 204.0f, 30.0f, 0.96f, 0, 5.0f);
+	platform::GetRenderBackend().SetCurrentColor(passFocused ? 0.92f : 0.38f, passFocused ? 0.76f : 0.42f, passFocused ? 0.30f : 0.50f, 0.95f);
+	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 94), 208.0f, 34.0f, 0.0f, 0, 6.0f);
+	platform::GetRenderBackend().SetCurrentColor(0.02f, 0.03f, 0.06f, 0.98f);
+	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 96), 204.0f, 30.0f, 0.0f, 0, 5.0f);
 
 	// OK / Cancel buttons
 	const bool okHover = CheckMouseIn(dlgX + 46, dlgY + 152, 114, 38);
 	const bool cancelHover = CheckMouseIn(dlgX + 180, dlgY + 152, 114, 38);
-	glColor4f(okHover ? 0.78f : 0.22f, okHover ? 0.56f : 0.46f, okHover ? 0.22f : 0.24f, 0.94f);
-	RenderColorRadius(static_cast<float>(dlgX + 46), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.94f, 0, 7.0f);
-	glColor4f(cancelHover ? 0.72f : 0.44f, cancelHover ? 0.24f : 0.16f, cancelHover ? 0.22f : 0.16f, 0.94f);
-	RenderColorRadius(static_cast<float>(dlgX + 180), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.94f, 0, 7.0f);
+	platform::GetRenderBackend().SetCurrentColor(okHover ? 0.78f : 0.22f, okHover ? 0.56f : 0.46f, okHover ? 0.22f : 0.24f, 0.94f);
+	RenderColorRadius(static_cast<float>(dlgX + 46), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.0f, 0, 7.0f);
+	platform::GetRenderBackend().SetCurrentColor(cancelHover ? 0.72f : 0.44f, cancelHover ? 0.24f : 0.16f, cancelHover ? 0.22f : 0.16f, 0.94f);
+	RenderColorRadius(static_cast<float>(dlgX + 180), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.0f, 0, 7.0f);
 	EndRenderColor();
 
 	unicode::t_char szAndroidServerName[MAX_TEXT_LENGTH] = { 0, };
@@ -407,23 +407,25 @@ void CLoginWin::RenderControls()
 	else
 		sprintf(szAndroidServerName, "%s", g_ServerListManager->GetSelectServerName());
 
-	g_pRenderText->SetFont(g_hFixFont);
 	g_pRenderText->SetBgColor(0);
+	g_pRenderText->SetFont(g_hFontBig);
 	g_pRenderText->SetTextColor(ARGB(255, 255, 224, 140));
-	g_pRenderText->RenderText(dlgX, dlgY + 16, szAndroidServerName, dlgW, 0, RT3_SORT_CENTER);
+	g_pRenderText->RenderText(dlgX, dlgY + 14, szAndroidServerName, dlgW, 0, RT3_SORT_CENTER);
 
+	g_pRenderText->SetFont(g_hFontBold);
 	g_pRenderText->SetTextColor(CLRDW_WHITE);
 	g_pRenderText->RenderText(dlgX + 16, dlgY + 61, GlobalText[450], 90, 0, RT3_SORT_RIGHT);
 	g_pRenderText->RenderText(dlgX + 16, dlgY + 105, GlobalText[451], 90, 0, RT3_SORT_RIGHT);
 
 	g_pRenderText->SetTextColor(ARGB(255, 255, 245, 210));
-	g_pRenderText->RenderText(dlgX + 46, dlgY + 165, GlobalText[452], 114, 0, RT3_SORT_CENTER);
-	g_pRenderText->RenderText(dlgX + 180, dlgY + 165, GlobalText[453], 114, 0, RT3_SORT_CENTER);
+	g_pRenderText->RenderText(dlgX + 46, dlgY + 164, GlobalText[452], 114, 0, RT3_SORT_CENTER);
+	g_pRenderText->RenderText(dlgX + 180, dlgY + 164, GlobalText[453], 114, 0, RT3_SORT_CENTER);
 
 	if (m_pIDInputBox != NULL)
 		m_pIDInputBox->Render();
 	if (m_pPassInputBox != NULL)
 		m_pPassInputBox->Render();
+	DisableAlphaBlend();
 	return;
 #endif
 
