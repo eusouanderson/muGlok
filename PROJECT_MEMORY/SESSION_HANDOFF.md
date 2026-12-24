@@ -1,10 +1,9 @@
 # Handoff de Sessão — MuGlok
 
 - **Data:** `2026-12-23`
-- **Estado geral:** **APK `v0.1.0-alpha.32` compilado, assinado, instalado no MuMu Player e em publicação no GitHub** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.32) — correção do painel branco sólido no login Android (`LoginWin.cpp`) e overlay HUD mobile (`MobileHudOverlay.cpp`) + fontes legíveis nos inputs (`UIControls.cpp`).
-  - **APK Full LAN (`v0.1.0-alpha.32`):** `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.32-arm64-v8a-debug.apk` (`1.335.289.103` B, `SHA-256 06ab59c6c33a899c752a8c641f6e831f811cad5939e2e5daa0f7c94c6f451458`, `.so` `14.318.104` B `CRC 0x4bf8fb64`, `apksigner` v2 OK, `192.168.0.7` no APK / `127.0.0.1` no checkout).
-  - **MuMu Player (`127.0.0.1:16384`):** `INSTALL_EXIT=0` (`31.3s`), `adb reverse` `44405`/`45901` ativo; OpenMU PID `75472` online (`44405`/`45901`/`5080`).
-  - **PC (`Main.exe`):** intacto (nenhuma linha fora de `#if defined(__ANDROID__)` foi alterada em `LoginWin.cpp`/`UIControls.cpp`).
-- **Validação parcial registrada:** no celular físico, lista de servidores carregou via Wi-Fi local (`TASK-194` parcial). Usuário aprovou commit e publicação da `v0.1.0-alpha.32` após instalação no MuMu.
-- **Pendente no celular físico (não `DONE`):** validar `TASK-195` (teclado IME/digitação/backspace/OK), `TASK-196` (painel escuro do login, inputs legíveis, botões `Connect`/`Exit`), `TASK-193` (inventário/armadura/HUDs e `MENU`/`CHAT` no topo esquerdo) e controles/HUD em jogo (Etapas A–F).
-- **Próximo passo:** Usuário baixar/instalar `v0.1.0-alpha.32` no celular físico e reportar o resultado da validação completa.
+- **Estado geral:** **APK `v0.1.0-alpha.33` compilado, assinado e em publicação no GitHub** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.33) com **`TASK-197`** (fix IME letras+números+símbolos+backspace) e **`TASK-198`** (redesign AAA **Obsidian & Antique Gold** + botões táteis grandes nas 7 telas pré-jogo Android).
+  - **APK Full LAN (`v0.1.0-alpha.33`):** `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.33-arm64-v8a-debug.apk` (`1.335.306.003` B, `SHA-256 22b2bda27ec3892d70faa7507c890608257e2f9124285f8791821939134d7d02`, `.so` `14.354.912` B `CRC 0x240e6dbd`, `classes.dex`+`classes2.dex`, `4` símbolos `nativeOnIme*` verificados, `apksigner` v2 OK, `192.168.0.7` no APK / `127.0.0.1` no checkout).
+  - **PC (`Main.exe`):** `MSBUILD_EXIT=0` (`42.4s`, `7.531.520` B, `SHA-256 0f5ab09460b9b110c1326594a2df79673ff4024fe508535ca520dd4aa1ff9c31`, zero regressão desktop).
+  - **OpenMU:** iniciado em background (`/tmp/openmu-live.log`); MuMu Player estava fechado no momento (`MUMU_NOT_CONNECTED`).
+- **Pendente no celular físico (não `DONE`):** validar `TASK-197` (digitar letras minúsculas/maiúsculas, números, símbolos e backspace em login/senha/chat), `TASK-198` (visual Obsidian & Gold e tamanho dos botões em `ServerSelWin`, `LoginWin`, `LoginMainWin`, `CharSelMainWin`, `CharMakeWin`, `SysMenuWin`, `MsgWin`), `TASK-193` (inventário/armadura/HUDs) e controles em jogo (Etapas A–F).
+- **Próximo passo:** Usuário baixar/instalar `v0.1.0-alpha.33` no celular físico e reportar o resultado.

@@ -20,6 +20,11 @@
 #include "wsclientinline.h"
 #include "UIControls.h"
 #include "ZzzOpenglUtil.h"
+#if defined(__ANDROID__)
+#include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobilePreGameLayout.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
+#endif
 
 #define	MW_OK		0
 #define	MW_CANCEL	1
@@ -152,11 +157,96 @@ bool CMsgWin::CursorInWin(int nArea)
 		return false;
 	}
 
+#if defined(__ANDROID__)
+	const bool has_input = (m_eType == MWT_STR_INPUT);
+	const int btn_count = (m_eType == MWT_BTN_BOTH || m_eType == MWT_STR_INPUT) ? 2 :
+		((m_eType == MWT_BTN_OK || m_eType == MWT_BTN_CANCEL) ? 1 : 0);
+	const platform::mobile::MsgWinLayout layout = platform::mobile::ComputeMsgWinLayout(GetWindowsX, has_input, btn_count);
+	if (layout.card.Contains(static_cast<float>(MouseX), static_cast<float>(MouseY)))
+		return true;
+#endif
+
 	return CWin::CursorInWin(nArea);
 }
 
 void CMsgWin::UpdateWhileActive(double dDeltaTick)
 {
+#if defined(__ANDROID__)
+	const bool has_input = (m_eType == MWT_STR_INPUT);
+	const int btn_count = (m_eType == MWT_BTN_BOTH || m_eType == MWT_STR_INPUT) ? 2 :
+		((m_eType == MWT_BTN_OK || m_eType == MWT_BTN_CANCEL) ? 1 : 0);
+	const platform::mobile::MsgWinLayout layout = platform::mobile::ComputeMsgWinLayout(GetWindowsX, has_input, btn_count);
+
+	if (has_input && m_nMsgCode == MESSAGE_DELETE_CHARACTER_RESIDENT && g_iChatInputType == 1 && g_pSinglePasswdInputBox != NULL)
+	{
+		g_pSinglePasswdInputBox->SetSize(static_cast<int>(layout.input_field.w) - 24, 26);
+		g_pSinglePasswdInputBox->SetPosition(static_cast<int>(layout.input_field.x) + 12, static_cast<int>(layout.input_field.y) + 4);
+	}
+
+	if (MouseLButtonPush)
+	{
+		const float mx = static_cast<float>(MouseX);
+		const float my = static_cast<float>(MouseY);
+		if (has_input && layout.input_field.Contains(mx, my) && g_iChatInputType == 1 && g_pSinglePasswdInputBox != NULL)
+		{
+			MouseLButtonPush = false;
+			g_pSinglePasswdInputBox->GiveFocus(TRUE);
+			return;
+		}
+		if (btn_count == 1 && layout.ok_btn.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			platform::BlurAndroidTextInputBox();
+			::PlayBuffer(SOUND_CLICK01);
+			if (m_eType == MWT_BTN_CANCEL)
+				ManageCancelClick();
+			else
+				ManageOKClick();
+			return;
+		}
+		if (btn_count == 2)
+		{
+			if (layout.ok_btn.Contains(mx, my))
+			{
+				MouseLButtonPush = false;
+				platform::BlurAndroidTextInputBox();
+				::PlayBuffer(SOUND_CLICK01);
+				ManageOKClick();
+				return;
+			}
+			if (layout.cancel_btn.Contains(mx, my))
+			{
+				MouseLButtonPush = false;
+				platform::BlurAndroidTextInputBox();
+				::PlayBuffer(SOUND_CLICK01);
+				ManageCancelClick();
+				return;
+			}
+		}
+	}
+	if (m_nMsgCode == MESSAGE_GAME_END_COUNTDOWN && m_nGameExit != -1)
+	{
+		m_dDeltaTickSum += dDeltaTick;
+		if (m_dDeltaTickSum > 1000.0)
+		{
+			m_dDeltaTickSum = 0.0;
+			if (--m_nGameExit == 0)
+			{
+				g_ErrorReport.Write("> Menu - Exit game.");
+				g_ErrorReport.WriteCurrentTime();
+				::PostMessage(g_hWnd, WM_CLOSE, 0, 0);
+			}
+			else
+			{
+				char szMsg[64];
+				::sprintf(szMsg, GlobalText[380], m_nGameExit);
+				SetMsg(m_eType, szMsg);
+			}
+		}
+	}
+	return;
+#endif
+
 	CInput& rInput = CInput::Instance();
 
 	if (rInput.IsKeyDown(VK_RETURN))
@@ -217,6 +307,101 @@ void CMsgWin::UpdateWhileActive(double dDeltaTick)
 
 void CMsgWin::RenderControls()
 {
+#if defined(__ANDROID__)
+	const bool has_input = (m_eType == MWT_STR_INPUT);
+	const int btn_count = (m_eType == MWT_BTN_BOTH || m_eType == MWT_STR_INPUT) ? 2 :
+		((m_eType == MWT_BTN_OK || m_eType == MWT_BTN_CANCEL) ? 1 : 0);
+	const platform::mobile::MsgWinLayout layout = platform::mobile::ComputeMsgWinLayout(GetWindowsX, has_input, btn_count);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+
+	platform::mobile::DrawObsidianCard(layout.card, "Notice");
+
+	HFONT body_font = platform::mobile::GetAndroidUiBodyFont();
+	g_pRenderText->SetFont(body_font);
+	g_pRenderText->SetTextColor(CLRDW_WHITE);
+	g_pRenderText->SetBgColor(0);
+
+	if (m_nMsgLine == 1)
+	{
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.text_area.x),
+			static_cast<int>(layout.text_area.y + (has_input ? 12.0f : 20.0f)),
+			m_aszMsg[0],
+			static_cast<int>(layout.text_area.w),
+			0,
+			RT3_SORT_CENTER);
+	}
+	else if (m_nMsgLine >= 2)
+	{
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.text_area.x),
+			static_cast<int>(layout.text_area.y + 8.0f),
+			m_aszMsg[0],
+			static_cast<int>(layout.text_area.w),
+			0,
+			RT3_SORT_CENTER);
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.text_area.x),
+			static_cast<int>(layout.text_area.y + 28.0f),
+			m_aszMsg[1],
+			static_cast<int>(layout.text_area.w),
+			0,
+			RT3_SORT_CENTER);
+	}
+
+	if (has_input)
+	{
+		char buf[64] = { 0 };
+		if (g_iChatInputType == 1 && g_pSinglePasswdInputBox != NULL)
+			g_pSinglePasswdInputBox->GetText(buf, sizeof(buf));
+		const bool focused = (g_iChatInputType == 1 && g_pSinglePasswdInputBox != NULL && g_pSinglePasswdInputBox->HaveFocus());
+		platform::mobile::DrawInputField(
+			layout.input_field,
+			NULL,
+			platform::mobile::UiRect{},
+			"Enter code",
+			focused,
+			buf[0] == '\0');
+		if (m_nMsgCode == MESSAGE_DELETE_CHARACTER_RESIDENT && g_iChatInputType == 1 && g_pSinglePasswdInputBox != NULL)
+		{
+			g_pSinglePasswdInputBox->SetSize(static_cast<int>(layout.input_field.w) - 24, 26);
+			g_pSinglePasswdInputBox->SetPosition(static_cast<int>(layout.input_field.x) + 12, static_cast<int>(layout.input_field.y) + 4);
+			g_pSinglePasswdInputBox->Render();
+		}
+	}
+
+	if (btn_count == 1)
+	{
+		platform::mobile::DrawGoldButton(
+			layout.ok_btn,
+			m_eType == MWT_BTN_CANCEL ? "Cancel" : "OK",
+			platform::mobile::PreGameBtnStyle::PrimaryGold,
+			MouseLButton && layout.ok_btn.Contains(mx, my),
+			true,
+			layout.ok_btn.Contains(mx, my));
+	}
+	else if (btn_count == 2)
+	{
+		platform::mobile::DrawGoldButton(
+			layout.ok_btn,
+			"OK",
+			platform::mobile::PreGameBtnStyle::PrimaryGold,
+			MouseLButton && layout.ok_btn.Contains(mx, my),
+			true,
+			layout.ok_btn.Contains(mx, my));
+		platform::mobile::DrawGoldButton(
+			layout.cancel_btn,
+			"Cancel",
+			platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+			MouseLButton && layout.cancel_btn.Contains(mx, my),
+			true,
+			layout.cancel_btn.Contains(mx, my));
+	}
+	DisableAlphaBlend();
+	return;
+#endif
+
 	m_sprBack.Render();
 
 	int nTextPosX, nTextPosY;

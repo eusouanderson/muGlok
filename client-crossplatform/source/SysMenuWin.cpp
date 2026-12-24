@@ -17,6 +17,13 @@
 #include "wsclientinline.h"
 
 #include "GMCryWolf1st.h"
+#if defined(__ANDROID__)
+#include "DSPlaySound.h"
+#include "ZzzInterface.h"
+#include "Platform/MobileControls/MobilePreGameLayout.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
+#include "ZzzOpenglUtil.h"
+#endif
 
 #define	SMW_BTN_GAP		4
 
@@ -114,11 +121,64 @@ bool CSysMenuWin::CursorInWin(int nArea)
 		return false;
 	}
 
+#if defined(__ANDROID__)
+	const platform::mobile::SysMenuLayout layout = platform::mobile::ComputeSysMenuLayout(GetWindowsX);
+	if (layout.card.Contains(static_cast<float>(MouseX), static_cast<float>(MouseY)))
+		return true;
+#endif
+
 	return CWin::CursorInWin(nArea);
 }
 
 void CSysMenuWin::UpdateWhileActive(double dDeltaTick)
 {
+#if defined(__ANDROID__)
+	CUIMng& ui = CUIMng::Instance();
+	if (ui.m_MsgWin.IsShow())
+	{
+		return;
+	}
+	if (MouseLButtonPush)
+	{
+		const platform::mobile::SysMenuLayout layout = platform::mobile::ComputeSysMenuLayout(GetWindowsX);
+		const float mx = static_cast<float>(MouseX);
+		const float my = static_cast<float>(MouseY);
+		if (m_aBtn[SMW_BTN_GAME_END].IsEnable() && layout.buttons[0].Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			ui.PopUpMsgWin(MESSAGE_GAME_END_COUNTDOWN);
+			return;
+		}
+		if (m_aBtn[SMW_BTN_SERVER_SEL].IsEnable() && layout.buttons[1].Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			g_ErrorReport.Write("> Menu - Join another server.");
+			g_ErrorReport.WriteCurrentTime();
+			SendRequestLogOut(2);
+			ui.HideWin(this);
+			return;
+		}
+		if (m_aBtn[SMW_BTN_OPTION].IsEnable() && layout.buttons[2].Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			ui.HideWin(this);
+			return;
+		}
+		if (layout.buttons[3].Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			ui.SetSysMenuWinShow(false);
+			ui.HideWin(this);
+			return;
+		}
+	}
+	return;
+#endif
+
 	if (m_aBtn[SMW_BTN_GAME_END].IsClick())
 	{
 		CUIMng::Instance().PopUpMsgWin(MESSAGE_GAME_END_COUNTDOWN);
@@ -158,6 +218,37 @@ void CSysMenuWin::UpdateWhileActive(double dDeltaTick)
 
 void CSysMenuWin::RenderControls()
 {
+#if defined(__ANDROID__)
+	const platform::mobile::SysMenuLayout layout = platform::mobile::ComputeSysMenuLayout(GetWindowsX);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+	platform::mobile::DrawObsidianCard(layout.card, "Menu");
+
+	static const char* kFallbackLabels[4] = { "Exit Game", "Select Server", "Options", "Close" };
+	for (int i = 0; i < SMW_BTN_MAX && i < 4; ++i)
+	{
+		const char* label = m_aBtn[i].GetText();
+		if (label == NULL || label[0] == '\0')
+			label = kFallbackLabels[i];
+
+		platform::mobile::PreGameBtnStyle style = platform::mobile::PreGameBtnStyle::SecondaryObsidian;
+		if (i == SMW_BTN_GAME_END)
+			style = platform::mobile::PreGameBtnStyle::DangerCrimson;
+		else if (i == SMW_BTN_CLOSE)
+			style = platform::mobile::PreGameBtnStyle::PrimaryGold;
+
+		platform::mobile::DrawGoldButton(
+			layout.buttons[i],
+			label,
+			style,
+			MouseLButton && layout.buttons[i].Contains(mx, my),
+			m_aBtn[i].IsEnable(),
+			layout.buttons[i].Contains(mx, my));
+	}
+	DisableAlphaBlend();
+	return;
+#endif
+
 	m_winBack.Render();
 	CWin::RenderButtons();
 }

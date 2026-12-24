@@ -16,6 +16,12 @@
 
 #include "ZzzCharacter.h"
 #include "wsclientinline.h"
+#if defined(__ANDROID__)
+#include "ZzzInterface.h"
+#include "Platform/MobileControls/MobilePreGameLayout.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
+#include "ZzzOpenglUtil.h"
+#endif
 
 #ifdef MOVIE_DIRECTSHOW
 #include <dshow.h>
@@ -94,11 +100,52 @@ bool CLoginMainWin::CursorInWin(int nArea)
 		return false;
 	}
 
+#if defined(__ANDROID__)
+	const platform::mobile::LoginBottomBarLayout layout = platform::mobile::ComputeLoginBottomBarLayout(GetWindowsX);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+	if (layout.menu_btn.Contains(mx, my) || layout.credit_btn.Contains(mx, my))
+		return true;
+#endif
+
 	return CWin::CursorInWin(nArea);
 }
 
 void CLoginMainWin::UpdateWhileActive(double dDeltaTick)
 {
+#if defined(__ANDROID__)
+	CUIMng& ui = CUIMng::Instance();
+	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow() || ui.m_CreditWin.IsShow())
+	{
+		return;
+	}
+	if (MouseLButtonPush)
+	{
+		const platform::mobile::LoginBottomBarLayout layout = platform::mobile::ComputeLoginBottomBarLayout(GetWindowsX);
+		const float mx = static_cast<float>(MouseX);
+		const float my = static_cast<float>(MouseY);
+		if (layout.menu_btn.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			ui.ShowWin(&ui.m_SysMenuWin);
+			ui.SetSysMenuWinShow(true);
+			return;
+		}
+		if (layout.credit_btn.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			SendRequestServerList();
+			ui.ShowWin(&ui.m_CreditWin);
+			::StopMp3(g_lpszMp3[MUSIC_MAIN_THEME]);
+			::PlayMp3(g_lpszMp3[MUSIC_MUTHEME]);
+			return;
+		}
+	}
+	return;
+#endif
+
 	if (m_aBtn[LMW_BTN_MENU].IsClick())
 	{
 		CUIMng& rUIMng = CUIMng::Instance();
@@ -135,6 +182,28 @@ void CLoginMainWin::UpdateWhileActive(double dDeltaTick)
 
 void CLoginMainWin::RenderControls()
 {
+#if defined(__ANDROID__)
+	const platform::mobile::LoginBottomBarLayout layout = platform::mobile::ComputeLoginBottomBarLayout(GetWindowsX);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+	platform::mobile::DrawGoldButton(
+		layout.menu_btn,
+		"Menu",
+		platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+		MouseLButton && layout.menu_btn.Contains(mx, my),
+		true,
+		layout.menu_btn.Contains(mx, my));
+	platform::mobile::DrawGoldButton(
+		layout.credit_btn,
+		"Credit",
+		platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+		MouseLButton && layout.credit_btn.Contains(mx, my),
+		true,
+		layout.credit_btn.Contains(mx, my));
+	DisableAlphaBlend();
+	return;
+#endif
+
 	::EnableAlphaTest();
 	m_sprDeco.Render();
 	CWin::RenderButtons();

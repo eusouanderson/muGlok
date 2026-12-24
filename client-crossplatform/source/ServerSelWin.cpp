@@ -15,6 +15,12 @@
 #include "UIControls.h"
 #include "GameCensorship.h"
 #include "ServerListManager.h"
+#if defined(__ANDROID__)
+#include "DSPlaySound.h"
+#include "ZzzInterface.h"
+#include "Platform/MobileControls/MobilePreGameLayout.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
+#endif
 
 #define	SSW_GAP_WIDTH	28
 #define	SSW_GAP_HEIGHT	5
@@ -252,6 +258,19 @@ void CServerSelWin::UpdateDisplay()
 	ShowDecoSprite();
 
 	memset(m_szDescription, 0, sizeof(char) * SSW_DESC_LINE_MAX * SSW_DESC_ROW_MAX);
+
+#if defined(__ANDROID__)
+	if (m_iSelectServerBtnIndex == -1 && m_icntServerGroup > 0)
+	{
+		if (m_bTestServerBtn)
+			m_iSelectServerBtnIndex = 0;
+		else if (m_icntLeftServerGroup > 0)
+			m_iSelectServerBtnIndex = 1;
+		else if (m_icntRightServerGroup > 0)
+			m_iSelectServerBtnIndex = SSW_LEFT_SERVER_G_MAX + 1;
+		SyncSelectedServerButtonCheck();
+	}
+#endif
 	
 	if( m_iSelectServerBtnIndex != -1)
 	{
@@ -398,11 +417,99 @@ bool CServerSelWin::CursorInWin(int nArea)
 		return false;
 	}
 
+#if defined(__ANDROID__)
+	int grp_count = (m_bTestServerBtn ? 1 : 0) + m_icntLeftServerGroup + m_icntRightServerGroup;
+	const platform::mobile::ServerSelectLayout layout = platform::mobile::ComputeServerSelectLayout(GetWindowsX, grp_count, m_icntServer);
+	if (layout.card.Contains(static_cast<float>(MouseX), static_cast<float>(MouseY)))
+		return true;
+#endif
+
 	return CWin::CursorInWin(nArea);
 }
 
 void CServerSelWin::UpdateWhileActive(double dDeltaTick)
 {
+#if defined(__ANDROID__)
+	CUIMng& ui = CUIMng::Instance();
+	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow())
+	{
+		return;
+	}
+
+	if (MouseLButtonPush)
+	{
+		int group_btn_indices[SSW_SERVER_G_MAX];
+		int group_count = 0;
+		if (m_bTestServerBtn)
+			group_btn_indices[group_count++] = 0;
+		for (int g = 0; g < m_icntLeftServerGroup && group_count < SSW_SERVER_G_MAX; ++g)
+			group_btn_indices[group_count++] = 1 + g;
+		for (int g = 0; g < m_icntRightServerGroup && group_count < SSW_SERVER_G_MAX; ++g)
+			group_btn_indices[group_count++] = SSW_LEFT_SERVER_G_MAX + 1 + g;
+
+		const platform::mobile::ServerSelectLayout layout = platform::mobile::ComputeServerSelectLayout(
+			GetWindowsX, group_count, m_icntServer);
+		const float mx = static_cast<float>(MouseX);
+		const float my = static_cast<float>(MouseY);
+
+		for (int t = 0; t < layout.group_tab_count && t < group_count; ++t)
+		{
+			if (layout.group_tabs[t].Contains(mx, my))
+			{
+				MouseLButtonPush = false;
+				const int btn_idx = group_btn_indices[t];
+				if (m_iSelectServerBtnIndex != -1)
+					m_aServerGroupBtn[m_iSelectServerBtnIndex].SetCheck(false);
+				m_aServerGroupBtn[btn_idx].SetCheck(true);
+				m_iSelectServerBtnIndex = btn_idx;
+				::PlayBuffer(SOUND_CLICK01);
+				SendRequestServerList();
+				return;
+			}
+		}
+
+		if (m_pSelectServerGroup != NULL)
+		{
+			for (int r = 0; r < layout.room_card_count && r < m_icntServer; ++r)
+			{
+				if (layout.room_cards[r].Contains(mx, my))
+				{
+					MouseLButtonPush = false;
+					CServerInfo* pServerInfo = m_pSelectServerGroup->GetServerInfo(r);
+					if (pServerInfo == NULL)
+						return;
+					::PlayBuffer(SOUND_CLICK01);
+					if (pServerInfo->m_iPercent < 100)
+					{
+						CUIMng::Instance().HideWin(this);
+						SendRequestServerAddress(pServerInfo->m_iConnectIndex);
+
+						int iCensorshipIndex = CGameCensorship::STATE_12;
+						if (m_pSelectServerGroup->m_bPvPServer == true)
+							iCensorshipIndex = CGameCensorship::STATE_18;
+						else if (0x01 & pServerInfo->m_byNonPvP)
+							iCensorshipIndex = CGameCensorship::STATE_15;
+
+						const bool bTestServer = (m_pSelectServerGroup->m_iSequence == 0);
+						g_ServerListManager->SetSelectServerInfo(
+							m_pSelectServerGroup->m_szName,
+							pServerInfo->m_iIndex,
+							iCensorshipIndex,
+							pServerInfo->m_byNonPvP,
+							bTestServer);
+					}
+					else if (pServerInfo->m_iPercent < 128)
+					{
+						CUIMng::Instance().PopUpMsgWin(MESSAGE_SERVER_BUSY);
+					}
+					return;
+				}
+			}
+		}
+	}
+	return;
+#endif
+
 	int i;
 
 	for( i=0 ; i<SSW_SERVER_G_MAX ; i++ )
@@ -474,6 +581,132 @@ void CServerSelWin::UpdateWhileActive(double dDeltaTick)
 
 void CServerSelWin::RenderControls()
 {
+#if defined(__ANDROID__)
+	int group_btn_indices[SSW_SERVER_G_MAX];
+	int group_count = 0;
+	if (m_bTestServerBtn)
+		group_btn_indices[group_count++] = 0;
+	for (int g = 0; g < m_icntLeftServerGroup && group_count < SSW_SERVER_G_MAX; ++g)
+		group_btn_indices[group_count++] = 1 + g;
+	for (int g = 0; g < m_icntRightServerGroup && group_count < SSW_SERVER_G_MAX; ++g)
+		group_btn_indices[group_count++] = SSW_LEFT_SERVER_G_MAX + 1 + g;
+
+	const platform::mobile::ServerSelectLayout layout = platform::mobile::ComputeServerSelectLayout(
+		GetWindowsX, group_count, m_icntServer);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+
+	platform::mobile::DrawObsidianCard(layout.card, "MU ALL SEASONS", "Select a Server");
+
+	for (int t = 0; t < layout.group_tab_count && t < group_count; ++t)
+	{
+		const int btn_idx = group_btn_indices[t];
+		const bool selected = (btn_idx == m_iSelectServerBtnIndex);
+		const bool pressed = MouseLButton && layout.group_tabs[t].Contains(mx, my);
+		const char* label = m_aServerGroupBtn[btn_idx].GetText();
+		platform::mobile::DrawGoldButton(
+			layout.group_tabs[t],
+			label != NULL ? label : "Server",
+			selected ? platform::mobile::PreGameBtnStyle::SelectedTab : platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+			pressed,
+			true,
+			selected);
+	}
+
+	if (m_pSelectServerGroup != NULL)
+	{
+		for (int r = 0; r < layout.room_card_count && r < m_icntServer; ++r)
+		{
+			CServerInfo* pServerInfo = m_pSelectServerGroup->GetServerInfo(r);
+			if (pServerInfo == NULL)
+				continue;
+
+			const platform::mobile::UiRect& rc = layout.room_cards[r];
+			const bool hovered = rc.Contains(mx, my);
+			const bool pressed = MouseLButton && hovered;
+			platform::mobile::DrawObsidianPanel(rc, hovered || pressed);
+
+			const bool is_non_pvp = (pServerInfo->m_byNonPvP & 0x01) != 0;
+			const char* room_name = (pServerInfo->m_bName[0] != '\0') ? pServerInfo->m_bName : "Channel";
+
+			HFONT body_font = platform::mobile::GetAndroidUiBodyFont();
+			g_pRenderText->SetFont(body_font);
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetTextColor(pressed ? _ARGB(255, 255, 224, 140) : CLRDW_WHITE);
+			g_pRenderText->RenderText(
+				static_cast<int>(rc.x + 14.0f),
+				static_cast<int>(rc.y + 8.0f),
+				room_name,
+				static_cast<int>(rc.w - 110.0f),
+				0,
+				RT3_SORT_LEFT);
+
+			platform::mobile::DrawRoomBadge(
+				rc.x + rc.w - 78.0f,
+				rc.y + 8.0f,
+				64.0f,
+				18.0f,
+				is_non_pvp ? "Non-PvP" : "PvP",
+				!is_non_pvp);
+
+			platform::mobile::DrawLoadBar(layout.room_load_bars[r], pServerInfo->m_iPercent);
+		}
+	}
+	else if (group_count == 0)
+	{
+		g_pRenderText->SetFont(platform::mobile::GetAndroidUiBodyFont());
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetTextColor(_ARGB(255, 200, 198, 190));
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.card.x + 20.0f),
+			static_cast<int>(layout.card.y + 150.0f),
+			"Connecting to server list...",
+			static_cast<int>(layout.card.w - 40.0f),
+			0,
+			RT3_SORT_CENTER);
+	}
+
+	platform::mobile::DrawObsidianPanel(layout.desc_panel, false);
+	if (m_szDescription[0][0] != '\0')
+	{
+		g_pRenderText->SetFont(platform::mobile::GetAndroidUiSmallFont());
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetTextColor(_ARGB(255, 214, 210, 198));
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.desc_panel.x + 12.0f),
+			static_cast<int>(layout.desc_panel.y + 8.0f),
+			m_szDescription[0],
+			static_cast<int>(layout.desc_panel.w - 24.0f),
+			0,
+			RT3_SORT_CENTER);
+		if (m_szDescription[1][0] != '\0')
+		{
+			g_pRenderText->RenderText(
+				static_cast<int>(layout.desc_panel.x + 12.0f),
+				static_cast<int>(layout.desc_panel.y + 22.0f),
+				m_szDescription[1],
+				static_cast<int>(layout.desc_panel.w - 24.0f),
+				0,
+				RT3_SORT_CENTER);
+		}
+	}
+	else
+	{
+		g_pRenderText->SetFont(platform::mobile::GetAndroidUiSmallFont());
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetTextColor(_ARGB(255, 190, 186, 174));
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.desc_panel.x + 12.0f),
+			static_cast<int>(layout.desc_panel.y + 14.0f),
+			"Tap a channel to enter MU All Seasons",
+			static_cast<int>(layout.desc_panel.w - 24.0f),
+			0,
+			RT3_SORT_CENTER);
+	}
+	DisableAlphaBlend();
+	return;
+#endif
+
 	int i = 0;
 
 	::EnableAlphaTest();

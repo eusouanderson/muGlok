@@ -1646,25 +1646,121 @@ namespace
 	{
 		CommitChar = 0,
 		Backspace,
-		Enter
+		Enter,
+		ReplaceText
 	};
 
 	struct PendingImeEvent
 	{
 		PendingImeEventType type = PendingImeEventType::CommitChar;
 		char ch = '\0';
+		std::string text;
 	};
 
 	std::mutex g_ime_mutex;
 	std::vector<PendingImeEvent> g_ime_queue;
+	bool g_ime_natives_registered = false;
 
 	void EnqueueImeEvent(PendingImeEventType type, char ch = '\0')
 	{
 		std::lock_guard<std::mutex> lock(g_ime_mutex);
 		if (g_ime_queue.size() < 256)
 		{
-			g_ime_queue.push_back(PendingImeEvent{ type, ch });
+			PendingImeEvent ev;
+			ev.type = type;
+			ev.ch = ch;
+			g_ime_queue.push_back(std::move(ev));
 		}
+	}
+
+	void EnqueueImeReplaceTextEvent(const std::string& text)
+	{
+		std::lock_guard<std::mutex> lock(g_ime_mutex);
+		// Collapse consecutive ReplaceText events so only the newest state is applied.
+		if (!g_ime_queue.empty() && g_ime_queue.back().type == PendingImeEventType::ReplaceText)
+		{
+			g_ime_queue.back().text = text;
+			return;
+		}
+		if (g_ime_queue.size() < 256)
+		{
+			PendingImeEvent ev;
+			ev.type = PendingImeEventType::ReplaceText;
+			ev.text = text;
+			g_ime_queue.push_back(std::move(ev));
+		}
+	}
+
+	void RegisterActivityImeNatives(android_app* app);
+
+	bool CallActivityShowSoftKeyboardWithState(android_app* app, const char* initial_text, int max_length, bool is_password)
+	{
+		if (app == NULL || app->activity == NULL || app->activity->vm == NULL || app->activity->clazz == NULL)
+		{
+			return false;
+		}
+		RegisterActivityImeNatives(app);
+
+		JavaVM* vm = app->activity->vm;
+		JNIEnv* env = NULL;
+		bool attached = false;
+		const jint get_res = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+		if (get_res == JNI_EDETACHED)
+		{
+			if (vm->AttachCurrentThread(&env, NULL) != JNI_OK || env == NULL)
+			{
+				return false;
+			}
+			attached = true;
+		}
+		else if (get_res != JNI_OK || env == NULL)
+		{
+			return false;
+		}
+
+		bool invoked = false;
+		jclass clazz = env->GetObjectClass(app->activity->clazz);
+		if (clazz != NULL)
+		{
+			jmethodID method = env->GetMethodID(clazz, "showSoftKeyboardWithState", "(Ljava/lang/String;IZ)V");
+			if (method != NULL)
+			{
+				jstring j_text = env->NewStringUTF(initial_text != NULL ? initial_text : "");
+				env->CallVoidMethod(
+					app->activity->clazz,
+					method,
+					j_text,
+					static_cast<jint>(max_length > 0 ? max_length : 64),
+					static_cast<jboolean>(is_password ? JNI_TRUE : JNI_FALSE));
+				if (j_text != NULL)
+				{
+					env->DeleteLocalRef(j_text);
+				}
+				if (env->ExceptionCheck())
+				{
+					env->ExceptionClear();
+				}
+				else
+				{
+					invoked = true;
+				}
+			}
+			else if (env->ExceptionCheck())
+			{
+				env->ExceptionClear();
+			}
+			env->DeleteLocalRef(clazz);
+		}
+		else if (env->ExceptionCheck())
+		{
+			env->ExceptionClear();
+		}
+
+		if (attached)
+		{
+			vm->DetachCurrentThread();
+		}
+		return invoked;
 	}
 
 	bool CallActivityVoidMethod(android_app* app, const char* method_name)
@@ -1731,7 +1827,21 @@ namespace
 		{
 			return;
 		}
-		if (!CallActivityVoidMethod(app, "showSoftKeyboard"))
+		RegisterActivityImeNatives(app);
+
+		char current_text[MAX_TEXT_LENGTH + 1] = { 0 };
+		int max_length = 64;
+		bool is_password = false;
+		CUITextInputBox* focused = platform::GetFocusedAndroidTextInputBox();
+		if (focused != NULL)
+		{
+			platform::GetLegacyAndroidTextInputText(focused, current_text, sizeof(current_text));
+			max_length = platform::GetLegacyAndroidTextInputLimit(focused);
+			is_password = platform::IsLegacyAndroidTextInputPassword(focused);
+		}
+
+		if (!CallActivityShowSoftKeyboardWithState(app, current_text, max_length, is_password) &&
+			!CallActivityVoidMethod(app, "showSoftKeyboard"))
 		{
 			ANativeActivity_showSoftInput(app->activity, ANATIVEACTIVITY_SHOW_SOFT_INPUT_IMPLICIT);
 		}
@@ -6920,7 +7030,14 @@ log_preview_action:
 			for (size_t i = 0; i < ime_events.size(); ++i)
 			{
 				const PendingImeEvent& ev = ime_events[i];
-				if (ev.type == PendingImeEventType::CommitChar)
+				if (ev.type == PendingImeEventType::ReplaceText)
+				{
+					if (platform::GetFocusedAndroidTextInputBox() != NULL)
+					{
+						platform::DispatchAndroidTextInputReplaceText(ev.text.c_str());
+					}
+				}
+				else if (ev.type == PendingImeEventType::CommitChar)
 				{
 					if (platform::GetFocusedAndroidTextInputBox() != NULL && ev.ch >= 0x20 && ev.ch <= 0x7E)
 					{
@@ -7252,6 +7369,7 @@ void android_main(struct android_app* app)
 	app->userData = &state;
 	app->onAppCmd = HandleCommand;
 	app->onInputEvent = HandleInput;
+	RegisterActivityImeNatives(app);
 
 	LogInfo("android_main started");
 
@@ -7296,6 +7414,26 @@ void android_main(struct android_app* app)
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeReplaceText(JNIEnv* env, jclass /*clazz*/, jstring text)
+{
+	if (env == NULL)
+	{
+		return;
+	}
+	if (text == NULL)
+	{
+		EnqueueImeReplaceTextEvent(std::string());
+		return;
+	}
+	const char* utf = env->GetStringUTFChars(text, NULL);
+	if (utf != NULL)
+	{
+		EnqueueImeReplaceTextEvent(std::string(utf));
+		env->ReleaseStringUTFChars(text, utf);
+	}
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeCommitText(JNIEnv* env, jclass /*clazz*/, jstring text)
 {
 	if (env == NULL || text == NULL)
@@ -7327,4 +7465,67 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeEnter(JNIEnv* /*env*/, jclass /*clazz*/)
 {
 	EnqueueImeEvent(PendingImeEventType::Enter);
+}
+
+namespace
+{
+	void RegisterActivityImeNatives(android_app* app)
+	{
+		if (g_ime_natives_registered || app == NULL || app->activity == NULL ||
+			app->activity->vm == NULL || app->activity->clazz == NULL)
+		{
+			return;
+		}
+		JavaVM* vm = app->activity->vm;
+		JNIEnv* env = NULL;
+		bool attached = false;
+		const jint get_res = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+		if (get_res == JNI_EDETACHED)
+		{
+			if (vm->AttachCurrentThread(&env, NULL) != JNI_OK || env == NULL)
+			{
+				return;
+			}
+			attached = true;
+		}
+		else if (get_res != JNI_OK || env == NULL)
+		{
+			return;
+		}
+
+		jclass clazz = env->GetObjectClass(app->activity->clazz);
+		if (clazz != NULL)
+		{
+			static JNINativeMethod kMethods[] = {
+				{ const_cast<char*>("nativeOnImeReplaceText"), const_cast<char*>("(Ljava/lang/String;)V"),
+				  reinterpret_cast<void*>(Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeReplaceText) },
+				{ const_cast<char*>("nativeOnImeCommitText"), const_cast<char*>("(Ljava/lang/String;)V"),
+				  reinterpret_cast<void*>(Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeCommitText) },
+				{ const_cast<char*>("nativeOnImeBackspace"), const_cast<char*>("()V"),
+				  reinterpret_cast<void*>(Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeBackspace) },
+				{ const_cast<char*>("nativeOnImeEnter"), const_cast<char*>("()V"),
+				  reinterpret_cast<void*>(Java_com_roxgaming_mu_MuNativeActivity_nativeOnImeEnter) },
+			};
+			if (env->RegisterNatives(clazz, kMethods, sizeof(kMethods) / sizeof(kMethods[0])) == 0)
+			{
+				g_ime_natives_registered = true;
+				LogInfo("Registered MuNativeActivity IME JNI natives");
+			}
+			else if (env->ExceptionCheck())
+			{
+				env->ExceptionClear();
+				LogInfo("ERROR: Failed to register MuNativeActivity IME JNI natives");
+			}
+			env->DeleteLocalRef(clazz);
+		}
+		else if (env->ExceptionCheck())
+		{
+			env->ExceptionClear();
+		}
+
+		if (attached)
+		{
+			vm->DetachCurrentThread();
+		}
+	}
 }

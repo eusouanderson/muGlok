@@ -1,5 +1,16 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-24 — `TASK-197` + `TASK-198` e GitHub Release `v0.1.0-alpha.33` (IME Letras/Números + Redesign AAA Obsidian & Antique Gold)
+- **Problemas reportados no celular físico (`v0.1.0-alpha.32`):** login aceitava apenas números (não letras), todos os botões desde seleção de servidor estavam minúsculos, e visual do login estava simples/feio.
+- **Causa-raiz IME (`TASK-197`):** `NativeActivity` carrega `libmu_android_bootstrap.so` via `dlopen()` sem `System.loadLibrary()`, então ART nunca vinculava `nativeOnIme*` (`UnsatisfiedLinkError` silenciado); apenas dígitos entravam via `AKEYCODE_0..9`.
+- **Correções (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**
+  - `TASK-197`: `AndroidImeTextFilter.h`, `GetLegacyAndroidTextInputLimit` / `IsLegacyAndroidTextInputPassword` / `DispatchAndroidTextInputReplaceText` em `LegacyAndroidUiCompat.{h,cpp}`, `static { System.loadLibrary("mu_android_bootstrap"); }` + `showSoftKeyboardWithState` + `nativeOnImeReplaceText` (sem hack de `SENTINEL`) em `MuNativeActivity.java`, e `RegisterNatives` + evento `ReplaceText` em `android_bootstrap.cpp`.
+  - `TASK-198`: `MobilePreGameLayout.{h,cpp}` + `MobilePreGameUi.{h,cpp}` (tema **Obsidian & Antique Gold**, fontes TrueType escaladas por `WindowHeight`, `RenderColorRadius` sempre com `Alpha=0.0f` + `SetCurrentColor`, `_ARGB`, alvos táteis `>= 36pt`) integrados sob `#if defined(__ANDROID__)` em `LoginWin.cpp`, `ServerSelWin.cpp` (auto-seleciona 1º grupo + cards `46pt` com barra de carga e badge PvP/Non-PvP), `LoginMainWin.cpp`, `CharSelMainWin.cpp`, `CharMakeWin.cpp`, `SysMenuWin.cpp`, `MsgWin.cpp` e `UIControls.cpp`.
+- **Verificação:**
+  - Offline C++17 (`-Wall -Wextra -Werror`): `MobilePreGameLayoutTests` **`1430/1430 PASS`**, `MobileHudLayoutTests` **`2426/2426 PASS`**.
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`42.4s`, `7.531.520` B, `SHA-256 0f5ab09460b9b110c1326594a2df79673ff4024fe508535ca520dd4aa1ff9c31`).
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`206.5s`, log `I:\MuGlok-Dev\logs\android-build-alpha33.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.33-arm64-v8a-debug.apk` (`1.335.306.003` B, `SHA-256 22b2bda27ec3892d70faa7507c890608257e2f9124285f8791821939134d7d02`), `classes.dex`+`classes2.dex`, `19.828` assets `Data/`, `.so` `14.354.912` B (`CRC 0x240e6dbd`), `4` símbolos `nativeOnIme*` confirmados via `readelf`, checkout `assets/client_runtime.ini` em `127.0.0.1` e APK com `192.168.0.7`, **`apksigner verify` OK (v2)**.
+
 ## 2026-12-23 — Fix RenderColorRadius (Login Branco + HUD Mobile) e GitHub Release `v0.1.0-alpha.32`
 - **Causa-raiz:** `RenderColorRadius` (`ZzzOpenglUtil.cpp:1291-1305`) sobrescrevia RGB para branco `(1,1,1)` sempre que `Alpha > 0.f` e `Flag == 0`, ignorando `glColor4f`/`SetCurrentColor`. Além disso, `MobileHudOverlay.cpp` não incluía `Platform/RenderColorCompat.h`.
 - **Correções (zero alteração no Windows; mudanças em `LoginWin.cpp` e `UIControls.cpp` estritamente dentro de `#if defined(__ANDROID__)`):**

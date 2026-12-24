@@ -528,6 +528,8 @@ add_library(mu_android_bootstrap SHARED
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileControlsBridge.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileHudLayout.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileHudOverlay.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobilePreGameLayout.cpp
+    ${MU_ROOT_DIR}/source/Platform/MobileControls/MobilePreGameUi.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileCombatCluster.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobilePreferencesStore.cpp
     ${MU_ROOT_DIR}/source/Platform/Combat/TargetManager.cpp

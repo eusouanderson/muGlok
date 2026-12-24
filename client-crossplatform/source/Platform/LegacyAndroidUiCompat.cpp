@@ -4,6 +4,7 @@
 
 #include "DSPlaySound.h"
 #include "GlobalBitmap.h"
+#include "Platform/AndroidImeTextFilter.h"
 #include "Platform/LegacyAndroidUiCompat.h"
 #include "UIControls.h"
 #include "ZzzOpenglUtil.h"
@@ -117,6 +118,30 @@ namespace platform
 		{
 			state.text.resize(static_cast<size_t>(state.text_limit));
 		}
+	}
+
+	int GetLegacyAndroidTextInputLimit(const CUITextInputBox* input_box)
+	{
+		if (input_box == NULL)
+		{
+			return MAX_TEXT_LENGTH;
+		}
+		std::unordered_map<const CUITextInputBox*, AndroidInputBoxState>::const_iterator found =
+			g_android_input_box_states.find(input_box);
+		if (found == g_android_input_box_states.end() || found->second.text_limit <= 0)
+		{
+			return MAX_TEXT_LENGTH;
+		}
+		return found->second.text_limit;
+	}
+
+	bool IsLegacyAndroidTextInputPassword(const CUITextInputBox* input_box)
+	{
+		if (input_box == NULL)
+		{
+			return false;
+		}
+		return const_cast<CUITextInputBox*>(input_box)->IsPassword() != FALSE;
 	}
 
 	void SetLegacyAndroidTextInputVisible(CUITextInputBox* input_box, bool visible)
@@ -276,6 +301,24 @@ namespace platform
 		}
 
 		state.text.erase(state.text.size() - 1);
+		return true;
+	}
+
+	bool DispatchAndroidTextInputReplaceText(const char* raw_text)
+	{
+		CUITextInputBox* focused = GetFocusedAndroidTextInputBox();
+		if (focused == NULL)
+		{
+			return false;
+		}
+		AndroidInputBoxState& state = GetAndroidInputBoxState(focused);
+		const int max_len = state.text_limit > 0 ? state.text_limit : MAX_TEXT_LENGTH;
+		state.text = SanitizeAndroidImeText(
+			raw_text,
+			max_len,
+			focused->CheckOption(UIOPTION_NUMBERONLY) != FALSE,
+			focused->CheckOption(UIOPTION_SERIALNUMBER) != FALSE);
+		focused->m_iCaretBlinkTemp = 0;
 		return true;
 	}
 

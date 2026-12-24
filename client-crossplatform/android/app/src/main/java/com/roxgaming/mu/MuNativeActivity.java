@@ -6,8 +6,10 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -21,16 +23,28 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 /**
- * NativeActivity subclass that owns a hidden 1x1 EditText sentinel to drive
- * Android's InputMethodManager reliably across Android 7-15 and third-party
- * soft keyboards (Gboard, Samsung Keyboard, Xiaomi, SwiftKey).
+ * NativeActivity subclass that explicitly loads libmu_android_bootstrap.so into
+ * ART (so JNI native methods bind reliably instead of throwing
+ * UnsatisfiedLinkError) and owns a hidden 1x1 EditText synchronized with the
+ * focused native CUITextInputBox across Android 7-15 soft keyboards.
  */
 public class MuNativeActivity extends NativeActivity {
-    private static final String SENTINEL = " ";
+    private static final String TAG = "MuIme";
+
+    static {
+        try {
+            System.loadLibrary("mu_android_bootstrap");
+        } catch (UnsatisfiedLinkError e) {
+            Log.e(TAG, "Failed to load mu_android_bootstrap library", e);
+        }
+    }
 
     private EditText mImeEditText;
     private boolean mUpdatingText = false;
+    private int mCurrentMaxLength = 64;
+    private boolean mCurrentIsPassword = false;
 
+    private static native void nativeOnImeReplaceText(String fullText);
     private static native void nativeOnImeCommitText(String text);
     private static native void nativeOnImeBackspace();
     private static native void nativeOnImeEnter();
@@ -63,10 +77,9 @@ public class MuNativeActivity extends NativeActivity {
                 );
                 edit.setImeOptions(
                         EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                                | EditorInfo.IME_ACTION_DONE
+                                | EditorInfo.IME_ACTION_NEXT
                 );
-                edit.setText(SENTINEL);
-                edit.setSelection(SENTINEL.length());
+                edit.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(mCurrentMaxLength) });
 
                 edit.addTextChangedListener(new TextWatcher() {
                     @Override
@@ -83,34 +96,10 @@ public class MuNativeActivity extends NativeActivity {
                             return;
                         }
                         final String value = s.toString();
-                        mUpdatingText = true;
                         try {
-                            if (value.isEmpty()) {
-                                nativeOnImeBackspace();
-                            } else if (value.length() > SENTINEL.length()) {
-                                final String added = value.startsWith(SENTINEL)
-                                        ? value.substring(SENTINEL.length())
-                                        : value;
-                                if (!added.isEmpty()) {
-                                    if (added.indexOf('\n') >= 0 || added.indexOf('\r') >= 0) {
-                                        final String cleaned = added.replace("\r", "").replace("\n", "");
-                                        if (!cleaned.isEmpty()) {
-                                            nativeOnImeCommitText(cleaned);
-                                        }
-                                        nativeOnImeEnter();
-                                    } else {
-                                        nativeOnImeCommitText(added);
-                                    }
-                                }
-                            } else if (!SENTINEL.equals(value)) {
-                                nativeOnImeCommitText(value);
-                            }
-                            s.replace(0, s.length(), SENTINEL);
-                            edit.setSelection(SENTINEL.length());
-                        } catch (UnsatisfiedLinkError ignored) {
-                            // Native library not yet loaded.
-                        } finally {
-                            mUpdatingText = false;
+                            nativeOnImeReplaceText(value);
+                        } catch (UnsatisfiedLinkError e) {
+                            Log.e(TAG, "nativeOnImeReplaceText failed to bind", e);
                         }
                     }
                 });
@@ -125,7 +114,8 @@ public class MuNativeActivity extends NativeActivity {
                                 || actionId == EditorInfo.IME_NULL) {
                             try {
                                 nativeOnImeEnter();
-                            } catch (UnsatisfiedLinkError ignored) {
+                            } catch (UnsatisfiedLinkError e) {
+                                Log.e(TAG, "nativeOnImeEnter failed to bind", e);
                             }
                             return true;
                         }
@@ -140,16 +130,13 @@ public class MuNativeActivity extends NativeActivity {
                             return false;
                         }
                         try {
-                            if (keyCode == KeyEvent.KEYCODE_DEL) {
-                                nativeOnImeBackspace();
-                                return true;
-                            }
                             if (keyCode == KeyEvent.KEYCODE_ENTER
                                     || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                                 nativeOnImeEnter();
                                 return true;
                             }
-                        } catch (UnsatisfiedLinkError ignored) {
+                        } catch (UnsatisfiedLinkError e) {
+                            Log.e(TAG, "nativeOnImeEnter key failed to bind", e);
                         }
                         return false;
                     }
@@ -168,6 +155,10 @@ public class MuNativeActivity extends NativeActivity {
     }
 
     public void showSoftKeyboard() {
+        showSoftKeyboardWithState("", 64, false);
+    }
+
+    public void showSoftKeyboardWithState(final String initialText, final int maxLength, final boolean isPassword) {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -177,18 +168,40 @@ public class MuNativeActivity extends NativeActivity {
                 if (mImeEditText == null) {
                     return;
                 }
-                mImeEditText.setVisibility(View.VISIBLE);
+
+                final int safeMax = maxLength > 0 ? maxLength : 64;
+                final String safeText = initialText != null ? initialText : "";
+                final boolean optionsChanged = (mCurrentMaxLength != safeMax) || (mCurrentIsPassword != isPassword);
+                mCurrentMaxLength = safeMax;
+                mCurrentIsPassword = isPassword;
+
+                final InputMethodManager imm =
+                        (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+
                 mUpdatingText = true;
                 try {
-                    mImeEditText.setText(SENTINEL);
-                    mImeEditText.setSelection(SENTINEL.length());
+                    mImeEditText.setVisibility(View.VISIBLE);
+                    mImeEditText.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(safeMax) });
+                    mImeEditText.setInputType(
+                            InputType.TYPE_CLASS_TEXT
+                                    | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                                    | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    );
+                    mImeEditText.setImeOptions(
+                            EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                                    | (isPassword ? EditorInfo.IME_ACTION_DONE : EditorInfo.IME_ACTION_NEXT)
+                    );
+                    mImeEditText.setText(safeText);
+                    mImeEditText.setSelection(mImeEditText.getText().length());
                 } finally {
                     mUpdatingText = false;
                 }
+
                 mImeEditText.requestFocus();
-                final InputMethodManager imm =
-                        (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                 if (imm != null) {
+                    if (optionsChanged) {
+                        imm.restartInput(mImeEditText);
+                    }
                     imm.showSoftInput(mImeEditText, InputMethodManager.SHOW_FORCED);
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -197,6 +210,7 @@ public class MuNativeActivity extends NativeActivity {
                         controller.show(WindowInsets.Type.ime());
                     }
                 }
+
                 mImeEditText.postDelayed(new Runnable() {
                     @Override
                     public void run() {

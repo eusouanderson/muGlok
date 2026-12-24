@@ -18,6 +18,11 @@
 #include "wsclientinline.h"
 #include "Local.h"
 #include "CharacterManager.h"
+#if defined(__ANDROID__)
+#include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobilePreGameLayout.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
+#endif
 
 #define	CMW_OK		0
 #define	CMW_CANCEL	1
@@ -231,20 +236,28 @@ void CCharMakeWin::Show(bool bShow)
 		InputEnable = true;
 		InputNumber = 1;
 		InputTextMax[0] = MAX_ID_SIZE;
-			if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
-			{
-				g_pSingleTextInputBox->SetState(UISTATE_NORMAL);
+		if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
+		{
+			g_pSingleTextInputBox->SetState(UISTATE_NORMAL);
 			g_pSingleTextInputBox->SetOption(UIOPTION_NULL);
 			g_pSingleTextInputBox->SetBackColor(0, 0, 0, 0);
 			g_pSingleTextInputBox->SetTextLimit(10);
+#if defined(__ANDROID__)
+			const platform::mobile::CharMakeLayout layout = platform::mobile::ComputeCharMakeLayout(GetWindowsX, MUGLOK_ACTIVE_CLASS_COUNT);
+			g_pSingleTextInputBox->SetSize(static_cast<int>(layout.name_input.w) - 24, 30);
+			g_pSingleTextInputBox->SetPosition(static_cast<int>(layout.name_input.x) + 12, static_cast<int>(layout.name_input.y) + 4);
+#endif
 			g_pSingleTextInputBox->GiveFocus();
 		}
 	}
 	else
 	{
-			if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
-			{
-				g_pSingleTextInputBox->SetText(NULL);
+		if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
+		{
+#if defined(__ANDROID__)
+			platform::BlurAndroidTextInputBox();
+#endif
+			g_pSingleTextInputBox->SetText(NULL);
 			g_pSingleTextInputBox->SetState(UISTATE_HIDE);
 		}
 	}
@@ -260,6 +273,21 @@ bool CCharMakeWin::CursorInWin(int nArea)
 	case WA_MOVE:
 		return false;
 	}
+
+#if defined(__ANDROID__)
+	const platform::mobile::CharMakeLayout layout = platform::mobile::ComputeCharMakeLayout(GetWindowsX, MUGLOK_ACTIVE_CLASS_COUNT);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+	if (layout.name_input.Contains(mx, my) || layout.ok_btn.Contains(mx, my) ||
+		layout.cancel_btn.Contains(mx, my) || layout.stat_panel.Contains(mx, my) ||
+		layout.desc_panel.Contains(mx, my))
+		return true;
+	for (int i = 0; i < layout.class_btn_count; ++i)
+	{
+		if (layout.class_btns[i].Contains(mx, my))
+			return true;
+	}
+#endif
 
 	return CWin::CursorInWin(nArea);
 }
@@ -332,6 +360,67 @@ void CCharMakeWin::UpdateDisplay()
 
 void CCharMakeWin::UpdateWhileActive(double dDeltaTick)
 {
+#if defined(__ANDROID__)
+	CUIMng& ui = CUIMng::Instance();
+	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow())
+	{
+		return;
+	}
+	const platform::mobile::CharMakeLayout layout = platform::mobile::ComputeCharMakeLayout(GetWindowsX, MUGLOK_ACTIVE_CLASS_COUNT);
+	if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
+	{
+		g_pSingleTextInputBox->SetSize(static_cast<int>(layout.name_input.w) - 24, 30);
+		g_pSingleTextInputBox->SetPosition(static_cast<int>(layout.name_input.x) + 12, static_cast<int>(layout.name_input.y) + 4);
+	}
+	if (MouseLButtonPush)
+	{
+		const float mx = static_cast<float>(MouseX);
+		const float my = static_cast<float>(MouseY);
+		for (int c = 0; c < layout.class_btn_count && c < MUGLOK_ACTIVE_CLASS_COUNT; ++c)
+		{
+			if (layout.class_btns[c].Contains(mx, my))
+			{
+				MouseLButtonPush = false;
+				::PlayBuffer(SOUND_CLICK01);
+				for (int j = 0; j < MUGLOK_ACTIVE_CLASS_COUNT; ++j)
+					m_abtnJob[j].SetCheck(false);
+				m_abtnJob[c].SetCheck(true);
+				if (m_nSelJob != c)
+				{
+					m_nSelJob = c;
+					UpdateDisplay();
+				}
+				return;
+			}
+		}
+		if (layout.name_input.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
+				g_pSingleTextInputBox->GiveFocus(TRUE);
+			return;
+		}
+		if (layout.ok_btn.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			platform::BlurAndroidTextInputBox();
+			::PlayBuffer(SOUND_CLICK01);
+			RequestCreateCharacter();
+			return;
+		}
+		if (layout.cancel_btn.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			platform::BlurAndroidTextInputBox();
+			::PlayBuffer(SOUND_CLICK01);
+			CUIMng::Instance().HideWin(this);
+			return;
+		}
+	}
+	UpdateCreateCharacter();
+	return;
+#endif
+
 	int i, j;
 	{
 		for (i = 0; i < MUGLOK_ACTIVE_CLASS_COUNT; ++i)
@@ -399,6 +488,120 @@ void CCharMakeWin::RequestCreateCharacter()
 
 void CCharMakeWin::RenderControls()
 {
+#if defined(__ANDROID__)
+	RenderCreateCharacter();
+	const platform::mobile::CharMakeLayout layout = platform::mobile::ComputeCharMakeLayout(GetWindowsX, MUGLOK_ACTIVE_CLASS_COUNT);
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+
+	for (int c = 0; c < layout.class_btn_count && c < MUGLOK_ACTIVE_CLASS_COUNT; ++c)
+	{
+		const bool selected = (m_nSelJob == c);
+		const char* label = m_abtnJob[c].GetText();
+		platform::mobile::DrawGoldButton(
+			layout.class_btns[c],
+			label != NULL ? label : "Class",
+			selected ? platform::mobile::PreGameBtnStyle::SelectedTab : platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+			MouseLButton && layout.class_btns[c].Contains(mx, my),
+			true,
+			selected);
+	}
+
+	const char* apszStatAndroid[MAX_CLASS][4] =
+	{
+		"18", "18", "15", "30",
+		"28", "20", "25", "10",
+		"22", "25", "20", "15",
+		"26", "26", "26", "26",
+		"26", "20", "20", "15",
+		"21", "21", "18", "23",
+#ifdef PBG_ADD_NEWCHAR_MONK
+		"32", "27", "25", "20",
+#endif
+#ifdef MUGLOK_ADD_GROWLANCER
+		"30", "30", "25", "24",
+#endif
+#ifdef MUGLOK_EXTENDED_CLASSES_16
+		"13", "18", "14", "40",
+		"28", "30", "20", "15",
+		"28", "28", "22", "16",
+		"18", "20", "18", "35",
+		"15", "20", "15", "35",
+		"28", "30", "22", "18",
+		"16", "20", "16", "35",
+		"30", "25", "25", "20",
+#endif
+	};
+
+	platform::mobile::DrawObsidianPanel(layout.stat_panel, true);
+	g_pRenderText->SetFont(platform::mobile::GetAndroidUiSmallFont());
+	g_pRenderText->SetBgColor(0);
+	for (int s = 0; s < 4; ++s)
+	{
+		const int sy = static_cast<int>(layout.stat_panel.y + 10.0f + s * 18.0f);
+		g_pRenderText->SetTextColor(CLRDW_WHITE);
+		g_pRenderText->RenderText(static_cast<int>(layout.stat_panel.x + 12.0f), sy, GlobalText[1701 + s]);
+		g_pRenderText->SetTextColor(CLRDW_ORANGE);
+		g_pRenderText->RenderText(static_cast<int>(layout.stat_panel.x + layout.stat_panel.w - 38.0f), sy, apszStatAndroid[m_nSelJob][s], 28, 0, RT3_SORT_RIGHT);
+	}
+	if (m_nSelJob == CLASS_DARK_LORD)
+	{
+		const int sy = static_cast<int>(layout.stat_panel.y + 10.0f + 4 * 18.0f);
+		g_pRenderText->SetTextColor(CLRDW_WHITE);
+		g_pRenderText->RenderText(static_cast<int>(layout.stat_panel.x + 12.0f), sy, GlobalText[1738]);
+		g_pRenderText->SetTextColor(CLRDW_ORANGE);
+		g_pRenderText->RenderText(static_cast<int>(layout.stat_panel.x + layout.stat_panel.w - 38.0f), sy, "25", 28, 0, RT3_SORT_RIGHT);
+	}
+
+	platform::mobile::DrawObsidianPanel(layout.desc_panel, false);
+	g_pRenderText->SetFont(platform::mobile::GetAndroidUiSmallFont());
+	g_pRenderText->SetTextColor(_ARGB(255, 224, 220, 208));
+	for (int d = 0; d < m_nDescLine && d < 2; ++d)
+	{
+		g_pRenderText->RenderText(
+			static_cast<int>(layout.desc_panel.x + 12.0f),
+			static_cast<int>(layout.desc_panel.y + 7.0f + d * 15.0f),
+			m_aszJobDesc[d],
+			static_cast<int>(layout.desc_panel.w - 24.0f),
+			0,
+			RT3_SORT_CENTER);
+	}
+
+	char nameBuf[MAX_ID_SIZE + 1] = { 0 };
+	if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
+		g_pSingleTextInputBox->GetText(nameBuf, sizeof(nameBuf));
+	const bool nameFocused = (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL && g_pSingleTextInputBox->HaveFocus());
+	platform::mobile::DrawInputField(
+		layout.name_input,
+		"Character Name",
+		layout.name_label,
+		"Enter name (4-10 chars)",
+		nameFocused,
+		nameBuf[0] == '\0');
+
+	platform::mobile::DrawGoldButton(
+		layout.ok_btn, "Create",
+		platform::mobile::PreGameBtnStyle::PrimaryGold,
+		MouseLButton && layout.ok_btn.Contains(mx, my),
+		true,
+		layout.ok_btn.Contains(mx, my));
+	platform::mobile::DrawGoldButton(
+		layout.cancel_btn, "Cancel",
+		platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+		MouseLButton && layout.cancel_btn.Contains(mx, my),
+		true,
+		layout.cancel_btn.Contains(mx, my));
+
+	if (g_iChatInputType == 1 && g_pSingleTextInputBox != NULL)
+	{
+		g_pSingleTextInputBox->SetSize(static_cast<int>(layout.name_input.w) - 24, 30);
+		g_pSingleTextInputBox->SetPosition(static_cast<int>(layout.name_input.x) + 12, static_cast<int>(layout.name_input.y) + 4);
+		g_pSingleTextInputBox->Render();
+	}
+	DisableAlphaBlend();
+	return;
+#endif
+
 	RenderCreateCharacter();
 	::EnableAlphaTest();
 
@@ -513,7 +716,12 @@ void CCharMakeWin::RenderCreateCharacter()
 #endif //MUGLOK_ADD_GROWLANCER
 	MoveCharacterCamera(CharacterView.Object.Position,Position,Angle);
 
+#if defined(__ANDROID__)
+	const platform::mobile::CharMakeLayout cmLayout = platform::mobile::ComputeCharMakeLayout(GetWindowsX, MUGLOK_ACTIVE_CLASS_COUNT);
+	BeginOpengl(cmLayout.preview_area.x, cmLayout.preview_area.y, cmLayout.preview_area.w, cmLayout.preview_area.h);
+#else
 	BeginOpengl(m_winBack.GetXPos() / g_fScreenRate_x, m_winBack.GetYPos() / g_fScreenRate_y, 410 / g_fScreenRate_x, 335 / g_fScreenRate_y);
+#endif
 
 	if (CharacterView.Class == CLASS_WIZARD)
 	{

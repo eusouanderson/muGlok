@@ -23,23 +23,39 @@
 #include "Platform/RenderColorCompat.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobilePreGameLayout.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
 #include "ZzzOpenglUtil.h"
 #endif
 
 namespace
 {
 #if defined(__ANDROID__)
-	void ComputeAndroidLoginLayout(int* out_x, int* out_y, int* out_w, int* out_h)
+	void SyncAndroidLoginInputBoxes(CUITextInputBox* id_box, CUITextInputBox* pass_box)
 	{
-		const int dlgW = 340;
-		const int dlgH = 216;
-		const int screenW = static_cast<int>(GetWindowsX);
-		const int dlgX = (screenW > dlgW) ? (screenW - dlgW) / 2 : 10;
-		const int dlgY = 34; // Keep well above soft keyboard in landscape
-		if (out_x != NULL) *out_x = dlgX;
-		if (out_y != NULL) *out_y = dlgY;
-		if (out_w != NULL) *out_w = dlgW;
-		if (out_h != NULL) *out_h = dlgH;
+		const platform::mobile::LoginDialogLayout layout = platform::mobile::ComputeLoginDialogLayout(GetWindowsX);
+		const int field_w = static_cast<int>(layout.account_input.w) - 24;
+		const int field_h = 30;
+		const int id_x = static_cast<int>(layout.account_input.x) + 12;
+		const int id_y = static_cast<int>(layout.account_input.y) + 4;
+		const int pass_x = static_cast<int>(layout.password_input.x) + 12;
+		const int pass_y = static_cast<int>(layout.password_input.y) + 4;
+		if (id_box != NULL)
+		{
+			id_box->SetSize(field_w, field_h);
+			id_box->SetPosition(id_x, id_y);
+		}
+		if (pass_box != NULL)
+		{
+			pass_box->SetSize(field_w, field_h);
+			pass_box->SetPosition(pass_x, pass_y);
+		}
+	}
+
+	bool IsAndroidLoginModalBlocking()
+	{
+		CUIMng& ui = CUIMng::Instance();
+		return ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow();
 	}
 #endif
 
@@ -210,19 +226,12 @@ void CLoginWin::Show(bool bShow)
 #if defined(__ANDROID__)
 	if (bShow)
 	{
-		int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
-		ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
 		this->FirstLoad = 1;
 		if (m_pIDInputBox != NULL)
-		{
 			m_pIDInputBox->SetState(UISTATE_NORMAL);
-			m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 60);
-		}
 		if (m_pPassInputBox != NULL)
-		{
 			m_pPassInputBox->SetState(UISTATE_NORMAL);
-			m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 104);
-		}
+		SyncAndroidLoginInputBoxes(m_pIDInputBox, m_pPassInputBox);
 	}
 	else
 	{
@@ -266,6 +275,12 @@ bool CLoginWin::CursorInWin(int nArea)
 		return false;
 	}
 
+#if defined(__ANDROID__)
+	const platform::mobile::LoginDialogLayout layout = platform::mobile::ComputeLoginDialogLayout(GetWindowsX);
+	if (layout.card.Contains(static_cast<float>(MouseX), static_cast<float>(MouseY)))
+		return true;
+#endif
+
 	return CWin::CursorInWin(nArea);
 }
 
@@ -304,30 +319,29 @@ void CLoginWin::UpdateWhileActive(double dDeltaTick)
 void CLoginWin::UpdateWhileShow(double dDeltaTick)
 {
 #if defined(__ANDROID__)
-	int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
-	ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
-	if (m_pIDInputBox != NULL)
-		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 60);
-	if (m_pPassInputBox != NULL)
-		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 104);
+	SyncAndroidLoginInputBoxes(m_pIDInputBox, m_pPassInputBox);
 
-	if (MouseLButtonPush)
+	if (!IsAndroidLoginModalBlocking() && MouseLButtonPush)
 	{
-		if (CheckMouseIn(dlgX + 114, dlgY + 52, 204, 30))
+		const platform::mobile::LoginDialogLayout layout = platform::mobile::ComputeLoginDialogLayout(GetWindowsX);
+		const float mx = static_cast<float>(MouseX);
+		const float my = static_cast<float>(MouseY);
+
+		if (layout.account_input.Contains(mx, my))
 		{
 			MouseLButtonPush = false;
 			if (m_pIDInputBox != NULL)
 				m_pIDInputBox->GiveFocus(TRUE);
 			return;
 		}
-		if (CheckMouseIn(dlgX + 114, dlgY + 96, 204, 30))
+		if (layout.password_input.Contains(mx, my))
 		{
 			MouseLButtonPush = false;
 			if (m_pPassInputBox != NULL)
 				m_pPassInputBox->GiveFocus(TRUE);
 			return;
 		}
-		if (CheckMouseIn(dlgX + 46, dlgY + 152, 114, 38))
+		if (layout.connect_btn.Contains(mx, my))
 		{
 			MouseLButtonPush = false;
 			platform::BlurAndroidTextInputBox();
@@ -335,7 +349,7 @@ void CLoginWin::UpdateWhileShow(double dDeltaTick)
 			RequestLogin();
 			return;
 		}
-		if (CheckMouseIn(dlgX + 180, dlgY + 152, 114, 38))
+		if (layout.cancel_btn.Contains(mx, my))
 		{
 			MouseLButtonPush = false;
 			platform::BlurAndroidTextInputBox();
@@ -361,44 +375,8 @@ void CLoginWin::RenderControls()
 	}
 
 #if defined(__ANDROID__)
-	int dlgX = 0, dlgY = 0, dlgW = 0, dlgH = 0;
-	ComputeAndroidLoginLayout(&dlgX, &dlgY, &dlgW, &dlgH);
-
-	if (m_pIDInputBox != NULL)
-		m_pIDInputBox->SetPosition(dlgX + 120, dlgY + 60);
-	if (m_pPassInputBox != NULL)
-		m_pPassInputBox->SetPosition(dlgX + 120, dlgY + 104);
-
-	::EnableAlphaTest();
-	// Gold border + translucent dark panel (pass Alpha=0.0f so RenderColorRadius keeps SetCurrentColor RGB)
-	platform::GetRenderBackend().SetCurrentColor(0.78f, 0.64f, 0.30f, 0.90f);
-	RenderColorRadius(static_cast<float>(dlgX - 2), static_cast<float>(dlgY - 2), static_cast<float>(dlgW + 4), static_cast<float>(dlgH + 4), 0.0f, 0, 10.0f);
-	platform::GetRenderBackend().SetCurrentColor(0.06f, 0.08f, 0.13f, 0.92f);
-	RenderColorRadius(static_cast<float>(dlgX), static_cast<float>(dlgY), static_cast<float>(dlgW), static_cast<float>(dlgH), 0.0f, 0, 8.0f);
-
-	const bool idFocused = (m_pIDInputBox != NULL && m_pIDInputBox->HaveFocus());
-	const bool passFocused = (m_pPassInputBox != NULL && m_pPassInputBox->HaveFocus());
-
-	// Account box
-	platform::GetRenderBackend().SetCurrentColor(idFocused ? 0.92f : 0.38f, idFocused ? 0.76f : 0.42f, idFocused ? 0.30f : 0.50f, 0.95f);
-	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 50), 208.0f, 34.0f, 0.0f, 0, 6.0f);
-	platform::GetRenderBackend().SetCurrentColor(0.02f, 0.03f, 0.06f, 0.98f);
-	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 52), 204.0f, 30.0f, 0.0f, 0, 5.0f);
-
-	// Password box
-	platform::GetRenderBackend().SetCurrentColor(passFocused ? 0.92f : 0.38f, passFocused ? 0.76f : 0.42f, passFocused ? 0.30f : 0.50f, 0.95f);
-	RenderColorRadius(static_cast<float>(dlgX + 112), static_cast<float>(dlgY + 94), 208.0f, 34.0f, 0.0f, 0, 6.0f);
-	platform::GetRenderBackend().SetCurrentColor(0.02f, 0.03f, 0.06f, 0.98f);
-	RenderColorRadius(static_cast<float>(dlgX + 114), static_cast<float>(dlgY + 96), 204.0f, 30.0f, 0.0f, 0, 5.0f);
-
-	// OK / Cancel buttons
-	const bool okHover = CheckMouseIn(dlgX + 46, dlgY + 152, 114, 38);
-	const bool cancelHover = CheckMouseIn(dlgX + 180, dlgY + 152, 114, 38);
-	platform::GetRenderBackend().SetCurrentColor(okHover ? 0.78f : 0.22f, okHover ? 0.56f : 0.46f, okHover ? 0.22f : 0.24f, 0.94f);
-	RenderColorRadius(static_cast<float>(dlgX + 46), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.0f, 0, 7.0f);
-	platform::GetRenderBackend().SetCurrentColor(cancelHover ? 0.72f : 0.44f, cancelHover ? 0.24f : 0.16f, cancelHover ? 0.22f : 0.16f, 0.94f);
-	RenderColorRadius(static_cast<float>(dlgX + 180), static_cast<float>(dlgY + 152), 114.0f, 38.0f, 0.0f, 0, 7.0f);
-	EndRenderColor();
+	const platform::mobile::LoginDialogLayout layout = platform::mobile::ComputeLoginDialogLayout(GetWindowsX);
+	SyncAndroidLoginInputBoxes(m_pIDInputBox, m_pPassInputBox);
 
 	unicode::t_char szAndroidServerName[MAX_TEXT_LENGTH] = { 0, };
 	const int serverIdx = g_ServerListManager->GetSelectServerIndex();
@@ -407,19 +385,52 @@ void CLoginWin::RenderControls()
 	else
 		sprintf(szAndroidServerName, "%s", g_ServerListManager->GetSelectServerName());
 
-	g_pRenderText->SetBgColor(0);
-	g_pRenderText->SetFont(g_hFontBig);
-	g_pRenderText->SetTextColor(ARGB(255, 255, 224, 140));
-	g_pRenderText->RenderText(dlgX, dlgY + 14, szAndroidServerName, dlgW, 0, RT3_SORT_CENTER);
+	platform::mobile::DrawObsidianCard(layout.card, "MU ALL SEASONS", szAndroidServerName);
 
-	g_pRenderText->SetFont(g_hFontBold);
-	g_pRenderText->SetTextColor(CLRDW_WHITE);
-	g_pRenderText->RenderText(dlgX + 16, dlgY + 61, GlobalText[450], 90, 0, RT3_SORT_RIGHT);
-	g_pRenderText->RenderText(dlgX + 16, dlgY + 105, GlobalText[451], 90, 0, RT3_SORT_RIGHT);
+	const bool idFocused = (m_pIDInputBox != NULL && m_pIDInputBox->HaveFocus());
+	const bool passFocused = (m_pPassInputBox != NULL && m_pPassInputBox->HaveFocus());
 
-	g_pRenderText->SetTextColor(ARGB(255, 255, 245, 210));
-	g_pRenderText->RenderText(dlgX + 46, dlgY + 164, GlobalText[452], 114, 0, RT3_SORT_CENTER);
-	g_pRenderText->RenderText(dlgX + 180, dlgY + 164, GlobalText[453], 114, 0, RT3_SORT_CENTER);
+	char idBuf[MAX_ID_SIZE + 1] = { 0 };
+	char passBuf[MAX_PASSWORD_SIZE + 1] = { 0 };
+	if (m_pIDInputBox != NULL)
+		m_pIDInputBox->GetText(idBuf, sizeof(idBuf));
+	if (m_pPassInputBox != NULL)
+		m_pPassInputBox->GetText(passBuf, sizeof(passBuf));
+
+	platform::mobile::DrawInputField(
+		layout.account_input,
+		GlobalText[450],
+		layout.account_label,
+		"Enter username",
+		idFocused,
+		idBuf[0] == '\0');
+	platform::mobile::DrawInputField(
+		layout.password_input,
+		GlobalText[451],
+		layout.password_label,
+		"Enter password",
+		passFocused,
+		passBuf[0] == '\0');
+
+	const float mx = static_cast<float>(MouseX);
+	const float my = static_cast<float>(MouseY);
+	const bool okPressed = MouseLButton && layout.connect_btn.Contains(mx, my);
+	const bool cancelPressed = MouseLButton && layout.cancel_btn.Contains(mx, my);
+
+	platform::mobile::DrawGoldButton(
+		layout.connect_btn,
+		GlobalText[452],
+		platform::mobile::PreGameBtnStyle::PrimaryGold,
+		okPressed,
+		true,
+		layout.connect_btn.Contains(mx, my));
+	platform::mobile::DrawGoldButton(
+		layout.cancel_btn,
+		GlobalText[453],
+		platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+		cancelPressed,
+		true,
+		layout.cancel_btn.Contains(mx, my));
 
 	if (m_pIDInputBox != NULL)
 		m_pIDInputBox->Render();

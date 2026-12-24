@@ -25,6 +25,7 @@
 #include "Platform/TextureUploadCompat.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
 #endif
 
 
@@ -3571,23 +3572,31 @@ void CUITextInputBox::Render()
 	std::string display_text = IsPassword() ? std::string(strlen(raw_text), '*') : std::string(raw_text);
 
 	SIZE text_size = { 0, 0 };
-	g_pRenderText->SetFont(g_hFontBold);
+	const bool use_large_font = (m_iHeight >= 26);
+	HFONT active_font = use_large_font ? platform::mobile::GetAndroidUiBodyFont() : g_hFontBold;
+	g_pRenderText->SetFont(active_font);
 	g_pRenderText->SetTextColor(m_dwTextColor);
 	g_pRenderText->SetBgColor(0);
+
+	const float font_vh = use_large_font ? platform::mobile::GetAndroidFontVirtualHeight(active_font) : 12.0f;
+	const int draw_y = use_large_font
+		? (m_iPos_y + static_cast<int>((static_cast<float>(m_iHeight) - font_vh) * 0.5f))
+		: m_iPos_y;
+
 	if (!display_text.empty())
 	{
-		g_pRenderText->RenderText(m_iPos_x, m_iPos_y, display_text.c_str(), m_iWidth, m_iHeight, RT3_SORT_LEFT, &text_size);
+		g_pRenderText->RenderText(m_iPos_x, draw_y, display_text.c_str(), m_iWidth, 0, RT3_SORT_LEFT, &text_size);
 	}
 
 	if (HaveFocus() && (m_iCaretBlinkTemp % 30) < 15)
 	{
-		int caret_h = text_size.cy > 0 ? text_size.cy : (m_iHeight > 2 ? m_iHeight - 2 : 12);
-		int caret_x = m_iPos_x + text_size.cx + 1;
+		const int caret_h = text_size.cy > 0 ? text_size.cy : (use_large_font ? static_cast<int>(font_vh) + 2 : (m_iHeight > 2 ? m_iHeight - 2 : 12));
+		int caret_x = m_iPos_x + text_size.cx + 2;
 		if (caret_x > m_iPos_x + m_iWidth - 2)
 			caret_x = m_iPos_x + m_iWidth - 2;
 		EnableAlphaTest();
-		platform::GetRenderBackend().SetCurrentColor(1.f, 0.92f, 0.72f, 0.95f);
-		RenderColor(caret_x, m_iPos_y + 1, 2, caret_h, 0.0f, 0);
+		platform::GetRenderBackend().SetCurrentColor(1.f, 0.88f, 0.52f, 0.96f);
+		RenderColor(caret_x, draw_y, 2, caret_h, 0.0f, 0);
 		EndRenderColor();
 	}
 
