@@ -7053,20 +7053,17 @@ log_preview_action:
 				}
 				else if (ev.type == PendingImeEventType::Enter)
 				{
-					if (platform::GetFocusedAndroidTextInputBox() != NULL)
+					if (SceneFlag == LOG_IN_SCENE || SceneFlag == CHARACTER_SCENE)
 					{
-						if (!platform::DispatchAndroidTextInputEnter())
-						{
-							g_bEnterPressed = true;
-							platform::SetAndroidVirtualKeyState(VK_RETURN, true);
-							state->orig_pending_key_releases.push_back(VK_RETURN);
-						}
+						platform::BlurAndroidTextInputBox();
+						platform::NotifyAndroidSoftKeyboard(false);
 					}
 					else
 					{
 						g_bEnterPressed = true;
 						platform::SetAndroidVirtualKeyState(VK_RETURN, true);
 						state->orig_pending_key_releases.push_back(VK_RETURN);
+						platform::NotifyAndroidSoftKeyboard(false);
 					}
 				}
 			}

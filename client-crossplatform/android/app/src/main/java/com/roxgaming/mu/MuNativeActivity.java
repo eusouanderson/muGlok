@@ -77,7 +77,7 @@ public class MuNativeActivity extends NativeActivity {
                 );
                 edit.setImeOptions(
                         EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                                | EditorInfo.IME_ACTION_NEXT
+                                | EditorInfo.IME_ACTION_DONE
                 );
                 edit.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(mCurrentMaxLength) });
 
@@ -117,6 +117,7 @@ public class MuNativeActivity extends NativeActivity {
                             } catch (UnsatisfiedLinkError e) {
                                 Log.e(TAG, "nativeOnImeEnter failed to bind", e);
                             }
+                            hideSoftKeyboard();
                             return true;
                         }
                         return false;
@@ -133,6 +134,7 @@ public class MuNativeActivity extends NativeActivity {
                             if (keyCode == KeyEvent.KEYCODE_ENTER
                                     || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                                 nativeOnImeEnter();
+                                hideSoftKeyboard();
                                 return true;
                             }
                         } catch (UnsatisfiedLinkError e) {
@@ -189,7 +191,7 @@ public class MuNativeActivity extends NativeActivity {
                     );
                     mImeEditText.setImeOptions(
                             EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                                    | (isPassword ? EditorInfo.IME_ACTION_DONE : EditorInfo.IME_ACTION_NEXT)
+                                    | EditorInfo.IME_ACTION_DONE
                     );
                     mImeEditText.setText(safeText);
                     mImeEditText.setSelection(mImeEditText.getText().length());

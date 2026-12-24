@@ -6,6 +6,7 @@
 #include <imm.h>
 #else
 #include "Platform/MobileControls/MobileControlsBridge.h"
+#include "Platform/MobileControls/MobileNpcTapPicker.h"
 #include "Platform/Combat/CombatHudIndicators.h"
 #include "Platform/Combat/TargetManager.h"
 #include "NewUICustomMessageBox.h"
@@ -7450,6 +7451,110 @@ void CheckGate()
 LONG FAR PASCAL WndProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 void MoveEffect( OBJECT *o, int iIndex);
 
+#if defined(__ANDROID__)
+namespace
+{
+	int PickNearestNpcForMobileTap(int tap_x, int tap_y, float max_radius)
+	{
+		if (PerspectiveX == 0.f || PerspectiveY == 0.f || WindowWidth == 0 || WindowHeight == 0)
+		{
+			return -1;
+		}
+		if (CharactersClient == NULL)
+		{
+			return -1;
+		}
+
+		platform::mobile::ProjectedNpcCandidate candidates[MAX_CHARACTERS_CLIENT];
+		int candidate_count = 0;
+
+		for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
+		{
+			CHARACTER* c = &CharactersClient[i];
+			OBJECT* o = &c->Object;
+			if (o->Kind != KIND_NPC || !o->Live || !o->Visible || o->Alpha <= 0.f ||
+				c->Dead != 0 || !c->m_bIsSelected || g_isCharacterBuff(o, eBuff_CrywolfNPCHide))
+			{
+				continue;
+			}
+			if (Hero != NULL && c == Hero)
+			{
+				continue;
+			}
+
+			if (gMapManager.WorldActive == WD_0LORENCIA || gMapManager.WorldActive == WD_2DEVIAS)
+			{
+				const int tile_idx = (static_cast<int>(o->Position[1]) / static_cast<int>(TERRAIN_SCALE)) * 256 +
+					(static_cast<int>(o->Position[0]) / static_cast<int>(TERRAIN_SCALE));
+				if (tile_idx >= 0 && tile_idx < 256 * 256)
+				{
+					if ((gMapManager.WorldActive == WD_0LORENCIA && TerrainMappingLayer1[tile_idx] == 4) ||
+						(gMapManager.WorldActive == WD_2DEVIAS && TerrainMappingLayer1[tile_idx] == 3))
+					{
+						if (TerrainMappingLayer1[tile_idx] != HeroTile &&
+							(gMapManager.WorldActive == WD_2DEVIAS && HeroTile != 11))
+						{
+							continue;
+						}
+					}
+				}
+			}
+
+			float best_x = 0.0f;
+			float best_y = 0.0f;
+			float best_dist_sq = 1.0e20f;
+			bool found_front = false;
+
+			static const float kOffsetsZ[3] = { 40.0f, 75.0f, 110.0f };
+			for (int k = 0; k < 3; ++k)
+			{
+				vec3_t pt = { o->Position[0], o->Position[1], o->Position[2] + kOffsetsZ[k] };
+				vec3_t transformed = { 0.0f, 0.0f, 0.0f };
+				VectorTransform(pt, CameraMatrix, transformed);
+				if (transformed[2] >= -1.0f)
+				{
+					continue;
+				}
+				int sx = 0;
+				int sy = 0;
+				Projection(pt, &sx, &sy);
+				const float dx = static_cast<float>(sx - tap_x);
+				const float dy = static_cast<float>(sy - tap_y);
+				const float d2 = dx * dx + dy * dy;
+				if (!found_front || d2 < best_dist_sq)
+				{
+					found_front = true;
+					best_dist_sq = d2;
+					best_x = static_cast<float>(sx);
+					best_y = static_cast<float>(sy);
+				}
+			}
+
+			if (!found_front)
+			{
+				continue;
+			}
+
+			vec3_t vSub;
+			VectorSubtract(o->Position, CameraPosition, vSub);
+			candidates[candidate_count].index = i;
+			candidates[candidate_count].screen_x = best_x;
+			candidates[candidate_count].screen_y = best_y;
+			candidates[candidate_count].camera_dist_sq = DotProduct(vSub, vSub);
+			candidates[candidate_count].valid = true;
+			++candidate_count;
+		}
+
+		return platform::mobile::PickClosestProjectedNpc(
+			static_cast<float>(tap_x),
+			static_cast<float>(tap_y),
+			max_radius,
+			candidates,
+			candidate_count);
+	}
+} // namespace
+#endif
+
 void MoveHero()
 {
 	CHARACTER *c = Hero;
@@ -7970,6 +8075,18 @@ void MoveHero()
 		
 		if(!MouseOnWindow && false == g_pNewUISystem->CheckMouseUse())
 		{
+#if defined(__ANDROID__)
+			if (MouseLButtonPush)
+			{
+				MouseUpdateTime = MouseUpdateTimeMax;
+				CreateScreenVector(MouseX, MouseY, MouseTarget);
+				SelectObjects();
+				if (SelectedNpc == -1 && SelectedCharacter == -1 && SelectedItem == -1 && SelectedOperate == -1)
+				{
+					SelectedNpc = PickNearestNpcForMobileTap(MouseX, MouseY, 34.0f);
+				}
+			}
+#endif
 			bool Success = false;
 			if(MouseUpdateTime >= MouseUpdateTimeMax)
 			{

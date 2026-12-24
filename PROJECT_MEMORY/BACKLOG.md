@@ -1332,13 +1332,21 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/source/LoginWin.cpp`, `client-crossplatform/source/UIControls.cpp`, `client-crossplatform/source/Platform/MobileControls/MobileHudOverlay.cpp`.
 - [ ] `TASK-197` — Android: Correção definitiva do teclado IME (letras + números + símbolos + backspace via `System.loadLibrary` + `RegisterNatives` + full-text sync)
-  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-24` — causa-raiz: `NativeActivity` carrega `.so` via `dlopen()` sem `System.loadLibrary()`, então `nativeOnIme*` lançava `UnsatisfiedLinkError` silencioso; criado `AndroidImeTextFilter.h`, `DispatchAndroidTextInputReplaceText` / `GetLegacyAndroidTextInputLimit` / `IsLegacyAndroidTextInputPassword` em `LegacyAndroidUiCompat`, `static { System.loadLibrary("mu_android_bootstrap"); }` + `showSoftKeyboardWithState` + `nativeOnImeReplaceText` em `MuNativeActivity.java` e `RegisterNatives` + fila `ReplaceText` em `android_bootstrap.cpp`; 4 símbolos JNI confirmados via `readelf` no APK `v0.1.0-alpha.33`).
+  - **Status:** PARTIAL_LOGIN_OK_PENDING_FULL_VALIDATION (`2026-12-24` — usuário confirmou ao vivo em `v0.1.0-alpha.34` que o login está funcionando; falta confirmar Enter fechando teclado em `TASK-199` e digitação em chat/criação de personagem).
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/source/Platform/AndroidImeTextFilter.h`, `client-crossplatform/source/Platform/LegacyAndroidUiCompat.{h,cpp}`, `client-crossplatform/android/app/src/main/java/com/roxgaming/mu/MuNativeActivity.java`, `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`.
 - [ ] `TASK-198` — Android: Redesign profissional Obsidian & Antique Gold + botões táteis grandes nas 7 telas pré-jogo
-  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-24` — visual aprovado pelo usuário no celular; corrigido bug de toques ignorados em `alpha.33` movendo handlers Android de `UpdateWhileActive()` para `UpdateWhileShow()` em `ServerSelWin`, `LoginMainWin`, `CharSelMainWin`, `CharMakeWin`, `SysMenuWin`, `MsgWin` + ocultação de `RenderCursor()` em `LOG_IN_SCENE`/`CHARACTER_SCENE` no `ZzzScene.cpp:602-605`; `MSBUILD_EXIT=0` `a6526a40...`, APK full `v0.1.0-alpha.34` `2d6406a3...`, `apksigner` v2 OK).
+  - **Status:** PARTIAL_LOGIN_OK_PENDING_FULL_VALIDATION (`2026-12-24` — usuário confirmou ao vivo em `v0.1.0-alpha.34` visual e login OK; falta validar todas as abas/modais secundários em jogo).
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/MobilePreGame{Layout,Ui}.{h,cpp}`, `client-crossplatform/source/{LoginWin,ServerSelWin,LoginMainWin,CharSelMainWin,CharMakeWin,SysMenuWin,MsgWin}.{h,cpp}`, `client-crossplatform/source/{UIControls,ZzzScene}.cpp`, `client-crossplatform/android/app/src/main/cpp/CMakeLists.txt`, `client-crossplatform/test/mobile-controls/MobilePreGameLayoutTests.cpp`.
+- [ ] `TASK-199` — Android: Fechar teclado virtual ao pressionar Enter/Done (revelar botão de login/ação)
+  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-24` — `IME_ACTION_DONE` + `hideSoftKeyboard()` em `onEditorAction`/`KEYCODE_ENTER` em `MuNativeActivity.java` e `BlurAndroidTextInputBox()` + `NotifyAndroidSoftKeyboard(false)` em `android_bootstrap.cpp` sem auto-submit no login/personagem; incluído em `v0.1.0-alpha.35`).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/android/app/src/main/java/com/roxgaming/mu/MuNativeActivity.java`, `client-crossplatform/android/app/src/main/cpp/android_bootstrap.cpp`.
+- [ ] `TASK-200` — Android: Corrigir interação por toque em NPCs no mundo (`MoveHero` stale `SelectedNpc` + fallback 2D `34pt`)
+  - **Status:** COMPILED_PENDING_PHONE_VALIDATION (`2026-12-24` — causa-raiz: `MoveHero()` rodava e consumia `MouseLButtonPush` antes de `CreateScreenVector`/`SelectObjects()` atualizarem `SelectedNpc` para o toque atual; criado `MobileNpcTapPicker.h` + `PickNearestNpcForMobileTap` + refresh imediato sob `#if defined(__ANDROID__)` em `ZzzInterface.cpp`; `MobileNpcTapPickerTests` `12/12 PASS`, `MSBUILD_EXIT=0` `0cd2f3d7...`, APK full `v0.1.0-alpha.35` `1f254f18...`, `apksigner` v2 OK).
+  - **Prioridade:** P0
+  - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/MobileNpcTapPicker.h`, `client-crossplatform/source/ZzzInterface.cpp`, `client-crossplatform/test/mobile-controls/MobileNpcTapPickerTests.cpp`.
 - [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor (fora do caminho crítico):** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
 
 ## Em andamento
@@ -1354,7 +1362,7 @@ Nenhuma.
 - `TASK-166` — `MobileCombatCluster` + ações `ATK`/`TGT`/`LOOT`/`S1..S4`/`Q..R` (offline `50/50 PASS`; aguardando gate Android).
 - `TASK-167` — Barra retrátil 11 atalhos + `CHAT`/IME + menu contextual de jogador (offline `2188/2188`→`2304/2304 PASS`; compilada/assinada no gate `TASK-169`).
 - `TASK-170`–`TASK-175` — **Etapa C Competitive Combat Engine (`COMPILED_PENDING_LIVE_VALIDATION`)**: `TargetManager`, `SkillController`, `SkillQueue`, `ComboAssistant`, `CombatProfileStore` e `CombatHudIndicators` integrados ao HUD Android (`14/14` suítes `2.760/2.760 PASS`; PC `MSBuild exit 0` `3ed63564...`; APK dev `4a1c15be...`, `.so` `14.243.024B` `CRC 0x55f97f81`, `apksigner` v2 OK; pendente validação ao vivo).
-- `TASK-197`–`TASK-198` — **IME Full-Text Fix + Redesign AAA Obsidian & Antique Gold + Fix Touch `UpdateWhileShow` & Cursor (`v0.1.0-alpha.34`, `COMPILED_PENDING_PHONE_VALIDATION`)**: `2d6406a3...` (`1.335.306.819B`, `classes.dex`+`classes2.dex`, `apksigner` v2 OK); PC `a6526a40...`.
+- `TASK-199`–`TASK-200` — **Fechar Teclado no Enter + Fix Toque em NPCs (`v0.1.0-alpha.35`, `COMPILED_PENDING_PHONE_VALIDATION`)**: `1f254f18...` (`1.335.307.369B`, `classes.dex`+`classes2.dex`, `apksigner` v2 OK); PC `0cd2f3d7...`.
 - Ver itens marcados `IMPLEMENTED_PENDING_VALIDATION` acima (`TASK-016`, `TASK-018`–`TASK-020`, `TASK-022`, `TASK-028`–`TASK-030`).
 
 ## Concluídas

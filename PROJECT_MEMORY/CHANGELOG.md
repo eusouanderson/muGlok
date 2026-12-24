@@ -1,5 +1,15 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-24 — `TASK-199` + `TASK-200` e GitHub Release `v0.1.0-alpha.35` (Fechar Teclado no Enter + Toque em NPCs)
+- **Feedback ao vivo no celular físico (`v0.1.0-alpha.34`):** login e visual **aprovados** ("ficou ótimo esta logando"); solicitados: (1) fechar o teclado ao apertar Enter para ver o botão de login e (2) corrigir NPCs sem reação ao toque.
+- **Correções (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**
+  - `TASK-199`: `MuNativeActivity.java` (`IME_ACTION_DONE` + `hideSoftKeyboard()` em `onEditorAction`/`KEYCODE_ENTER`) e `android_bootstrap.cpp` (`BlurAndroidTextInputBox()` + `NotifyAndroidSoftKeyboard(false)` em `PendingImeEventType::Enter` sem auto-submit em login/personagem; mantém `VK_RETURN` no chat em jogo).
+  - `TASK-200`: criado `Platform/MobileControls/MobileNpcTapPicker.h` + `test/mobile-controls/MobileNpcTapPickerTests.cpp` e integrado em `ZzzInterface.cpp` sob `#if defined(__ANDROID__)` (quando `MouseLButtonPush`, força `MouseUpdateTime = MouseUpdateTimeMax`, executa `CreateScreenVector` + `SelectObjects()` imediatamente para as coords do toque e aplica fallback 2D `PickNearestNpcForMobileTap` com raio `34pt` e checagem de profundidade `transformed[2] < -1.0f`).
+- **Verificação:**
+  - Offline C++17 (`-Wall -Wextra -Werror`): `MobileNpcTapPickerTests` **`12/12 PASS`**, `MobilePreGameLayoutTests` **`1430/1430 PASS`**, `MobileHudLayoutTests` **`2426/2426 PASS`**.
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`9.7s`, `7.531.520` B, `SHA-256 0cd2f3d774f97bf550af964cad9a769193ebf33a54961ad749196d1debd55bf1`).
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`187.1s`, log `I:\MuGlok-Dev\logs\android-build-alpha35.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.35-arm64-v8a-debug.apk` (`1.335.307.369` B, `SHA-256 1f254f18a19d82418018b865d0f60e09ef7a7746119b771139ee221188a2d94d`), **`apksigner verify` OK (v2)**, checkout `assets/client_runtime.ini` em `127.0.0.1` e APK com `192.168.0.7`.
+
 ## 2026-12-24 — Fix Toques Pré-Jogo (`UpdateWhileShow`) + Ocultar Luva no Login/Personagem (`v0.1.0-alpha.34`)
 - **Feedback ao vivo no celular físico (`v0.1.0-alpha.33`):** visual **Obsidian & Antique Gold** aprovado ("ficou muito bonito"), porém nenhum toque respondia na seleção de servidor e o cursor luva desktop ainda aparecia no login.
 - **Causas-raiz:**
