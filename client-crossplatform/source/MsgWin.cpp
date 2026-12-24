@@ -169,9 +169,9 @@ bool CMsgWin::CursorInWin(int nArea)
 	return CWin::CursorInWin(nArea);
 }
 
-void CMsgWin::UpdateWhileActive(double dDeltaTick)
-{
 #if defined(__ANDROID__)
+void CMsgWin::UpdateWhileShow(double dDeltaTick)
+{
 	const bool has_input = (m_eType == MWT_STR_INPUT);
 	const int btn_count = (m_eType == MWT_BTN_BOTH || m_eType == MWT_STR_INPUT) ? 2 :
 		((m_eType == MWT_BTN_OK || m_eType == MWT_BTN_CANCEL) ? 1 : 0);
@@ -244,6 +244,13 @@ void CMsgWin::UpdateWhileActive(double dDeltaTick)
 			}
 		}
 	}
+}
+#endif
+
+void CMsgWin::UpdateWhileActive(double dDeltaTick)
+{
+#if defined(__ANDROID__)
+	(void)dDeltaTick;
 	return;
 #endif
 

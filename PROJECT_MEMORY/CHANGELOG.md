@@ -1,5 +1,17 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-24 — Fix Toques Pré-Jogo (`UpdateWhileShow`) + Ocultar Luva no Login/Personagem (`v0.1.0-alpha.34`)
+- **Feedback ao vivo no celular físico (`v0.1.0-alpha.33`):** visual **Obsidian & Antique Gold** aprovado ("ficou muito bonito"), porém nenhum toque respondia na seleção de servidor e o cursor luva desktop ainda aparecia no login.
+- **Causas-raiz:**
+  1. `CUIMng::Update()` (`UIMng.cpp:631`) chama `SetActiveWin(pWin)` no próprio frame de `IsLBtnDn()`/`MouseLButtonPush`, marcando `m_bActive = false` na janela clicada; `CWin::Update()` (`Win.cpp:161-185`) retorna antes de `UpdateWhileActive()`, descartando todos os toques.
+  2. `ZzzScene.cpp:602-605` chamava `RenderCursor()` em `LOG_IN_SCENE` e `CHARACTER_SCENE` sem `#if !defined(__ANDROID__)`.
+- **Correções (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**
+  - Declarado e implementado `UpdateWhileShow(double)` sob `#if defined(__ANDROID__)` (com guards modais e `UpdateWhileActive()` retornando imediatamente sob Android) em `ServerSelWin`, `LoginMainWin`, `CharSelMainWin`, `CharMakeWin`, `SysMenuWin` e `MsgWin`.
+  - Envolvido `RenderCursor()` em `ZzzScene.cpp:602-605` com `#if !defined(__ANDROID__)`.
+- **Verificação:**
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`11.4s`, `7.531.520` B, `SHA-256 a6526a408469b455ab67eab0ed08e9bbf6fd7c2a3fb9c09a9a3d65179da83b9d`).
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`173.8s`, log `I:\MuGlok-Dev\logs\android-build-alpha34.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.34-arm64-v8a-debug.apk` (`1.335.306.819` B, `SHA-256 2d6406a3a335739439b0f81033513915a5faca75096067d6c2966d322dc6cdc3`), **`apksigner verify` OK (v2)**, checkout `assets/client_runtime.ini` em `127.0.0.1` e APK com `192.168.0.7`.
+
 ## 2026-12-24 — `TASK-197` + `TASK-198` e GitHub Release `v0.1.0-alpha.33` (IME Letras/Números + Redesign AAA Obsidian & Antique Gold)
 - **Problemas reportados no celular físico (`v0.1.0-alpha.32`):** login aceitava apenas números (não letras), todos os botões desde seleção de servidor estavam minúsculos, e visual do login estava simples/feio.
 - **Causa-raiz IME (`TASK-197`):** `NativeActivity` carrega `libmu_android_bootstrap.so` via `dlopen()` sem `System.loadLibrary()`, então ART nunca vinculava `nativeOnIme*` (`UnsatisfiedLinkError` silenciado); apenas dígitos entravam via `AKEYCODE_0..9`.

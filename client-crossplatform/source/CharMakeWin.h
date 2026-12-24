@@ -44,6 +44,9 @@ public:
 	const CSprite* GetBackSprite(int nIndex) const;
 protected:
 	void PreRelease();
+#if defined(__ANDROID__)
+	void UpdateWhileShow(double dDeltaTick);
+#endif
 	void UpdateWhileActive(double dDeltaTick);
 	void RenderControls();
 

@@ -427,11 +427,12 @@ bool CServerSelWin::CursorInWin(int nArea)
 	return CWin::CursorInWin(nArea);
 }
 
-void CServerSelWin::UpdateWhileActive(double dDeltaTick)
-{
 #if defined(__ANDROID__)
+void CServerSelWin::UpdateWhileShow(double dDeltaTick)
+{
+	(void)dDeltaTick;
 	CUIMng& ui = CUIMng::Instance();
-	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow())
+	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow() || ui.m_LoginWin.IsShow() || ui.m_CreditWin.IsShow())
 	{
 		return;
 	}
@@ -507,6 +508,13 @@ void CServerSelWin::UpdateWhileActive(double dDeltaTick)
 			}
 		}
 	}
+}
+#endif
+
+void CServerSelWin::UpdateWhileActive(double dDeltaTick)
+{
+#if defined(__ANDROID__)
+	(void)dDeltaTick;
 	return;
 #endif
 

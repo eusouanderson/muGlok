@@ -599,10 +599,12 @@ void RenderInfomation()
     
 	CUIMng::Instance().Render();
 
+#if !defined(__ANDROID__)
 	if(SceneFlag == LOG_IN_SCENE || SceneFlag == CHARACTER_SCENE)
 	{
 		RenderCursor();
 	}
+#endif
 	
     RenderInfomation3D();
 }

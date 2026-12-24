@@ -111,9 +111,10 @@ bool CLoginMainWin::CursorInWin(int nArea)
 	return CWin::CursorInWin(nArea);
 }
 
-void CLoginMainWin::UpdateWhileActive(double dDeltaTick)
-{
 #if defined(__ANDROID__)
+void CLoginMainWin::UpdateWhileShow(double dDeltaTick)
+{
+	(void)dDeltaTick;
 	CUIMng& ui = CUIMng::Instance();
 	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow() || ui.m_CreditWin.IsShow())
 	{
@@ -143,6 +144,13 @@ void CLoginMainWin::UpdateWhileActive(double dDeltaTick)
 			return;
 		}
 	}
+}
+#endif
+
+void CLoginMainWin::UpdateWhileActive(double dDeltaTick)
+{
+#if defined(__ANDROID__)
+	(void)dDeltaTick;
 	return;
 #endif
 

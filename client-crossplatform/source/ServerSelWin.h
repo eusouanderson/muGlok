@@ -102,6 +102,9 @@ protected:
 	void ShowDecoSprite();
 	void ShowArrowSprite();
 	void ShowServerBtns();
+#if defined(__ANDROID__)
+	void UpdateWhileShow(double dDeltaTick);
+#endif
 	void UpdateWhileActive(double dDeltaTick);
 	void RenderControls();
 };

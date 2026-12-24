@@ -358,9 +358,10 @@ void CCharMakeWin::UpdateDisplay()
 	SelectCreateCharacter();
 }
 
-void CCharMakeWin::UpdateWhileActive(double dDeltaTick)
-{
 #if defined(__ANDROID__)
+void CCharMakeWin::UpdateWhileShow(double dDeltaTick)
+{
+	(void)dDeltaTick;
 	CUIMng& ui = CUIMng::Instance();
 	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow())
 	{
@@ -418,6 +419,13 @@ void CCharMakeWin::UpdateWhileActive(double dDeltaTick)
 		}
 	}
 	UpdateCreateCharacter();
+}
+#endif
+
+void CCharMakeWin::UpdateWhileActive(double dDeltaTick)
+{
+#if defined(__ANDROID__)
+	(void)dDeltaTick;
 	return;
 #endif
 

@@ -191,9 +191,10 @@ void CCharSelMainWin::UpdateDisplay()
 	}
 }
 
-void CCharSelMainWin::UpdateWhileActive(double dDeltaTick)
-{
 #if defined(__ANDROID__)
+void CCharSelMainWin::UpdateWhileShow(double dDeltaTick)
+{
+	(void)dDeltaTick;
 	CUIMng& ui = CUIMng::Instance();
 	if (ui.m_MsgWin.IsShow() || ui.m_SysMenuWin.IsShow() || ui.m_CharMakeWin.IsShow())
 	{
@@ -234,6 +235,13 @@ void CCharSelMainWin::UpdateWhileActive(double dDeltaTick)
 			return;
 		}
 	}
+}
+#endif
+
+void CCharSelMainWin::UpdateWhileActive(double dDeltaTick)
+{
+#if defined(__ANDROID__)
+	(void)dDeltaTick;
 	return;
 #endif
 
