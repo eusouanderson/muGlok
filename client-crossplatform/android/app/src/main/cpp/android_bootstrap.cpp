@@ -1821,6 +1821,142 @@ namespace
 		return invoked;
 	}
 
+	android_app* g_prefs_android_app = NULL;
+
+	bool AndroidLoadHudPrefsFromJava(std::string* out_ini_content)
+	{
+		if (out_ini_content == NULL || g_prefs_android_app == NULL ||
+			g_prefs_android_app->activity == NULL ||
+			g_prefs_android_app->activity->vm == NULL ||
+			g_prefs_android_app->activity->clazz == NULL)
+		{
+			return false;
+		}
+		JavaVM* vm = g_prefs_android_app->activity->vm;
+		JNIEnv* env = NULL;
+		bool attached = false;
+		const jint get_res = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+		if (get_res == JNI_EDETACHED)
+		{
+			if (vm->AttachCurrentThread(&env, NULL) != JNI_OK || env == NULL)
+			{
+				return false;
+			}
+			attached = true;
+		}
+		else if (get_res != JNI_OK || env == NULL)
+		{
+			return false;
+		}
+
+		bool ok = false;
+		jclass clazz = env->GetObjectClass(g_prefs_android_app->activity->clazz);
+		if (clazz != NULL)
+		{
+			jmethodID method = env->GetMethodID(clazz, "loadMobileHudPrefs", "()Ljava/lang/String;");
+			if (method != NULL)
+			{
+				jstring j_val = static_cast<jstring>(env->CallObjectMethod(g_prefs_android_app->activity->clazz, method));
+				if (env->ExceptionCheck())
+				{
+					env->ExceptionClear();
+				}
+				else if (j_val != NULL)
+				{
+					const char* utf = env->GetStringUTFChars(j_val, NULL);
+					if (utf != NULL)
+					{
+						out_ini_content->assign(utf);
+						env->ReleaseStringUTFChars(j_val, utf);
+						ok = !out_ini_content->empty();
+					}
+					env->DeleteLocalRef(j_val);
+				}
+			}
+			else if (env->ExceptionCheck())
+			{
+				env->ExceptionClear();
+			}
+			env->DeleteLocalRef(clazz);
+		}
+		else if (env->ExceptionCheck())
+		{
+			env->ExceptionClear();
+		}
+
+		if (attached)
+		{
+			vm->DetachCurrentThread();
+		}
+		return ok;
+	}
+
+	bool AndroidSaveHudPrefsToJava(const std::string& ini_content)
+	{
+		if (g_prefs_android_app == NULL ||
+			g_prefs_android_app->activity == NULL ||
+			g_prefs_android_app->activity->vm == NULL ||
+			g_prefs_android_app->activity->clazz == NULL)
+		{
+			return false;
+		}
+		JavaVM* vm = g_prefs_android_app->activity->vm;
+		JNIEnv* env = NULL;
+		bool attached = false;
+		const jint get_res = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+		if (get_res == JNI_EDETACHED)
+		{
+			if (vm->AttachCurrentThread(&env, NULL) != JNI_OK || env == NULL)
+			{
+				return false;
+			}
+			attached = true;
+		}
+		else if (get_res != JNI_OK || env == NULL)
+		{
+			return false;
+		}
+
+		bool ok = false;
+		jclass clazz = env->GetObjectClass(g_prefs_android_app->activity->clazz);
+		if (clazz != NULL)
+		{
+			jmethodID method = env->GetMethodID(clazz, "saveMobileHudPrefs", "(Ljava/lang/String;)Z");
+			if (method != NULL)
+			{
+				jstring j_val = env->NewStringUTF(ini_content.c_str());
+				if (j_val != NULL)
+				{
+					const jboolean res = env->CallBooleanMethod(g_prefs_android_app->activity->clazz, method, j_val);
+					env->DeleteLocalRef(j_val);
+					if (env->ExceptionCheck())
+					{
+						env->ExceptionClear();
+					}
+					else
+					{
+						ok = (res == JNI_TRUE);
+					}
+				}
+			}
+			else if (env->ExceptionCheck())
+			{
+				env->ExceptionClear();
+			}
+			env->DeleteLocalRef(clazz);
+		}
+		else if (env->ExceptionCheck())
+		{
+			env->ExceptionClear();
+		}
+
+		if (attached)
+		{
+			vm->DetachCurrentThread();
+		}
+		return ok;
+	}
+
 	void ShowSoftKeyboard(android_app* app)
 	{
 		if (app == NULL || app->activity == NULL)
@@ -6993,10 +7129,27 @@ log_preview_action:
 		state->mobile_touch_router.SetOwnerResolver(&platform::mobile::ResolveMobileTouchOwner, NULL);
 		state->mobile_touch_router.ReleaseAllPointers();
 		platform::mobile::ResetMobileControlsRuntime();
+		g_prefs_android_app = app;
+		platform::mobile::SetMobilePreferencesExternalStorage(
+			&AndroidLoadHudPrefsFromJava,
+			&AndroidSaveHudPrefsToJava);
 		if (app != NULL && app->activity != NULL && app->activity->internalDataPath != NULL)
 		{
 			const std::string prefs_path = JoinPath(app->activity->internalDataPath, "mobile_hud_prefs.ini");
 			platform::mobile::InitializeMobilePreferences(prefs_path.c_str());
+		}
+		else
+		{
+			platform::mobile::InitializeMobilePreferences("");
+		}
+		{
+			const platform::mobile::MobilePreferences& loaded_prefs = platform::mobile::GetMobilePreferences();
+			__android_log_print(ANDROID_LOG_INFO, kLogTag,
+				"Loaded mobile HUD prefs: scale=%.2f opacity=%.2f theme=%d joy_floating=%d",
+				loaded_prefs.hud_scale,
+				loaded_prefs.hud_opacity,
+				static_cast<int>(loaded_prefs.hud_color_theme),
+				loaded_prefs.joystick_floating ? 1 : 0);
 		}
 		state->orig_touch_x = state->game_mouse_state.x;
 		state->orig_touch_y = state->game_mouse_state.y;

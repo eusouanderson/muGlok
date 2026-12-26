@@ -7992,6 +7992,25 @@ void MoveHero()
 				}
 				break;
 
+			case platform::mobile::CombatHudActionType::CloseActivePanel:
+				if (g_pNewUISystem != NULL)
+				{
+					if (g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MINI_MAP))
+					{
+						g_pNewUISystem->Hide(SEASON3B::INTERFACE_MINI_MAP);
+					}
+					else if (g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MOVEMAP))
+					{
+						g_pNewUISystem->Hide(SEASON3B::INTERFACE_MOVEMAP);
+					}
+					else
+					{
+						g_pNewUISystem->HideAll();
+					}
+					PlayBuffer(SOUND_CLICK01);
+				}
+				break;
+
 			default:
 				break;
 			}

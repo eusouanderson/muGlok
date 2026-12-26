@@ -16,6 +16,14 @@
 #include "CharacterManager.h"
 #include "CustomWing.h"
 #include "Platform/RenderColorCompat.h"
+#if defined(__ANDROID__)
+#include "Platform/RenderBackend.h"
+#include "ZzzOpenglUtil.h"
+#include "WideScreen.h"
+#include <cstdio>
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
+#endif
 
 using namespace SEASON3B;
 
@@ -45,6 +53,81 @@ namespace
 		}
 		return false;
 	}
+
+#if defined(__ANDROID__)
+	constexpr int kAndroidMoveRowsPerPage = 10;
+
+	struct AndroidMoveModal
+	{
+		int x, y, w, h;
+		int header_h;
+		int col_header_y;
+		int list_y;
+		int row_h;
+		int close_x, close_y, close_w, close_h;
+		int footer_y;
+		int prev_x, prev_w, prev_h;
+		int next_x, next_w, next_h;
+		int foot_close_x, foot_close_w, foot_close_h;
+	};
+
+	AndroidMoveModal ComputeAndroidMoveModal()
+	{
+		const int win_w = (GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX;
+		int panel_w = win_w - 180;
+		if (panel_w < 300) panel_w = 300;
+		if (panel_w > 380) panel_w = 380;
+		const int panel_h = 376;
+
+		AndroidMoveModal m;
+		m.w = panel_w;
+		m.h = panel_h;
+		m.x = (win_w - panel_w) / 2;
+		m.y = 26;
+		m.header_h = 36;
+		m.col_header_y = m.y + 40;
+		m.list_y = m.y + 58;
+		m.row_h = 26;
+		m.close_w = 32;
+		m.close_h = 26;
+		m.close_x = m.x + m.w - m.close_w - 8;
+		m.close_y = m.y + 5;
+		m.footer_y = m.y + m.h - 38;
+		m.prev_w = 86;
+		m.prev_h = 28;
+		m.prev_x = m.x + 12;
+		m.next_w = 86;
+		m.next_h = 28;
+		m.next_x = m.x + m.w - m.next_w - 12;
+		m.foot_close_w = 86;
+		m.foot_close_h = 28;
+		m.foot_close_x = m.x + (m.w - m.foot_close_w) / 2;
+		return m;
+	}
+
+	void DrawAndroidMovePanel(float x, float y, float w, float h, float r, float g, float b, float a, float virtual_radius)
+	{
+		const float rate_x = (g_fScreenRate_x > 0.01f) ? g_fScreenRate_x : 1.0f;
+		const float rate_y = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+		const float rate_min = (rate_x < rate_y) ? rate_x : rate_y;
+		const float max_px_r = (((w * rate_x) < (h * rate_y)) ? (w * rate_x) : (h * rate_y)) * 0.5f;
+		float px_r = virtual_radius * rate_min;
+		if (px_r > max_px_r) px_r = max_px_r;
+		if (px_r < 0.0f) px_r = 0.0f;
+		platform::GetRenderBackend().SetCurrentColor(r, g, b, a);
+		RenderColorRadius(x, y, w, h, 0.0f, 0, px_r);
+	}
+
+	void DrawAndroidMoveBordered(
+		float x, float y, float w, float h,
+		float fr, float fg, float fb, float fa,
+		float br, float bg, float bb, float ba,
+		float radius, float pad = 1.4f)
+	{
+		DrawAndroidMovePanel(x - pad, y - pad, w + pad * 2.0f, h + pad * 2.0f, br, bg, bb, ba, radius + pad);
+		DrawAndroidMovePanel(x, y, w, h, fr, fg, fb, fa, radius);
+	}
+#endif
 };
 
 CNewUIMoveCommandWindow::CNewUIMoveCommandWindow()
@@ -403,6 +486,98 @@ void SEASON3B::CNewUIMoveCommandWindow::SettingCanMoveMap()
 
 bool SEASON3B::CNewUIMoveCommandWindow::BtnProcess()
 {
+#if defined(__ANDROID__)
+	SettingCanMoveMap();
+	const AndroidMoveModal m = ComputeAndroidMoveModal();
+	const int total_maps = static_cast<int>(m_listMoveInfoData.size());
+	m_iNumPage = (total_maps + kAndroidMoveRowsPerPage - 1) / kAndroidMoveRowsPerPage;
+	if (m_iNumPage < 1) m_iNumPage = 1;
+	if (m_iCurPage < 1) m_iCurPage = 1;
+	if (m_iCurPage > m_iNumPage) m_iCurPage = m_iNumPage;
+
+	const bool tap_now = (MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON));
+	if (!tap_now)
+	{
+		return false;
+	}
+
+	// Top-right X or footer FECHAR
+	if (CheckMouseIn(m.close_x, m.close_y, m.close_w, m.close_h)
+		|| CheckMouseIn(m.foot_close_x, m.footer_y, m.foot_close_w, m.foot_close_h))
+	{
+		MouseLButtonPush = false;
+		MouseLButtonPop = false;
+		g_pNewUISystem->Hide(SEASON3B::INTERFACE_MOVEMAP);
+		PlayBuffer(SOUND_CLICK01);
+		return true;
+	}
+
+	// Previous page
+	if (CheckMouseIn(m.prev_x, m.footer_y, m.prev_w, m.prev_h))
+	{
+		MouseLButtonPush = false;
+		MouseLButtonPop = false;
+		if (m_iCurPage > 1)
+		{
+			--m_iCurPage;
+			PlayBuffer(SOUND_CLICK01);
+		}
+		return true;
+	}
+
+	// Next page
+	if (CheckMouseIn(m.next_x, m.footer_y, m.next_w, m.next_h))
+	{
+		MouseLButtonPush = false;
+		MouseLButtonPop = false;
+		if (m_iCurPage < m_iNumPage)
+		{
+			++m_iCurPage;
+			PlayBuffer(SOUND_CLICK01);
+		}
+		return true;
+	}
+
+	// 1-tap map rows
+	const int start_idx = (m_iCurPage - 1) * kAndroidMoveRowsPerPage;
+	std::list<CMoveCommandData::MOVEINFODATA*>::iterator li = m_listMoveInfoData.begin();
+	int idx = 0;
+	int row = 0;
+	for (; li != m_listMoveInfoData.end() && row < kAndroidMoveRowsPerPage; ++li, ++idx)
+	{
+		if (idx < start_idx)
+		{
+			continue;
+		}
+		const int row_y = m.list_y + row * m.row_h;
+		if (CheckMouseIn(m.x + 12, row_y, m.w - 24, m.row_h - 3))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			if ((*li)->_bCanMove)
+			{
+				if (IsTheMapInDifferentServer(gMapManager.WorldActive, (*li)->_ReqInfo.index))
+				{
+					SaveOptions();
+				}
+				SendRequestMoveMap(g_pMoveCommandWindow->GetMoveCommandKey(), (*li)->_ReqInfo.index);
+				g_pNewUISystem->Hide(SEASON3B::INTERFACE_MOVEMAP);
+				PlayBuffer(SOUND_CLICK01);
+			}
+			return true;
+		}
+		++row;
+	}
+
+	// Swallow taps inside modal so world click doesn't trigger
+	if (CheckMouseIn(m.x, m.y, m.w, m.h))
+	{
+		MouseLButtonPush = false;
+		MouseLButtonPop = false;
+		return true;
+	}
+	return false;
+#else
 	int iX, iY;
 
 	if( CheckMouseIn( m_ScrollBtnPos.x, m_ScrollBtnPos.y, MOVECOMMAND_SCROLLBTN_WIDTH, MOVECOMMAND_SCROLLBTN_HEIGHT ))
@@ -526,6 +701,7 @@ bool SEASON3B::CNewUIMoveCommandWindow::BtnProcess()
 		}
 	}
 	return false;
+#endif
 }
 
 bool SEASON3B::CNewUIMoveCommandWindow::UpdateMouseEvent()
@@ -533,6 +709,9 @@ bool SEASON3B::CNewUIMoveCommandWindow::UpdateMouseEvent()
 	if( true == BtnProcess() )
 		return false;
 
+#if defined(__ANDROID__)
+	return false;
+#else
 	if( m_iScrollBtnMouseEvent == MOVECOMMAND_MOUSEBTN_CLICKED )
 		return false;
 	
@@ -540,6 +719,7 @@ bool SEASON3B::CNewUIMoveCommandWindow::UpdateMouseEvent()
 		return false;
 
 	return true;
+#endif
 }
 
 bool SEASON3B::CNewUIMoveCommandWindow::UpdateKeyEvent()
@@ -769,6 +949,190 @@ void SEASON3B::CNewUIMoveCommandWindow::RenderFrame()
 
 bool SEASON3B::CNewUIMoveCommandWindow::Render()
 {
+#if defined(__ANDROID__)
+	SettingCanMoveMap();
+	const AndroidMoveModal m = ComputeAndroidMoveModal();
+	const int total_maps = static_cast<int>(m_listMoveInfoData.size());
+	m_iNumPage = (total_maps + kAndroidMoveRowsPerPage - 1) / kAndroidMoveRowsPerPage;
+	if (m_iNumPage < 1) m_iNumPage = 1;
+	if (m_iCurPage < 1) m_iCurPage = 1;
+	if (m_iCurPage > m_iNumPage) m_iCurPage = m_iNumPage;
+
+	EnableAlphaTest();
+
+	// Subtle dim backdrop + Obsidian & Antique Gold modal frame
+	const float full_w = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
+	DrawAndroidMovePanel(0.0f, 0.0f, full_w, 480.0f, 0.0f, 0.0f, 0.0f, 0.45f, 0.0f);
+	DrawAndroidMoveBordered(
+		static_cast<float>(m.x), static_cast<float>(m.y),
+		static_cast<float>(m.w), static_cast<float>(m.h),
+		0.06f, 0.07f, 0.11f, 0.96f,
+		0.84f, 0.66f, 0.25f, 0.98f,
+		10.0f, 1.8f);
+
+	// Header divider
+	DrawAndroidMovePanel(
+		static_cast<float>(m.x + 12), static_cast<float>(m.y + m.header_h),
+		static_cast<float>(m.w - 24), 1.0f,
+		0.84f, 0.66f, 0.25f, 0.55f, 0.0f);
+
+	// Top-right X button
+	DrawAndroidMoveBordered(
+		static_cast<float>(m.close_x), static_cast<float>(m.close_y),
+		static_cast<float>(m.close_w), static_cast<float>(m.close_h),
+		0.72f, 0.15f, 0.17f, 0.96f,
+		1.00f, 0.86f, 0.46f, 0.96f,
+		6.0f, 1.2f);
+
+	// Map rows background cards
+	const int start_idx = (m_iCurPage - 1) * kAndroidMoveRowsPerPage;
+	std::list<CMoveCommandData::MOVEINFODATA*>::iterator li = m_listMoveInfoData.begin();
+	int idx = 0;
+	int row = 0;
+	for (; li != m_listMoveInfoData.end() && row < kAndroidMoveRowsPerPage; ++li, ++idx)
+	{
+		if (idx < start_idx)
+		{
+			continue;
+		}
+		const float row_y = static_cast<float>(m.list_y + row * m.row_h);
+		const bool can_move = (*li)->_bCanMove;
+		if (can_move)
+		{
+			DrawAndroidMoveBordered(
+				static_cast<float>(m.x + 12), row_y,
+				static_cast<float>(m.w - 24), static_cast<float>(m.row_h - 3),
+				0.11f, 0.14f, 0.20f, 0.92f,
+				0.62f, 0.50f, 0.22f, 0.72f,
+				5.0f, 1.0f);
+		}
+		else
+		{
+			DrawAndroidMoveBordered(
+				static_cast<float>(m.x + 12), row_y,
+				static_cast<float>(m.w - 24), static_cast<float>(m.row_h - 3),
+				0.15f, 0.08f, 0.09f, 0.78f,
+				0.42f, 0.18f, 0.18f, 0.55f,
+				5.0f, 1.0f);
+		}
+		++row;
+	}
+
+	// Footer buttons: < ANT | FECHAR | PROX >
+	const bool has_prev = (m_iCurPage > 1);
+	const bool has_next = (m_iCurPage < m_iNumPage);
+	DrawAndroidMoveBordered(
+		static_cast<float>(m.prev_x), static_cast<float>(m.footer_y),
+		static_cast<float>(m.prev_w), static_cast<float>(m.prev_h),
+		has_prev ? 0.14f : 0.09f, has_prev ? 0.17f : 0.10f, has_prev ? 0.24f : 0.13f, has_prev ? 0.96f : 0.55f,
+		has_prev ? 0.84f : 0.40f, has_prev ? 0.66f : 0.35f, has_prev ? 0.25f : 0.20f, 0.90f,
+		6.0f, 1.2f);
+	DrawAndroidMoveBordered(
+		static_cast<float>(m.foot_close_x), static_cast<float>(m.footer_y),
+		static_cast<float>(m.foot_close_w), static_cast<float>(m.foot_close_h),
+		0.72f, 0.15f, 0.17f, 0.96f,
+		1.00f, 0.86f, 0.46f, 0.98f,
+		6.0f, 1.2f);
+	DrawAndroidMoveBordered(
+		static_cast<float>(m.next_x), static_cast<float>(m.footer_y),
+		static_cast<float>(m.next_w), static_cast<float>(m.next_h),
+		has_next ? 0.14f : 0.09f, has_next ? 0.17f : 0.10f, has_next ? 0.24f : 0.13f, has_next ? 0.96f : 0.55f,
+		has_next ? 0.84f : 0.40f, has_next ? 0.66f : 0.35f, has_next ? 0.25f : 0.20f, 0.90f,
+		6.0f, 1.2f);
+
+	EndRenderColor();
+
+	if (g_pRenderText != NULL)
+	{
+		g_pRenderText->SetBgColor(0);
+
+		// Title + page indicator
+		char title_buf[64];
+		std::snprintf(title_buf, sizeof(title_buf), "MOVER MAPA  (%d/%d)", m_iCurPage, m_iNumPage);
+		g_pRenderText->SetFont(g_hFontBold);
+		g_pRenderText->SetTextColor(246, 206, 110, 255);
+		g_pRenderText->RenderText(m.x + 12, m.y + 11, title_buf, m.w - 60, 0, RT3_SORT_LEFT);
+		g_pRenderText->SetTextColor(255, 245, 230, 255);
+		g_pRenderText->RenderText(m.close_x, m.close_y + 6, "X", m.close_w, 0, RT3_SORT_CENTER);
+
+		// Column headers
+		const int name_x = m.x + 20;
+		const int name_w = m.w - 150;
+		const int lvl_x = m.x + m.w - 128;
+		const int lvl_w = 50;
+		const int zen_x = m.x + m.w - 76;
+		const int zen_w = 60;
+		g_pRenderText->SetFont(g_hFont);
+		g_pRenderText->SetTextColor(135, 185, 255, 255);
+		g_pRenderText->RenderText(name_x, m.col_header_y, "MAPA", name_w, 0, RT3_SORT_LEFT);
+		g_pRenderText->RenderText(lvl_x, m.col_header_y, "LVL", lvl_w, 0, RT3_SORT_CENTER);
+		g_pRenderText->RenderText(zen_x, m.col_header_y, "ZEN", zen_w, 0, RT3_SORT_RIGHT);
+
+		const int iLevel = CharacterAttribute->Level;
+		const DWORD iZen = CharacterMachine->Gold;
+		const int base_class = gCharacterManager.GetBaseClass(CharacterAttribute->Class);
+		const bool reduced_lvl = (base_class == CLASS_DARK || base_class == CLASS_DARK_LORD
+#ifdef PBG_ADD_NEWCHAR_MONK
+			|| base_class == CLASS_RAGEFIGHTER
+#endif
+		);
+
+		g_pRenderText->SetFont(g_hFontBold);
+		li = m_listMoveInfoData.begin();
+		idx = 0;
+		row = 0;
+		for (; li != m_listMoveInfoData.end() && row < kAndroidMoveRowsPerPage; ++li, ++idx)
+		{
+			if (idx < start_idx)
+			{
+				continue;
+			}
+			const int row_y = m.list_y + row * m.row_h;
+			const int text_y = row_y + 6;
+			int iReqLevel = (*li)->_ReqInfo.iReqLevel;
+			if (reduced_lvl && iReqLevel != 400)
+			{
+				iReqLevel = static_cast<int>(static_cast<float>(iReqLevel) * 2.f / 3.f);
+			}
+			char szLvl[24];
+			char szZen[24];
+			std::snprintf(szLvl, sizeof(szLvl), "%d", iReqLevel);
+			std::snprintf(szZen, sizeof(szZen), "%d", (*li)->_ReqInfo.iReqZen);
+
+			if ((*li)->_bCanMove)
+			{
+				g_pRenderText->SetTextColor(246, 248, 255, 255);
+				g_pRenderText->RenderText(name_x, text_y, (*li)->_ReqInfo.szMainMapName, name_w, 0, RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(lvl_x, text_y, szLvl, lvl_w, 0, RT3_SORT_CENTER);
+				g_pRenderText->SetTextColor(170, 232, 185, 255);
+				g_pRenderText->RenderText(zen_x, text_y, szZen, zen_w, 0, RT3_SORT_RIGHT);
+			}
+			else
+			{
+				g_pRenderText->SetTextColor(185, 90, 82, 255);
+				g_pRenderText->RenderText(name_x, text_y, (*li)->_ReqInfo.szMainMapName, name_w, 0, RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(iReqLevel > iLevel ? 255 : 175, iReqLevel > iLevel ? 75 : 70, 62, 255);
+				g_pRenderText->RenderText(lvl_x, text_y, szLvl, lvl_w, 0, RT3_SORT_CENTER);
+				g_pRenderText->SetTextColor((*li)->_ReqInfo.iReqZen > static_cast<int>(iZen) ? 255 : 175, (*li)->_ReqInfo.iReqZen > static_cast<int>(iZen) ? 75 : 70, 62, 255);
+				g_pRenderText->RenderText(zen_x, text_y, szZen, zen_w, 0, RT3_SORT_RIGHT);
+			}
+			++row;
+		}
+
+		// Footer labels
+		g_pRenderText->SetTextColor(has_prev ? 245 : 130, has_prev ? 245 : 135, has_prev ? 250 : 145, 255);
+		g_pRenderText->RenderText(m.prev_x, m.footer_y + 8, "< ANT", m.prev_w, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetTextColor(255, 248, 232, 255);
+		g_pRenderText->RenderText(m.foot_close_x, m.footer_y + 8, "FECHAR", m.foot_close_w, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetTextColor(has_next ? 245 : 130, has_next ? 245 : 135, has_next ? 250 : 145, 255);
+		g_pRenderText->RenderText(m.next_x, m.footer_y + 8, "PROX >", m.next_w, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetFont(g_hFont);
+	}
+
+	DisableAlphaBlend();
+	return true;
+#else
 	EnableAlphaTest();
 	glColor4f(1.f, 1.f, 1.f, 1.f);
 	
@@ -872,6 +1236,7 @@ bool SEASON3B::CNewUIMoveCommandWindow::Render()
 	g_pRenderText->RenderText(m_MapNameUISize.x/2, m_MapNameUISize.y-m_iRealFontHeight-5, GlobalText[1002], 0 ,0, RT3_WRITE_CENTER);
 	DisableAlphaBlend();
 	return true;
+#endif
 }
 
 void SEASON3B::CNewUIMoveCommandWindow::OpenningProcess()
@@ -879,6 +1244,12 @@ void SEASON3B::CNewUIMoveCommandWindow::OpenningProcess()
 	SetPos(m_Pos.x, m_Pos.y);
 	SetStrifeMap();
 	SettingCanMoveMap();
+#if defined(__ANDROID__)
+	m_iCurPage = 1;
+	const int total_maps = static_cast<int>(m_listMoveInfoData.size());
+	m_iNumPage = (total_maps + kAndroidMoveRowsPerPage - 1) / kAndroidMoveRowsPerPage;
+	if (m_iNumPage < 1) m_iNumPage = 1;
+#endif
 
 	m_iScrollBtnMouseEvent = MOVECOMMAND_MOUSEBTN_NORMAL;
 	m_ScrollBtnPos.y = m_ScrollBtnStartPos.y;

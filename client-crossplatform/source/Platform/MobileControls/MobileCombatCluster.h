@@ -18,7 +18,8 @@ namespace mobile
 		ToggleShortcutWindow,
 		ToggleAutoAttack,
 		OpenSystemMenu,
-		ResetCamera
+		ResetCamera,
+		CloseActivePanel
 	};
 
 	struct CombatHudAction

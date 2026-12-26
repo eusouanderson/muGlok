@@ -183,6 +183,12 @@ namespace mobile
 				fill = theme.attack_bg;
 				border = theme.attack_border;
 			}
+			else if (btn.id == HudButtonId::CloseActivePanel)
+			{
+				fill = HudRgba{ 0.74f, 0.14f, 0.16f, 0.96f };
+				border = HudRgba{ 1.00f, 0.86f, 0.46f, 1.00f };
+				btn_alpha = 1.0f;
+			}
 			else if (btn.id == HudButtonId::CustomizerClose)
 			{
 				fill = HudRgba{ 0.20f, 0.48f, 0.24f, 0.94f };

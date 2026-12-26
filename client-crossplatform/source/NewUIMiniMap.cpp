@@ -2,7 +2,13 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Platform/RenderBackend.h"
 #include "Platform/RenderColorCompat.h"
+#if defined(__ANDROID__)
+#include "ZzzOpenglUtil.h"
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
+#endif
 
 #include "NewUIMiniMap.h"
 #include "NewUISystem.h"
@@ -199,6 +205,39 @@ bool SEASON3B::CNewUIMiniMap::Render()
 
 	m_BtnExit.Render(true);
 
+#if defined(__ANDROID__)
+	{
+		const float close_w = 78.0f;
+		const float close_h = 32.0f;
+		const float close_x = static_cast<float>(GWidescreen.JCWinWidth - 126);
+		const float close_y = 12.0f;
+		const float rate_x = (g_fScreenRate_x > 0.01f) ? g_fScreenRate_x : 1.0f;
+		const float rate_y = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+		const float rate_min = (rate_x < rate_y) ? rate_x : rate_y;
+		const float px_r = 8.0f * rate_min;
+		EnableAlphaTest();
+		platform::GetRenderBackend().SetCurrentColor(1.00f, 0.86f, 0.46f, 1.00f);
+		RenderColorRadius(close_x - 1.5f, close_y - 1.5f, close_w + 3.0f, close_h + 3.0f, 0.0f, 0, px_r + 1.5f * rate_min);
+		platform::GetRenderBackend().SetCurrentColor(0.74f, 0.14f, 0.16f, 0.96f);
+		RenderColorRadius(close_x, close_y, close_w, close_h, 0.0f, 0, px_r);
+		EndRenderColor();
+		if (g_pRenderText != NULL)
+		{
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetTextColor(255, 250, 235, 255);
+			g_pRenderText->RenderText(
+				static_cast<int>(close_x),
+				static_cast<int>(close_y + 9.0f),
+				"X FECHAR",
+				static_cast<int>(close_w),
+				0,
+				RT3_SORT_CENTER);
+			g_pRenderText->SetFont(g_hFont);
+		}
+	}
+#endif
+
 	DisableAlphaBlend();
 
 	Check_Btn(MouseX, MouseY);
@@ -282,6 +321,25 @@ void SEASON3B::CNewUIMiniMap::UnloadImages()
 bool SEASON3B::CNewUIMiniMap::UpdateMouseEvent()
 {
 	bool ret = true;
+
+#if defined(__ANDROID__)
+	if (m_bSuccess)
+	{
+		const int close_x = GWidescreen.JCWinWidth - 126;
+		const int close_y = 12;
+		const int close_w = 78;
+		const int close_h = 32;
+		if ((MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
+			&& CheckMouseIn(close_x, close_y, close_w, close_h))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			g_pNewUISystem->Hide(SEASON3B::INTERFACE_MINI_MAP);
+			PlayBuffer(SOUND_CLICK01);
+			return false;
+		}
+	}
+#endif
 
 	if (m_BtnExit.UpdateMouseEvent() == true)
 	{

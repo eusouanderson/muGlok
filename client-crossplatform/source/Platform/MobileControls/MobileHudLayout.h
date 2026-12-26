@@ -49,7 +49,8 @@ namespace mobile
 		CustomizerColor5,
 		CustomizerJoyMode,
 		CustomizerReset,
-		CustomizerClose
+		CustomizerClose,
+		CloseActivePanel
 	};
 
 	struct HudSafeAreaInsets

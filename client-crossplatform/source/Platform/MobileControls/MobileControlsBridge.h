@@ -23,6 +23,12 @@ namespace mobile
 	void UpdateMobileCombatHudSnapshot(const platform::combat::CombatHudSnapshot& snap, int64_t now_ms);
 	float GetMobileHudVirtualWidth();
 
+	using ExternalPrefsLoadCallback = bool (*)(std::string* out_ini_content);
+	using ExternalPrefsSaveCallback = bool (*)(const std::string& ini_content);
+
+	void SetMobilePreferencesExternalStorage(
+		ExternalPrefsLoadCallback load_cb,
+		ExternalPrefsSaveCallback save_cb);
 	void InitializeMobilePreferences(const char* prefs_file_path);
 	const MobilePreferences& GetMobilePreferences();
 	void ApplyAndSaveMobilePreferences(const MobilePreferences& prefs);

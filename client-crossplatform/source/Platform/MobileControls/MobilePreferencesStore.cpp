@@ -322,8 +322,20 @@ namespace mobile
 			std::remove(path);
 			if (std::rename(tmp_path.c_str(), path) != 0)
 			{
+				// Fallback to direct write on filesystems where cross-rename fails.
 				std::remove(tmp_path.c_str());
-				return false;
+				std::FILE* dfp = std::fopen(path, "wb");
+				if (dfp == nullptr)
+				{
+					return false;
+				}
+				const size_t dw = std::fwrite(merged.data(), 1, merged.size(), dfp);
+				const int df = std::fflush(dfp);
+				const int dc = std::fclose(dfp);
+				if (dw != merged.size() || df != 0 || dc != 0)
+				{
+					return false;
+				}
 			}
 		}
 		return true;

@@ -165,6 +165,8 @@ namespace mobile
 			AddButton(HudButtonId::MenuToggle, safe_left, safe_top, menu_w, menu_h, "MENU");
 			SetButtonToggle(HudButtonId::MenuToggle, menu_expanded_);
 			AddButton(HudButtonId::ChatOpen, safe_left + menu_w + gap, safe_top, chat_w, menu_h, "CHAT");
+			const float close_w = 62.0f * scale;
+			AddButton(HudButtonId::CloseActivePanel, safe_left + menu_w + gap + chat_w + gap, safe_top, close_w, menu_h, "FECHAR");
 		}
 		else
 		{

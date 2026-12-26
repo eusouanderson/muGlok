@@ -65,15 +65,24 @@ namespace
 
 		const auto& layout = hud.GetLayout();
 		Check(layout.hud_visible && layout.joystick_visible, "joystick stays visible with right panel open");
-		Check(layout.button_count == 2
+		Check(layout.button_count == 3
 			&& layout.buttons[0].id == platform::mobile::HudButtonId::MenuToggle
-			&& layout.buttons[1].id == platform::mobile::HudButtonId::ChatOpen, "only MenuToggle and ChatOpen remain with right panel open");
-		Check(layout.buttons[0].bounds.x + layout.buttons[0].bounds.width < 220.0f
-			&& layout.buttons[1].bounds.x + layout.buttons[1].bounds.width < 220.0f,
-			"MenuToggle and ChatOpen dock top-left leaving right panel unobstructed");
+			&& layout.buttons[1].id == platform::mobile::HudButtonId::ChatOpen
+			&& layout.buttons[2].id == platform::mobile::HudButtonId::CloseActivePanel,
+			"MenuToggle, ChatOpen and CloseActivePanel remain with right panel open");
+		Check(layout.buttons[0].bounds.x + layout.buttons[0].bounds.width < 240.0f
+			&& layout.buttons[1].bounds.x + layout.buttons[1].bounds.width < 240.0f
+			&& layout.buttons[2].bounds.x + layout.buttons[2].bounds.width < 240.0f,
+			"MenuToggle, ChatOpen and CloseActivePanel dock top-left leaving right panel unobstructed");
 		Check(!RectOverlapsCircle(layout.buttons[0].bounds, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius)
-			&& !RectOverlapsCircle(layout.buttons[1].bounds, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius),
-			"top-left MenuToggle and ChatOpen do not overlap joystick");
+			&& !RectOverlapsCircle(layout.buttons[1].bounds, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius)
+			&& !RectOverlapsCircle(layout.buttons[2].bounds, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius),
+			"top-left MenuToggle, ChatOpen and CloseActivePanel do not overlap joystick");
+		const auto& cb = layout.buttons[2].bounds;
+		auto dc = hud.RouteTouch(0, cb.x + cb.width * 0.5f, cb.y + cb.height * 0.5f);
+		Check(dc.consumed && dc.owner == platform::mobile::TouchOwner::HudButton
+			&& dc.owner_tag == static_cast<int32_t>(platform::mobile::HudButtonId::CloseActivePanel),
+			"route hits CloseActivePanel");
 	}
 
 	void TestExpandedShortcutsNoOverlap()

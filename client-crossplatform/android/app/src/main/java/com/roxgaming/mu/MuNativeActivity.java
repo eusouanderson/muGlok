@@ -2,6 +2,7 @@ package com.roxgaming.mu;
 
 import android.app.NativeActivity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -30,6 +31,8 @@ import android.widget.TextView;
  */
 public class MuNativeActivity extends NativeActivity {
     private static final String TAG = "MuIme";
+    private static final String HUD_PREFS_NAME = "muglok_mobile_hud_prefs";
+    private static final String HUD_PREFS_KEY = "ini_content";
 
     static {
         try {
@@ -301,5 +304,25 @@ public class MuNativeActivity extends NativeActivity {
                 enableImmersiveFullscreen();
             }
         });
+    }
+
+    public boolean saveMobileHudPrefs(final String iniContent) {
+        try {
+            final SharedPreferences prefs = getSharedPreferences(HUD_PREFS_NAME, Context.MODE_PRIVATE);
+            return prefs.edit().putString(HUD_PREFS_KEY, iniContent != null ? iniContent : "").commit();
+        } catch (Throwable t) {
+            Log.e(TAG, "saveMobileHudPrefs failed", t);
+            return false;
+        }
+    }
+
+    public String loadMobileHudPrefs() {
+        try {
+            final SharedPreferences prefs = getSharedPreferences(HUD_PREFS_NAME, Context.MODE_PRIVATE);
+            return prefs.getString(HUD_PREFS_KEY, "");
+        } catch (Throwable t) {
+            Log.e(TAG, "loadMobileHudPrefs failed", t);
+            return "";
+        }
     }
 }

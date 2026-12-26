@@ -105,6 +105,16 @@ namespace
 		MobilePreferences missing;
 		Check(!MobilePreferencesStore::LoadFromIniFile("/tmp/muglok-no-such-prefs.ini", &missing), "missing file returns false");
 		std::remove(path);
+
+		// Clean-install save (target file does not yet exist)
+		const char* fresh_path = "/tmp/muglok-fresh-prefs-test.ini";
+		std::remove(fresh_path);
+		Check(MobilePreferencesStore::SavePreservingIniFile(fresh_path, prefs), "save creates file when absent");
+		MobilePreferences fresh_loaded;
+		Check(MobilePreferencesStore::LoadFromIniFile(fresh_path, &fresh_loaded), "load freshly created file succeeded");
+		Check(fresh_loaded.hud_color_theme == platform::mobile::HudColorTheme::SapphireIce, "fresh file color theme matches");
+		Check(fresh_loaded.joystick_floating == true, "fresh file joystick_floating matches");
+		std::remove(fresh_path);
 	}
 } // namespace
 

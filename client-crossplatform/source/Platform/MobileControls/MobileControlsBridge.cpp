@@ -14,6 +14,8 @@ namespace mobile
 		platform::telemetry::CombatTelemetry g_combat_telemetry;
 		MobilePreferences g_mobile_prefs;
 		std::string g_prefs_file_path;
+		ExternalPrefsLoadCallback g_external_prefs_load = nullptr;
+		ExternalPrefsSaveCallback g_external_prefs_save = nullptr;
 		float g_last_virtual_width = 640.0f;
 		bool g_gameplay_hud_enabled = false;
 		TwoFingerGestureDelta g_pending_camera_delta;
@@ -86,13 +88,36 @@ namespace mobile
 		return g_last_virtual_width;
 	}
 
+	void SetMobilePreferencesExternalStorage(
+		ExternalPrefsLoadCallback load_cb,
+		ExternalPrefsSaveCallback save_cb)
+	{
+		g_external_prefs_load = load_cb;
+		g_external_prefs_save = save_cb;
+	}
+
 	void InitializeMobilePreferences(const char* prefs_file_path)
 	{
 		g_prefs_file_path = (prefs_file_path != nullptr) ? prefs_file_path : "";
 		MobilePreferences loaded;
+		bool loaded_from_file = false;
 		if (!g_prefs_file_path.empty())
 		{
-			MobilePreferencesStore::LoadFromIniFile(g_prefs_file_path.c_str(), &loaded);
+			loaded_from_file = MobilePreferencesStore::LoadFromIniFile(g_prefs_file_path.c_str(), &loaded);
+		}
+		if (!loaded_from_file && g_external_prefs_load != nullptr)
+		{
+			std::string external_ini;
+			if (g_external_prefs_load(&external_ini) && !external_ini.empty())
+			{
+				loaded = MobilePreferencesStore::LoadFromIniString(external_ini);
+				if (!g_prefs_file_path.empty())
+				{
+					MobilePreferencesStore::SavePreservingIniFile(
+						g_prefs_file_path.c_str(),
+						MobilePreferencesStore::Sanitize(loaded));
+				}
+			}
 		}
 		g_mobile_prefs = MobilePreferencesStore::Sanitize(loaded);
 		HudLayoutConfig cfg = g_hud_layout.GetConfig();
@@ -122,6 +147,11 @@ namespace mobile
 		if (!g_prefs_file_path.empty())
 		{
 			MobilePreferencesStore::SavePreservingIniFile(g_prefs_file_path.c_str(), g_mobile_prefs);
+		}
+		if (g_external_prefs_save != nullptr)
+		{
+			const std::string serialized = MobilePreferencesStore::MergeIntoIniString("", g_mobile_prefs);
+			g_external_prefs_save(serialized);
 		}
 	}
 
@@ -415,7 +445,13 @@ namespace mobile
 				break;
 			}
 			case HudButtonId::CustomizerClose:
+				ApplyAndSaveMobilePreferences(g_mobile_prefs);
 				g_hud_layout.SetHudCustomizerOpen(false);
+				break;
+			case HudButtonId::CloseActivePanel:
+				g_hud_layout.SetMenuExpanded(false);
+				g_hud_layout.SetHudCustomizerOpen(false);
+				g_combat_cluster.EnqueueAction(CombatHudActionType::CloseActivePanel);
 				break;
 			default:
 				break;
