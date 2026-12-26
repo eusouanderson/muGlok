@@ -252,13 +252,35 @@ internal class ExtendedClassesSkillsDataTest
         Assert.That(terrain.SafezoneMap[133, 160], Is.False, "Hunting landing coordinate should not be safezone.");
 
         Assert.That(map83.MonsterSpawns, Is.Not.Empty);
+        var swampMonsterCount = 0;
         foreach (var spawn in map83.MonsterSpawns)
         {
-            Assert.That(
-                terrain.WalkMap[spawn.X1, spawn.Y1],
-                Is.True,
-                () => $"Spawn ({spawn.MonsterDefinition?.Number} {spawn.MonsterDefinition?.Designation}) at ({spawn.X1},{spawn.Y1}) is not walkable.");
+            var isMonster = spawn.MonsterDefinition?.ObjectKind == NpcObjectKind.Monster;
+            if (isMonster)
+            {
+                swampMonsterCount += spawn.Quantity;
+            }
+
+            for (var y = spawn.Y1; y <= spawn.Y2; y++)
+            {
+                for (var x = spawn.X1; x <= spawn.X2; x++)
+                {
+                    Assert.That(
+                        terrain.WalkMap[x, y],
+                        Is.True,
+                        () => $"Spawn ({spawn.MonsterDefinition?.Number} {spawn.MonsterDefinition?.Designation}) at ({x},{y}) is not walkable.");
+                    if (isMonster)
+                    {
+                        Assert.That(
+                            terrain.SafezoneMap[x, y],
+                            Is.False,
+                            () => $"Monster spawn ({spawn.MonsterDefinition?.Number} {spawn.MonsterDefinition?.Designation}) at ({x},{y}) overlaps safezone.");
+                    }
+                }
+            }
         }
+
+        Assert.That(swampMonsterCount, Is.GreaterThanOrEqualTo(25), "Swamp of Darkness should have at least 25 monster spawns.");
 
         var warp49 = gameConfiguration.WarpList.Single(w => w.Index == 49);
         Assert.That(warp49.Name.ValueInNeutralLanguage, Is.EqualTo("Swamp_of_Darkness"));
@@ -312,13 +334,35 @@ internal class ExtendedClassesSkillsDataTest
             var terrain = new GameMapTerrain(map);
 
             Assert.That(map.MonsterSpawns, Is.Not.Empty, () => $"Map {mapNumber} should have spawns.");
+            var totalMonsters = 0;
             foreach (var spawn in map.MonsterSpawns)
             {
-                Assert.That(
-                    terrain.WalkMap[spawn.X1, spawn.Y1],
-                    Is.True,
-                    () => $"Map {mapNumber} spawn {spawn.MonsterDefinition?.Number} at ({spawn.X1},{spawn.Y1}) is not walkable.");
+                var isMonster = spawn.MonsterDefinition?.ObjectKind == NpcObjectKind.Monster;
+                if (isMonster)
+                {
+                    totalMonsters += spawn.Quantity;
+                }
+
+                for (var y = spawn.Y1; y <= spawn.Y2; y++)
+                {
+                    for (var x = spawn.X1; x <= spawn.X2; x++)
+                    {
+                        Assert.That(
+                            terrain.WalkMap[x, y],
+                            Is.True,
+                            () => $"Map {mapNumber} spawn {spawn.MonsterDefinition?.Number} at ({x},{y}) is not walkable.");
+                        if (isMonster)
+                        {
+                            Assert.That(
+                                terrain.SafezoneMap[x, y],
+                                Is.False,
+                                () => $"Map {mapNumber} monster spawn {spawn.MonsterDefinition?.Number} at ({x},{y}) overlaps safezone.");
+                        }
+                    }
+                }
             }
+
+            Assert.That(totalMonsters, Is.GreaterThanOrEqualTo(25), () => $"Map {mapNumber} should have at least 25 monsters, found {totalMonsters}.");
 
             Assert.That(map.EnterGates, Is.Not.Empty, () => $"Map {mapNumber} should have at least an exit EnterGate.");
             foreach (var enterGate in map.EnterGates)

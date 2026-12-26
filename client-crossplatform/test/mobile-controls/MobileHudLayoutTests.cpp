@@ -137,18 +137,20 @@ namespace
 			Check(layout.hud_visible && layout.joystick_visible && layout.button_count >= 12, names[w_idx]);
 
 			const auto& safe = hud.GetConfig().safe_area;
+			const float min_left = (widths[w_idx] >= 760.0f) ? 28.0f : safe.left;
+			const float min_right = (widths[w_idx] >= 760.0f) ? 44.0f : safe.right;
 			const float bottom_limit = 480.0f - (56.0f + safe.bottom) + 0.01f;
 
 			// Joystick inside safe bounds and above classic bar
-			Check(layout.joystick.center_x - layout.joystick.outer_radius >= safe.left - 0.01f, "joystick safe left");
+			Check(layout.joystick.center_x - layout.joystick.outer_radius >= min_left - 0.01f, "joystick safe left");
 			Check(layout.joystick.center_y + layout.joystick.outer_radius <= bottom_limit, "joystick above bottom bar");
 
 			// Check all button pairs & button vs joystick
 			for (int i = 0; i < layout.button_count; ++i)
 			{
 				const auto& bi = layout.buttons[i].bounds;
-				Check(bi.x >= safe.left - 0.01f, "btn safe left");
-				Check(bi.x + bi.width <= widths[w_idx] - safe.right + 0.01f, "btn safe right");
+				Check(bi.x >= min_left - 0.01f, "btn safe left");
+				Check(bi.x + bi.width <= widths[w_idx] - min_right + 0.01f, "btn safe right");
 				Check(bi.y >= safe.top - 0.01f, "btn safe top");
 				Check(bi.y + bi.height <= bottom_limit, "btn above bottom bar");
 				Check(!RectOverlapsCircle(bi, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius), "btn clear of joystick");

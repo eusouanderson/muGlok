@@ -5930,11 +5930,39 @@ namespace
 
 	bool IsBootstrapReadyForOriginalGameClient(const BootstrapState* state);
 
+	void DestroySurface(BootstrapState* state);
+
 	void CreateIfPossible(BootstrapState* state, android_app* app)
 	{
 		if (state == NULL || app == NULL || app->window == NULL || state->egl_window.IsReady())
 		{
 			return;
+		}
+
+		// Preserve EGLContext/textures/shaders when returning from background (e.g. WhatsApp).
+		if (state->original_game_initialized && state->egl_window.HasPreservedContext())
+		{
+			const platform::AndroidEglResult resume = state->egl_window.ResumeSurface(app->window);
+			if (resume.ok)
+			{
+				RefreshGameMouseMetrics(state);
+				platform::UpdateOriginalGameClientViewport(state->egl_window.GetWidth(), state->egl_window.GetHeight());
+				__android_log_print(
+					ANDROID_LOG_INFO,
+					kLogTag,
+					"EGL surface resumed with preserved context (%dx%d)",
+					state->egl_window.GetWidth(),
+					state->egl_window.GetHeight());
+				return;
+			}
+
+			__android_log_print(
+				ANDROID_LOG_WARN,
+				kLogTag,
+				"EGL ResumeSurface failed at %s (0x%x); falling back to full recreate",
+				resume.step != NULL ? resume.step : "unknown",
+				resume.error_code);
+			DestroySurface(state);
 		}
 
 		state->egl_window.AttachWindow(app->window);
@@ -6625,6 +6653,13 @@ log_preview_action:
 				state->touch_active = false;
 				state->multi_touch_active = false;
 				state->touch_pointer_id = -1;
+				if (state->original_game_initialized && state->egl_window.HasPreservedContext())
+				{
+					// Keep EGLContext, textures, shaders, and network sockets alive across app switches.
+					state->egl_window.SuspendSurface();
+					LogInfo("EGL surface suspended (context preserved)");
+					break;
+				}
 			}
 			DestroySurface(state);
 			break;

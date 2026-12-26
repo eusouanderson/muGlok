@@ -23,15 +23,14 @@ internal class AcheronSanctuary : CustomStagingMapBase
         (253, 125, 143, Direction.SouthWest),
     ];
 
-    private static readonly (short MonsterNumber, byte X, byte Y)[] Spawns =
+    private static readonly (short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)[] Spawns =
     [
-        (441, 110, 110),
-        (442, 94, 126),
-        (443, 110, 126),
-        (444, 142, 126),
-        (445, 94, 158),
-        (446, 110, 158),
-        (447, 94, 174),
+        // Verified walkable & BFS-reachable 3x3 areas (Lv 102-115, 25 monsters)
+        (454, 123, 133, 125, 135, 5), // Ice Walker
+        (448, 105, 145, 107, 147, 5), // Ghost Napin
+        (449, 114, 145, 116, 147, 5), // Blaze Napin
+        (549, 108, 154, 110, 156, 5), // Bloody Orc
+        (550, 117, 154, 119, 156, 5), // Bloody Death Rider
     ];
 
     /// <summary>
@@ -57,5 +56,5 @@ internal class AcheronSanctuary : CustomStagingMapBase
     protected override IReadOnlyList<(short NpcNumber, byte X, byte Y, Direction Direction)> NpcSpawnSpecs => Npcs;
 
     /// <inheritdoc/>
-    protected override IReadOnlyList<(short MonsterNumber, byte X, byte Y)> MonsterSpawnSpecs => Spawns;
+    protected override IReadOnlyList<(short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)> MonsterSpawnSpecs => Spawns;
 }

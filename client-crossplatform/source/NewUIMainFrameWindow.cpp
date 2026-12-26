@@ -845,6 +845,17 @@ void SEASON3B::CNewUIMainFrameWindow::RenderHotKeyItemCount()
 
 void SEASON3B::CNewUIMainFrameWindow::RenderButtons()
 {
+#if defined(__ANDROID__)
+	if (!HasCustomMainFrameTextures())
+	{
+		const int frame_cx = static_cast<int>(GetCenterX(640));
+		const int y_Next = static_cast<int>(GetWindowsY) - 51;
+		m_BtnChaInfo.ChangeButtonInfo(frame_cx + 488, y_Next, 38, 42);
+		m_BtnMyInven.ChangeButtonInfo(frame_cx + 526, y_Next, 38, 42);
+		m_BtnGuild.ChangeButtonInfo(frame_cx + 564, y_Next, 38, 42);
+		m_BtnParty.ChangeButtonInfo(frame_cx + 602, y_Next, 38, 42);
+	}
+#endif
 #ifndef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 	m_BtnCShop.Render();
 #endif //defined PBG_ADD_INGAMESHOP_UI_MAINFRAME
@@ -936,12 +947,65 @@ bool SEASON3B::CNewUIMainFrameWindow::UpdateMouseEvent()
 
 bool SEASON3B::CNewUIMainFrameWindow::BtnProcess()
 {
+#if defined(__ANDROID__)
+	if (!HasCustomMainFrameTextures() && (MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON)))
+	{
+		const int frame_cx = static_cast<int>(GetCenterX(640));
+		const int y_Next = static_cast<int>(GetWindowsY) - 51;
+		const int btn_h = 51;
+		m_BtnChaInfo.ChangeButtonInfo(frame_cx + 488, y_Next, 38, 42);
+		m_BtnMyInven.ChangeButtonInfo(frame_cx + 526, y_Next, 38, 42);
+		m_BtnGuild.ChangeButtonInfo(frame_cx + 564, y_Next, 38, 42);
+		m_BtnParty.ChangeButtonInfo(frame_cx + 602, y_Next, 38, 42);
+
+		if (SEASON3B::CheckMouseIn(frame_cx + 488, y_Next, 38, btn_h))
+		{
+			MouseLButtonPush = false;
+			g_pNewUISystem->Toggle(SEASON3B::INTERFACE_CHARACTER);
+			PlayBuffer(SOUND_CLICK01);
+			if (g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHARACTER))
+			{
+				g_QuestMng.SendQuestIndexByEtcSelection();
+			}
+			return true;
+		}
+		if (SEASON3B::CheckMouseIn(frame_cx + 526, y_Next, 38, btn_h))
+		{
+			MouseLButtonPush = false;
+			g_pNewUISystem->Toggle(SEASON3B::INTERFACE_INVENTORY);
+			PlayBuffer(SOUND_CLICK01);
+			return true;
+		}
+		if (SEASON3B::CheckMouseIn(frame_cx + 564, y_Next, 38, btn_h))
+		{
+			MouseLButtonPush = false;
+			g_pNewUISystem->Toggle(SEASON3B::INTERFACE_GUILDINFO);
+			PlayBuffer(SOUND_CLICK01);
+			return true;
+		}
+		if (SEASON3B::CheckMouseIn(frame_cx + 602, y_Next, 38, btn_h))
+		{
+			MouseLButtonPush = false;
+			g_pNewUISystem->Toggle(SEASON3B::INTERFACE_PARTY);
+			PlayBuffer(SOUND_CLICK01);
+			return true;
+		}
+	}
+#endif
 	if(g_pNewUIHotKey->CanUpdateKeyEventRelatedMyInventory() == true)
 	{
 
 	}
 	else if(g_pNewUIHotKey->CanUpdateKeyEvent() == true)
 	{
+#if defined(__ANDROID__)
+		if (!HasCustomMainFrameTextures())
+		{
+			// Original bottom-bar buttons are already handled immediately on touch-down above;
+			// skip release-based checks to prevent double-toggling the window on finger lift.
+			return false;
+		}
+#endif
 		if(m_BtnMyInven.UpdateMouseEvent() == true)
 		{
 			g_pNewUISystem->Toggle(SEASON3B::INTERFACE_INVENTORY);

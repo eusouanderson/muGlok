@@ -497,7 +497,7 @@ public class Gates : InitializerBase
         targetGates.Add(359, this.CreateExitGate(maps[82], 123, 142, 125, 144, 0, true)); // Event Square spawn
         targetGates.Add(361, this.CreateExitGate(maps[84], 124, 25, 126, 27, 0, true));   // Acheron spawn
         targetGates.Add(363, this.CreateExitGate(maps[85], 232, 158, 234, 160, 0, true)); // Debenter spawn
-        targetGates.Add(365, this.CreateExitGate(maps[87], 31, 126, 33, 128, 0, true));   // Ferea spawn
+        targetGates.Add(365, this.CreateExitGate(maps[87], 147, 16, 149, 18, 0, true)); // Ferea spawn (connected east safezone)
         targetGates.Add(367, this.CreateExitGate(maps[92], 65, 64, 67, 66, 0, true));     // Custom Arena spawn
 
         // Debenter (Map 85) verified internal target gates from Gate.bmd
@@ -708,7 +708,7 @@ public class Gates : InitializerBase
         maps[85].EnterGates.Add(this.CreateEnterGate(388, targetGates[394], 80, 233, 81, 235, 0));
         maps[85].EnterGates.Add(this.CreateEnterGate(389, targetGates[395], 199, 137, 200, 138, 0));
         maps[85].EnterGates.Add(this.CreateEnterGate(390, targetGates[396], 100, 66, 101, 68, 0));
-        maps[87].EnterGates.Add(this.CreateEnterGate(366, targetGates[17], 26, 126, 28, 128, 0));
+        maps[87].EnterGates.Add(this.CreateEnterGate(366, targetGates[17], 147, 13, 149, 14, 0));
         maps[92].EnterGates.Add(this.CreateEnterGate(368, targetGates[17], 65, 59, 67, 61, 0));
     }
 }

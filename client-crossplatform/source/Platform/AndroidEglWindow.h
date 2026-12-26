@@ -34,10 +34,13 @@ namespace platform
 		void DetachWindow();
 
 		AndroidEglResult Create(const AndroidEglConfig& config);
+		void SuspendSurface();
+		AndroidEglResult ResumeSurface(ANativeWindow* window);
 		void Destroy();
 
 		bool SwapBuffers() const;
 		bool IsReady() const;
+		bool HasPreservedContext() const;
 
 		int GetWidth() const;
 		int GetHeight() const;
@@ -54,8 +57,11 @@ namespace platform
 	private:
 		ANativeWindow* m_window;
 		EGLDisplay m_display;
+		EGLConfig m_egl_config;
 		EGLSurface m_surface;
 		EGLContext m_context;
+		EGLint m_native_visual_id;
+		int m_swap_interval;
 		int m_width;
 		int m_height;
 	};

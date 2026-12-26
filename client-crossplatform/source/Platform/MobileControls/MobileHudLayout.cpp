@@ -125,13 +125,20 @@ namespace mobile
 
 		// Auto-shrink on narrow 4:3 viewports so left joystick and right cluster never collide.
 		float scale = ClampFloat(config_.hud_scale, 0.70f, 1.35f);
-		if (width <= 680.0f && scale > 0.88f)
+		if (width <= 680.0f && scale > 0.85f)
 		{
-			scale = 0.88f;
+			scale = 0.85f;
 		}
 
-		const float safe_left = config_.safe_area.left;
-		const float safe_right = config_.safe_area.right;
+		// Keep generous horizontal clearance on widescreen phones so right-hand controls
+		// stay well away from the Android navigation bar / screen edge.
+		float safe_left = config_.safe_area.left;
+		float safe_right = config_.safe_area.right;
+		if (width >= 760.0f)
+		{
+			if (safe_left < 28.0f) safe_left = 28.0f;
+			if (safe_right < 44.0f) safe_right = 44.0f;
+		}
 		const float safe_top = config_.safe_area.top;
 		const float bottom_edge = height - (kClassicBottomBarHeight + config_.safe_area.bottom);
 		const float right_edge = width - safe_right;
@@ -148,10 +155,10 @@ namespace mobile
 
 		// Move MENU/CHAT to top-left when a right-side MU panel is open so
 		// close (X) and equipment slots on the right edge are never blocked.
-		const float menu_w = 44.0f * scale;
-		const float menu_h = 26.0f * scale;
+		const float menu_w = 52.0f * scale;
+		const float menu_h = 30.0f * scale;
 		const float gap = 6.0f * scale;
-		const float chat_w = 44.0f * scale;
+		const float chat_w = 52.0f * scale;
 		const bool dock_top_left = ctx.right_panel_open && config_.hide_right_cluster_when_panel_open;
 		if (dock_top_left)
 		{
@@ -166,11 +173,11 @@ namespace mobile
 			AddButton(HudButtonId::ChatOpen, right_edge - menu_w - gap - chat_w, safe_top, chat_w, menu_h, "CHAT");
 		}
 
-		const float pot_size = 26.0f * scale;
+		const float pot_size = 32.0f * scale;
 		if (menu_expanded_ && !dock_top_left)
 		{
-			const float sc_w = 34.0f * scale;
-			const float sc_h = 22.0f * scale;
+			const float sc_w = 38.0f * scale;
+			const float sc_h = 26.0f * scale;
 			const float sc_gap = 4.0f * scale;
 			const float sc_right = right_edge - pot_size - gap;
 			const float row1_y = safe_top + menu_h + gap;
@@ -269,9 +276,9 @@ namespace mobile
 			return;
 		}
 
-		const float atk_size = 54.0f * scale;
-		const float sub_size = 34.0f * scale;
-		const float skill_size = 28.0f * scale;
+		const float atk_size = 60.0f * scale;
+		const float sub_size = 38.0f * scale;
+		const float skill_size = 34.0f * scale;
 
 		// Primary Attack/Skill button anchored bottom-right above classic bar.
 		const float atk_x = right_edge - atk_size;

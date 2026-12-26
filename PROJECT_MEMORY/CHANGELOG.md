@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-26 — `TASK-203`, `TASK-204`, `TASK-205`, `TASK-107` e GitHub Release `v0.1.0-alpha.37`
+- **Feedback ao vivo no celular físico (`v0.1.0-alpha.36`):** (1) botões da mão direita muito encostados na lateral e pequenos por causa da barra de navegação do Android; (2) tela preta ao trocar para o WhatsApp e voltar para o MU; (3) ícones originais da barra inferior (Personagem, Inventário, Guild, Party) sem reação ao toque.
+- **Correções (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**
+  - `TASK-203`: `MuNativeActivity.java` ativa modo tela cheia imersivo (`WindowInsets.Type.systemBars()` / `SYSTEM_UI_FLAG_IMMERSIVE_STICKY` em `onCreate`/`onResume`/`onWindowFocusChanged`/`hideSoftKeyboard`); `MobileHudLayout.cpp` aplica margem segura `safe_right>=44`/`safe_left>=28` em widescreen e amplia controles (`ATK 60`, `TGT/LOOT 38`, `S1..S4 34`, `Q..R 32`, `MENU/CHAT 52×30`, atalhos `38×26`).
+  - `TASK-204`: `AndroidEglWindow.{h,cpp}` (`SuspendSurface`, `ResumeSurface`, `HasPreservedContext`) e `android_bootstrap.cpp` (declaração adiantada `DestroySurface` + suspensão apenas da `EGLSurface` no `APP_CMD_TERM_WINDOW`) preservam `EGLContext`, texturas, shaders e conexão ao alternar de aplicativo.
+  - `TASK-205`: `NewUIMainFrameWindow.cpp` (`#if defined(__ANDROID__)`) mantém `m_BtnChaInfo`/`m_BtnMyInven`/`m_BtnGuild`/`m_BtnParty` sincronizados com `GetCenterX(640)` e dispara toggle imediato no toque (`51pt` altura), pulando o bloco baseado em release para evitar duplo-toggle.
+  - `TASK-107`: populados os 7 mapas custom + `SwampOfDarkness` com **102 áreas / 487 monstros** temáticos e 100% alcançáveis via BFS, além de corrigir o warp `365`/`366` de **Ferea (87)** para a safezone leste conectada `(147..149, 16..18)`.
+- **Verificação:**
+  - Offline C++17 (`-std=c++17 -Wall -Wextra -Werror`): `MobileHudLayoutTests` **`9848/9848 PASS`**, `MobileVirtualJoystickTests` **`44/44 PASS`**, `MobilePreferencesStoreTests` **`37/37 PASS`**, `MobileNpcTapPickerTests` **`12/12 PASS`**, `MobilePreGameLayoutTests` **`1430/1430 PASS`**.
+  - OpenMU: `dotnet test` (`ExtendedClassesSkillsDataTest`) **`5/5 PASS`** (`18s`); `dotnet build -c Release` **`0 Error(s)`** (`1m 22s`); servidor reiniciado com os novos spawns.
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`44.5s`, `7.531.520` B, `SHA-256 2d0642a3a67da2a769eccaeca23ce0d244d0d93de756292431bd3b0e492b7f81`).
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`201.4s`, log `I:\MuGlok-Dev\logs\android-build-alpha37-r2.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.37-arm64-v8a-debug.apk` (`1.335.313.432` B, `SHA-256 bcc9b50cf8b3fe4a0ae43b47ed7623dc7d31f723bd346e93a98b7e1d5f097972`), `SO_SIZE=14372376` (`CRC 0x5f170e24`), `19.828` assets `Data/`, `4` símbolos `nativeOnIme*` confirmados, checkout `assets/client_runtime.ini` em `127.0.0.1` e APK com `192.168.0.7`.
+
 ## 2026-12-26 — `TASK-201` + `TASK-202` e GitHub Release `v0.1.0-alpha.36` (Fix Joystick Virtual + Personalização de Cores/Tamanho HUD)
 - **Feedback ao vivo no celular físico (`v0.1.0-alpha.35`):** reportado que o joystick virtual controlava o jogador de forma estranha e solicitada opção para personalizar cor e tamanho dos botões HUD.
 - **Causa-raiz (`TASK-201`):**

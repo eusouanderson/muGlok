@@ -23,24 +23,16 @@ internal class EventSquare : CustomStagingMapBase
         (253, 122, 137, Direction.SouthWest),
     ];
 
-    private static readonly (short MonsterNumber, byte X, byte Y)[] Spawns =
+    private static readonly (short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)[] Spawns =
     [
-        (441, 14, 14),
-        (442, 126, 14),
-        (443, 238, 14),
-        (444, 14, 46),
-        (445, 62, 46),
-        (446, 14, 126),
-        (447, 46, 126),
-        (448, 110, 126),
-        (449, 238, 126),
-        (441, 14, 142),
-        (442, 46, 142),
-        (443, 110, 158),
-        (444, 30, 222),
-        (445, 62, 222),
-        (446, 46, 238),
-        (447, 142, 238),
+        // Verified walkable & BFS-reachable 5x5 central plaza areas (Lv 88-98, 28 monsters)
+        (354, 103, 134, 107, 138, 4), // Blade Hunter
+        (480, 112, 137, 116, 141, 4), // Zombie Fighter
+        (355, 103, 146, 107, 150, 4), // Kentauros
+        (482, 112, 146, 116, 150, 4), // Resurrected Gladiator
+        (304, 97, 155, 101, 159, 4),  // Witch Queen
+        (310, 106, 155, 110, 159, 4), // Hammer Scout
+        (356, 115, 155, 119, 159, 4), // Gigantis
     ];
 
     /// <summary>
@@ -66,5 +58,5 @@ internal class EventSquare : CustomStagingMapBase
     protected override IReadOnlyList<(short NpcNumber, byte X, byte Y, Direction Direction)> NpcSpawnSpecs => Npcs;
 
     /// <inheritdoc/>
-    protected override IReadOnlyList<(short MonsterNumber, byte X, byte Y)> MonsterSpawnSpecs => Spawns;
+    protected override IReadOnlyList<(short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)> MonsterSpawnSpecs => Spawns;
 }

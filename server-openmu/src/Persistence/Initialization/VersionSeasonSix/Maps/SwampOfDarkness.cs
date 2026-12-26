@@ -52,28 +52,22 @@ internal class SwampOfDarkness : BaseMapInitializer
     /// <inheritdoc/>
     protected override IEnumerable<MonsterSpawnArea> CreateMonsterSpawns()
     {
-        // Verified walkable non-safezone hunting coordinates in EncTerrain84.att (val == 0)
-        yield return this.CreateMonsterSpawn(100, this.NpcDictionary[441], 145, 165); // Sapi-Unus
-        yield return this.CreateMonsterSpawn(101, this.NpcDictionary[442], 159, 150); // Sapi-Duo
-        yield return this.CreateMonsterSpawn(102, this.NpcDictionary[443], 162, 152); // Sapi-Tres
-        yield return this.CreateMonsterSpawn(103, this.NpcDictionary[444], 134, 180); // Shadow Pawn
-        yield return this.CreateMonsterSpawn(104, this.NpcDictionary[445], 108, 174); // Shadow Knight
-        yield return this.CreateMonsterSpawn(105, this.NpcDictionary[446], 174, 152); // Shadow Look
-        yield return this.CreateMonsterSpawn(106, this.NpcDictionary[447], 196, 152); // Thunder Napin
-        yield return this.CreateMonsterSpawn(107, this.NpcDictionary[448], 196, 130); // Ghost Napin
-        yield return this.CreateMonsterSpawn(108, this.NpcDictionary[449], 218, 130); // Blaze Napin
-        yield return this.CreateMonsterSpawn(109, this.NpcDictionary[444], 193, 81); // Shadow Pawn
-        yield return this.CreateMonsterSpawn(110, this.NpcDictionary[445], 152, 64); // Shadow Knight
-        yield return this.CreateMonsterSpawn(111, this.NpcDictionary[446], 130, 42); // Shadow Look
-        yield return this.CreateMonsterSpawn(112, this.NpcDictionary[447], 109, 53); // Thunder Napin
-        yield return this.CreateMonsterSpawn(113, this.NpcDictionary[448], 81, 109); // Ghost Napin
-        yield return this.CreateMonsterSpawn(114, this.NpcDictionary[449], 42, 86); // Blaze Napin
-        yield return this.CreateMonsterSpawn(115, this.NpcDictionary[441], 25, 137); // Sapi-Unus
-        yield return this.CreateMonsterSpawn(116, this.NpcDictionary[442], 53, 193); // Sapi-Duo
-        yield return this.CreateMonsterSpawn(117, this.NpcDictionary[443], 193, 193); // Sapi-Tres
-        yield return this.CreateMonsterSpawn(118, this.NpcDictionary[445], 53, 25); // Shadow Knight
-        yield return this.CreateMonsterSpawn(119, this.NpcDictionary[446], 218, 20); // Shadow Look
-        yield return this.CreateMonsterSpawn(120, this.NpcDictionary[448], 221, 53); // Ghost Napin
-        yield return this.CreateMonsterSpawn(121, this.NpcDictionary[449], 86, 214); // Blaze Napin
+        // Verified walkable & BFS-reachable 7x7 non-safezone areas in Terrain84.att (Lv 123-145, 80 monsters)
+        yield return this.CreateMonsterSpawn(100, this.NpcDictionary[553], 57, 63, 6, 12, 5);    // Berserker Warrior
+        yield return this.CreateMonsterSpawn(101, this.NpcDictionary[554], 75, 81, 12, 18, 5);   // Kentauros Warrior
+        yield return this.CreateMonsterSpawn(102, this.NpcDictionary[555], 36, 42, 27, 33, 5);   // Gigantis Warrior
+        yield return this.CreateMonsterSpawn(103, this.NpcDictionary[556], 15, 21, 42, 48, 5);   // Genocider Warrior
+        yield return this.CreateMonsterSpawn(104, this.NpcDictionary[557], 147, 153, 57, 63, 5); // Sapi Queen
+        yield return this.CreateMonsterSpawn(105, this.NpcDictionary[558], 228, 234, 69, 75, 5); // Ice Napin
+        yield return this.CreateMonsterSpawn(106, this.NpcDictionary[559], 39, 45, 84, 90, 5);   // Shadow Master
+        yield return this.CreateMonsterSpawn(107, this.NpcDictionary[562], 69, 75, 99, 105, 5);  // Dark Mammoth
+        yield return this.CreateMonsterSpawn(108, this.NpcDictionary[563], 63, 69, 117, 123, 5); // Dark Giant
+        yield return this.CreateMonsterSpawn(109, this.NpcDictionary[564], 42, 48, 135, 141, 5); // Dark Coolutin
+        yield return this.CreateMonsterSpawn(110, this.NpcDictionary[557], 129, 135, 156, 162, 5); // Sapi Queen
+        yield return this.CreateMonsterSpawn(111, this.NpcDictionary[558], 219, 225, 168, 174, 5); // Ice Napin
+        yield return this.CreateMonsterSpawn(112, this.NpcDictionary[559], 69, 75, 183, 189, 5);   // Shadow Master
+        yield return this.CreateMonsterSpawn(113, this.NpcDictionary[562], 18, 24, 198, 204, 5);   // Dark Mammoth
+        yield return this.CreateMonsterSpawn(114, this.NpcDictionary[563], 72, 78, 204, 210, 5);   // Dark Giant
+        yield return this.CreateMonsterSpawn(115, this.NpcDictionary[564], 48, 54, 213, 219, 5);   // Dark Coolutin
     }
 }

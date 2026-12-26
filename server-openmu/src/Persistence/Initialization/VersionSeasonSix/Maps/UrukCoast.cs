@@ -23,24 +23,25 @@ internal class UrukCoast : CustomStagingMapBase
         (253, 172, 144, Direction.SouthWest),
     ];
 
-    private static readonly (short MonsterNumber, byte X, byte Y)[] Spawns =
+    private static readonly (short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)[] Spawns =
     [
-        (441, 190, 62),
-        (442, 206, 78),
-        (443, 190, 94),
-        (444, 126, 110),
-        (445, 206, 110),
-        (446, 126, 126),
-        (447, 206, 126),
-        (448, 126, 142),
-        (449, 206, 142),
-        (441, 110, 158),
-        (442, 190, 158),
-        (443, 126, 174),
-        (444, 206, 174),
-        (445, 142, 190),
-        (446, 222, 190),
-        (447, 206, 206),
+        // Verified walkable & BFS-reachable 7x7 non-safezone areas (Lv 99-114, 80 monsters)
+        (569, 186, 60, 192, 66, 5),   // Venomous Chain Scorpion
+        (570, 216, 75, 222, 81, 5),   // Bone Scorpion
+        (571, 231, 87, 237, 93, 5),   // Orcus
+        (486, 168, 99, 174, 105, 5),  // Blood Assassin
+        (572, 213, 105, 219, 111, 5), // Gollock
+        (487, 138, 117, 144, 123, 5), // Cruel Blood Assassin
+        (573, 213, 120, 219, 126, 5), // Crypta
+        (574, 129, 132, 135, 138, 5), // Crypos
+        (569, 144, 138, 150, 144, 5), // Venomous Chain Scorpion
+        (570, 198, 147, 204, 153, 5), // Bone Scorpion
+        (571, 90, 159, 96, 165, 5),   // Orcus
+        (486, 198, 162, 204, 168, 5), // Blood Assassin
+        (572, 135, 174, 141, 180, 5), // Gollock
+        (487, 222, 180, 228, 186, 5), // Cruel Blood Assassin
+        (573, 159, 195, 165, 201, 5), // Crypta
+        (574, 147, 210, 153, 216, 5), // Crypos
     ];
 
     /// <summary>
@@ -66,5 +67,5 @@ internal class UrukCoast : CustomStagingMapBase
     protected override IReadOnlyList<(short NpcNumber, byte X, byte Y, Direction Direction)> NpcSpawnSpecs => Npcs;
 
     /// <inheritdoc/>
-    protected override IReadOnlyList<(short MonsterNumber, byte X, byte Y)> MonsterSpawnSpecs => Spawns;
+    protected override IReadOnlyList<(short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)> MonsterSpawnSpecs => Spawns;
 }

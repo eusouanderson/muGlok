@@ -30,7 +30,7 @@ internal abstract class CustomStagingMapBase : BaseMapInitializer
     /// <summary>
     /// Gets the hunting spawn definitions for this map.
     /// </summary>
-    protected abstract IReadOnlyList<(short MonsterNumber, byte X, byte Y)> MonsterSpawnSpecs { get; }
+    protected abstract IReadOnlyList<(short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)> MonsterSpawnSpecs { get; }
 
     /// <inheritdoc/>
     protected override IEnumerable<MonsterSpawnArea> CreateNpcSpawns()
@@ -48,7 +48,7 @@ internal abstract class CustomStagingMapBase : BaseMapInitializer
         for (var i = 0; i < this.MonsterSpawnSpecs.Count; i++)
         {
             var spec = this.MonsterSpawnSpecs[i];
-            yield return this.CreateMonsterSpawn((short)(100 + i), this.NpcDictionary[spec.MonsterNumber], spec.X, spec.Y);
+            yield return this.CreateMonsterSpawn((short)(100 + i), this.NpcDictionary[spec.MonsterNumber], spec.X1, spec.X2, spec.Y1, spec.Y2, spec.Quantity);
         }
     }
 }

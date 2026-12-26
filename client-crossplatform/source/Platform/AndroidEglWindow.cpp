@@ -18,8 +18,11 @@ namespace platform
 	AndroidEglWindow::AndroidEglWindow()
 		: m_window(NULL)
 		, m_display(EGL_NO_DISPLAY)
+		, m_egl_config(NULL)
 		, m_surface(EGL_NO_SURFACE)
 		, m_context(EGL_NO_CONTEXT)
+		, m_native_visual_id(0)
+		, m_swap_interval(1)
 		, m_width(0)
 		, m_height(0)
 	{
@@ -81,6 +84,10 @@ namespace platform
 			return Fail("eglGetConfigAttrib");
 		}
 
+		m_egl_config = egl_config;
+		m_native_visual_id = native_visual_id;
+		m_swap_interval = config.swap_interval;
+
 		ANativeWindow_setBuffersGeometry(m_window, 0, 0, native_visual_id);
 
 		m_surface = eglCreateWindowSurface(m_display, egl_config, m_window, NULL);
@@ -117,6 +124,63 @@ namespace platform
 		return MakeResult(true, NULL);
 	}
 
+	void AndroidEglWindow::SuspendSurface()
+	{
+		if (m_display != EGL_NO_DISPLAY)
+		{
+			eglMakeCurrent(m_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+			if (m_surface != EGL_NO_SURFACE)
+			{
+				eglDestroySurface(m_display, m_surface);
+				m_surface = EGL_NO_SURFACE;
+			}
+		}
+
+		m_window = NULL;
+		m_width = 0;
+		m_height = 0;
+	}
+
+	AndroidEglResult AndroidEglWindow::ResumeSurface(ANativeWindow* window)
+	{
+		if (window == NULL)
+		{
+			return MakeResult(false, "ResumeAttachWindow", EGL_BAD_NATIVE_WINDOW);
+		}
+		if (!HasPreservedContext())
+		{
+			return MakeResult(false, "ResumeNoContext", EGL_BAD_CONTEXT);
+		}
+
+		m_window = window;
+		ANativeWindow_setBuffersGeometry(m_window, 0, 0, m_native_visual_id);
+
+		m_surface = eglCreateWindowSurface(m_display, m_egl_config, m_window, NULL);
+		if (m_surface == EGL_NO_SURFACE)
+		{
+			m_window = NULL;
+			return Fail("ResumeCreateWindowSurface");
+		}
+
+		if (eglMakeCurrent(m_display, m_surface, m_surface, m_context) != EGL_TRUE)
+		{
+			const AndroidEglResult err = Fail("ResumeMakeCurrent");
+			eglDestroySurface(m_display, m_surface);
+			m_surface = EGL_NO_SURFACE;
+			m_window = NULL;
+			return err;
+		}
+
+		if (m_swap_interval >= 0)
+		{
+			eglSwapInterval(m_display, m_swap_interval);
+		}
+
+		UpdateSurfaceSize();
+		glViewport(0, 0, m_width, m_height);
+		return MakeResult(true, NULL);
+	}
+
 	void AndroidEglWindow::Destroy()
 	{
 		if (m_display != EGL_NO_DISPLAY)
@@ -139,8 +203,17 @@ namespace platform
 			m_display = EGL_NO_DISPLAY;
 		}
 
+		m_egl_config = NULL;
+		m_native_visual_id = 0;
 		m_width = 0;
 		m_height = 0;
+	}
+
+	bool AndroidEglWindow::HasPreservedContext() const
+	{
+		return m_display != EGL_NO_DISPLAY
+			&& m_context != EGL_NO_CONTEXT
+			&& m_egl_config != NULL;
 	}
 
 	bool AndroidEglWindow::SwapBuffers() const

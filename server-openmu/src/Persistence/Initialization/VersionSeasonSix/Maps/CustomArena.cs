@@ -23,24 +23,25 @@ internal class CustomArena : CustomStagingMapBase
         (253, 68, 59, Direction.SouthWest),
     ];
 
-    private static readonly (short MonsterNumber, byte X, byte Y)[] Spawns =
+    private static readonly (short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)[] Spawns =
     [
-        (441, 14, 30),
-        (442, 46, 30),
-        (443, 78, 30),
-        (444, 126, 30),
-        (445, 30, 46),
-        (446, 62, 46),
-        (447, 110, 46),
-        (448, 46, 62),
-        (449, 30, 78),
-        (441, 62, 78),
-        (442, 14, 94),
-        (443, 62, 94),
-        (444, 110, 94),
-        (445, 14, 110),
-        (446, 62, 110),
-        (447, 94, 110),
+        // Verified walkable & BFS-reachable 7x7 non-safezone areas (Lv 72-85, 64 monsters)
+        (62, 9, 21, 15, 27, 4),    // Mutant
+        (307, 39, 21, 45, 27, 4),  // Forest Orc
+        (60, 69, 21, 75, 27, 4),   // Bloody Wolf
+        (306, 114, 21, 120, 27, 4), // Death Rider
+        (57, 27, 36, 33, 42, 4),   // Iron Wheel
+        (351, 93, 36, 99, 42, 4),  // Splinter Wolf
+        (58, 123, 36, 129, 42, 4), // Tantallos
+        (353, 27, 54, 33, 60, 4),  // Satyros
+        (62, 93, 54, 99, 60, 4),   // Mutant
+        (307, 42, 69, 48, 75, 4),  // Forest Orc
+        (60, 27, 72, 33, 78, 4),   // Bloody Wolf
+        (306, 120, 81, 126, 87, 4), // Death Rider
+        (57, 42, 87, 48, 93, 4),   // Iron Wheel
+        (351, 63, 93, 69, 99, 4),  // Splinter Wolf
+        (58, 108, 99, 114, 105, 4), // Tantallos
+        (353, 24, 102, 30, 108, 4), // Satyros
     ];
 
     /// <summary>
@@ -66,5 +67,5 @@ internal class CustomArena : CustomStagingMapBase
     protected override IReadOnlyList<(short NpcNumber, byte X, byte Y, Direction Direction)> NpcSpawnSpecs => Npcs;
 
     /// <inheritdoc/>
-    protected override IReadOnlyList<(short MonsterNumber, byte X, byte Y)> MonsterSpawnSpecs => Spawns;
+    protected override IReadOnlyList<(short MonsterNumber, byte X1, byte Y1, byte X2, byte Y2, short Quantity)> MonsterSpawnSpecs => Spawns;
 }
