@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-23`
+- **Última atualização:** `2026-12-26`
 - **Resumo:** **Etapa A (`TASK-159`–`TASK-163`) marcada como semi-concluída (`PARTIAL_PENDING_PHONE_VALIDATION`)** — ocultação de `RenderCursor()` validada ao vivo no MuMu Player; demais gestos touch serão testados no celular físico com o APK completo `v0.1.0-alpha.29`.
-- **Tarefa ativa:** **Release `v0.1.0-alpha.35` em publicação** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.35) com **`TASK-199`** (fechar teclado virtual ao pressionar Enter/Done para revelar o botão de login) e **`TASK-200`** (corrigir interação por toque em NPCs no Android via `CreateScreenVector` + `SelectObjects` no próprio frame do toque em `MoveHero()` + fallback 2D `PickNearestNpcForMobileTap`). Login e visual `v0.1.0-alpha.34` **aprovados ao vivo no celular físico** ("ficou ótimo esta logando").
+- **Tarefa ativa:** **Release `v0.1.0-alpha.36` publicada** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.36) com **`TASK-201`** (correção da projeção inversa `R_z(-CameraAngle[2])`, parada ao soltar o joystick virtual, `TargetX`/`TargetY`, preservação de `floating_anchor` e renderização circular) e **`TASK-202`** (6 temas de cor + painel in-game **PERSONALIZAR HUD** para tamanho, opacidade, cor e modo fixo/flutuante do joystick, persistido em `mobile_hud_prefs.ini`). Login e visual `v0.1.0-alpha.34` **aprovados ao vivo no celular físico** ("ficou ótimo esta logando").
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`); `adb reverse` (`44405`/`45901`) ativo em `127.0.0.1:16384`. Patch server `8088`: **parado**.
   - `Main.exe` (`e53b6f71...`, `7.531.008` bytes, `v0.1.0-alpha.28`) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe`; build anterior (`76cd30f0...`) salvo em `I:\MuGlok-Dev\backups\main-exe-20261219\Main.exe.alpha27`.

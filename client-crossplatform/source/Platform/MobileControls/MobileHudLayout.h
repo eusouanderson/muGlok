@@ -35,7 +35,21 @@ namespace mobile
 		ShortcutCtrlPvp,
 		ShortcutSystemMenu,
 		ShortcutCamReset,
-		ShortcutSmartHunt
+		ShortcutSmartHunt,
+		ShortcutHudStyle,
+		CustomizerSizeDown,
+		CustomizerSizeUp,
+		CustomizerOpacityDown,
+		CustomizerOpacityUp,
+		CustomizerColor0,
+		CustomizerColor1,
+		CustomizerColor2,
+		CustomizerColor3,
+		CustomizerColor4,
+		CustomizerColor5,
+		CustomizerJoyMode,
+		CustomizerReset,
+		CustomizerClose
 	};
 
 	struct HudSafeAreaInsets
@@ -75,12 +89,14 @@ namespace mobile
 		const char* label = "";
 	};
 
-	constexpr int kMaxHudButtons = 32;
+	constexpr int kMaxHudButtons = 48;
 
 	struct HudComputedLayout
 	{
 		bool hud_visible = false;
 		bool joystick_visible = false;
+		bool customizer_open = false;
+		TouchRect customizer_panel_bounds;
 		float opacity = 0.72f;
 		JoystickConfig joystick;
 		HudButtonSlot buttons[kMaxHudButtons];
@@ -107,6 +123,8 @@ namespace mobile
 		void SetButtonToggle(HudButtonId id, bool active);
 		void SetMenuExpanded(bool expanded);
 		bool IsMenuExpanded() const;
+		void SetHudCustomizerOpen(bool open);
+		bool IsHudCustomizerOpen() const;
 		void ClearAllButtonPresses();
 
 	private:
@@ -118,6 +136,7 @@ namespace mobile
 		HudLayoutConfig config_;
 		HudComputedLayout layout_;
 		bool menu_expanded_ = false;
+		bool customizer_open_ = false;
 		bool stored_pressed_[kMaxHudButtons];
 		bool stored_toggle_[kMaxHudButtons];
 		int stored_badge_[kMaxHudButtons];

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Platform/Combat/CombatTypes.h"
+#include "Platform/MobileControls/MobileHudStyle.h"
 
 #include <string>
 
@@ -17,6 +18,7 @@ namespace mobile
 		bool auto_hide_on_physical_input = false;
 		bool manual_hud_override = true;
 		platform::combat::CombatMode active_combat_mode = platform::combat::CombatMode::PvE;
+		HudColorTheme hud_color_theme = HudColorTheme::ObsidianGold;
 	};
 
 	class MobilePreferencesStore

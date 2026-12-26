@@ -1,5 +1,20 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-26 — `TASK-201` + `TASK-202` e GitHub Release `v0.1.0-alpha.36` (Fix Joystick Virtual + Personalização de Cores/Tamanho HUD)
+- **Feedback ao vivo no celular físico (`v0.1.0-alpha.35`):** reportado que o joystick virtual controlava o jogador de forma estranha e solicitada opção para personalizar cor e tamanho dos botões HUD.
+- **Causa-raiz (`TASK-201`):**
+  1. `MobileVirtualJoystick::ProjectScreenToWorld` aplicava `R_z(+CameraAngle[2])` em vez da inversa `R_z(-CameraAngle[2])`, rotacionando a direção do movimento em **90°** no ângulo padrão `-45°`.
+  2. Ao soltar o dedo (ou voltar para a deadzone), não havia pedido de parada (`ConsumePendingStop()`), causando overshoot de 3–4 tiles, e `ZzzInterface.cpp` não atualizava `TargetX`/`TargetY` antes de `SendMove()`.
+  3. `RenderColorRadius` usa `radius` em pixels físicos, deixando o joystick quadrado em 1080p quando recebia raio em unidades virtuais.
+  4. `UpdateMobileHudFrameContext` sobrescrevia `floating_anchor` com `false` a cada frame.
+- **Implementação (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**
+  - `TASK-201`: `MobileVirtualJoystick.{h,cpp}` (`R_z(-yaw)`, defaults mais responsivos `deadzone=0.14`, `step=1..3`, `interval=180ms`, `min_reemit=70ms`, `angle=16°`, `ConsumePendingStop()`), `ZzzInterface.cpp` (`#if defined(__ANDROID__)`, `TargetX/Y` + stop imediato ao soltar), `MobileControlsBridge.{h,cpp}` (preserva `floating_anchor`), `MobileHudOverlay.cpp` (`DrawFilledPanel` convertendo `virtual_radius` por `min(g_fScreenRate_x, g_fScreenRate_y)` + anéis circulares).
+  - `TASK-202`: criado `Platform/MobileControls/MobileHudStyle.h` (6 paletas: Ouro, Rubi, Azul, Verde, Roxo, Cinza), estendido `MobilePreferencesStore.{h,cpp}` com `MobileHudColorTheme`, adicionado botão `HUD` no menu expansível e painel **PERSONALIZAR HUD** (`tamanho 75%–130%`, `opacidade 30%–100%`, 6 swatches de cor, `JOY: FIXO/FLUT`, `PADRAO`, `OK`) em `MobileHudLayout.{h,cpp}` / `MobileControlsBridge.{h,cpp}` / `MobileHudOverlay.cpp`, persistido em `internalDataPath/mobile_hud_prefs.ini` (`android_bootstrap.cpp`).
+- **Verificação:**
+  - Offline C++17 (`-std=c++17 -Wall -Wextra -Werror`): `MobileVirtualJoystickTests` **`44/44 PASS`**, `MobilePreferencesStoreTests` **`37/37 PASS`**, `MobileHudLayoutTests` **`9848/9848 PASS`**, `MobileNpcTapPickerTests` **`12/12 PASS`**, `MobilePreGameLayoutTests` **`1430/1430 PASS`**.
+  - Gate PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`50.6s`, `7.531.520` B, `SHA-256 7bc26a27ad70a0c333656afbcf99ef17ca3115bda41d279f42712e1a94f4dc0e`).
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`589.7s`, log `I:\MuGlok-Dev\logs\android-build-alpha36.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.36-arm64-v8a-debug.apk` (`1.335.312.815` B, `SHA-256 152359f61415cde26bce49e47cd8d3a5156be1330eb83d6cd754bef6df88e8f8`), **`apksigner verify` OK (v2)**, `SO_SIZE=14369408` (`CRC 0xd028f0d7`), `4` símbolos `nativeOnIme*` confirmados, `19.828` assets `Data/`, checkout `assets/client_runtime.ini` em `127.0.0.1` e APK com `192.168.0.7`.
+
 ## 2026-12-24 — `TASK-199` + `TASK-200` e GitHub Release `v0.1.0-alpha.35` (Fechar Teclado no Enter + Toque em NPCs)
 - **Feedback ao vivo no celular físico (`v0.1.0-alpha.34`):** login e visual **aprovados** ("ficou ótimo esta logando"); solicitados: (1) fechar o teclado ao apertar Enter para ver o botão de login e (2) corrigir NPCs sem reação ao toque.
 - **Correções (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**

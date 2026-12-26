@@ -210,6 +210,58 @@ namespace mobile
 
 			const float row3_y = row2_y + sc_h + sc_gap;
 			AddButton(HudButtonId::ShortcutSmartHunt, sc_right - sc_w, row3_y, sc_w, sc_h, "HUNT");
+			AddButton(HudButtonId::ShortcutHudStyle, sc_right - 2.0f * sc_w - sc_gap, row3_y, sc_w, sc_h, "HUD");
+		}
+
+		if (customizer_open_ && !dock_top_left)
+		{
+			const float panel_w = 248.0f;
+			const float panel_h = 148.0f;
+			const float panel_x = (width - panel_w) * 0.5f;
+			const float panel_y = safe_top + 6.0f;
+			layout_.customizer_open = true;
+			layout_.customizer_panel_bounds = TouchRect{ panel_x, panel_y, panel_w, panel_h };
+
+			const float pm_w = 28.0f;
+			const float pm_h = 22.0f;
+			const float plus_x = panel_x + panel_w - 10.0f - pm_w;
+			const float minus_x = plus_x - 42.0f - pm_w;
+
+			AddButton(HudButtonId::CustomizerSizeDown, minus_x, panel_y + 24.0f, pm_w, pm_h, "-");
+			AddButton(HudButtonId::CustomizerSizeUp, plus_x, panel_y + 24.0f, pm_w, pm_h, "+");
+			AddButton(HudButtonId::CustomizerOpacityDown, minus_x, panel_y + 52.0f, pm_w, pm_h, "-");
+			AddButton(HudButtonId::CustomizerOpacityUp, plus_x, panel_y + 52.0f, pm_w, pm_h, "+");
+
+			const float swatch_w = 32.0f;
+			const float swatch_h = 24.0f;
+			const float swatch_gap = 6.0f;
+			const float swatches_total = 6.0f * swatch_w + 5.0f * swatch_gap;
+			float sw_x = panel_x + (panel_w - swatches_total) * 0.5f;
+			const float sw_y = panel_y + 84.0f;
+			const HudButtonId swatch_ids[6] = {
+				HudButtonId::CustomizerColor0,
+				HudButtonId::CustomizerColor1,
+				HudButtonId::CustomizerColor2,
+				HudButtonId::CustomizerColor3,
+				HudButtonId::CustomizerColor4,
+				HudButtonId::CustomizerColor5
+			};
+			for (int s = 0; s < 6; ++s)
+			{
+				AddButton(swatch_ids[s], sw_x, sw_y, swatch_w, swatch_h, "");
+				sw_x += swatch_w + swatch_gap;
+			}
+
+			const float footer_y = panel_y + 116.0f;
+			const float footer_h = 22.0f;
+			const float footer_gap = 8.0f;
+			const float joy_w = 76.0f;
+			const float reset_w = 70.0f;
+			const float close_w = 66.0f;
+			const float footer_x = panel_x + (panel_w - (joy_w + reset_w + close_w + 2.0f * footer_gap)) * 0.5f;
+			AddButton(HudButtonId::CustomizerJoyMode, footer_x, footer_y, joy_w, footer_h, "JOY");
+			AddButton(HudButtonId::CustomizerReset, footer_x + joy_w + footer_gap, footer_y, reset_w, footer_h, "PADRAO");
+			AddButton(HudButtonId::CustomizerClose, footer_x + joy_w + reset_w + 2.0f * footer_gap, footer_y, close_w, footer_h, "OK");
 		}
 
 		if (ctx.right_panel_open && config_.hide_right_cluster_when_panel_open)
@@ -335,6 +387,14 @@ namespace mobile
 			return decision;
 		}
 
+		if (layout_.customizer_open && layout_.customizer_panel_bounds.Contains(x, y))
+		{
+			decision.owner = TouchOwner::HudButton;
+			decision.owner_tag = 0;
+			decision.consumed = true;
+			return decision;
+		}
+
 		decision.owner = TouchOwner::WorldTap;
 		decision.owner_tag = -1;
 		decision.consumed = false;
@@ -392,6 +452,17 @@ namespace mobile
 	bool MobileHudLayout::IsMenuExpanded() const
 	{
 		return menu_expanded_;
+	}
+
+	void MobileHudLayout::SetHudCustomizerOpen(bool open)
+	{
+		customizer_open_ = open;
+		SetButtonToggle(HudButtonId::ShortcutHudStyle, open);
+	}
+
+	bool MobileHudLayout::IsHudCustomizerOpen() const
+	{
+		return customizer_open_;
 	}
 
 	void MobileHudLayout::ClearAllButtonPresses()

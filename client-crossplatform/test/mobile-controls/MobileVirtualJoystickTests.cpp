@@ -85,21 +85,63 @@ namespace
 		cfg.outer_radius = 50.0f;
 		platform::mobile::MobileVirtualJoystick joy(cfg);
 
-		// Screen UP (dy = -50)
+		// Screen UP (dy = -50), inverse rotation R_z(-camera_angle_z_deg)
 		Check(joy.OnPointerDown(0, 100.0f, 250.0f), "up down");
 		auto u0 = joy.GetOutput(0.0f);
 		Check(Near(u0.world_dx, 0.0f) && Near(u0.world_dy, 1.0f), "cam 0 UP -> (0,+1)");
 		auto um45 = joy.GetOutput(-45.0f);
-		Check(Near(um45.world_dx, 0.707f) && Near(um45.world_dy, 0.707f), "cam -45 UP -> (+0.707,+0.707)");
+		Check(Near(um45.world_dx, -0.707f) && Near(um45.world_dy, 0.707f), "cam -45 UP -> (-0.707,+0.707)");
 		auto u90 = joy.GetOutput(90.0f);
-		Check(Near(u90.world_dx, -1.0f) && Near(u90.world_dy, 0.0f), "cam +90 UP -> (-1,0)");
+		Check(Near(u90.world_dx, 1.0f) && Near(u90.world_dy, 0.0f), "cam +90 UP -> (+1,0)");
 
 		// Screen RIGHT (dx = +50)
 		Check(joy.OnPointerMove(0, 150.0f, 300.0f), "right move");
 		auto r0 = joy.GetOutput(0.0f);
 		Check(Near(r0.world_dx, 1.0f) && Near(r0.world_dy, 0.0f), "cam 0 RIGHT -> (+1,0)");
 		auto rm45 = joy.GetOutput(-45.0f);
-		Check(Near(rm45.world_dx, 0.707f) && Near(rm45.world_dy, -0.707f), "cam -45 RIGHT -> (+0.707,-0.707)");
+		Check(Near(rm45.world_dx, 0.707f) && Near(rm45.world_dy, 0.707f), "cam -45 RIGHT -> (+0.707,+0.707)");
+
+		// Screen DOWN (dy = +50)
+		Check(joy.OnPointerMove(0, 100.0f, 350.0f), "down move");
+		auto dm45 = joy.GetOutput(-45.0f);
+		Check(Near(dm45.world_dx, 0.707f) && Near(dm45.world_dy, -0.707f), "cam -45 DOWN -> (+0.707,-0.707)");
+
+		// Screen LEFT (dx = -50)
+		Check(joy.OnPointerMove(0, 50.0f, 300.0f), "left move");
+		auto lm45 = joy.GetOutput(-45.0f);
+		Check(Near(lm45.world_dx, -0.707f) && Near(lm45.world_dy, -0.707f), "cam -45 LEFT -> (-0.707,-0.707)");
+	}
+
+	void TestStopOnReleaseAndDeadzoneReturn()
+	{
+		platform::mobile::JoystickConfig cfg;
+		cfg.center_x = 100.0f;
+		cfg.center_y = 300.0f;
+		cfg.outer_radius = 50.0f;
+		cfg.deadzone_ratio = 0.20f;
+		platform::mobile::MobileVirtualJoystick joy(cfg);
+
+		// Tap inside center without moving -> no stop emitted on release
+		joy.OnPointerDown(1, 100.0f, 300.0f);
+		joy.OnPointerUp(1);
+		Check(!joy.ConsumePendingStop(), "no stop without prior move");
+
+		// Drag to move, then release -> pending stop emitted exactly once
+		joy.OnPointerDown(2, 100.0f, 250.0f);
+		auto tm = joy.ComputeMoveTarget(100, 100, false, -45.0f, 1000, &AlwaysWalkable, nullptr);
+		Check(tm.should_emit, "emitted move before release");
+		joy.OnPointerUp(2);
+		Check(joy.ConsumePendingStop(), "pending stop after move release");
+		Check(!joy.ConsumePendingStop(), "pending stop consumed once");
+
+		// Drag to move, then slide back inside deadzone -> pending stop emitted
+		joy.OnPointerDown(3, 100.0f, 250.0f);
+		auto tm2 = joy.ComputeMoveTarget(100, 100, false, -45.0f, 2000, &AlwaysWalkable, nullptr);
+		Check(tm2.should_emit, "emitted move before deadzone return");
+		joy.OnPointerMove(3, 102.0f, 300.0f);
+		auto td = joy.ComputeMoveTarget(100, 100, true, -45.0f, 2100, &AlwaysWalkable, nullptr);
+		Check(!td.should_emit, "no move inside deadzone");
+		Check(joy.ConsumePendingStop(), "pending stop on return to deadzone");
 	}
 
 	void TestThrottlingAndDirectionChange()
@@ -115,7 +157,7 @@ namespace
 
 		joy.OnPointerDown(2, 100.0f, 250.0f); // UP at cam 0 -> (0, +1)
 		auto t1 = joy.ComputeMoveTarget(100, 100, false, 0.0f, 1000, &AlwaysWalkable, nullptr);
-		Check(t1.should_emit && t1.target_x == 100 && t1.target_y == 104, "initial emit UP 4 tiles");
+		Check(t1.should_emit && t1.target_x == 100 && t1.target_y == 103, "initial emit UP 3 tiles");
 
 		// Same direction before 220ms while moving -> suppressed
 		auto t2 = joy.ComputeMoveTarget(100, 101, true, 0.0f, 1120, &AlwaysWalkable, nullptr);
@@ -123,7 +165,7 @@ namespace
 
 		// Same direction after 220ms -> emitted
 		auto t3 = joy.ComputeMoveTarget(100, 102, true, 0.0f, 1230, &AlwaysWalkable, nullptr);
-		Check(t3.should_emit && t3.target_y == 106, "re-emits after 220ms");
+		Check(t3.should_emit && t3.target_y == 105, "re-emits after 220ms");
 
 		// Sudden turn RIGHT within min_direction_reemit_ms (100ms) -> suppressed
 		joy.OnPointerMove(2, 150.0f, 300.0f);
@@ -132,7 +174,7 @@ namespace
 
 		// Sudden turn RIGHT after 100ms floor -> emitted even before 220ms
 		auto t5 = joy.ComputeMoveTarget(100, 102, true, 0.0f, 1340, &AlwaysWalkable, nullptr);
-		Check(t5.should_emit && t5.target_x == 104 && t5.target_y == 102, "turn emitted after 100ms floor");
+		Check(t5.should_emit && t5.target_x == 103 && t5.target_y == 102, "turn emitted after 100ms floor");
 
 		// Stopped hero emits immediately regardless of timer
 		auto t6 = joy.ComputeMoveTarget(102, 102, false, 0.0f, 1350, &AlwaysWalkable, nullptr);
@@ -184,6 +226,7 @@ int main()
 {
 	TestHitTestAndDeadzone();
 	TestCameraProjection();
+	TestStopOnReleaseAndDeadzoneReturn();
 	TestThrottlingAndDirectionChange();
 	TestWallSlideBoundsAndFloatingAnchor();
 

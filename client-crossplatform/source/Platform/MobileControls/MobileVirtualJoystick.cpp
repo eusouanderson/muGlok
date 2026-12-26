@@ -79,6 +79,8 @@ namespace mobile
 		has_last_emit_ = false;
 		last_target_x_ = -1;
 		last_target_y_ = -1;
+		had_moved_since_down_ = false;
+		pending_stop_ = false;
 		return true;
 	}
 
@@ -99,7 +101,9 @@ namespace mobile
 		{
 			return false;
 		}
+		const bool should_stop = had_moved_since_down_;
 		Reset();
+		pending_stop_ = should_stop;
 		return true;
 	}
 
@@ -117,6 +121,8 @@ namespace mobile
 		last_emit_dir_y_ = 0.0f;
 		last_target_x_ = -1;
 		last_target_y_ = -1;
+		had_moved_since_down_ = false;
+		pending_stop_ = false;
 	}
 
 	bool MobileVirtualJoystick::IsActive() const
@@ -129,12 +135,23 @@ namespace mobile
 		return pointer_id_;
 	}
 
+	bool MobileVirtualJoystick::ConsumePendingStop()
+	{
+		if (!pending_stop_)
+		{
+			return false;
+		}
+		pending_stop_ = false;
+		return true;
+	}
+
 	void MobileVirtualJoystick::ProjectScreenToWorld(float screen_dx, float screen_dy, float camera_angle_z_deg, float* out_wx, float* out_wy)
 	{
-		// Screen Y grows downward; world Y after -CameraAngle[2] rotation points up-right at -45 deg.
+		// OpenGL camera applies R_z(CameraAngle[2]), so mapping screen (+right, +up)
+		// back into world XY requires the inverse rotation R_z(-CameraAngle[2]).
 		const float sx = screen_dx;
 		const float sy = -screen_dy;
-		const float phi = camera_angle_z_deg * kDegToRad;
+		const float phi = -camera_angle_z_deg * kDegToRad;
 		const float c = std::cos(phi);
 		const float s = std::sin(phi);
 		*out_wx = sx * c - sy * s;
@@ -210,6 +227,14 @@ namespace mobile
 		const JoystickOutput out = GetOutput(camera_angle_z_deg);
 		if (!out.active || !out.moving)
 		{
+			if (out.active && had_moved_since_down_)
+			{
+				pending_stop_ = true;
+				had_moved_since_down_ = false;
+				has_last_emit_ = false;
+				last_target_x_ = -1;
+				last_target_y_ = -1;
+			}
 			return result;
 		}
 
@@ -268,6 +293,8 @@ namespace mobile
 					result.target_x = tx;
 					result.target_y = ty;
 					has_last_emit_ = true;
+					had_moved_since_down_ = true;
+					pending_stop_ = false;
 					last_emit_time_ms_ = now_ms;
 					last_emit_dir_x_ = dir_x;
 					last_emit_dir_y_ = dir_y;

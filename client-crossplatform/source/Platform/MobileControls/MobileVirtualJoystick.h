@@ -12,13 +12,13 @@ namespace mobile
 		float center_y = 376.0f;
 		float outer_radius = 52.0f;
 		float knob_radius = 20.0f;
-		float deadzone_ratio = 0.16f;
+		float deadzone_ratio = 0.14f;
 		float sensitivity = 1.0f;
-		int step_tiles_min = 2;
-		int step_tiles_max = 4;
-		int64_t move_emit_interval_ms = 220;
-		int64_t min_direction_reemit_ms = 100;
-		float direction_change_reemit_deg = 22.0f;
+		int step_tiles_min = 1;
+		int step_tiles_max = 3;
+		int64_t move_emit_interval_ms = 180;
+		int64_t min_direction_reemit_ms = 70;
+		float direction_change_reemit_deg = 16.0f;
 		bool floating_anchor = false;
 	};
 
@@ -62,6 +62,7 @@ namespace mobile
 
 		bool IsActive() const;
 		int32_t GetPointerId() const;
+		bool ConsumePendingStop();
 
 		JoystickOutput GetOutput(float camera_angle_z_deg = -45.0f) const;
 		JoystickMoveTarget ComputeMoveTarget(
@@ -91,6 +92,8 @@ namespace mobile
 		float last_emit_dir_y_ = 0.0f;
 		int last_target_x_ = -1;
 		int last_target_y_ = -1;
+		bool had_moved_since_down_ = false;
+		bool pending_stop_ = false;
 	};
 } // namespace mobile
 } // namespace platform

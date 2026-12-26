@@ -5,6 +5,7 @@
 #include "Platform/Telemetry/CombatTelemetry.h"
 #include "Platform/MobileControls/MobileCombatCluster.h"
 #include "Platform/MobileControls/MobileHudLayout.h"
+#include "Platform/MobileControls/MobilePreferencesStore.h"
 #include "Platform/MobileControls/MobileVirtualJoystick.h"
 
 namespace platform
@@ -21,6 +22,10 @@ namespace mobile
 	void ToggleSmartHuntPanel();
 	void UpdateMobileCombatHudSnapshot(const platform::combat::CombatHudSnapshot& snap, int64_t now_ms);
 	float GetMobileHudVirtualWidth();
+
+	void InitializeMobilePreferences(const char* prefs_file_path);
+	const MobilePreferences& GetMobilePreferences();
+	void ApplyAndSaveMobilePreferences(const MobilePreferences& prefs);
 
 	void SetGameplayHudEnabled(bool enabled);
 	bool IsGameplayHudEnabled();
@@ -53,5 +58,6 @@ namespace mobile
 		void* user_data,
 		int* out_target_x,
 		int* out_target_y);
+	bool TryConsumeJoystickStopRequest();
 } // namespace mobile
 } // namespace platform

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Platform/MobileControls/MobileHudOverlay.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
+#include "Platform/MobileControls/MobileHudStyle.h"
 #include "Platform/RenderBackend.h"
 #include "Platform/RenderColorCompat.h"
 #include "ZzzOpenglUtil.h"
@@ -10,6 +11,8 @@
 
 extern float CameraAngle[3];
 extern HFONT g_hFont;
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
 
 namespace platform
 {
@@ -17,10 +20,48 @@ namespace mobile
 {
 	namespace
 	{
-		void DrawFilledPanel(float x, float y, float w, float h, float r, float g, float b, float a, float radius)
+		void DrawFilledPanel(float x, float y, float w, float h, float r, float g, float b, float a, float virtual_radius)
 		{
+			const float rate_x = (g_fScreenRate_x > 0.01f) ? g_fScreenRate_x : 1.0f;
+			const float rate_y = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+			const float rate_min = (rate_x < rate_y) ? rate_x : rate_y;
+			const float max_px_r = (((w * rate_x) < (h * rate_y)) ? (w * rate_x) : (h * rate_y)) * 0.5f;
+			float px_r = virtual_radius * rate_min;
+			if (px_r > max_px_r) px_r = max_px_r;
+			if (px_r < 0.0f) px_r = 0.0f;
+
 			platform::GetRenderBackend().SetCurrentColor(r, g, b, a);
-			RenderColorRadius(x, y, w, h, 0.0f, 0, radius);
+			RenderColorRadius(x, y, w, h, 0.0f, 0, px_r);
+		}
+
+		void DrawBorderedPanel(
+			float x, float y, float w, float h,
+			const HudRgba& fill, const HudRgba& border,
+			float alpha_scale, float radius, float border_pad = 1.4f)
+		{
+			DrawFilledPanel(
+				x - border_pad,
+				y - border_pad,
+				w + border_pad * 2.0f,
+				h + border_pad * 2.0f,
+				border.r, border.g, border.b, border.a * alpha_scale,
+				radius + border_pad);
+			DrawFilledPanel(
+				x, y, w, h,
+				fill.r, fill.g, fill.b, fill.a * alpha_scale,
+				radius);
+		}
+
+		bool IsColorSwatchButton(HudButtonId id, int* out_index)
+		{
+			const int raw = static_cast<int>(id);
+			const int first = static_cast<int>(HudButtonId::CustomizerColor0);
+			if (raw >= first && raw < first + kHudColorThemeCount)
+			{
+				if (out_index != nullptr) *out_index = raw - first;
+				return true;
+			}
+			return false;
 		}
 	} // namespace
 
@@ -32,6 +73,8 @@ namespace mobile
 			return;
 		}
 
+		const MobilePreferences& prefs = GetMobilePreferences();
+		const HudThemePalette& theme = GetHudThemePalette(prefs.hud_color_theme);
 		const float alpha = layout.opacity;
 		const platform::combat::CombatHudFormattedView& combat_view = GetCombatHudIndicators().GetView();
 		const platform::automation::SmartHuntPanelView& hunt_view = GetSmartHuntPanelModel().GetView();
@@ -45,8 +88,8 @@ namespace mobile
 		const float hunt_h = 38.0f;
 		EnableAlphaTest();
 
-		// Compact top-center real combat indicator banner
-		if (combat_view.has_banner)
+		// Compact top-center real combat indicator banner (hidden while customizer occupies top-center)
+		if (combat_view.has_banner && !layout.customizer_open)
 		{
 			DrawFilledPanel(banner_x, banner_y, banner_w, banner_h, 0.07f, 0.09f, 0.14f, alpha * 0.80f, 6.0f);
 		}
@@ -56,35 +99,59 @@ namespace mobile
 			DrawFilledPanel(hunt_x, hunt_y, hunt_w, hunt_h, 0.06f, 0.11f, 0.09f, alpha * 0.86f, 6.0f);
 		}
 
-		// Virtual joystick (left)
+		// Customizer panel backdrop (Obsidian & Antique Gold)
+		if (layout.customizer_open)
+		{
+			const TouchRect& p = layout.customizer_panel_bounds;
+			const HudRgba panel_bg{ 0.06f, 0.07f, 0.10f, 0.94f };
+			const HudRgba panel_border{ 0.82f, 0.65f, 0.25f, 0.95f };
+			DrawBorderedPanel(p.x, p.y, p.width, p.height, panel_bg, panel_border, 1.0f, 8.0f, 1.6f);
+		}
+
+		// Circular virtual joystick (left)
 		if (layout.joystick_visible)
 		{
 			const JoystickOutput joy = GetVirtualJoystick().GetOutput(CameraAngle[2]);
 			const float base_r = layout.joystick.outer_radius;
+			const float inner_r = base_r * 0.42f;
 			const float knob_r = layout.joystick.knob_radius;
 
-			DrawFilledPanel(
+			const float base_alpha = joy.active ? alpha * 0.96f : alpha * 0.72f;
+			DrawBorderedPanel(
 				joy.anchor_x - base_r,
 				joy.anchor_y - base_r,
 				base_r * 2.0f,
 				base_r * 2.0f,
-				0.08f, 0.10f, 0.14f,
-				joy.active ? alpha * 0.72f : alpha * 0.45f,
-				base_r);
+				theme.joy_base,
+				theme.joy_ring,
+				base_alpha,
+				base_r,
+				1.6f);
 
 			DrawFilledPanel(
+				joy.anchor_x - inner_r,
+				joy.anchor_y - inner_r,
+				inner_r * 2.0f,
+				inner_r * 2.0f,
+				theme.joy_ring.r, theme.joy_ring.g, theme.joy_ring.b,
+				(joy.active ? 0.22f : 0.14f) * alpha,
+				inner_r);
+
+			const HudRgba& knob_fill = joy.moving ? theme.joy_knob_moving : theme.joy_knob_idle;
+			const HudRgba knob_ring{ 0.05f, 0.06f, 0.08f, 0.85f };
+			DrawBorderedPanel(
 				joy.knob_x - knob_r,
 				joy.knob_y - knob_r,
 				knob_r * 2.0f,
 				knob_r * 2.0f,
-				joy.moving ? 0.90f : 0.72f,
-				joy.moving ? 0.76f : 0.78f,
-				joy.moving ? 0.36f : 0.86f,
-				joy.active ? alpha * 0.95f : alpha * 0.65f,
-				knob_r);
+				knob_fill,
+				knob_ring,
+				joy.active ? (alpha * 0.98f > 0.96f ? 0.96f : alpha * 0.98f) : alpha * 0.82f,
+				knob_r,
+				1.2f);
 		}
 
-		// Action / quick buttons
+		// Action / quick / customizer buttons
 		for (int i = 0; i < layout.button_count; ++i)
 		{
 			const HudButtonSlot& btn = layout.buttons[i];
@@ -93,40 +160,69 @@ namespace mobile
 				continue;
 			}
 
-			float r = 0.11f;
-			float g = 0.14f;
-			float b = 0.20f;
-			float a = alpha * 0.72f;
+			int swatch_idx = -1;
+			if (IsColorSwatchButton(btn.id, &swatch_idx))
+			{
+				const HudThemePalette& sw_pal = GetHudThemePalette(static_cast<HudColorTheme>(swatch_idx));
+				const bool selected = (prefs.hud_color_theme == sw_pal.id);
+				const HudRgba sw_border = selected
+					? HudRgba{ 1.00f, 0.94f, 0.64f, 1.00f }
+					: HudRgba{ 0.28f, 0.30f, 0.36f, 0.85f };
+				DrawBorderedPanel(
+					btn.bounds.x, btn.bounds.y, btn.bounds.width, btn.bounds.height,
+					sw_pal.swatch, sw_border, 1.0f, 5.0f, selected ? 2.0f : 1.0f);
+				continue;
+			}
+
+			HudRgba fill = theme.button_bg;
+			HudRgba border = theme.button_border;
+			float btn_alpha = alpha;
+
 			if (btn.id == HudButtonId::AttackSkill)
 			{
-				r = 0.56f; g = 0.16f; b = 0.14f;
-				a = alpha * 0.82f;
+				fill = theme.attack_bg;
+				border = theme.attack_border;
+			}
+			else if (btn.id == HudButtonId::CustomizerClose)
+			{
+				fill = HudRgba{ 0.20f, 0.48f, 0.24f, 0.94f };
+				border = HudRgba{ 0.66f, 0.92f, 0.64f, 0.96f };
+				btn_alpha = 1.0f;
+			}
+			else if (btn.id == HudButtonId::CustomizerSizeDown || btn.id == HudButtonId::CustomizerSizeUp
+				|| btn.id == HudButtonId::CustomizerOpacityDown || btn.id == HudButtonId::CustomizerOpacityUp
+				|| btn.id == HudButtonId::CustomizerJoyMode || btn.id == HudButtonId::CustomizerReset)
+			{
+				fill = HudRgba{ 0.14f, 0.16f, 0.22f, 0.94f };
+				border = HudRgba{ 0.78f, 0.62f, 0.24f, 0.90f };
+				btn_alpha = 1.0f;
 			}
 			else if (btn.active_toggle)
 			{
-				r = 0.18f; g = 0.48f; b = 0.26f;
-				a = alpha * 0.88f;
+				fill = theme.toggle_bg;
 			}
 
 			if (btn.pressed)
 			{
-				r = 0.88f; g = 0.72f; b = 0.30f;
-				a = 0.92f;
+				fill = theme.pressed_bg;
+				btn_alpha = 1.0f;
 			}
 
-			const float radius = (btn.bounds.height < btn.bounds.width ? btn.bounds.height : btn.bounds.width) * 0.32f;
-			DrawFilledPanel(btn.bounds.x, btn.bounds.y, btn.bounds.width, btn.bounds.height, r, g, b, a, radius);
+			const float radius = (btn.bounds.height < btn.bounds.width ? btn.bounds.height : btn.bounds.width) * 0.34f;
+			DrawBorderedPanel(
+				btn.bounds.x, btn.bounds.y, btn.bounds.width, btn.bounds.height,
+				fill, border, btn_alpha, radius, 1.3f);
 		}
 
 		EndRenderColor();
 
-		// Crisp labels, real cooldowns & numeric badges
+		// Crisp labels, real cooldowns, numeric badges & customizer text
 		if (g_pRenderText != NULL)
 		{
 			g_pRenderText->SetFont(g_hFont);
 			g_pRenderText->SetBgColor(0);
 
-			if (combat_view.has_banner)
+			if (combat_view.has_banner && !layout.customizer_open)
 			{
 				if (combat_view.target_line[0] != '\0')
 				{
@@ -191,6 +287,71 @@ namespace mobile
 					RT3_SORT_LEFT);
 			}
 
+			if (layout.customizer_open)
+			{
+				const TouchRect& p = layout.customizer_panel_bounds;
+				const int size_pct = static_cast<int>(prefs.hud_scale * 100.0f + 0.5f);
+				const int opac_pct = static_cast<int>(prefs.hud_opacity * 100.0f + 0.5f);
+				char size_buf[24];
+				char opac_buf[24];
+				char color_buf[48];
+				std::snprintf(size_buf, sizeof(size_buf), "%d%%", size_pct);
+				std::snprintf(opac_buf, sizeof(opac_buf), "%d%%", opac_pct);
+				std::snprintf(color_buf, sizeof(color_buf), "COR: %s", theme.display_name);
+
+				g_pRenderText->SetTextColor(246, 206, 110, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x),
+					static_cast<int>(p.y + 6.0f),
+					"PERSONALIZAR HUD",
+					static_cast<int>(p.width),
+					0,
+					RT3_SORT_CENTER);
+
+				g_pRenderText->SetTextColor(235, 238, 245, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + 12.0f),
+					static_cast<int>(p.y + 29.0f),
+					"TAMANHO",
+					120,
+					0,
+					RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + p.width - 80.0f),
+					static_cast<int>(p.y + 29.0f),
+					size_buf,
+					42,
+					0,
+					RT3_SORT_CENTER);
+
+				g_pRenderText->SetTextColor(235, 238, 245, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + 12.0f),
+					static_cast<int>(p.y + 57.0f),
+					"OPACIDADE",
+					120,
+					0,
+					RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + p.width - 80.0f),
+					static_cast<int>(p.y + 57.0f),
+					opac_buf,
+					42,
+					0,
+					RT3_SORT_CENTER);
+
+				g_pRenderText->SetTextColor(218, 224, 236, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + 12.0f),
+					static_cast<int>(p.y + 72.0f),
+					color_buf,
+					static_cast<int>(p.width - 24.0f),
+					0,
+					RT3_SORT_CENTER);
+			}
+
 			for (int i = 0; i < layout.button_count; ++i)
 			{
 				const HudButtonSlot& btn = layout.buttons[i];
@@ -198,14 +359,19 @@ namespace mobile
 				{
 					continue;
 				}
-				if (btn.label != NULL && btn.label[0] != '\0')
+				const char* label = btn.label;
+				if (btn.id == HudButtonId::CustomizerJoyMode)
 				{
-					g_pRenderText->SetTextColor(255, 255, 255, 240);
+					label = prefs.joystick_floating ? "JOY: FLUT" : "JOY: FIXO";
+				}
+				if (label != NULL && label[0] != '\0')
+				{
+					g_pRenderText->SetTextColor(theme.text_r, theme.text_g, theme.text_b, 250);
 					const int text_y = static_cast<int>(btn.bounds.y + (btn.bounds.height - 10.0f) * 0.5f);
 					g_pRenderText->RenderText(
 						static_cast<int>(btn.bounds.x),
 						text_y,
-						btn.label,
+						label,
 						static_cast<int>(btn.bounds.width),
 						0,
 						RT3_SORT_CENTER);

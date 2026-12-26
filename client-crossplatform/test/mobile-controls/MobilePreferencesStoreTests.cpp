@@ -61,6 +61,7 @@ namespace
 		prefs.auto_hide_on_physical_input = true;
 		prefs.manual_hud_override = false;
 		prefs.active_combat_mode = CombatMode::BossHunt;
+		prefs.hud_color_theme = platform::mobile::HudColorTheme::SapphireIce;
 
 		const std::string merged = MobilePreferencesStore::MergeIntoIniString(base_ini, prefs);
 		Check(merged.find("ProtocolProfile=openmu_s6") != std::string::npos, "ProtocolProfile preserved");
@@ -68,12 +69,26 @@ namespace
 		Check(merged.find("ConnectServerPort=44405") != std::string::npos, "ConnectServerPort preserved");
 		Check(merged.find("Resolution=13") != std::string::npos, "Resolution preserved");
 		Check(merged.find("WindowMode=1") != std::string::npos, "WindowMode preserved");
+		Check(merged.find("MobileHudColorTheme=sapphire") != std::string::npos, "MobileHudColorTheme written");
 
 		const MobilePreferences parsed = MobilePreferencesStore::LoadFromIniString(merged);
 		Check(std::fabs(parsed.hud_scale - 1.35f) < 0.01f, "hud_scale clamped max");
 		Check(std::fabs(parsed.hud_opacity - 0.20f) < 0.01f, "hud_opacity clamped min");
 		Check(parsed.joystick_floating && parsed.auto_hide_on_physical_input && !parsed.manual_hud_override, "booleans round-tripped");
 		Check(parsed.active_combat_mode == CombatMode::BossHunt, "combat mode round-tripped");
+		Check(parsed.hud_color_theme == platform::mobile::HudColorTheme::SapphireIce, "color theme round-tripped");
+
+		const MobilePreferences unknownTheme = MobilePreferencesStore::LoadFromIniString("MobileHudColorTheme=unknown_xyz\n");
+		Check(unknownTheme.hud_color_theme == platform::mobile::HudColorTheme::ObsidianGold, "unknown color theme falls back to ObsidianGold");
+
+		for (int i = 0; i < platform::mobile::kHudColorThemeCount; ++i)
+		{
+			const auto t = static_cast<platform::mobile::HudColorTheme>(i);
+			const auto& pal = platform::mobile::GetHudThemePalette(t);
+			platform::mobile::HudColorTheme parsed_t = platform::mobile::HudColorTheme::ObsidianGold;
+			Check(platform::mobile::HudColorThemeFromString(pal.config_name, &parsed_t) && parsed_t == t, "palette round-trip");
+			Check(pal.display_name != nullptr && pal.display_name[0] != '\0', "palette display_name non-empty");
+		}
 
 		const char* path = "/tmp/muglok-prefs-test.ini";
 		std::remove(path);
@@ -85,6 +100,7 @@ namespace
 		MobilePreferences loaded;
 		Check(MobilePreferencesStore::LoadFromIniFile(path, &loaded), "load saved INI succeeded");
 		Check(loaded.active_combat_mode == CombatMode::BossHunt, "file round-trip matches");
+		Check(loaded.hud_color_theme == platform::mobile::HudColorTheme::SapphireIce, "file color theme round-trip matches");
 
 		MobilePreferences missing;
 		Check(!MobilePreferencesStore::LoadFromIniFile("/tmp/muglok-no-such-prefs.ini", &missing), "missing file returns false");

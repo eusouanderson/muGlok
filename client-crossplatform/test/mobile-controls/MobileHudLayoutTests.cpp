@@ -87,7 +87,7 @@ namespace
 			hud.UpdateContext(ctx);
 
 			const auto& layout = hud.GetLayout();
-			Check(layout.button_count == 26, "expanded layout exposes all 26 buttons");
+			Check(layout.button_count == 27, "expanded layout exposes all 27 buttons");
 
 			const auto& safe = hud.GetConfig().safe_area;
 			const float bottom_limit = 480.0f - (56.0f + safe.bottom) + 0.01f;
@@ -195,6 +195,69 @@ namespace
 		hud.ClearAllButtonPresses();
 		Check(!hud.GetLayout().buttons[2].pressed, "ClearAllButtonPresses resets pressed");
 	}
+
+	void TestCustomizerPanelNoOverlapAndScales()
+	{
+		const float widths[] = { 640.0f, 853.3f, 1066.7f, 1146.7f };
+		const float scales[] = { 0.75f, 1.00f, 1.20f, 1.30f };
+		for (int w_idx = 0; w_idx < 4; ++w_idx)
+		{
+			for (int s_idx = 0; s_idx < 4; ++s_idx)
+			{
+				platform::mobile::MobileHudLayout hud;
+				platform::mobile::HudLayoutConfig cfg;
+				cfg.hud_scale = scales[s_idx];
+				hud.SetConfig(cfg);
+				hud.SetHudCustomizerOpen(true);
+				platform::mobile::HudVisibilityContext ctx{ widths[w_idx], 480.0f, true, false, false };
+				hud.UpdateContext(ctx);
+
+				const auto& layout = hud.GetLayout();
+				Check(layout.customizer_open, "customizer panel open");
+				const auto& safe = hud.GetConfig().safe_area;
+				const float bottom_limit = 480.0f - (56.0f + safe.bottom) + 0.01f;
+				for (int i = 0; i < layout.button_count; ++i)
+				{
+					const auto& bi = layout.buttons[i].bounds;
+					Check(bi.x >= safe.left - 0.01f, "customizer btn safe left");
+					Check(bi.x + bi.width <= widths[w_idx] - safe.right + 0.01f, "customizer btn safe right");
+					Check(bi.y >= safe.top - 0.01f, "customizer btn safe top");
+					Check(bi.y + bi.height <= bottom_limit, "customizer btn above bottom bar");
+					Check(!RectOverlapsCircle(bi, layout.joystick.center_x, layout.joystick.center_y, layout.joystick.outer_radius), "customizer btn clear of joystick");
+					for (int j = i + 1; j < layout.button_count; ++j)
+					{
+						Check(!RectsOverlap(bi, layout.buttons[j].bounds), "customizer layout buttons do not overlap");
+					}
+				}
+			}
+		}
+
+		// Verify hit-testing of SizeUp, Color2, Close, and background absorption
+		platform::mobile::MobileHudLayout hud;
+		hud.SetHudCustomizerOpen(true);
+		hud.UpdateContext(platform::mobile::HudVisibilityContext{ 853.3f, 480.0f, true, false, false });
+		const auto& layout = hud.GetLayout();
+		bool hitSizeUp = false, hitColor2 = false, hitClose = false;
+		for (int i = 0; i < layout.button_count; ++i)
+		{
+			const auto& b = layout.buttons[i];
+			const float cx = b.bounds.x + b.bounds.width * 0.5f;
+			const float cy = b.bounds.y + b.bounds.height * 0.5f;
+			auto d = hud.RouteTouch(0, cx, cy);
+			if (b.id == platform::mobile::HudButtonId::CustomizerSizeUp)
+				hitSizeUp = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
+			if (b.id == platform::mobile::HudButtonId::CustomizerColor2)
+				hitColor2 = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
+			if (b.id == platform::mobile::HudButtonId::CustomizerClose)
+				hitClose = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
+		}
+		Check(hitSizeUp && hitColor2 && hitClose, "customizer hit-tests SizeUp/Color2/Close");
+
+		// Top-left corner of panel (empty title area) must absorb touch so world tap never leaks
+		const auto& p = layout.customizer_panel_bounds;
+		auto dbg = hud.RouteTouch(0, p.x + 8.0f, p.y + 8.0f);
+		Check(dbg.consumed && dbg.owner == platform::mobile::TouchOwner::HudButton, "customizer backdrop absorbs touch");
+	}
 } // namespace
 
 int main()
@@ -204,6 +267,7 @@ int main()
 	TestExpandedShortcutsNoOverlap();
 	TestNoOverlapAcrossAspectRatios();
 	TestRoutingAndClamps();
+	TestCustomizerPanelNoOverlapAndScales();
 
 	if (g_failures == 0)
 	{

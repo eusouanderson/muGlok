@@ -7787,11 +7787,35 @@ void MoveHero()
 		{
 			if (PathFinding2(c->PositionX, c->PositionY, joyTargetX, joyTargetY, &c->Path))
 			{
+				TargetX = static_cast<BYTE>(joyTargetX);
+				TargetY = static_cast<BYTE>(joyTargetY);
 				g_iFollowCharacter = -1;
 				c->MovementType = MOVEMENT_MOVE;
 				SendMove(c, o);
 			}
 		}
+	}
+
+	if (platform::mobile::IsGameplayHudEnabled()
+		&& platform::mobile::TryConsumeJoystickStopRequest()
+		&& c->Movement
+		&& c->Object.Live
+		&& c->Dead == 0)
+	{
+		BYTE stopPathX[1] = { static_cast<BYTE>(c->PositionX) };
+		BYTE stopPathY[1] = { static_cast<BYTE>(c->PositionY) };
+		TargetX = stopPathX[0];
+		TargetY = stopPathY[0];
+	#ifdef NEW_PROTOCOL_SYSTEM
+		gProtocolSend.SendCharacterMoveNew(Hero->Key, o->Angle[2], 1, stopPathX, stopPathY, stopPathX[0], stopPathY[0]);
+	#else
+		SendCharacterMove(Hero->Key, o->Angle[2], 1, stopPathX, stopPathY, stopPathX[0], stopPathY[0]);
+	#endif
+		c->Path.PathNum = 0;
+		c->Path.CurrentPath = 0;
+		c->Path.CurrentPathFloat = 0.0f;
+		c->Movement = false;
+		SetPlayerStop(c);
 	}
 
 	if (platform::mobile::IsGameplayHudEnabled())

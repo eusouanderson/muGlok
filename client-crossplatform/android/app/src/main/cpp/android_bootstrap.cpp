@@ -6928,7 +6928,7 @@ log_preview_action:
 			&& state->has_global_text_bootstrap;
 	}
 
-	bool TryInitializeOriginalGameClient(BootstrapState* state)
+	bool TryInitializeOriginalGameClient(android_app* app, BootstrapState* state)
 	{
 		if (state->original_game_initialized)
 		{
@@ -6958,6 +6958,11 @@ log_preview_action:
 		state->mobile_touch_router.SetOwnerResolver(&platform::mobile::ResolveMobileTouchOwner, NULL);
 		state->mobile_touch_router.ReleaseAllPointers();
 		platform::mobile::ResetMobileControlsRuntime();
+		if (app != NULL && app->activity != NULL && app->activity->internalDataPath != NULL)
+		{
+			const std::string prefs_path = JoinPath(app->activity->internalDataPath, "mobile_hud_prefs.ini");
+			platform::mobile::InitializeMobilePreferences(prefs_path.c_str());
+		}
 		state->orig_touch_x = state->game_mouse_state.x;
 		state->orig_touch_y = state->game_mouse_state.y;
 		state->orig_pending_key_releases.clear();
@@ -7396,7 +7401,7 @@ void android_main(struct android_app* app)
 
 		if (!state.original_game_initialized)
 		{
-			TryInitializeOriginalGameClient(&state);
+			TryInitializeOriginalGameClient(app, &state);
 		}
 
 		if (state.original_game_initialized)
