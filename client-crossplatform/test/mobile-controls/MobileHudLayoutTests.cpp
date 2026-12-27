@@ -248,7 +248,7 @@ namespace
 		hud.SetHudCustomizerOpen(true);
 		hud.UpdateContext(platform::mobile::HudVisibilityContext{ 853.3f, 480.0f, true, false, false });
 		const auto& layout = hud.GetLayout();
-		bool hitSizeUp = false, hitColor2 = false, hitClose = false;
+		bool hitSizeUp = false, hitFontDown = false, hitFontUp = false, hitColor2 = false, hitClose = false;
 		for (int i = 0; i < layout.button_count; ++i)
 		{
 			const auto& b = layout.buttons[i];
@@ -257,12 +257,16 @@ namespace
 			auto d = hud.RouteTouch(0, cx, cy);
 			if (b.id == platform::mobile::HudButtonId::CustomizerSizeUp)
 				hitSizeUp = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
+			if (b.id == platform::mobile::HudButtonId::CustomizerFontDown)
+				hitFontDown = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
+			if (b.id == platform::mobile::HudButtonId::CustomizerFontUp)
+				hitFontUp = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
 			if (b.id == platform::mobile::HudButtonId::CustomizerColor2)
 				hitColor2 = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
 			if (b.id == platform::mobile::HudButtonId::CustomizerClose)
 				hitClose = (d.owner == platform::mobile::TouchOwner::HudButton && d.owner_tag == static_cast<int32_t>(b.id));
 		}
-		Check(hitSizeUp && hitColor2 && hitClose, "customizer hit-tests SizeUp/Color2/Close");
+		Check(hitSizeUp && hitFontDown && hitFontUp && hitColor2 && hitClose, "customizer hit-tests SizeUp/FontDown/FontUp/Color2/Close");
 
 		// Top-left corner of panel (empty title area) must absorb touch so world tap never leaks
 		const auto& p = layout.customizer_panel_bounds;

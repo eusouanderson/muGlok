@@ -1,5 +1,21 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-27 — `TASK-209` a `TASK-215` e GitHub Release `v0.1.0-alpha.39`
+- **Feedback ao vivo (`v0.1.0-alpha.38` + PC):** (1) chat mobile sem botão de enviar; (2) pedido de controle de fonte dos botões HUD; (3) Auto Attack não atacava monstros próximos; (4) `ALT` mobile e barra de HP/nível de monstros ausentes no PC e Android; (5) Baú (`Vault Keeper 240`) não abria ao toque e itens do Inventário/Baú não saíam/equipavam com facilidade.
+- **Implementação (`COMPILED_PENDING_LIVE_VALIDATION`):**
+  - `TASK-209`: `NewUIChatInputBox.{h,cpp}` (`SubmitChatMessage()` extraído + barra centralizada Obsidian & Antique Gold com **`ENVIAR`**, **`X`** e placeholder) + `ZzzScene.cpp` (`modal_or_chat_open`).
+  - `TASK-210`: `MobilePreferencesStore.{h,cpp}` (`MobileHudFontScale` `[0.70, 1.60]`), `MobileHudLayout.{h,cpp}` (`FONTE`, `panel_h=176`), `MobileControlsBridge.cpp`, `MobileHudOverlay.cpp` (cache `HFONT` escalado).
+  - `TASK-211`: `MobileCombatCluster.{h,cpp}` (`EvaluateAutoAttack`), `ZzzInterface.cpp` (fix macro `g_isCharacterBuff`, aquisição 8 tiles / histerese 9 / prioridade manual / safezone), `MobileHudOverlay.cpp` (pílula `AUTO ON`).
+  - `TASK-212`: `AndroidWin32Compat.cpp` (`VK_MENU` ligado ao toggle mobile `ALT`) + `NewUINameWindow.cpp` (`showAlt`).
+  - `TASK-213`: OpenMU `MonsterHealthPacketExtensions.cs` (`0xC1 18 0xF3 0xE2` em `NewNpcsInScopePlugIn.cs` e `ShowHitPlugIn.cs`), cliente `Platform/MonsterHealthBarStore.{h,cpp}` (`Main.vcxproj`, `CMakeLists.txt`, `WSclient.cpp`), HUD topo + barra flutuante em `NewUINameWindow.cpp` (PC + Android), documentado em `docs/PROTOCOL_GATE_OPENMU.md`.
+  - `TASK-214`: `ZzzInterface.cpp` (`PickNearestNpcForMobileTap`: Z offsets `{15,40,75,110}`, sem filtro `HeroTile` para Baú `240`, raio `44pt`, prioridade sobre player sobreposto).
+  - `TASK-215`: `MobileInventoryTouchPolicy.h` (`slop=8`, fast-tap), `NewUIInventoryCtrl.{h,cpp}` (`m_dwAndroidSelectedKey`), `NewUIStorageInventory.{h,cpp}` (refresh antes do hit-test, drop release/press, duplo-toque, **`PEGAR`/`EQUIPAR`/`MOVER`**), `NewUIMyInventory.cpp` (**`GUARDAR`/`EQUIPAR`/`USAR`/`MOVER`**, limpeza cruzada no toque).
+- **Verificação:**
+  - Offline C++17 (`-std=c++17 -Wall -Wextra -Werror`): `MonsterHealthBarStoreTests` **`23/23`**, `MobileInventoryTouchPolicyTests` **`17/17`**, `MobileNpcTapPickerTests` **`12/12`**, `MobileHudLayoutTests` **`10857/10857`**, `MobilePreferencesStoreTests` **`45/45`**, `MobileVirtualJoystickTests` **`44/44`**, `MobileCombatClusterTests` **`64/64`**, `MobileTouchRouterTests` **`110/110`**.
+  - OpenMU: `dotnet build -c Release -m:1` **`0 Warning(s), 0 Error(s)`** (`24.1s`); `dotnet test ExtendedClassesSkillsDataTest` **`5/5 PASS`** (`18s`).
+  - Windows PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`38.3s`, `7.535.104` B, `SHA-256 ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`), implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.
+  - Android Full APK LAN (`192.168.0.7`): **`GRADLE_EXIT=0`** (`240.9s`, `I:\MuGlok-Dev\logs\android-build-alpha39-r4.log`), `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.39-arm64-v8a-debug.apk` (`1.335.330.730` B, `SHA-256 56903f2360e150474c4e98c5900bdce5e2d0b54fc021f1ccf34ae6ec29d34118`), `SO_SIZE=14405472` (`CRC 0xc63accd7`), `19.828` assets `Data/`, `apksigner verify` OK (v2), checkout `client_runtime.ini` em `127.0.0.1` e APK com `192.168.0.7`.
+
 ## 2026-12-26 — `TASK-206`, `TASK-207`, `TASK-208` e GitHub Release `v0.1.0-alpha.38`
 - **Feedback ao vivo no celular físico (`v0.1.0-alpha.37`):** (1) personalizações dos controles HUD precisam ser persistentes; (2) janela de listar mapas (`/move` / `M`) pequena demais e sem ação ao clicar; (3) ao abrir o mapa e outros painéis no mobile, faltava opção visível de fechar.
 - **Correções (`COMPILED_PENDING_PHONE_VALIDATION`, zero mudança no Windows):**

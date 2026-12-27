@@ -7,12 +7,14 @@
 #include "ZzzOpenglUtil.h"
 #include "UIControls.h"
 
+#include <cmath>
 #include <cstdio>
 
 extern float CameraAngle[3];
 extern HFONT g_hFont;
 extern float g_fScreenRate_x;
 extern float g_fScreenRate_y;
+extern unsigned int WindowHeight;
 
 namespace platform
 {
@@ -63,6 +65,68 @@ namespace mobile
 			}
 			return false;
 		}
+
+		bool IsCustomizerChromeButton(HudButtonId id)
+		{
+			return id == HudButtonId::CustomizerSizeDown
+				|| id == HudButtonId::CustomizerSizeUp
+				|| id == HudButtonId::CustomizerFontDown
+				|| id == HudButtonId::CustomizerFontUp
+				|| id == HudButtonId::CustomizerOpacityDown
+				|| id == HudButtonId::CustomizerOpacityUp
+				|| id == HudButtonId::CustomizerJoyMode
+				|| id == HudButtonId::CustomizerReset
+				|| id == HudButtonId::CustomizerClose;
+		}
+
+#if defined(__ANDROID__)
+		struct ScaledHudButtonFont
+		{
+			HFONT handle = NULL;
+			int pixel_height = 0;
+		};
+
+		ScaledHudButtonFont g_hud_btn_font;
+
+		HFONT GetScaledHudButtonFont(float hud_font_scale, float* out_virtual_height)
+		{
+			const float wh = (WindowHeight > 0) ? static_cast<float>(WindowHeight) : 720.0f;
+			float base_px = wh * 0.022f;
+			if (base_px < 12.0f) base_px = 12.0f;
+			int target_px = static_cast<int>(std::lround(base_px * hud_font_scale));
+			if (target_px < 10) target_px = 10;
+			if (target_px > 42) target_px = 42;
+
+			if (g_hud_btn_font.handle == NULL || g_hud_btn_font.pixel_height != target_px)
+			{
+				if (g_hud_btn_font.handle != NULL)
+				{
+					DeleteObject(reinterpret_cast<HGDIOBJ>(g_hud_btn_font.handle));
+					g_hud_btn_font.handle = NULL;
+				}
+				g_hud_btn_font.handle = CreateFont(
+					target_px, 0, 0, 0, FW_BOLD, 0, 0, 0,
+					DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY,
+					DEFAULT_PITCH | FF_DONTCARE, NULL);
+				g_hud_btn_font.pixel_height = target_px;
+			}
+			const float rate_y = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+			if (out_virtual_height != nullptr)
+			{
+				*out_virtual_height = static_cast<float>(target_px) / rate_y;
+			}
+			return (g_hud_btn_font.handle != NULL) ? g_hud_btn_font.handle : g_hFont;
+		}
+#else
+		HFONT GetScaledHudButtonFont(float /*hud_font_scale*/, float* out_virtual_height)
+		{
+			if (out_virtual_height != nullptr)
+			{
+				*out_virtual_height = 10.0f;
+			}
+			return g_hFont;
+		}
+#endif
 	} // namespace
 
 	void RenderMobileHudOverlay()
@@ -97,6 +161,22 @@ namespace mobile
 		if (hunt_view.visible)
 		{
 			DrawFilledPanel(hunt_x, hunt_y, hunt_w, hunt_h, 0.06f, 0.11f, 0.09f, alpha * 0.86f, 6.0f);
+		}
+
+		// Compact AUTO ON status pill (top-left when no right panel blocks it)
+		const bool show_auto_pill = GetCombatCluster().IsAutoAttackActive()
+			&& !(layout.button_count == 3 && layout.buttons[2].id == HudButtonId::CloseActivePanel);
+		const float auto_pill_x = 18.0f;
+		const float auto_pill_y = hunt_view.visible ? (hunt_y + hunt_h + 6.0f) : 10.0f;
+		const float auto_pill_w = 66.0f;
+		const float auto_pill_h = 20.0f;
+		if (show_auto_pill)
+		{
+			DrawBorderedPanel(
+				auto_pill_x, auto_pill_y, auto_pill_w, auto_pill_h,
+				HudRgba{ 0.10f, 0.42f, 0.19f, 0.90f },
+				HudRgba{ 0.58f, 0.94f, 0.64f, 0.95f },
+				1.0f, 6.0f, 1.2f);
 		}
 
 		// Customizer panel backdrop (Obsidian & Antique Gold)
@@ -195,9 +275,7 @@ namespace mobile
 				border = HudRgba{ 0.66f, 0.92f, 0.64f, 0.96f };
 				btn_alpha = 1.0f;
 			}
-			else if (btn.id == HudButtonId::CustomizerSizeDown || btn.id == HudButtonId::CustomizerSizeUp
-				|| btn.id == HudButtonId::CustomizerOpacityDown || btn.id == HudButtonId::CustomizerOpacityUp
-				|| btn.id == HudButtonId::CustomizerJoyMode || btn.id == HudButtonId::CustomizerReset)
+			else if (IsCustomizerChromeButton(btn.id))
 			{
 				fill = HudRgba{ 0.14f, 0.16f, 0.22f, 0.94f };
 				border = HudRgba{ 0.78f, 0.62f, 0.24f, 0.90f };
@@ -293,15 +371,31 @@ namespace mobile
 					RT3_SORT_LEFT);
 			}
 
+			if (show_auto_pill)
+			{
+				g_pRenderText->SetFont(g_hFont);
+				g_pRenderText->SetTextColor(224, 255, 228, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(auto_pill_x),
+					static_cast<int>(auto_pill_y + 4.0f),
+					"AUTO ON",
+					static_cast<int>(auto_pill_w),
+					0,
+					RT3_SORT_CENTER);
+			}
+
 			if (layout.customizer_open)
 			{
 				const TouchRect& p = layout.customizer_panel_bounds;
 				const int size_pct = static_cast<int>(prefs.hud_scale * 100.0f + 0.5f);
+				const int font_pct = static_cast<int>(prefs.hud_font_scale * 100.0f + 0.5f);
 				const int opac_pct = static_cast<int>(prefs.hud_opacity * 100.0f + 0.5f);
 				char size_buf[24];
+				char font_buf[24];
 				char opac_buf[24];
 				char color_buf[48];
 				std::snprintf(size_buf, sizeof(size_buf), "%d%%", size_pct);
+				std::snprintf(font_buf, sizeof(font_buf), "%d%%", font_pct);
 				std::snprintf(opac_buf, sizeof(opac_buf), "%d%%", opac_pct);
 				std::snprintf(color_buf, sizeof(color_buf), "COR: %s", theme.display_name);
 
@@ -335,7 +429,7 @@ namespace mobile
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + 12.0f),
 					static_cast<int>(p.y + 57.0f),
-					"OPACIDADE",
+					"FONTE",
 					120,
 					0,
 					RT3_SORT_LEFT);
@@ -343,6 +437,23 @@ namespace mobile
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + p.width - 80.0f),
 					static_cast<int>(p.y + 57.0f),
+					font_buf,
+					42,
+					0,
+					RT3_SORT_CENTER);
+
+				g_pRenderText->SetTextColor(235, 238, 245, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + 12.0f),
+					static_cast<int>(p.y + 85.0f),
+					"OPACIDADE",
+					120,
+					0,
+					RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + p.width - 80.0f),
+					static_cast<int>(p.y + 85.0f),
 					opac_buf,
 					42,
 					0,
@@ -351,12 +462,15 @@ namespace mobile
 				g_pRenderText->SetTextColor(218, 224, 236, 255);
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + 12.0f),
-					static_cast<int>(p.y + 72.0f),
+					static_cast<int>(p.y + 100.0f),
 					color_buf,
 					static_cast<int>(p.width - 24.0f),
 					0,
 					RT3_SORT_CENTER);
 			}
+
+			float hud_font_vh = 10.0f;
+			HFONT hud_btn_font = GetScaledHudButtonFont(prefs.hud_font_scale, &hud_font_vh);
 
 			for (int i = 0; i < layout.button_count; ++i)
 			{
@@ -372,8 +486,11 @@ namespace mobile
 				}
 				if (label != NULL && label[0] != '\0')
 				{
+					const bool chrome = IsCustomizerChromeButton(btn.id);
+					g_pRenderText->SetFont(chrome ? g_hFont : hud_btn_font);
+					const float label_h = chrome ? 10.0f : hud_font_vh;
 					g_pRenderText->SetTextColor(theme.text_r, theme.text_g, theme.text_b, 250);
-					const int text_y = static_cast<int>(btn.bounds.y + (btn.bounds.height - 10.0f) * 0.5f);
+					const int text_y = static_cast<int>(btn.bounds.y + (btn.bounds.height - label_h) * 0.5f);
 					g_pRenderText->RenderText(
 						static_cast<int>(btn.bounds.x),
 						text_y,
@@ -390,6 +507,7 @@ namespace mobile
 				else if (btn.id == HudButtonId::SkillSlot4) skill_slot = 3;
 				if (skill_slot >= 0 && combat_view.skill_cd_labels[skill_slot][0] != '\0')
 				{
+					g_pRenderText->SetFont(g_hFont);
 					g_pRenderText->SetTextColor(255, 120, 90, 255);
 					g_pRenderText->RenderText(
 						static_cast<int>(btn.bounds.x),
@@ -402,6 +520,7 @@ namespace mobile
 
 				if (btn.badge_count >= 0)
 				{
+					g_pRenderText->SetFont(g_hFont);
 					char buf[16];
 					std::snprintf(buf, sizeof(buf), "%d", btn.badge_count);
 					g_pRenderText->SetTextColor(255, 232, 120, 255);
@@ -414,6 +533,7 @@ namespace mobile
 						RT3_SORT_RIGHT);
 				}
 			}
+			g_pRenderText->SetFont(g_hFont);
 		}
 
 		DisableAlphaBlend();

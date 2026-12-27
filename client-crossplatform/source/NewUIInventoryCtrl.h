@@ -145,6 +145,7 @@ namespace SEASON3B
 		bool m_bCanPushItem;
 #if defined(__ANDROID__)
 		platform::mobile::MobileInventoryTouchPolicy m_TouchPolicy;
+		DWORD m_dwAndroidSelectedKey;
 #endif
 		
 		void Init();
@@ -244,6 +245,10 @@ namespace SEASON3B
 		void SetToolTipType(TOOLTIP_TYPE ToolTipType);
 		void CreateItemToolTip(ITEM* pItem);
 		void DeleteItemToolTip();
+#if defined(__ANDROID__)
+		ITEM* GetAndroidSelectedItem();
+		void ClearAndroidSelectedItem();
+#endif
 
 		void SetRepairMode(bool bRepair);
 		bool IsRepairMode();

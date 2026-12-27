@@ -1,4 +1,4 @@
-﻿// <copyright file="ShowHitPlugIn.cs" company="MUnique">
+// <copyright file="ShowHitPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameServer.RemoteView.World;
 
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
@@ -77,6 +78,11 @@ public class ShowHitPlugIn : IShowHitPlugIn
             remainingHealthDamage -= healthDamage;
         }
         while (remainingHealthDamage > 0 || remainingShieldDamage > 0);
+
+        if (hitReceiver is AttackableNpcBase attackable)
+        {
+            await connection.SendMonsterHealthAsync(attackable).ConfigureAwait(false);
+        }
     }
 
     private byte DetermineOperation()

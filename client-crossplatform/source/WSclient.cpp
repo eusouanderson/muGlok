@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Platform/MonsterHealthBarStore.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyClientRuntime.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
@@ -908,6 +909,7 @@ int HeroIndex;
 BOOL ReceiveJoinMapServer(BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
 	MouseLButton = false;
+	platform::GetMonsterHealthBarStore().Clear();
 
 	LPPRECEIVE_JOIN_MAP_SERVER Data = (LPPRECEIVE_JOIN_MAP_SERVER)ReceiveBuffer;
 
@@ -5823,6 +5825,7 @@ void ReceiveDie(BYTE* ReceiveBuffer, int Size)
 	OBJECT* o = &c->Object;
 	c->Dead = true;
 	c->Movement = false;
+	platform::GetMonsterHealthBarStore().Remove(static_cast<uint16_t>(Key & 0x7FFF));
 
 #if defined(__ANDROID__)
 	if (c == Hero)
@@ -13517,6 +13520,9 @@ BOOL TranslateProtocol(int HeadCode, BYTE* ReceiveBuffer, int Size, BOOL bEncryp
 		case 0xE0:
 			ReceiveAddPoints(ReceiveBuffer);
 			break;
+		case 0xE2:
+			platform::GetMonsterHealthBarStore().HandlePacket(ReceiveBuffer, static_cast<size_t>(Size));
+			return 1;
 		case 0x70:
 			GCCustomPreviewCharListRecv((PMSG_CUSTOM_PREVIEW_CHAR_LIST_RECV*)ReceiveBuffer);
 			return 1;

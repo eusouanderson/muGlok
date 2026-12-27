@@ -7484,17 +7484,28 @@ namespace
 
 			if (gMapManager.WorldActive == WD_0LORENCIA || gMapManager.WorldActive == WD_2DEVIAS)
 			{
-				const int tile_idx = (static_cast<int>(o->Position[1]) / static_cast<int>(TERRAIN_SCALE)) * 256 +
-					(static_cast<int>(o->Position[0]) / static_cast<int>(TERRAIN_SCALE));
-				if (tile_idx >= 0 && tile_idx < 256 * 256)
+				const bool isVaultKeeper = (c->MonsterIndex == 240);
+				float heroDistSq = 1.0e20f;
+				if (Hero != NULL)
 				{
-					if ((gMapManager.WorldActive == WD_0LORENCIA && TerrainMappingLayer1[tile_idx] == 4) ||
-						(gMapManager.WorldActive == WD_2DEVIAS && TerrainMappingLayer1[tile_idx] == 3))
+					const float hdx = o->Position[0] - Hero->Object.Position[0];
+					const float hdy = o->Position[1] - Hero->Object.Position[1];
+					heroDistSq = hdx * hdx + hdy * hdy;
+				}
+				if (!isVaultKeeper && heroDistSq > 450.0f * 450.0f)
+				{
+					const int tile_idx = (static_cast<int>(o->Position[1]) / static_cast<int>(TERRAIN_SCALE)) * 256 +
+						(static_cast<int>(o->Position[0]) / static_cast<int>(TERRAIN_SCALE));
+					if (tile_idx >= 0 && tile_idx < 256 * 256)
 					{
-						if (TerrainMappingLayer1[tile_idx] != HeroTile &&
-							(gMapManager.WorldActive == WD_2DEVIAS && HeroTile != 11))
+						if ((gMapManager.WorldActive == WD_0LORENCIA && TerrainMappingLayer1[tile_idx] == 4) ||
+							(gMapManager.WorldActive == WD_2DEVIAS && TerrainMappingLayer1[tile_idx] == 3))
 						{
-							continue;
+							if (TerrainMappingLayer1[tile_idx] != HeroTile &&
+								(gMapManager.WorldActive == WD_2DEVIAS && HeroTile != 11))
+							{
+								continue;
+							}
 						}
 					}
 				}
@@ -7505,8 +7516,8 @@ namespace
 			float best_dist_sq = 1.0e20f;
 			bool found_front = false;
 
-			static const float kOffsetsZ[3] = { 40.0f, 75.0f, 110.0f };
-			for (int k = 0; k < 3; ++k)
+			static const float kOffsetsZ[4] = { 15.0f, 40.0f, 75.0f, 110.0f };
+			for (int k = 0; k < 4; ++k)
 			{
 				vec3_t pt = { o->Position[0], o->Position[1], o->Position[2] + kOffsetsZ[k] };
 				vec3_t transformed = { 0.0f, 0.0f, 0.0f };
@@ -7980,6 +7991,12 @@ void MoveHero()
 					g_pOption->SetAutoAttack(nextAuto);
 					SaveOptions();
 					platform::mobile::GetHudLayout().SetButtonToggle(platform::mobile::HudButtonId::ShortcutAutoAttack, nextAuto);
+					platform::mobile::GetCombatCluster().SetAutoAttackActive(nextAuto);
+					if (!nextAuto)
+					{
+						SelectedCharacter = -1;
+						Attacking = -1;
+					}
 					PlayBuffer(SOUND_CLICK01);
 				}
 				break;
@@ -8034,6 +8051,80 @@ void MoveHero()
 				CHARACTER* tc = &CharactersClient[SelectedCharacter];
 				VectorCopy(tc->Object.Position, c->TargetPosition);
 				o->Angle[2] = CreateAngle(o->Position[0], o->Position[1], tc->Object.Position[0], tc->Object.Position[1]);
+			}
+		}
+
+		{
+			const bool autoEnabled = (g_pOption != NULL && g_pOption->IsAutoAttack());
+			platform::mobile::GetCombatCluster().SetAutoAttackActive(autoEnabled);
+
+			platform::mobile::AutoAttackContext autoCtx;
+			autoCtx.auto_attack_enabled = autoEnabled;
+			autoCtx.hero_dead = (c->Dead > 0);
+			autoCtx.hero_in_safe_zone = (c->SafeZone != 0);
+			autoCtx.map_restricted = (gMapManager.WorldActive == WD_6STADIUM || gMapManager.InChaosCastle() != false);
+			autoCtx.hero_incapacitated = (g_isCharacterBuff(o, eDeBuff_Stun) || g_isCharacterBuff(o, eDeBuff_Sleep));
+			autoCtx.joystick_active = platform::mobile::GetVirtualJoystick().IsActive();
+			autoCtx.manual_attack_held = platform::mobile::IsMobileAttackHeld();
+			autoCtx.manual_pointer_active = (MouseLButton || MouseLButtonPush);
+
+			if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+			{
+				CHARACTER* cur = &CharactersClient[SelectedCharacter];
+				OBJECT* curObj = &cur->Object;
+				if (cur != c && curObj->Live && curObj->Visible
+					&& cur->Dead == 0 && curObj->Kind == KIND_MONSTER
+					&& !g_isCharacterBuff(curObj, eBuff_CrywolfNPCHide))
+				{
+					const float dx = curObj->Position[0] - o->Position[0];
+					const float dy = curObj->Position[1] - o->Position[1];
+					autoCtx.current_target = SelectedCharacter;
+					autoCtx.current_target_valid = true;
+					autoCtx.current_target_dist_sq = dx * dx + dy * dy;
+				}
+			}
+
+			int curSkill = (CharacterAttribute != NULL && Hero->CurrentSkill >= 0 && Hero->CurrentSkill < MAX_MAGIC)
+				? CharacterAttribute->Skill[Hero->CurrentSkill]
+				: 0;
+			autoCtx.can_use_offensive_skill = (curSkill > 0
+				&& !IsCorrectSkillType_Buff(curSkill)
+				&& !IsCorrectSkillType_FrendlySkill(curSkill)
+				&& gSkillManager.DemendConditionCheckSkill(curSkill)
+				&& CheckSkillUseCondition(o, curSkill));
+
+			platform::mobile::NearbyCandidate autoCandidates[32];
+			int autoFound = 0;
+			if (autoCtx.auto_attack_enabled
+				&& !autoCtx.hero_dead && !autoCtx.hero_in_safe_zone
+				&& !autoCtx.map_restricted && !autoCtx.hero_incapacitated
+				&& !autoCtx.joystick_active && !autoCtx.manual_attack_held
+				&& !autoCtx.manual_pointer_active)
+			{
+				autoFound = collectMonsters(c, autoCandidates, 32);
+			}
+
+			const platform::mobile::AutoAttackDecision decision =
+				platform::mobile::MobileCombatCluster::EvaluateAutoAttack(autoCtx, autoCandidates, autoFound);
+			if (decision.should_attack && decision.target_client_index >= 0
+				&& decision.target_client_index < MAX_CHARACTERS_CLIENT)
+			{
+				SelectedCharacter = decision.target_client_index;
+				CHARACTER* tc = &CharactersClient[SelectedCharacter];
+				VectorCopy(tc->Object.Position, c->TargetPosition);
+				o->Angle[2] = CreateAngle(o->Position[0], o->Position[1], tc->Object.Position[0], tc->Object.Position[1]);
+				Attacking = decision.use_skill ? 2 : 1;
+				RButtonPopTime = WorldTime;
+				LButtonPopTime = WorldTime;
+				if (!decision.use_skill && !c->Movement)
+				{
+					MouseUpdateTime = MouseUpdateTimeMax;
+				}
+			}
+			else if (decision.should_clear_target && !MouseLButton && !MouseRButton && !platform::mobile::IsMobileAttackHeld())
+			{
+				SelectedCharacter = -1;
+				Attacking = -1;
 			}
 		}
 
@@ -8124,9 +8215,14 @@ void MoveHero()
 				MouseUpdateTime = MouseUpdateTimeMax;
 				CreateScreenVector(MouseX, MouseY, MouseTarget);
 				SelectObjects();
-				if (SelectedNpc == -1 && SelectedCharacter == -1 && SelectedItem == -1 && SelectedOperate == -1)
+				if (SelectedNpc == -1 && SelectedItem == -1 && SelectedOperate == -1)
 				{
-					SelectedNpc = PickNearestNpcForMobileTap(MouseX, MouseY, 34.0f);
+					const int pickedNpc = PickNearestNpcForMobileTap(MouseX, MouseY, 44.0f);
+					if (pickedNpc >= 0 && (SelectedCharacter == -1 || CharactersClient[pickedNpc].MonsterIndex == 240))
+					{
+						SelectedNpc = pickedNpc;
+						SelectedCharacter = -1;
+					}
 				}
 			}
 #endif

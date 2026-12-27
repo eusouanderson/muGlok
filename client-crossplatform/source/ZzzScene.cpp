@@ -2375,7 +2375,9 @@ bool RenderMainScene()
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_REFINERY)
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MINI_MAP)
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MASTER_LEVEL);
-		hudCtx.modal_or_chat_open = (g_pChatInputBox != NULL && g_pChatInputBox->HaveFocus());
+		hudCtx.modal_or_chat_open =
+			g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHATINPUTBOX)
+			|| (g_pChatInputBox != NULL && g_pChatInputBox->HaveFocus());
 		platform::mobile::UpdateMobileHudFrameContext(hudCtx);
 		platform::mobile::RenderMobileHudOverlay();
 	}

@@ -13,6 +13,7 @@ namespace mobile
 	{
 		bool hud_enabled = true;
 		float hud_scale = 1.0f;
+		float hud_font_scale = 1.0f;
 		float hud_opacity = 0.72f;
 		bool joystick_floating = false;
 		bool auto_hide_on_physical_input = false;

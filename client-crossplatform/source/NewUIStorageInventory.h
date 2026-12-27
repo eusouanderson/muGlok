@@ -105,6 +105,7 @@ namespace SEASON3B
 		void ProcessMyInvenItemAutoMove();
 
 		void SendRequestItemToMyInven(ITEM* pItemObj, int nStorageIndex, int nInvenIndex);
+		void SendRequestItemToStorage(ITEM* pItemObj, int nInvenIndex, int nStorageIndex);
 
 		void ProcessToReceiveStorageStatus(BYTE byStatus);
 		void ProcessToReceiveStorageItems(int nIndex, BYTE* pbyItemPacket);
@@ -137,9 +138,6 @@ namespace SEASON3B
 		void ProcessInventoryCtrl();
 		bool ProcessBtns();
 		void ProcessStorageItemAutoMove();
-
-		void SendRequestItemToStorage(ITEM* pItemObj,
-			int nInvenIndex, int nStorageIndex);
 	};
 }
 

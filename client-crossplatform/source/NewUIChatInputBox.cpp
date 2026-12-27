@@ -10,6 +10,75 @@
 #include "ZzzOpenData.h"
 #include "MapManager.h"
 #include "Platform/RenderColorCompat.h"
+#if defined(__ANDROID__)
+#include "Platform/RenderBackend.h"
+#include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobilePreGameUi.h"
+#include "ZzzOpenglUtil.h"
+#include "WideScreen.h"
+#include <cstdio>
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
+namespace
+{
+	struct AndroidChatBar
+	{
+		int x, y, w, h;
+		int input_x, input_y, input_w, input_h;
+		int send_x, send_y, send_w, send_h;
+		int close_x, close_y, close_w, close_h;
+	};
+
+	AndroidChatBar ComputeAndroidChatBar()
+	{
+		const int win_w = (GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX;
+		int bar_w = win_w - 140;
+		if (bar_w < 360) bar_w = 360;
+		if (bar_w > 520) bar_w = 520;
+		AndroidChatBar b;
+		b.w = bar_w;
+		b.h = 44;
+		b.x = (win_w - bar_w) / 2;
+		b.y = 68;
+		b.input_x = b.x + 10;
+		b.input_y = b.y + 6;
+		b.input_w = b.w - 134;
+		b.input_h = 32;
+		b.send_x = b.x + b.w - 118;
+		b.send_y = b.y + 6;
+		b.send_w = 74;
+		b.send_h = 32;
+		b.close_x = b.x + b.w - 38;
+		b.close_y = b.y + 6;
+		b.close_w = 30;
+		b.close_h = 32;
+		return b;
+	}
+
+	void DrawAndroidChatPanel(float x, float y, float w, float h, float r, float g, float b, float a, float virtual_radius)
+	{
+		const float rate_x = (g_fScreenRate_x > 0.01f) ? g_fScreenRate_x : 1.0f;
+		const float rate_y = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+		const float rate_min = (rate_x < rate_y) ? rate_x : rate_y;
+		const float max_px_r = (((w * rate_x) < (h * rate_y)) ? (w * rate_x) : (h * rate_y)) * 0.5f;
+		float px_r = virtual_radius * rate_min;
+		if (px_r > max_px_r) px_r = max_px_r;
+		if (px_r < 0.0f) px_r = 0.0f;
+		platform::GetRenderBackend().SetCurrentColor(r, g, b, a);
+		RenderColorRadius(x, y, w, h, 0.0f, 0, px_r);
+	}
+
+	void DrawAndroidChatBordered(
+		float x, float y, float w, float h,
+		float fr, float fg, float fb, float fa,
+		float br, float bg, float bb, float ba,
+		float radius, float pad = 1.4f)
+	{
+		DrawAndroidChatPanel(x - pad, y - pad, w + pad * 2.0f, h + pad * 2.0f, br, bg, bb, ba, radius + pad);
+		DrawAndroidChatPanel(x, y, w, h, fr, fg, fb, fa, radius);
+	}
+} // namespace
+#endif
 using namespace SEASON3B;
 
 SEASON3B::CNewUIChatInputBox::CNewUIChatInputBox() : MAX_CHAT_SIZE_UTF16((int)(MAX_CHAT_SIZE/(g_pMultiLanguage->GetNumByteForOneCharUTF8())))
@@ -203,6 +272,51 @@ void SEASON3B::CNewUIChatInputBox::SetBlockWhisper(bool bBlockWhisper)
 }
 bool SEASON3B::CNewUIChatInputBox::UpdateMouseEvent()
 {
+#if defined(__ANDROID__)
+	if (g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHATINPUTBOX) == false)
+	{
+		return true;
+	}
+	const AndroidChatBar bar = ComputeAndroidChatBar();
+	if (MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
+	{
+		if (SEASON3B::CheckMouseIn(bar.send_x, bar.send_y, bar.send_w, bar.send_h))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			SubmitChatMessage();
+			platform::NotifyAndroidSoftKeyboard(false);
+			PlayBuffer(SOUND_CLICK01);
+			return false;
+		}
+		if (SEASON3B::CheckMouseIn(bar.close_x, bar.close_y, bar.close_w, bar.close_h))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			g_pNewUISystem->Hide(SEASON3B::INTERFACE_CHATINPUTBOX);
+			platform::NotifyAndroidSoftKeyboard(false);
+			PlayBuffer(SOUND_CLICK01);
+			return false;
+		}
+		if (SEASON3B::CheckMouseIn(bar.input_x, bar.input_y, bar.input_w, bar.input_h))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			if (m_pChatInputBox != NULL)
+			{
+				m_pChatInputBox->GiveFocus();
+			}
+			return false;
+		}
+		if (SEASON3B::CheckMouseIn(bar.x, bar.y, bar.w, bar.h))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			return false;
+		}
+	}
+	return !SEASON3B::CheckMouseIn(bar.x, bar.y, bar.w, bar.h);
+#else
 	float x = m_WndPos.x;
 
 	x = GetWindowsCX(254.f);
@@ -378,6 +492,135 @@ bool SEASON3B::CNewUIChatInputBox::UpdateMouseEvent()
 	}
 
 	return !CheckMouseIn(x, m_WndPos.y, m_WndSize.cx, m_WndSize.cy);
+#endif
+}
+
+void SEASON3B::CNewUIChatInputBox::SubmitChatMessage()
+{
+	char	szChatText[MAX_CHAT_SIZE+1]	= {'\0'};
+	char	szWhisperID[MAX_ID_SIZE+1]	= {'\0'};		
+	wchar_t *szReceivedChat = new wchar_t[MAX_CHAT_SIZE_UTF16];
+	
+	m_pChatInputBox->GetText(szReceivedChat, MAX_CHAT_SIZE_UTF16);
+	m_pWhsprIDInputBox->GetText(szWhisperID, MAX_ID_SIZE+1);
+
+	for (int i = 0; i < MAX_CHAT_SIZE_UTF16; i++)
+		szReceivedChat[i] = g_pMultiLanguage->ConvertFulltoHalfWidthChar(szReceivedChat[i]);
+
+	std::wstring wstrText = L"";
+	
+	if (szReceivedChat[0] != 0x002F)
+	{
+		switch(m_iInputMsgType) {
+		case INPUT_PARTY_MESSAGE:
+			wstrText = L"~";
+			break;
+		case INPUT_GUILD_MESSAGE:
+			wstrText = L"@";
+			break;
+		case INPUT_GENS_MESSAGE:
+			wstrText = L"$";
+			break;
+		default:
+			break;
+		}
+	}
+	wstrText.append(szReceivedChat);
+
+	delete [] szReceivedChat;
+
+	std::string strText;
+
+	g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), g_pMultiLanguage->GetCodePage());
+	strncpy(szChatText, strText.c_str(), sizeof szChatText);
+	
+	if(unicode::_strlen(szChatText) != 0)
+	{	
+		if(!CheckCommand(szChatText))
+		{
+			{
+				if(CheckAbuseFilter(szChatText))
+				{
+					g_pMultiLanguage->ConvertCharToWideStr(wstrText, GlobalText[570]);
+				}
+				
+				if(m_pWhsprIDInputBox->GetState() == UISTATE_NORMAL && unicode::_strlen(szChatText) && strlen(szWhisperID) > 0 )
+				{
+					g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), CP_UTF8);
+					strncpy(szChatText, strText.c_str(), sizeof szChatText);
+					SendChatWhisper(szWhisperID, szChatText);
+					g_pChatListBox->AddText(Hero->ID, szChatText, SEASON3B::TYPE_WHISPER_MESSAGE);
+					AddWhsprIDHistory(szWhisperID);
+				}
+				else
+				{
+					const char* pszMovePrefix = NULL;
+					const char* pszGlobalMove = GlobalText[260];
+					if (pszGlobalMove && pszGlobalMove[0] != '\0' &&
+						_strnicmp(szChatText, pszGlobalMove, strlen(pszGlobalMove)) == 0 &&
+						szChatText[strlen(pszGlobalMove)] == ' ')
+					{
+						pszMovePrefix = pszGlobalMove;
+					}
+					else if (_strnicmp(szChatText, "/move ", 6) == 0)
+					{
+						pszMovePrefix = "/move";
+					}
+					else if (_strnicmp(szChatText, "/warp ", 6) == 0)
+					{
+						pszMovePrefix = "/warp";
+					}
+
+					bool bHandledMove = false;
+					if (pszMovePrefix != NULL)
+					{
+						char szMapName[128] = { 0 };
+						const char* pStart = szChatText + strlen(pszMovePrefix);
+						while (*pStart == ' ' || *pStart == '\t')
+							++pStart;
+						strncpy(szMapName, pStart, sizeof(szMapName) - 1);
+						size_t mapLen = strlen(szMapName);
+						while (mapLen > 0 && (szMapName[mapLen - 1] == ' ' || szMapName[mapLen - 1] == '\t' || szMapName[mapLen - 1] == '\r' || szMapName[mapLen - 1] == '\n'))
+							szMapName[--mapLen] = '\0';
+
+						if (mapLen > 0)
+						{
+							int iMapIndex = g_pMoveCommandWindow->GetMapIndexFromMovereq(szMapName);
+							if (iMapIndex >= 0)
+							{
+								if (g_pMoveCommandWindow->IsTheMapInDifferentServer(gMapManager.WorldActive, iMapIndex))
+								{
+									SaveOptions();
+								}
+
+								SendRequestMoveMap(g_pMoveCommandWindow->GetMoveCommandKey(), static_cast<WORD>(iMapIndex));
+								bHandledMove = true;
+							}
+						}
+					}
+
+					if (!bHandledMove)
+					{
+						if ( Hero->SafeZone || (Hero->Helper.Type != MODEL_HELPER+2 && Hero->Helper.Type != MODEL_HELPER+3 && Hero->Helper.Type != MODEL_HELPER+4 && Hero->Helper.Type != MODEL_HELPER+37) ) 
+						{
+							CheckChatText(szChatText);
+						}
+						
+						g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), CP_UTF8);
+						strncpy(szChatText, strText.c_str(), sizeof szChatText);
+						SendChat(szChatText);
+						AddChatHistory(szChatText);
+					}
+				}
+			}
+		}
+	}
+	m_pChatInputBox->SetText("");
+	m_iCurChatHistory = m_iCurWhisperIDHistory = 0;
+
+	SaveIMEStatus();
+
+	g_pNewUISystem->Hide(SEASON3B::INTERFACE_CHATINPUTBOX);
 }
 
 bool SEASON3B::CNewUIChatInputBox::UpdateKeyEvent()
@@ -480,130 +723,7 @@ bool SEASON3B::CNewUIChatInputBox::UpdateKeyEvent()
 
 	if(IsVisible() && HaveFocus() && SEASON3B::IsPress(VK_RETURN))
 	{
-		char	szChatText[MAX_CHAT_SIZE+1]	= {'\0'};
-		char	szWhisperID[MAX_ID_SIZE+1]	= {'\0'};		
-		wchar_t *szReceivedChat = new wchar_t[MAX_CHAT_SIZE_UTF16];
-		
-		m_pChatInputBox->GetText(szReceivedChat, MAX_CHAT_SIZE_UTF16);
-		m_pWhsprIDInputBox->GetText(szWhisperID, MAX_ID_SIZE+1);
-
-		for (int i = 0; i < MAX_CHAT_SIZE_UTF16; i++)
-			szReceivedChat[i] = g_pMultiLanguage->ConvertFulltoHalfWidthChar(szReceivedChat[i]);
-
-		std::wstring wstrText = L"";
-		
-		if (szReceivedChat[0] != 0x002F)
-		{
-			switch(m_iInputMsgType) {
-			case INPUT_PARTY_MESSAGE:
-				wstrText = L"~";
-				break;
-			case INPUT_GUILD_MESSAGE:
-				wstrText = L"@";
-				break;
-			case INPUT_GENS_MESSAGE:
-				wstrText = L"$";
-				break;
-			default:
-				break;
-			}
-		}
-		wstrText.append(szReceivedChat);
-
-		delete [] szReceivedChat;
-
-		std::string strText;
-
-		g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), g_pMultiLanguage->GetCodePage());
-		strncpy(szChatText, strText.c_str(), sizeof szChatText);
-		
-		if(unicode::_strlen(szChatText) != 0)
-		{	
-			if(!CheckCommand(szChatText))
-			{
-				{
-					if(CheckAbuseFilter(szChatText))
-					{
-						g_pMultiLanguage->ConvertCharToWideStr(wstrText, GlobalText[570]);
-					}
-					
-					if(m_pWhsprIDInputBox->GetState() == UISTATE_NORMAL && unicode::_strlen(szChatText) && strlen(szWhisperID) > 0 )
-					{
-						g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), CP_UTF8);
-						strncpy(szChatText, strText.c_str(), sizeof szChatText);
-						SendChatWhisper(szWhisperID, szChatText);
-						g_pChatListBox->AddText(Hero->ID, szChatText, SEASON3B::TYPE_WHISPER_MESSAGE);
-						AddWhsprIDHistory(szWhisperID);
-					}
-					else
-					{
-						const char* pszMovePrefix = NULL;
-						const char* pszGlobalMove = GlobalText[260];
-						if (pszGlobalMove && pszGlobalMove[0] != '\0' &&
-							_strnicmp(szChatText, pszGlobalMove, strlen(pszGlobalMove)) == 0 &&
-							szChatText[strlen(pszGlobalMove)] == ' ')
-						{
-							pszMovePrefix = pszGlobalMove;
-						}
-						else if (_strnicmp(szChatText, "/move ", 6) == 0)
-						{
-							pszMovePrefix = "/move";
-						}
-						else if (_strnicmp(szChatText, "/warp ", 6) == 0)
-						{
-							pszMovePrefix = "/warp";
-						}
-
-						bool bHandledMove = false;
-						if (pszMovePrefix != NULL)
-						{
-							char szMapName[128] = { 0 };
-							const char* pStart = szChatText + strlen(pszMovePrefix);
-							while (*pStart == ' ' || *pStart == '\t')
-								++pStart;
-							strncpy(szMapName, pStart, sizeof(szMapName) - 1);
-							size_t mapLen = strlen(szMapName);
-							while (mapLen > 0 && (szMapName[mapLen - 1] == ' ' || szMapName[mapLen - 1] == '\t' || szMapName[mapLen - 1] == '\r' || szMapName[mapLen - 1] == '\n'))
-								szMapName[--mapLen] = '\0';
-
-							if (mapLen > 0)
-							{
-								int iMapIndex = g_pMoveCommandWindow->GetMapIndexFromMovereq(szMapName);
-								if (iMapIndex >= 0)
-								{
-									if (g_pMoveCommandWindow->IsTheMapInDifferentServer(gMapManager.WorldActive, iMapIndex))
-									{
-										SaveOptions();
-									}
-
-									SendRequestMoveMap(g_pMoveCommandWindow->GetMoveCommandKey(), static_cast<WORD>(iMapIndex));
-									bHandledMove = true;
-								}
-							}
-						}
-
-						if (!bHandledMove)
-						{
-							if ( Hero->SafeZone || (Hero->Helper.Type != MODEL_HELPER+2 && Hero->Helper.Type != MODEL_HELPER+3 && Hero->Helper.Type != MODEL_HELPER+4 && Hero->Helper.Type != MODEL_HELPER+37) ) 
-							{
-								CheckChatText(szChatText);
-							}
-							
-							g_pMultiLanguage->ConvertWideCharToStr(strText, wstrText.c_str(), CP_UTF8);
-							strncpy(szChatText, strText.c_str(), sizeof szChatText);
-							SendChat(szChatText);
-							AddChatHistory(szChatText);
-						}
-					}
-				}
-			}
-		}
-		m_pChatInputBox->SetText("");
-		m_iCurChatHistory = m_iCurWhisperIDHistory = 0;
-
-		SaveIMEStatus();
-
-		g_pNewUISystem->Hide(SEASON3B::INTERFACE_CHATINPUTBOX);
+		SubmitChatMessage();
 		return false;
 	}
 	if(IsVisible() && m_pChatInputBox->HaveFocus())
@@ -708,6 +828,82 @@ bool SEASON3B::CNewUIChatInputBox::Update()
 
 bool SEASON3B::CNewUIChatInputBox::Render()
 {
+#if defined(__ANDROID__)
+	const AndroidChatBar bar = ComputeAndroidChatBar();
+	if (m_pChatInputBox != NULL)
+	{
+		m_pChatInputBox->SetPosition(bar.input_x + 6, bar.input_y);
+		m_pChatInputBox->SetSize(bar.input_w - 12, bar.input_h);
+	}
+
+	EnableAlphaTest();
+	// Obsidian & Antique Gold outer bar
+	DrawAndroidChatBordered(
+		static_cast<float>(bar.x), static_cast<float>(bar.y),
+		static_cast<float>(bar.w), static_cast<float>(bar.h),
+		0.06f, 0.07f, 0.11f, 0.96f,
+		0.84f, 0.66f, 0.25f, 0.98f,
+		9.0f, 1.6f);
+	// Dark recessed input well
+	DrawAndroidChatBordered(
+		static_cast<float>(bar.input_x), static_cast<float>(bar.input_y),
+		static_cast<float>(bar.input_w), static_cast<float>(bar.input_h),
+		0.02f, 0.03f, 0.05f, 0.95f,
+		0.45f, 0.38f, 0.20f, 0.85f,
+		6.0f, 1.1f);
+	// Emerald ENVIAR button
+	DrawAndroidChatBordered(
+		static_cast<float>(bar.send_x), static_cast<float>(bar.send_y),
+		static_cast<float>(bar.send_w), static_cast<float>(bar.send_h),
+		0.14f, 0.50f, 0.26f, 0.96f,
+		0.66f, 0.94f, 0.68f, 0.98f,
+		6.0f, 1.2f);
+	// Crimson X button
+	DrawAndroidChatBordered(
+		static_cast<float>(bar.close_x), static_cast<float>(bar.close_y),
+		static_cast<float>(bar.close_w), static_cast<float>(bar.close_h),
+		0.72f, 0.15f, 0.17f, 0.96f,
+		1.00f, 0.86f, 0.46f, 0.98f,
+		6.0f, 1.2f);
+	EndRenderColor();
+
+	if (m_pChatInputBox != NULL)
+	{
+		m_pChatInputBox->Render();
+	}
+
+	if (g_pRenderText != NULL)
+	{
+		g_pRenderText->SetBgColor(0);
+		if (m_pChatInputBox != NULL)
+		{
+			unicode::t_char preview_buf[8] = { 0 };
+			m_pChatInputBox->GetText(preview_buf, 8);
+			if (preview_buf[0] == 0)
+			{
+				HFONT body_font = platform::mobile::GetAndroidUiBodyFont();
+				const float font_vh = platform::mobile::GetAndroidFontVirtualHeight(body_font);
+				const int py = bar.input_y + static_cast<int>((static_cast<float>(bar.input_h) - font_vh) * 0.5f);
+				g_pRenderText->SetFont(body_font);
+				g_pRenderText->SetTextColor(150, 158, 175, 220);
+				g_pRenderText->RenderText(bar.input_x + 8, py, "Toque para digitar...", bar.input_w - 16, 0, RT3_SORT_LEFT);
+			}
+		}
+
+		HFONT btn_font = platform::mobile::GetAndroidUiSmallFont();
+		const float btn_vh = platform::mobile::GetAndroidFontVirtualHeight(btn_font);
+		const int btn_y = bar.send_y + static_cast<int>((static_cast<float>(bar.send_h) - btn_vh) * 0.5f);
+		g_pRenderText->SetFont(btn_font);
+		g_pRenderText->SetTextColor(245, 255, 246, 255);
+		g_pRenderText->RenderText(bar.send_x, btn_y, "ENVIAR", bar.send_w, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetTextColor(255, 246, 232, 255);
+		g_pRenderText->RenderText(bar.close_x, btn_y, "X", bar.close_w, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetFont(g_hFont);
+	}
+
+	DisableAlphaBlend();
+	return true;
+#else
 	EnableAlphaTest();
 	glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -731,6 +927,7 @@ bool SEASON3B::CNewUIChatInputBox::Render()
 	DisableAlphaBlend();
 	
 	return true;
+#endif
 }
 
 void SEASON3B::CNewUIChatInputBox::RenderButtonProcess(float x, float y, float w, float h, float su)
@@ -859,6 +1056,15 @@ float SEASON3B::CNewUIChatInputBox::GetKeyEventOrder()
 
 void SEASON3B::CNewUIChatInputBox::OpenningProcess()
 {
+#if defined(__ANDROID__)
+	const AndroidChatBar bar = ComputeAndroidChatBar();
+	m_pChatInputBox->SetPosition(bar.input_x + 6, bar.input_y);
+	m_pChatInputBox->SetSize(bar.input_w - 12, bar.input_h);
+	m_pChatInputBox->SetText("");
+	m_pChatInputBox->SetState(UISTATE_NORMAL);
+	m_pWhsprIDInputBox->SetState(UISTATE_HIDE);
+	m_pChatInputBox->GiveFocus();
+#else
 	m_pChatInputBox->GiveFocus();
 	m_pChatInputBox->SetState(UISTATE_NORMAL);
 	m_pChatInputBox->SetText("");
@@ -871,6 +1077,7 @@ void SEASON3B::CNewUIChatInputBox::OpenningProcess()
 	{
 		m_pWhsprIDInputBox->SetState(UISTATE_HIDE);
 	}
+#endif
 }
 
 void SEASON3B::CNewUIChatInputBox::ClosingProcess()
@@ -879,6 +1086,9 @@ void SEASON3B::CNewUIChatInputBox::ClosingProcess()
 
 	m_pChatInputBox->SetState(UISTATE_HIDE);
 	m_pWhsprIDInputBox->SetState(UISTATE_HIDE);
+#if defined(__ANDROID__)
+	platform::NotifyAndroidSoftKeyboard(false);
+#endif
 
 	SetFocus(g_hWnd);
 }

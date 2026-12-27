@@ -225,7 +225,7 @@ namespace mobile
 		if (customizer_open_ && !dock_top_left)
 		{
 			const float panel_w = 248.0f;
-			const float panel_h = 148.0f;
+			const float panel_h = 176.0f;
 			const float panel_x = (width - panel_w) * 0.5f;
 			const float panel_y = safe_top + 6.0f;
 			layout_.customizer_open = true;
@@ -238,15 +238,17 @@ namespace mobile
 
 			AddButton(HudButtonId::CustomizerSizeDown, minus_x, panel_y + 24.0f, pm_w, pm_h, "-");
 			AddButton(HudButtonId::CustomizerSizeUp, plus_x, panel_y + 24.0f, pm_w, pm_h, "+");
-			AddButton(HudButtonId::CustomizerOpacityDown, minus_x, panel_y + 52.0f, pm_w, pm_h, "-");
-			AddButton(HudButtonId::CustomizerOpacityUp, plus_x, panel_y + 52.0f, pm_w, pm_h, "+");
+			AddButton(HudButtonId::CustomizerFontDown, minus_x, panel_y + 52.0f, pm_w, pm_h, "-");
+			AddButton(HudButtonId::CustomizerFontUp, plus_x, panel_y + 52.0f, pm_w, pm_h, "+");
+			AddButton(HudButtonId::CustomizerOpacityDown, minus_x, panel_y + 80.0f, pm_w, pm_h, "-");
+			AddButton(HudButtonId::CustomizerOpacityUp, plus_x, panel_y + 80.0f, pm_w, pm_h, "+");
 
 			const float swatch_w = 32.0f;
 			const float swatch_h = 24.0f;
 			const float swatch_gap = 6.0f;
 			const float swatches_total = 6.0f * swatch_w + 5.0f * swatch_gap;
 			float sw_x = panel_x + (panel_w - swatches_total) * 0.5f;
-			const float sw_y = panel_y + 84.0f;
+			const float sw_y = panel_y + 112.0f;
 			const HudButtonId swatch_ids[6] = {
 				HudButtonId::CustomizerColor0,
 				HudButtonId::CustomizerColor1,
@@ -261,7 +263,7 @@ namespace mobile
 				sw_x += swatch_w + swatch_gap;
 			}
 
-			const float footer_y = panel_y + 116.0f;
+			const float footer_y = panel_y + 144.0f;
 			const float footer_h = 22.0f;
 			const float footer_gap = 8.0f;
 			const float joy_w = 76.0f;

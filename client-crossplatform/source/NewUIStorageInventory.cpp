@@ -9,6 +9,86 @@
 #include "ZzzInventory.h"
 #include "wsclientinline.h"
 #include "Platform/RenderColorCompat.h"
+#if defined(__ANDROID__)
+#include "Platform/RenderBackend.h"
+#include "ZzzOpenglUtil.h"
+#include "CharacterManager.h"
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
+namespace
+{
+	void DrawVaultActionRect(float x, float y, float w, float h, float r, float g, float b, float a, float vr)
+	{
+		const float rx = (g_fScreenRate_x > 0.01f) ? g_fScreenRate_x : 1.0f;
+		const float ry = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+		const float rmin = (rx < ry) ? rx : ry;
+		const float max_r = (((w * rx) < (h * ry)) ? (w * rx) : (h * ry)) * 0.5f;
+		float px_r = vr * rmin;
+		if (px_r > max_r) px_r = max_r;
+		if (px_r < 0.0f) px_r = 0.0f;
+		platform::GetRenderBackend().SetCurrentColor(r, g, b, a);
+		RenderColorRadius(x, y, w, h, 0.0f, 0, px_r);
+	}
+
+	void DrawVaultActionButton(int x, int y, int w, int h, const char* label, float fr, float fg, float fb, float br, float bg, float bb)
+	{
+		DrawVaultActionRect(x - 1.3f, y - 1.3f, w + 2.6f, h + 2.6f, br, bg, bb, 0.96f, 7.0f);
+		DrawVaultActionRect(static_cast<float>(x), static_cast<float>(y), static_cast<float>(w), static_cast<float>(h), fr, fg, fb, 0.95f, 6.0f);
+		EndRenderColor();
+		if (g_pRenderText != NULL)
+		{
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetTextColor(255, 248, 232, 255);
+			g_pRenderText->RenderText(x, y + (h - 10) / 2, label, w, 0, RT3_SORT_CENTER);
+			g_pRenderText->SetFont(g_hFont);
+		}
+	}
+
+	int FindFreeEquipSlotForVaultItem(ITEM* pItem)
+	{
+		if (pItem == NULL || pItem->Type < 0 || g_pMyInventory == NULL)
+		{
+			return -1;
+		}
+		ITEM_ATTRIBUTE* pAttr = &ItemAttribute[pItem->Type];
+		int dst = pAttr->m_byItemSlot;
+		if (dst < 0 || dst >= 12)
+		{
+			return -1;
+		}
+		if (CharacterMachine->Equipment[dst].Type != -1)
+		{
+			if (dst == EQUIPMENT_WEAPON_RIGHT && !pAttr->TwoHand)
+			{
+				const int baseCls = gCharacterManager.GetBaseClass(Hero->Class);
+				if ((baseCls == CLASS_KNIGHT || baseCls == CLASS_DARK
+#ifdef PBG_ADD_NEWCHAR_MONK
+					|| baseCls == CLASS_RAGEFIGHTER
+#endif
+					) && !ItemAttribute[CharacterMachine->Equipment[dst].Type].TwoHand
+					&& CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type == -1)
+				{
+					dst = EQUIPMENT_WEAPON_LEFT;
+				}
+				else
+				{
+					return -1;
+				}
+			}
+			else if (dst == EQUIPMENT_RING_RIGHT && CharacterMachine->Equipment[EQUIPMENT_RING_LEFT].Type == -1)
+			{
+				dst = EQUIPMENT_RING_LEFT;
+			}
+			else
+			{
+				return -1;
+			}
+		}
+		return g_pMyInventory->IsEquipable(dst, pItem) ? dst : -1;
+	}
+} // namespace
+#endif
 #ifdef KJH_PBG_ADD_INGAMESHOP_SYSTEM
 #include "GameShop/MsgBoxIGSCommon.h"
 #endif // KJH_PBG_ADD_INGAMESHOP_SYSTEM
@@ -112,6 +192,71 @@ void CNewUIStorageInventory::SetPos(int x, int y)
 
 bool CNewUIStorageInventory::UpdateMouseEvent()
 {
+#if defined(__ANDROID__)
+	if (m_pNewInventoryCtrl)
+	{
+		m_pNewInventoryCtrl->Update();
+	}
+	if (m_pNewInventoryCtrl && CNewUIInventoryCtrl::GetPickedItem() == NULL)
+	{
+		if ((MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
+			&& CheckMouseIn(m_Pos.x, m_Pos.y, STORAGE_WIDTH, STORAGE_HEIGHT)
+			&& g_pMyInventory && g_pMyInventory->GetInventoryCtrl())
+		{
+			g_pMyInventory->GetInventoryCtrl()->ClearAndroidSelectedItem();
+		}
+		ITEM* pSel = m_pNewInventoryCtrl->GetAndroidSelectedItem();
+		if (pSel != NULL)
+		{
+			const int equipSlot = FindFreeEquipSlotForVaultItem(pSel);
+			const int btnX = m_Pos.x - 102;
+			const int btnW = 94;
+			const int btnH = 34;
+			const int btn1Y = m_Pos.y + 52;
+			const int btn2Y = btn1Y + btnH + 8;
+			const int btn3Y = (equipSlot >= 0) ? (btn2Y + btnH + 8) : btn2Y;
+
+			if (MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
+			{
+				if (CheckMouseIn(btnX, btn1Y, btnW, btnH))
+				{
+					MouseLButtonPush = false;
+					MouseLButtonPop = false;
+					const int dstIdx = g_pMyInventory->FindEmptySlot(pSel);
+					if (dstIdx != -1)
+					{
+						const int srcIdx = pSel->y * m_pNewInventoryCtrl->GetNumberOfColumn() + pSel->x;
+						SendRequestItemToMyInven(pSel, srcIdx, MAX_EQUIPMENT_INDEX + dstIdx);
+						PlayBuffer(SOUND_GET_ITEM01);
+					}
+					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					return false;
+				}
+				if (equipSlot >= 0 && CheckMouseIn(btnX, btn2Y, btnW, btnH))
+				{
+					MouseLButtonPush = false;
+					MouseLButtonPop = false;
+					const int srcIdx = pSel->y * m_pNewInventoryCtrl->GetNumberOfColumn() + pSel->x;
+					SendRequestItemToMyInven(pSel, srcIdx, equipSlot);
+					PlayBuffer(SOUND_GET_ITEM01);
+					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					return false;
+				}
+				if (CheckMouseIn(btnX, btn3Y, btnW, btnH))
+				{
+					MouseLButtonPush = false;
+					MouseLButtonPop = false;
+					if (CNewUIInventoryCtrl::CreatePickedItem(m_pNewInventoryCtrl, pSel))
+					{
+						m_pNewInventoryCtrl->RemoveItem(pSel);
+					}
+					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					return false;
+				}
+			}
+		}
+	}
+#endif
 	if (m_pNewInventoryCtrl && false == m_pNewInventoryCtrl->UpdateMouseEvent())
 		return false;
 
@@ -184,6 +329,29 @@ bool CNewUIStorageInventory::Render()
 			continue;
 		m_abtn[i].Render();
 	}
+
+#if defined(__ANDROID__)
+	if (m_pNewInventoryCtrl && CNewUIInventoryCtrl::GetPickedItem() == NULL)
+	{
+		ITEM* pSel = m_pNewInventoryCtrl->GetAndroidSelectedItem();
+		if (pSel != NULL)
+		{
+			const int equipSlot = FindFreeEquipSlotForVaultItem(pSel);
+			const int btnX = m_Pos.x - 102;
+			const int btnW = 94;
+			const int btnH = 34;
+			const int btn1Y = m_Pos.y + 52;
+			const int btn2Y = btn1Y + btnH + 8;
+			const int btn3Y = (equipSlot >= 0) ? (btn2Y + btnH + 8) : btn2Y;
+			DrawVaultActionButton(btnX, btn1Y, btnW, btnH, "PEGAR", 0.14f, 0.48f, 0.24f, 0.66f, 0.94f, 0.68f);
+			if (equipSlot >= 0)
+			{
+				DrawVaultActionButton(btnX, btn2Y, btnW, btnH, "EQUIPAR", 0.16f, 0.34f, 0.62f, 0.62f, 0.82f, 1.00f);
+			}
+			DrawVaultActionButton(btnX, btn3Y, btnW, btnH, "MOVER", 0.18f, 0.15f, 0.10f, 0.88f, 0.68f, 0.28f);
+		}
+	}
+#endif
 
 	::DisableAlphaBlend();
 	
@@ -353,7 +521,11 @@ void CNewUIStorageInventory::ProcessInventoryCtrl()
 	{
 		ITEM* pItemObj = pPickedItem->GetItem();
 		if (NULL == pItemObj)	return;
+#if defined(__ANDROID__)
+		if (SEASON3B::IsRelease(VK_LBUTTON) || SEASON3B::IsPress(VK_LBUTTON))
+#else
 		if (SEASON3B::IsPress(VK_LBUTTON))
+#endif
 		{
 			if (pPickedItem->GetOwnerInventory() == g_pMyInventory->GetInventoryCtrl())
 			{
@@ -388,10 +560,18 @@ void CNewUIStorageInventory::ProcessInventoryCtrl()
 		#endif // LEM_ADD_LUCKYITEM
 		}	
 	}
+#if defined(__ANDROID__)
+	else if (SEASON3B::IsPress(VK_RBUTTON) || MouseLButtonDBClick)
+	{
+		MouseLButtonDBClick = false;
+		ProcessStorageItemAutoMove();
+	}
+#else
 	else if (SEASON3B::IsPress(VK_RBUTTON))
 	{
 		ProcessStorageItemAutoMove();
 	}
+#endif
 }
 
 void CNewUIStorageInventory::ProcessStorageItemAutoMove()

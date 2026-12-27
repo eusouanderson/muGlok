@@ -111,6 +111,7 @@ namespace mobile
 	{
 		MobilePreferences p = prefs;
 		p.hud_scale = ClampFloat(p.hud_scale, 0.70f, 1.35f);
+		p.hud_font_scale = ClampFloat(p.hud_font_scale, 0.70f, 1.60f);
 		p.hud_opacity = ClampFloat(p.hud_opacity, 0.20f, 1.00f);
 		p.hud_color_theme = SanitizeHudColorTheme(static_cast<int>(p.hud_color_theme));
 		return p;
@@ -144,6 +145,10 @@ namespace mobile
 			else if (EqualsIgnoreCase(key.c_str(), "MobileHudScale") && ParseFloat(val, &f))
 			{
 				prefs.hud_scale = f;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileHudFontScale") && ParseFloat(val, &f))
+			{
+				prefs.hud_font_scale = f;
 			}
 			else if (EqualsIgnoreCase(key.c_str(), "MobileHudOpacity") && ParseFloat(val, &f))
 			{
@@ -215,10 +220,11 @@ namespace mobile
 		const MobilePreferences& raw_prefs)
 	{
 		const MobilePreferences prefs = Sanitize(raw_prefs);
-		constexpr size_t kKeyCount = 8;
+		constexpr size_t kKeyCount = 9;
 		const char* kKeys[kKeyCount] = {
 			"MobileHudEnabled",
 			"MobileHudScale",
+			"MobileHudFontScale",
 			"MobileHudOpacity",
 			"MobileJoystickFloating",
 			"MobileAutoHidePhysicalInput",
@@ -229,6 +235,7 @@ namespace mobile
 		const std::string kValues[kKeyCount] = {
 			prefs.hud_enabled ? "1" : "0",
 			FormatFloat(prefs.hud_scale),
+			FormatFloat(prefs.hud_font_scale),
 			FormatFloat(prefs.hud_opacity),
 			prefs.joystick_floating ? "1" : "0",
 			prefs.auto_hide_on_physical_input ? "1" : "0",
@@ -236,7 +243,7 @@ namespace mobile
 			platform::combat::CombatProfileStore::ModeToString(prefs.active_combat_mode),
 			HudColorThemeToString(prefs.hud_color_theme)
 		};
-		bool replaced[kKeyCount] = { false, false, false, false, false, false, false, false };
+		bool replaced[kKeyCount] = { false, false, false, false, false, false, false, false, false };
 
 		std::vector<std::string> lines = SplitLines(existing_ini);
 		for (size_t i = 0; i < lines.size(); ++i)

@@ -55,8 +55,9 @@ namespace
 
 		MobilePreferences prefs;
 		prefs.hud_enabled = true;
-		prefs.hud_scale = 5.0f;   // clamped 1.35
-		prefs.hud_opacity = 0.0f; // clamped 0.20
+		prefs.hud_scale = 5.0f;      // clamped 1.35
+		prefs.hud_font_scale = 2.5f; // clamped 1.60
+		prefs.hud_opacity = 0.0f;    // clamped 0.20
 		prefs.joystick_floating = true;
 		prefs.auto_hide_on_physical_input = true;
 		prefs.manual_hud_override = false;
@@ -70,10 +71,15 @@ namespace
 		Check(merged.find("Resolution=13") != std::string::npos, "Resolution preserved");
 		Check(merged.find("WindowMode=1") != std::string::npos, "WindowMode preserved");
 		Check(merged.find("MobileHudColorTheme=sapphire") != std::string::npos, "MobileHudColorTheme written");
+		Check(merged.find("MobileHudFontScale=1.60") != std::string::npos, "MobileHudFontScale clamped and written");
 
 		const MobilePreferences parsed = MobilePreferencesStore::LoadFromIniString(merged);
 		Check(std::fabs(parsed.hud_scale - 1.35f) < 0.01f, "hud_scale clamped max");
+		Check(std::fabs(parsed.hud_font_scale - 1.60f) < 0.01f, "hud_font_scale clamped max");
 		Check(std::fabs(parsed.hud_opacity - 0.20f) < 0.01f, "hud_opacity clamped min");
+
+		const MobilePreferences lowFont = MobilePreferencesStore::LoadFromIniString("MobileHudFontScale=0.10\n");
+		Check(std::fabs(lowFont.hud_font_scale - 0.70f) < 0.01f, "hud_font_scale clamped min 0.70");
 		Check(parsed.joystick_floating && parsed.auto_hide_on_physical_input && !parsed.manual_hud_override, "booleans round-tripped");
 		Check(parsed.active_combat_mode == CombatMode::BossHunt, "combat mode round-tripped");
 		Check(parsed.hud_color_theme == platform::mobile::HudColorTheme::SapphireIce, "color theme round-tripped");
@@ -113,6 +119,7 @@ namespace
 		MobilePreferences fresh_loaded;
 		Check(MobilePreferencesStore::LoadFromIniFile(fresh_path, &fresh_loaded), "load freshly created file succeeded");
 		Check(fresh_loaded.hud_color_theme == platform::mobile::HudColorTheme::SapphireIce, "fresh file color theme matches");
+		Check(std::fabs(fresh_loaded.hud_font_scale - 1.60f) < 0.01f, "fresh file font scale matches");
 		Check(fresh_loaded.joystick_floating == true, "fresh file joystick_floating matches");
 		std::remove(fresh_path);
 	}

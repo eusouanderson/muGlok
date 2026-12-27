@@ -1,9 +1,9 @@
 # Handoff de Sessão — MuGlok
 
-- **Data:** `2026-12-26`
-- **Estado geral:** **APK `v0.1.0-alpha.38` compilado, assinado e publicado no GitHub** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.38) — **`TASK-206`** (persistência dupla fail-safe de preferências HUD via INI + fallback + `SharedPreferences` síncrono `.commit()` + `allowBackup="true"`), **`TASK-207`** (janela `MoveCommandWindow` / `M` ampliada, centralizada, paginada 10 linhas/página e 1-toque no Android) e **`TASK-208`** (botão universal **`FECHAR`** no topo-esquerdo quando painéis/mapas abrem + botão grande **`X FECHAR`** no `MiniMap`).
-  - **APK Full LAN (`v0.1.0-alpha.38`):** `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.38-arm64-v8a-debug.apk` (`1.335.318.144` B, `SHA-256 1dadbca63a61567d1431ca4db5eecd07d7509be0f663dd67a609f68e1358ab2b`, `192.168.0.7` no APK / `127.0.0.1` no checkout, `SO_CRC 0x1674d861`, `apksigner` v2 OK).
-  - **PC (`Main.exe`):** `MSBUILD_EXIT=0` (`10.9s`, zero regressão desktop).
-  - **OpenMU:** reiniciado em background (`/tmp/openmu-live.log`, portas `44405`/`45901`/`5080`) com spawns `TASK-107`.
-- **Pendente no celular físico / ao vivo (não `DONE`):** validar `TASK-206` (alterar cor/tamanho/opacidade/joy, fechar app e reabrir mantendo config), `TASK-207` (abrir `MAP`/`M`, paginar `< ANT`/`PROX >` e teleportar com 1 toque), `TASK-208` (botão `FECHAR` no topo-esquerdo em painéis/mapas e `X FECHAR` no MiniMap), além das validações pendentes de `alpha.37` (`TASK-203`–`TASK-205`, `TASK-107`).
-- **Próximo passo:** Usuário baixar/instalar `v0.1.0-alpha.38` no celular físico e reportar resultados.
+- **Data:** `2026-12-27`
+- **Estado geral:** **APK `v0.1.0-alpha.39` compilado, assinado e publicado no GitHub** (https://github.com/eusouanderson/muGlok/releases/tag/v0.1.0-alpha.39) + **`Main.exe` PC implantado** (`run-pc-test\` e `releases\`) + **OpenMU reiniciado** com o novo pacote real `0xC1 18 0xF3 0xE2` (nome/nível/HP dos monstros).
+  - **APK Full LAN (`v0.1.0-alpha.39`):** `I:\MuGlok-Dev\releases\MuGlok-android-full-v0.1.0-alpha.39-arm64-v8a-debug.apk` (`1.335.330.730` B, `SHA-256 56903f2360e150474c4e98c5900bdce5e2d0b54fc021f1ccf34ae6ec29d34118`, `192.168.0.7` no APK / `127.0.0.1` no checkout, `SO_CRC 0xc63accd7`, `apksigner` v2 OK).
+  - **PC (`Main.exe`):** `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe` (`7.535.104` B, `SHA-256 ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`).
+  - **OpenMU:** reiniciado em background (`/tmp/openmu-live.log`, portas `44405`/`45901`/`5080`) com `MonsterHealthPacketExtensions.cs` (`0xF3 0xE2`) + `TASK-107`.
+- **Pendente validação ao vivo (não `DONE`):** `TASK-209` (Chat `ENVIAR`/`X`), `TASK-210` (controle persistente de fonte do HUD), `TASK-211` (Auto Attack + `AUTO ON`), `TASK-212` (`ALT` mobile), `TASK-213` (HUD/barra real de HP dos monstros no PC e Android), `TASK-214` (abrir Baú `240` ao toque) e `TASK-215` (Baú/Inventário touch + `PEGAR`/`GUARDAR`/`EQUIPAR`/`USAR`/`MOVER`).
+- **Próximo passo:** Usuário testar `v0.1.0-alpha.39` no celular físico e `Main.exe` no PC, e reportar resultados.

@@ -36,7 +36,7 @@ namespace mobile
 	class MobileInventoryTouchPolicy
 	{
 	public:
-		static constexpr int kDefaultDragSlopPx = 12;
+		static constexpr int kDefaultDragSlopPx = 8;
 
 		explicit MobileInventoryTouchPolicy(int drag_slop_px = kDefaultDragSlopPx)
 			: drag_slop_px_(drag_slop_px > 0 ? drag_slop_px : kDefaultDragSlopPx)
@@ -107,6 +107,12 @@ namespace mobile
 
 			if (in.left_press)
 			{
+				if (in.left_release && in.is_currently_hovered)
+				{
+					press_active_ = false;
+					just_hovered_ = false;
+					return InventoryTouchAction::TapPick;
+				}
 				press_active_ = true;
 				press_square_ = in.pointed_square;
 				press_x_ = in.mouse_x;

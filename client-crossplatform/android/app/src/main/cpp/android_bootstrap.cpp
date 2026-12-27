@@ -7145,8 +7145,9 @@ log_preview_action:
 		{
 			const platform::mobile::MobilePreferences& loaded_prefs = platform::mobile::GetMobilePreferences();
 			__android_log_print(ANDROID_LOG_INFO, kLogTag,
-				"Loaded mobile HUD prefs: scale=%.2f opacity=%.2f theme=%d joy_floating=%d",
+				"Loaded mobile HUD prefs: scale=%.2f font=%.2f opacity=%.2f theme=%d joy_floating=%d",
 				loaded_prefs.hud_scale,
+				loaded_prefs.hud_font_scale,
 				loaded_prefs.hud_opacity,
 				static_cast<int>(loaded_prefs.hud_color_theme),
 				loaded_prefs.joystick_floating ? 1 : 0);

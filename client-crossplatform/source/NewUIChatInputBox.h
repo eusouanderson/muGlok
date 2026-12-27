@@ -114,6 +114,7 @@ namespace SEASON3B
 
 		void SetInputMsgType(int iInputMsgType);
 		int GetInputMsgType() const;
+		void SubmitChatMessage();
 
 		bool RenderFrame();
 		void RenderButtonProcess(float x, float y, float w, float h, float su);

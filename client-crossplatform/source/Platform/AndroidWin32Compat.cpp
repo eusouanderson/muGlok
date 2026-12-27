@@ -4,6 +4,7 @@
 
 #include "Platform/GameAssetPath.h"
 #include "Platform/AndroidTextRenderer.h"
+#include "Platform/MobileControls/MobileControlsBridge.h"
 
 #include <android/log.h>
 
@@ -648,6 +649,10 @@ namespace platform
 
 	SHORT GetAndroidAsyncKeyState(int virtual_key)
 	{
+		if (virtual_key == VK_MENU && platform::mobile::IsMobileAltModifierActive())
+		{
+			return static_cast<SHORT>(0x8000);
+		}
 		if (virtual_key >= 0 && virtual_key < 256 && g_android_virtual_key_states[virtual_key])
 		{
 			return static_cast<SHORT>(0x8000);

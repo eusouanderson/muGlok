@@ -188,6 +188,9 @@ void SEASON3B::CNewUIInventoryCtrl::Init()
 	m_bLock = false;
 	m_ToolTipType = TOOLTIP_TYPE_INVENTORY;
 	m_pToolTipItem = NULL;
+#if defined(__ANDROID__)
+	m_dwAndroidSelectedKey = 0;
+#endif
 	m_bRepairMode = false;
 	m_bCanPushItem = true;
 	Vector(0.1f, 0.4f, 0.8f, m_afColorStateNormal);
@@ -819,15 +822,19 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 		if (g_pNewUIMng)
 		{
 			ITEM* pItem = FindItemByKey(m_pdwItemCheckBox[m_iPointedSquareIndex]);
-			if (pItem && pItem != m_pToolTipItem)
+			if (pItem)
 			{
-				CreateItemToolTip(pItem);
-				if ((pItem->Type == ITEM_HELPER + 4) || (pItem->Type == ITEM_HELPER + 5))
+				m_dwAndroidSelectedKey = pItem->Key;
+				if (pItem != m_pToolTipItem)
 				{
-					ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[m_pToolTipItem->Type];
-					int iTargetX = m_Pos.x + m_pToolTipItem->x * INVENTORY_SQUARE_WIDTH + pItemAttr->Width * INVENTORY_SQUARE_WIDTH / 2;
-					int iTargetY = m_Pos.y + m_pToolTipItem->y * INVENTORY_SQUARE_HEIGHT;
-					giPetManager::RequestPetInfo(iTargetX, iTargetY, pItem);
+					CreateItemToolTip(pItem);
+					if ((pItem->Type == ITEM_HELPER + 4) || (pItem->Type == ITEM_HELPER + 5))
+					{
+						ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[m_pToolTipItem->Type];
+						int iTargetX = m_Pos.x + m_pToolTipItem->x * INVENTORY_SQUARE_WIDTH + pItemAttr->Width * INVENTORY_SQUARE_WIDTH / 2;
+						int iTargetY = m_Pos.y + m_pToolTipItem->y * INVENTORY_SQUARE_HEIGHT;
+						giPetManager::RequestPetInfo(iTargetX, iTargetY, pItem);
+					}
 				}
 			}
 		}
@@ -836,6 +843,7 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 		|| touchAction == platform::mobile::InventoryTouchAction::TapPick)
 	{
 		m_EventState = EVENT_PICKING;
+		m_dwAndroidSelectedKey = 0;
 		ITEM* pItem = FindItemByKey(m_pdwItemCheckBox[m_iPointedSquareIndex]);
 		if (pItem)
 		{
@@ -1400,6 +1408,22 @@ void SEASON3B::CNewUIInventoryCtrl::DeleteItemToolTip()
 		m_pToolTipItem = NULL;
 	}
 }
+
+#if defined(__ANDROID__)
+ITEM* SEASON3B::CNewUIInventoryCtrl::GetAndroidSelectedItem()
+{
+	if (m_dwAndroidSelectedKey == 0)
+	{
+		return NULL;
+	}
+	return FindItemByKey(m_dwAndroidSelectedKey);
+}
+
+void SEASON3B::CNewUIInventoryCtrl::ClearAndroidSelectedItem()
+{
+	m_dwAndroidSelectedKey = 0;
+}
+#endif
 
 void SEASON3B::CNewUIInventoryCtrl::SetRepairMode(bool bRepair)
 {

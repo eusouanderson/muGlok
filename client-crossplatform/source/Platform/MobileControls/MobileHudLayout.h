@@ -39,6 +39,8 @@ namespace mobile
 		ShortcutHudStyle,
 		CustomizerSizeDown,
 		CustomizerSizeUp,
+		CustomizerFontDown,
+		CustomizerFontUp,
 		CustomizerOpacityDown,
 		CustomizerOpacityUp,
 		CustomizerColor0,

@@ -1,4 +1,4 @@
-﻿// <copyright file="NewNpcsInScopePlugIn.cs" company="MUnique">
+// <copyright file="NewNpcsInScopePlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -46,6 +46,11 @@ public class NewNpcsInScopePlugIn : INewNpcsInScopePlugIn
         {
             await connection.SendAsync(
                 () => WriteNpcsInScope(isSpawned, connection, npcs, this._player)).ConfigureAwait(false);
+
+            foreach (var attackable in npcs.OfType<AttackableNpcBase>())
+            {
+                await connection.SendMonsterHealthAsync(attackable).ConfigureAwait(false);
+            }
         }
 
         if (summons.Any())

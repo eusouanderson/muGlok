@@ -48,6 +48,14 @@ namespace
 		rel.left_release = true;
 		rel.is_currently_hovered = true;
 		Check(policy.Evaluate(rel) == InventoryTouchAction::PreviewTooltip, "first tap release keeps tooltip, no pick");
+
+		// Fast 1-frame tap on already hovered square picks immediately
+		MobileInventoryTouchPolicy fastPolicy;
+		auto fast = BaseItemInput(5, 100, 100);
+		fast.left_press = true;
+		fast.left_release = true;
+		fast.is_currently_hovered = true;
+		Check(fastPolicy.Evaluate(fast) == InventoryTouchAction::TapPick, "same-frame tap on hovered square picks immediately");
 	}
 
 	void TestSecondTapPicksItem()

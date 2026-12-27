@@ -403,6 +403,22 @@ namespace mobile
 				ApplyAndSaveMobilePreferences(next);
 				break;
 			}
+			case HudButtonId::CustomizerFontDown:
+			{
+				MobilePreferences next = g_mobile_prefs;
+				next.hud_font_scale = next.hud_font_scale - 0.10f;
+				if (next.hud_font_scale < 0.70f) next.hud_font_scale = 0.70f;
+				ApplyAndSaveMobilePreferences(next);
+				break;
+			}
+			case HudButtonId::CustomizerFontUp:
+			{
+				MobilePreferences next = g_mobile_prefs;
+				next.hud_font_scale = next.hud_font_scale + 0.10f;
+				if (next.hud_font_scale > 1.60f) next.hud_font_scale = 1.60f;
+				ApplyAndSaveMobilePreferences(next);
+				break;
+			}
 			case HudButtonId::CustomizerOpacityDown:
 			{
 				MobilePreferences next = g_mobile_prefs;

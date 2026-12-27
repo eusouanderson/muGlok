@@ -108,6 +108,130 @@ namespace
 		Check(cluster.PopAction(&out) && out.type == CombatHudActionType::ToggleAutoAttack, "pop ToggleAutoAttack");
 		Check(cluster.PopAction(&out) && out.type == CombatHudActionType::OpenSystemMenu, "pop OpenSystemMenu");
 	}
+	void TestAutoAttackEvaluation()
+	{
+		using platform::mobile::AutoAttackContext;
+		using platform::mobile::AutoAttackDecision;
+
+		const NearbyCandidate monsters[] = {
+			{ 12, 490000.0f, true },  // 7 tiles
+			{ 8,  250000.0f, true },  // 5 tiles (nearest)
+			{ 15, 720000.0f, true },  // ~8.5 tiles (outside acquire=640k, inside keep=810k)
+			{ 20, 100000.0f, false }  // non-monster ignored
+		};
+
+		// Disabled: never attacks, does not clear manual target
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = false;
+			ctx.current_target = 12;
+			ctx.current_target_valid = true;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && !d.should_clear_target, "auto disabled leaves manual target untouched");
+		}
+
+		// Enabled: acquires nearest monster within 8 tiles using skill
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.can_use_offensive_skill = true;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(d.should_attack && d.target_client_index == 8 && d.use_skill, "auto acquires nearest monster with skill");
+		}
+
+		// Hysteresis: keeps valid target between 8 and 9 tiles (720k <= 810k)
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.current_target = 15;
+			ctx.current_target_valid = true;
+			ctx.current_target_dist_sq = 720000.0f;
+			ctx.can_use_offensive_skill = false;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(d.should_attack && d.target_client_index == 15 && !d.use_skill, "auto keeps target in hysteresis band and falls back to basic attack");
+		}
+
+		// Out of keep range -> switches to nearest monster in acquire range
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.current_target = 15;
+			ctx.current_target_valid = true;
+			ctx.current_target_dist_sq = 900000.0f;
+			ctx.can_use_offensive_skill = true;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(d.should_attack && d.target_client_index == 8, "auto switches when current target leaves keep range");
+		}
+
+		// Dead/invalid current target -> switches immediately
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.current_target = 12;
+			ctx.current_target_valid = false;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(d.should_attack && d.target_client_index == 8, "auto replaces dead/invalid target");
+		}
+
+		// Yields immediately to joystick or manual pointer
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.joystick_active = true;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && d.should_clear_target, "auto yields to active joystick");
+
+			ctx.joystick_active = false;
+			ctx.manual_pointer_active = true;
+			d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && d.should_clear_target, "auto yields to manual tap");
+		}
+
+		// Stops in safe zone, dead, or incapacitated
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.hero_in_safe_zone = true;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && d.should_clear_target, "auto pauses in safe zone");
+
+			ctx.hero_in_safe_zone = false;
+			ctx.hero_dead = true;
+			d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && d.should_clear_target, "auto pauses when dead");
+
+			ctx.hero_dead = false;
+			ctx.hero_incapacitated = true;
+			d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && d.should_clear_target, "auto pauses when stunned/sleeping");
+		}
+
+		// Manual ATK hold defers without clearing target
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			ctx.manual_attack_held = true;
+			ctx.current_target = 12;
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, monsters, 4);
+			Check(!d.should_attack && !d.should_clear_target && d.target_client_index == 12, "manual ATK hold defers cleanly");
+		}
+
+		// No monsters nearby -> clears target
+		{
+			AutoAttackContext ctx;
+			ctx.auto_attack_enabled = true;
+			const NearbyCandidate far[] = { { 1, 900000.0f, true } };
+			AutoAttackDecision d = MobileCombatCluster::EvaluateAutoAttack(ctx, far, 1);
+			Check(!d.should_attack && d.should_clear_target, "auto clears when no monster in acquire radius");
+		}
+
+		// Active toggle flag reset
+		MobileCombatCluster cluster;
+		cluster.SetAutoAttackActive(true);
+		Check(cluster.IsAutoAttackActive(), "auto attack active flag true");
+		cluster.Reset();
+		Check(!cluster.IsAutoAttackActive(), "reset clears auto attack active flag");
+	}
 } // namespace
 
 int main()
@@ -116,6 +240,7 @@ int main()
 	TestTargetCyclingAndAutoTarget();
 	TestBadgeThrottle();
 	TestModifiersAndShortcutActions();
+	TestAutoAttackEvaluation();
 
 	if (g_failures == 0)
 	{
