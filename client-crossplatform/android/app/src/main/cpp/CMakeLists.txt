@@ -532,6 +532,10 @@ add_library(mu_android_bootstrap SHARED
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobilePreGameUi.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobileCombatCluster.cpp
     ${MU_ROOT_DIR}/source/Platform/MobileControls/MobilePreferencesStore.cpp
+    ${MU_ROOT_DIR}/source/Platform/Enhanced/EnhancedConfig.cpp
+    ${MU_ROOT_DIR}/source/Platform/Enhanced/EnhancedUiStyle.cpp
+    ${MU_ROOT_DIR}/source/Platform/Enhanced/EnhancedAtmosphere.cpp
+    ${MU_ROOT_DIR}/source/Platform/Enhanced/EnhancedEquipmentFx.cpp
     ${MU_ROOT_DIR}/source/Platform/Combat/TargetManager.cpp
     ${MU_ROOT_DIR}/source/Platform/Combat/SkillController.cpp
     ${MU_ROOT_DIR}/source/Platform/Combat/SkillQueue.cpp

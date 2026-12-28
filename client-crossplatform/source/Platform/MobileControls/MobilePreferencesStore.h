@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Platform/Combat/CombatTypes.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
 #include "Platform/MobileControls/MobileHudStyle.h"
 
 #include <cstdint>
@@ -27,6 +28,7 @@ namespace mobile
 		std::string saved_login_pass;
 		bool auto_loot_enabled = false;
 		uint32_t auto_loot_mask = 0x1Fu; // Zen | Jewels | Excellent | Ancient | Potions
+		platform::enhanced::EnhancedSettings enhanced = platform::enhanced::MakeDefaultEnhancedSettings(true);
 	};
 
 	class MobilePreferencesStore

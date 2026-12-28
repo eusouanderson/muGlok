@@ -12,6 +12,8 @@
 #include "CustomWing.h"
 #include "TradeX.h"
 #include "Platform/RenderColorCompat.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 
 using namespace SEASON3B;
 
@@ -253,6 +255,61 @@ void CNewUITrade::UI2DEffectCallback(LPVOID pClass, DWORD dwParamA, DWORD dwPara
 
 void CNewUITrade::RenderBackImage()
 {
+	if (platform::enhanced::IsModernHudActive())
+	{
+		platform::enhanced::DrawObsidianCard(
+			static_cast<float>(m_Pos.x),
+			static_cast<float>(m_Pos.y),
+			static_cast<float>(TRADE_WIDTH),
+			static_cast<float>(TRADE_HEIGHT),
+			6.0f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 6),
+			static_cast<float>(m_Pos.y + 6),
+			static_cast<float>(TRADE_WIDTH - 12),
+			24.f,
+			platform::enhanced::tokens::kSurfaceRow,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			3.0f, 1.0f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 11),
+			static_cast<float>(m_Pos.y + 39),
+			168.f, 22.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderIron,
+			2.0f, 0.8f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 11),
+			static_cast<float>(m_Pos.y + 152),
+			168.f, 20.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			2.0f, 0.8f);
+		platform::enhanced::DrawGoldDivider(
+			static_cast<float>(m_Pos.x + 8),
+			static_cast<float>(m_Pos.y + 232),
+			static_cast<float>(TRADE_WIDTH - 16));
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 11),
+			static_cast<float>(m_Pos.y + 244),
+			168.f, 22.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderIron,
+			2.0f, 0.8f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 11),
+			static_cast<float>(m_Pos.y + 358),
+			168.f, 20.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			2.0f, 0.8f);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+		float fSrcY = m_bYourConfirm ? float(CONFIRM_HEIGHT) : 0.f;
+		RenderImage(IMAGE_TRADE_CONFIRM, float(m_Pos.x + 144), float(m_Pos.y + 186), float(CONFIRM_WIDTH), float(CONFIRM_HEIGHT), 0.f, fSrcY);
+		return;
+	}
+
 	RenderImage(IMAGE_TRADE_BACK, m_Pos.x, m_Pos.y, float(TRADE_WIDTH), float(TRADE_HEIGHT));
 	RenderImage(IMAGE_TRADE_TOP, m_Pos.x, m_Pos.y, float(TRADE_WIDTH), 64.f);
 	RenderImage(IMAGE_TRADE_LEFT, m_Pos.x, m_Pos.y + 64, 21.f, 320.f);

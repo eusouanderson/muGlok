@@ -1382,6 +1382,10 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Prioridade:** P0 | **Arquivos:** `NewUICommandWindow.{h,cpp}`, `ZzzInterface.cpp`.
 - [ ] `TASK-229` — **Windows PC: HUD discreto e configurável de Auto Attack + Auto Loot (com filtro por nome de item independente do nível +0..+15, Auto HP/MP e modo PvP)**
   - **Prioridade:** P0 | **Arquivos:** `Platform/MobileControls/MobileAutoLoot.h`, `Platform/Win32AutoHelperConfig.h`, `Platform/Win32AutoHelperUi.{h,cpp}`, `Main.vcxproj`, `Winmain.cpp`, `ZzzScene.cpp`, `ZzzInterface.cpp`, `test/client-config/Win32AutoHelperConfigTests.cpp`.
+- [ ] `ENH-002`–`ENH-020` — **MU Season 6 Enhanced v1 (`M0`–`M5`: Profiler, Config/Options, HUD *Obsidian & Antique Gold*, Atmosfera Leve, FX Equipamentos, Piloto Lorencia)** (`COMPILED_PENDING_LIVE_VALIDATION`, `v0.1.0-alpha.41`)
+  - **Prioridade:** P0 | **Arquivos:** `docs/remaster/*`, `Platform/Enhanced/{EnhancedConfig,EnhancedFrameProfiler,EnhancedUiStyle,EnhancedAtmosphere,EnhancedEquipmentFx}.{h,cpp}`, `NewUIOptionWindow.{h,cpp}`, `NewUIMainFrameWindow.cpp`, `NewUIMyInventory.cpp`, `NewUIInventoryCtrl.cpp`, `NewUIButton.cpp`, `NewUICharacterInfoWindow.cpp`, `NewUIStorageInventory.cpp`, `NewUITrade.cpp`, `ZzzInventory.cpp`, `ZzzAI.cpp`, `ZzzScene.cpp`, `ZzzOpenglUtil.cpp`, `ZzzObject.cpp`, `MobilePreferencesStore.{h,cpp}`, `MobileControlsBridge.cpp`, `Main.vcxproj`, `CMakeLists.txt`, `test/enhanced/*.cpp`.
+  - **Verificação (`2026-12-28`):** C++17 `-Wall -Wextra -Werror`: **`6/6` suítes (`162/162 PASS, 0 failures`)**; Windows `Main.exe`: **`MSBUILD_EXIT=0` (`14.7s`, `7.609.344` B, `+26.6 KB`, SHA-256 `97a0641a6ffc01ce82debebc5ea94cad1dcbfd383dc4a695dcd5fb8b0169eb6c`)**; Android Full APK `arm64-v8a`: **`GRADLE_EXIT=0` (`765.4s`, `APKSIGNER_EXIT=0` v2, `1.335.389.276` B, `+39.584` B / `+38.6 KB` < 2 MB, SHA-256 `c0923c31a539a4ffc81c591b59be2afb28ebf7c324202d3794b3fe2c5fef2000`)**.
+- [ ] `ENH-001` / `ENH-021` / `ENH-022` — **Baseline M0 (`Remaster=OFF` + `FPS Debug=ON`) e Comparação A/B Lorencia (`Remaster=ON`)** (`PENDING_USER_LIVE_BENCHMARK`)
 
 ## Em andamento
 Nenhuma.

@@ -1,4 +1,5 @@
 #include "Platform/MobileControls/MobileControlsBridge.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
 
 namespace platform
 {
@@ -120,6 +121,20 @@ namespace mobile
 			}
 		}
 		g_mobile_prefs = MobilePreferencesStore::Sanitize(loaded);
+		platform::enhanced::SetEnhancedSaveCallback([](const platform::enhanced::EnhancedSettings& enh)
+		{
+			g_mobile_prefs.enhanced = platform::enhanced::SanitizeEnhancedSettings(enh);
+			if (!g_prefs_file_path.empty())
+			{
+				MobilePreferencesStore::SavePreservingIniFile(g_prefs_file_path.c_str(), g_mobile_prefs);
+			}
+			if (g_external_prefs_save != nullptr)
+			{
+				const std::string serialized = MobilePreferencesStore::MergeIntoIniString("", g_mobile_prefs);
+				g_external_prefs_save(serialized);
+			}
+		});
+		platform::enhanced::ApplyEnhancedSettingsMemoryOnly(g_mobile_prefs.enhanced);
 		HudLayoutConfig cfg = g_hud_layout.GetConfig();
 		cfg.hud_scale = g_mobile_prefs.hud_scale;
 		cfg.hud_opacity = g_mobile_prefs.hud_opacity;
@@ -137,6 +152,7 @@ namespace mobile
 	void ApplyAndSaveMobilePreferences(const MobilePreferences& prefs)
 	{
 		g_mobile_prefs = MobilePreferencesStore::Sanitize(prefs);
+		platform::enhanced::ApplyEnhancedSettingsMemoryOnly(g_mobile_prefs.enhanced);
 		HudLayoutConfig cfg = g_hud_layout.GetConfig();
 		cfg.hud_scale = g_mobile_prefs.hud_scale;
 		cfg.hud_opacity = g_mobile_prefs.hud_opacity;

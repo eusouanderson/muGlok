@@ -36,6 +36,8 @@
 #include "Widescreen.h"
 #include "TradeX.h"
 #include "Platform/RenderColorCompat.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 
 namespace
 {
@@ -300,7 +302,7 @@ bool SEASON3B::CNewUIMainFrameWindow::Render()
 
 	EnableAlphaTest();
 	RenderLifeMana();
-	if (!HasCustomMainFrameTextures())
+	if (!HasCustomMainFrameTextures() || platform::enhanced::IsModernHudActive())
 	{
 		RenderGuageSD();
 	}
@@ -333,6 +335,42 @@ void SEASON3B::CNewUIMainFrameWindow::RenderFrame()
 	float frame_cx = GetCenterX(640);
 	char szText[100] = { 0 };
 	sprintf_s(szText, "FPS: %.1f", FPS);
+
+	if (platform::enhanced::IsModernHudActive())
+	{
+		const float frame_cy = static_cast<float>(GetWindowsY) - 52.f;
+		platform::enhanced::DrawObsidianCard(frame_cx, frame_cy, 640.f, 52.f, 5.0f);
+		platform::enhanced::DrawGoldDivider(frame_cx + 4.f, frame_cy + 1.5f, 632.f);
+		platform::enhanced::DrawObsidianBox(
+			frame_cx + 10.f, frame_cy + 6.f, 112.f, 34.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderIron,
+			3.0f, 0.9f);
+		platform::enhanced::DrawObsidianBox(
+			frame_cx + 210.f, frame_cy + 6.f, 220.f, 34.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderIron,
+			3.0f, 0.9f);
+		platform::enhanced::DrawObsidianBox(
+			frame_cx + 516.f, frame_cy + 6.f, 114.f, 34.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderIron,
+			3.0f, 0.9f);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (g_pRenderText != NULL)
+		{
+			char coordText[48] = { 0 };
+			sprintf_s(coordText, "%d, %d", Hero ? Hero->PositionX : 0, Hero ? Hero->PositionY : 0);
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetFont(g_hFixFont);
+			g_pRenderText->SetTextColor(240, 232, 210, 255);
+			g_pRenderText->RenderText(static_cast<int>(frame_cx + 4.f), static_cast<int>(frame_cy - 13.f), coordText, 72, 0, RT3_SORT_LEFT);
+			g_pRenderText->RenderText(static_cast<int>(frame_cx + 572.f), static_cast<int>(frame_cy - 13.f), szText, 64, 0, RT3_SORT_RIGHT);
+		}
+		return;
+	}
 
 	if (!HasCustomMainFrameTextures())
 	{
@@ -394,6 +432,59 @@ void SEASON3B::CNewUIMainFrameWindow::RenderLifeMana()
 		fMana = (CharacterAttribute->ManaMax - CharacterAttribute->Mana) / (float)CharacterAttribute->ManaMax;
 		if (fMana < 0.0f) fMana = 0.0f;
 		if (fMana > 1.0f) fMana = 1.0f;
+	}
+
+	if (platform::enhanced::IsModernHudActive())
+	{
+		const float hpRatio = platform::enhanced::ClampRatio01(
+			static_cast<float>(CharacterAttribute->Life),
+			static_cast<float>(CharacterAttribute->LifeMax));
+		const float mpRatio = platform::enhanced::ClampRatio01(
+			static_cast<float>(CharacterAttribute->Mana),
+			static_cast<float>(CharacterAttribute->ManaMax));
+		const float hpX = frame_cx + 128.f;
+		const float mpX = frame_cx + 436.f;
+		const float barY = static_cast<float>(GetWindowsY) - 46.f;
+		const float barW = 76.f;
+		const float barH = 16.f;
+
+		const platform::enhanced::EnhancedRgba hpFill = g_isCharacterBuff((&Hero->Object), eDeBuff_Poison)
+			? platform::enhanced::EnhancedRgba{ 0.16f, 0.72f, 0.34f, 0.96f }
+			: platform::enhanced::tokens::kHpFill;
+
+		EnableAlphaTest(true);
+		platform::enhanced::DrawObsidianBar(hpX, barY, barW, barH, hpRatio, hpFill);
+		platform::enhanced::DrawObsidianBar(mpX, barY, barW, barH, mpRatio, platform::enhanced::tokens::kMpFill);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (g_pRenderText != NULL)
+		{
+			char numBuf[48] = { 0 };
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetTextColor(255, 246, 224, 255);
+			sprintf_s(numBuf, "%d", static_cast<int>(CharacterAttribute->Life));
+			g_pRenderText->RenderText(static_cast<int>(hpX), static_cast<int>(barY + 3.f), numBuf, static_cast<int>(barW), 0, RT3_SORT_CENTER);
+			sprintf_s(numBuf, "%d", static_cast<int>(CharacterAttribute->Mana));
+			g_pRenderText->RenderText(static_cast<int>(mpX), static_cast<int>(barY + 3.f), numBuf, static_cast<int>(barW), 0, RT3_SORT_CENTER);
+			g_pRenderText->SetFont(g_hFont);
+		}
+
+		char strTipText[256];
+		if (SEASON3B::CheckMouseIn(static_cast<int>(hpX), static_cast<int>(barY), static_cast<int>(barW), static_cast<int>(barH)) == true)
+		{
+			sprintf_s(strTipText, GlobalText[358], CharacterAttribute->Life, CharacterAttribute->LifeMax);
+			RenderTipText(static_cast<int>(hpX), static_cast<int>(barY) - 18, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		if (SEASON3B::CheckMouseIn(static_cast<int>(mpX), static_cast<int>(barY), static_cast<int>(barW), static_cast<int>(barH)) == true)
+		{
+			sprintf_s(strTipText, GlobalText[359], CharacterAttribute->Mana, CharacterAttribute->ManaMax);
+			RenderTipText(static_cast<int>(mpX), static_cast<int>(barY) - 18, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		return;
 	}
 
 	if (!HasCustomMainFrameTextures())
@@ -529,6 +620,41 @@ void SEASON3B::CNewUIMainFrameWindow::RenderGuageAG()
 
 	float frame_cx = GetCenterX(640);
 
+	if (platform::enhanced::IsModernHudActive())
+	{
+		const float agRatio = platform::enhanced::ClampRatio01(
+			static_cast<float>(dwSkillMana),
+			static_cast<float>(dwMaxSkillMana));
+		x = frame_cx + 436.f;
+		y = static_cast<float>(GetWindowsY) - 26.f;
+		width = 76.f;
+		height = 12.f;
+
+		EnableAlphaTest(true);
+		platform::enhanced::DrawObsidianBar(x, y, width, height, agRatio, platform::enhanced::tokens::kAgFill);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (g_pRenderText != NULL)
+		{
+			char agBuf[48] = { 0 };
+			sprintf_s(agBuf, "AG %d", static_cast<int>(dwSkillMana));
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetFont(g_hFixFont);
+			g_pRenderText->SetTextColor(236, 224, 255, 255);
+			g_pRenderText->RenderText(static_cast<int>(x), static_cast<int>(y + 1.f), agBuf, static_cast<int>(width), 0, RT3_SORT_CENTER);
+		}
+
+		if (SEASON3B::CheckMouseIn(static_cast<int>(x), static_cast<int>(y), static_cast<int>(width), static_cast<int>(height)) == true)
+		{
+			char strTipText[256];
+			sprintf_s(strTipText, GlobalText[214], dwSkillMana, dwMaxSkillMana);
+			RenderTipText(static_cast<int>(x - 16), static_cast<int>(y) - 20, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		return;
+	}
+
 	if (!HasCustomMainFrameTextures())
 	{
 		width = 16.f;
@@ -620,6 +746,41 @@ void SEASON3B::CNewUIMainFrameWindow::RenderGuageSD()
 		if (fShield > 1.0f) fShield = 1.0f;
 	}
 
+	if (platform::enhanced::IsModernHudActive())
+	{
+		const float sdRatio = platform::enhanced::ClampRatio01(
+			static_cast<float>(wShield),
+			static_cast<float>(wMaxShield));
+		x = frame_cx + 128.f;
+		y = static_cast<float>(GetWindowsY) - 26.f;
+		width = 76.f;
+		height = 12.f;
+
+		EnableAlphaTest(true);
+		platform::enhanced::DrawObsidianBar(x, y, width, height, sdRatio, platform::enhanced::tokens::kSdFill);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (g_pRenderText != NULL)
+		{
+			char sdBuf[48] = { 0 };
+			sprintf_s(sdBuf, "SD %d", static_cast<int>(wShield));
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetFont(g_hFixFont);
+			g_pRenderText->SetTextColor(255, 242, 200, 255);
+			g_pRenderText->RenderText(static_cast<int>(x), static_cast<int>(y + 1.f), sdBuf, static_cast<int>(width), 0, RT3_SORT_CENTER);
+		}
+
+		if (SEASON3B::CheckMouseIn(static_cast<int>(x), static_cast<int>(y), static_cast<int>(width), static_cast<int>(height)) == true)
+		{
+			char strTipText[256];
+			sprintf_s(strTipText, GlobalText[2037], wShield, wMaxShield);
+			RenderTipText(static_cast<int>(x), static_cast<int>(y) - 18, strTipText);
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		return;
+	}
+
 	width = 16.f, height = 39.f;
 	x = 204.f + frame_cx; y = (float)GetWindowsY - 49.f;
 	fY = y + (fShield * height);
@@ -688,6 +849,41 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 	fProgress = fProgress - (int)fProgress;
 	if (fProgress < 0.0f) fProgress = 0.0f;
 	if (fProgress > 1.0f) fProgress = 1.0f;
+
+	if (platform::enhanced::IsModernHudActive())
+	{
+		const float frame_cx = GetCenterX(640);
+		const float barX = frame_cx + 4.f;
+		const float barY = static_cast<float>(GetWindowsY) - 9.f;
+		const float barMaxW = 632.f;
+		const float barH = 6.f;
+		const float xpRatio = platform::enhanced::ClampRatio01(fExp, fNeedExp);
+
+		EnableAlphaTest(true);
+		platform::enhanced::DrawObsidianBar(
+			barX, barY, barMaxW, barH, xpRatio,
+			platform::enhanced::tokens::kXpFill,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderGoldMuted);
+		if (m_bExpEffect == true)
+		{
+			platform::enhanced::DrawObsidianBox(
+				barX, barY, barMaxW * xpRatio, barH,
+				platform::enhanced::EnhancedRgba{ 1.0f, 0.92f, 0.65f, 0.35f },
+				platform::enhanced::EnhancedRgba{ 1.0f, 0.92f, 0.65f, 0.0f },
+				1.0f, 0.0f);
+		}
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		if (SEASON3B::CheckMouseIn(static_cast<int>(barX), static_cast<int>(barY - 2.f), static_cast<int>(barMaxW), 10) == true)
+		{
+			char strTipText[256];
+			sprintf_s(strTipText, GlobalText[1748], dwExperience, dwNexExperience);
+			RenderTipText(static_cast<int>(frame_cx + 280.f), static_cast<int>(static_cast<float>(GetWindowsY) - 64.f), strTipText);
+		}
+		return;
+	}
 
 	if (!HasCustomMainFrameTextures())
 	{

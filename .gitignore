@@ -67,3 +67,6 @@ server-openmu/**/*.log
 
 # Local runtime Auto Helper settings (Windows PC)
 auto_helper.ini
+
+# Local runtime Enhanced visual settings
+enhanced_config.ini

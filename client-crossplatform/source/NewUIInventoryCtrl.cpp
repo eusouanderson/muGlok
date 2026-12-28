@@ -18,6 +18,8 @@
 #include "NewInventory.h"
 #include "DarkSpirit.h"
 #include "Platform/RenderColorCompat.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 
 using namespace SEASON3B;
 
@@ -948,15 +950,31 @@ void SEASON3B::CNewUIInventoryCtrl::UpdateProcess()
 
 void SEASON3B::CNewUIInventoryCtrl::Render()
 {
+	const bool modernHud = platform::enhanced::IsModernHudActive();
 	int x, y;
 	for (y = 0; y < m_nRow; y++)
 	{
 		for (x = 0; x < m_nColumn; x++)
 		{
 			int iCurSquareIndex = y * m_nColumn + x;
+			const float sqX = static_cast<float>(m_Pos.x + (x * INVENTORY_SQUARE_WIDTH));
+			const float sqY = static_cast<float>(m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT));
 
 			EnableAlphaTest();
-			RenderImage(IMAGE_ITEM_SQUARE, m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 21, 21);
+			if (modernHud)
+			{
+				platform::enhanced::DrawObsidianBox(
+					sqX + 0.5f, sqY + 0.5f, 19.5f, 19.5f,
+					platform::enhanced::tokens::kSurfaceWell,
+					platform::enhanced::tokens::kBorderIron,
+					1.5f, 0.7f);
+				EndRenderColor();
+				glColor4f(1.f, 1.f, 1.f, 1.f);
+			}
+			else
+			{
+				RenderImage(IMAGE_ITEM_SQUARE, sqX, sqY, 21, 21);
+			}
 
 			if (m_pdwItemCheckBox[iCurSquareIndex] > 1)
 			{
@@ -966,9 +984,27 @@ void SEASON3B::CNewUIInventoryCtrl::Render()
 
 				if (pItem)
 				{
-					glColor4f(m_afColorStateNormal[0], m_afColorStateNormal[1], m_afColorStateNormal[2], 0.35f);
-					RenderColor(m_Pos.x + (x * INVENTORY_SQUARE_WIDTH), m_Pos.y + (y * INVENTORY_SQUARE_HEIGHT), 20, 20);
-					EndRenderColor();
+					if (modernHud)
+					{
+						const platform::enhanced::UiRarity rarity = platform::enhanced::ClassifyItemRarity(
+							pItem->Type, pItem->Option1, pItem->ExtOption);
+						const platform::enhanced::EnhancedRgba rBorder = platform::enhanced::GetRarityBorderRgba(rarity);
+						const platform::enhanced::EnhancedRgba rFill{
+							rBorder.r, rBorder.g, rBorder.b,
+							(rarity == platform::enhanced::UiRarity::Normal) ? 0.14f : 0.22f
+						};
+						platform::enhanced::DrawObsidianBox(
+							sqX + 0.5f, sqY + 0.5f, 19.5f, 19.5f,
+							rFill, rBorder, 1.5f, 0.75f);
+						EndRenderColor();
+						glColor4f(1.f, 1.f, 1.f, 1.f);
+					}
+					else
+					{
+						glColor4f(m_afColorStateNormal[0], m_afColorStateNormal[1], m_afColorStateNormal[2], 0.35f);
+						RenderColor(sqX, sqY, 20, 20);
+						EndRenderColor();
+					}
 
 					bool bDrawColorState = false;
 					switch (pItem->byColorState)

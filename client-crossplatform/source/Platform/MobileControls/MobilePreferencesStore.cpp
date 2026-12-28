@@ -155,6 +155,7 @@ namespace mobile
 			p.saved_login_pass.clear();
 		}
 		p.auto_loot_mask &= 0x1FFu;
+		p.enhanced = platform::enhanced::SanitizeEnhancedSettings(p.enhanced);
 		return p;
 	}
 
@@ -223,6 +224,34 @@ namespace mobile
 					prefs.auto_loot_mask = mask;
 				}
 			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedRemaster") && ParseBool(val, &b))
+			{
+				prefs.enhanced.remaster_enabled = b;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedHudStyle"))
+			{
+				prefs.enhanced.hud_style = static_cast<platform::enhanced::EnhancedHudStyle>(std::atoi(val.c_str()));
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedFogMode"))
+			{
+				prefs.enhanced.fog_mode = static_cast<platform::enhanced::EnhancedFogMode>(std::atoi(val.c_str()));
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedSmoke") && ParseBool(val, &b))
+			{
+				prefs.enhanced.smoke_enabled = b;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedParticles"))
+			{
+				prefs.enhanced.particles_quality = static_cast<platform::enhanced::EnhancedParticlesQuality>(std::atoi(val.c_str()));
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedGlow") && ParseBool(val, &b))
+			{
+				prefs.enhanced.equipment_glow_enabled = b;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileEnhancedFpsOverlay") && ParseBool(val, &b))
+			{
+				prefs.enhanced.fps_overlay_enabled = b;
+			}
 			else if (EqualsIgnoreCase(key.c_str(), "MobileJoystickFloating") && ParseBool(val, &b))
 			{
 				prefs.joystick_floating = b;
@@ -289,7 +318,7 @@ namespace mobile
 		const MobilePreferences& raw_prefs)
 	{
 		const MobilePreferences prefs = Sanitize(raw_prefs);
-		constexpr size_t kKeyCount = 15;
+		constexpr size_t kKeyCount = 22;
 		const char* kKeys[kKeyCount] = {
 			"MobileHudEnabled",
 			"MobileHudScale",
@@ -305,7 +334,14 @@ namespace mobile
 			"MobileSavedLoginUser",
 			"MobileSavedLoginPass",
 			"MobileAutoLootEnabled",
-			"MobileAutoLootMask"
+			"MobileAutoLootMask",
+			"MobileEnhancedRemaster",
+			"MobileEnhancedHudStyle",
+			"MobileEnhancedFogMode",
+			"MobileEnhancedSmoke",
+			"MobileEnhancedParticles",
+			"MobileEnhancedGlow",
+			"MobileEnhancedFpsOverlay"
 		};
 		const std::string kValues[kKeyCount] = {
 			prefs.hud_enabled ? "1" : "0",
@@ -322,12 +358,21 @@ namespace mobile
 			prefs.saved_login_user,
 			prefs.saved_login_pass,
 			prefs.auto_loot_enabled ? "1" : "0",
-			FormatUint(prefs.auto_loot_mask)
+			FormatUint(prefs.auto_loot_mask),
+			prefs.enhanced.remaster_enabled ? "1" : "0",
+			FormatUint(static_cast<uint32_t>(prefs.enhanced.hud_style)),
+			FormatUint(static_cast<uint32_t>(prefs.enhanced.fog_mode)),
+			prefs.enhanced.smoke_enabled ? "1" : "0",
+			FormatUint(static_cast<uint32_t>(prefs.enhanced.particles_quality)),
+			prefs.enhanced.equipment_glow_enabled ? "1" : "0",
+			prefs.enhanced.fps_overlay_enabled ? "1" : "0"
 		};
 		bool replaced[kKeyCount] = {
 			false, false, false, false, false,
 			false, false, false, false, false,
-			false, false, false, false, false
+			false, false, false, false, false,
+			false, false, false, false, false,
+			false, false
 		};
 
 		std::vector<std::string> lines = SplitLines(existing_ini);

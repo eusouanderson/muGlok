@@ -1258,6 +1258,7 @@ float RenderNumber2D(float x,float y,int Num,float Width,float Height)
 
 void BeginBitmap()
 {
+	platform::GetRenderBackend().SetFogEnabled(false);
 	platform::GetRenderBackend().PushOrthoScene(WindowWidth, WindowHeight);
 	DisableDepthTest();
 }

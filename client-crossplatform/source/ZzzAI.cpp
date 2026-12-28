@@ -1,8 +1,8 @@
 ///////////////////////////////////////////////////////////////////////////////
-// AI∞¸∑√ «‘ºˆ
-// ≈∏ƒœπÊ«‚¿∏∑Œ πÊ«‚ ∆≤±‚, ±Ê√£±‚, fps±∏«œ±‚ µÓµÓ
+// AIÍ¥ÄÎ†® Ìï®Ïàò
+// ÌÉÄÏºìÎ∞©Ìñ•ÏúºÎ°ú Î∞©Ìñ• ÌãÄÍ∏∞, Í∏∏Ï∞æÍ∏∞, fpsÍµ¨ÌïòÍ∏∞ Îì±Îì±
 //
-// *** «‘ºˆ ∑π∫ß: 2
+// *** Ìï®Ïàò Î†àÎ≤®: 2
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
@@ -23,6 +23,8 @@
 #include "ZzzPath.h"
 #include "CharacterManager.h"
 #include "SkillManager.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedFrameProfiler.h"
 
 float CreateAngle2D(const vec3_t from, const vec2_t to)
 {
@@ -310,7 +312,7 @@ void SetAction_Fenrir_Damage(CHARACTER* c, OBJECT* o)
 		SetAction(o, PLAYER_FENRIR_DAMAGE_ONE_LEFT);
 	else if(c->Weapon[0].Type != -1 && c->Weapon[1].Type != -1 && c->Weapon[0].Type ==MODEL_BOW+15)
 		SetAction(o, PLAYER_FENRIR_DAMAGE_ONE_LEFT);
-	else	// ∏«º’
+	else	// Îß®ÏÜê
 		SetAction(o, PLAYER_FENRIR_DAMAGE);
 #ifdef PBG_ADD_NEWCHAR_MONK_ANI
 	}
@@ -844,6 +846,10 @@ void CalcFPS()
     }
 
     last = WorldTime;
+    if (platform::enhanced::IsFpsOverlayEnabled())
+    {
+        platform::enhanced::GetEnhancedFrameProfiler().RecordFrameMs(static_cast<float>(differenceMs));
+    }
     if ( SceneFlag==MAIN_SCENE )
     {
         gSkillManager.CalcSkillDelay(static_cast<int>(differenceMs));

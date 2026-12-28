@@ -8,6 +8,8 @@
 #include "UIControls.h"
 #include "GlobalBitmap.h"
 #include "ZzzTexture.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 
 
 //////////////////////////////////////////////////////////////////////
@@ -426,7 +428,44 @@ void SEASON3B::CNewUIButton::UnLock()
 
 bool SEASON3B::CNewUIButton::Render( bool RendOption )
 {
-	if( m_ButtonInfo.size() != 0 )
+	const bool modernBtn =
+		platform::enhanced::IsModernHudActive()
+		&& !m_Name.empty()
+		&& m_Size.x >= 32
+		&& m_Size.y >= 16
+		&& m_CurImgIndex != 33028
+		&& m_CurImgIndex != 33029
+		&& m_CurImgIndex != 931325
+		&& m_CurImgIndex != 931327;
+
+	if (modernBtn)
+	{
+		const BUTTON_STATE btState = GetBTState();
+		platform::enhanced::EnhancedRgba fill = platform::enhanced::tokens::kSurfaceRow;
+		platform::enhanced::EnhancedRgba border = platform::enhanced::tokens::kBorderGoldMuted;
+		if (btState == BUTTON_STATE_DOWN)
+		{
+			fill = platform::enhanced::tokens::kSurfaceRowActive;
+			border = platform::enhanced::tokens::kBorderGoldPrimary;
+		}
+		else if (btState == BUTTON_STATE_OVER)
+		{
+			fill = platform::enhanced::tokens::kSurfaceRowActive;
+			border = platform::enhanced::tokens::kBorderGoldBright;
+		}
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x),
+			static_cast<float>(m_Pos.y),
+			static_cast<float>(m_Size.x),
+			static_cast<float>(m_Size.y),
+			fill,
+			border,
+			3.0f,
+			1.1f);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+	}
+	else if( m_ButtonInfo.size() != 0 )
 	{
 		if (m_CurImgIndex == 33028 || m_CurImgIndex == 33029)
 		{
@@ -505,11 +544,33 @@ bool SEASON3B::CNewUIButton::Render( bool RendOption )
 
 			if( m_IsTopPos ) y = m_Pos.y-(Fontsize.cy+2);
 
+			if (platform::enhanced::IsModernHudActive())
+			{
+				platform::enhanced::DrawObsidianBox(
+					static_cast<float>(x - 2),
+					static_cast<float>(y - 2),
+					static_cast<float>(Fontsize.cx + 10),
+					static_cast<float>(Fontsize.cy + 4),
+					platform::enhanced::tokens::kSurfacePanel,
+					platform::enhanced::tokens::kBorderGoldMuted,
+					3.0f,
+					1.0f);
+				EndRenderColor();
+				glColor4f(1.f, 1.f, 1.f, 1.f);
 #ifdef NEW_MUHELPER_ON
-			RenderText(m_TooltipText.c_str(), x + m_iMoveTipPosX, y + m_iMoveTipPosY, Fontsize.cx + 6, 0, m_hToolTipFont, m_TooltipTextColor, RGBA(0, 0, 0, 180), RT3_SORT_CENTER);
+				RenderText(m_TooltipText.c_str(), x + m_iMoveTipPosX, y + m_iMoveTipPosY, Fontsize.cx + 6, 0, m_hToolTipFont, m_TooltipTextColor, RGBA(0, 0, 0, 0), RT3_SORT_CENTER);
 #else
-			RenderText(m_TooltipText.c_str(), x, y, Fontsize.cx + 6, 0, m_hToolTipFont, m_TooltipTextColor, RGBA(0, 0, 0, 180), RT3_SORT_CENTER);
+				RenderText(m_TooltipText.c_str(), x, y, Fontsize.cx + 6, 0, m_hToolTipFont, m_TooltipTextColor, RGBA(0, 0, 0, 0), RT3_SORT_CENTER);
 #endif
+			}
+			else
+			{
+#ifdef NEW_MUHELPER_ON
+				RenderText(m_TooltipText.c_str(), x + m_iMoveTipPosX, y + m_iMoveTipPosY, Fontsize.cx + 6, 0, m_hToolTipFont, m_TooltipTextColor, RGBA(0, 0, 0, 180), RT3_SORT_CENTER);
+#else
+				RenderText(m_TooltipText.c_str(), x, y, Fontsize.cx + 6, 0, m_hToolTipFont, m_TooltipTextColor, RGBA(0, 0, 0, 180), RT3_SORT_CENTER);
+#endif
+			}
 		}
 	}
 	

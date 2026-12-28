@@ -407,6 +407,12 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="source\Platform\Win32AutoHelperUi.cpp" />
+    <ClCompile Include="source\Platform\Enhanced\EnhancedConfig.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\Platform\Enhanced\EnhancedUiStyle.cpp" />
+    <ClCompile Include="source\Platform\Enhanced\EnhancedAtmosphere.cpp" />
+    <ClCompile Include="source\Platform\Enhanced\EnhancedEquipmentFx.cpp" />
     <ClCompile Include="source\Platform\BmdLea256.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -880,6 +886,11 @@
     <ClInclude Include="source\Platform\MonsterHealthBarStore.h" />
     <ClInclude Include="source\Platform\Win32AutoHelperConfig.h" />
     <ClInclude Include="source\Platform\Win32AutoHelperUi.h" />
+    <ClInclude Include="source\Platform\Enhanced\EnhancedConfig.h" />
+    <ClInclude Include="source\Platform\Enhanced\EnhancedFrameProfiler.h" />
+    <ClInclude Include="source\Platform\Enhanced\EnhancedUiStyle.h" />
+    <ClInclude Include="source\Platform\Enhanced\EnhancedAtmosphere.h" />
+    <ClInclude Include="source\Platform\Enhanced\EnhancedEquipmentFx.h" />
     <ClInclude Include="source\Platform\MobileControls\MobileAutoLoot.h" />
     <ClInclude Include="source\Platform\BmdLea256.h" />
     <ClInclude Include="source\Platform\RealMuModelRegistry.h" />

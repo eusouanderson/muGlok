@@ -18,6 +18,8 @@
 #include "wsclientinline.h"
 #include "Platform/RenderColorCompat.h"
 #include "ServerListManager.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 
 using namespace SEASON3B;
 
@@ -222,6 +224,43 @@ namespace
 
 void SEASON3B::CNewUICharacterInfoWindow::RenderFrame()
 {
+	if (platform::enhanced::IsModernHudActive())
+	{
+		const int iH = static_cast<int>(FontHeight / g_fScreenRate_y);
+		platform::enhanced::DrawObsidianCard(static_cast<float>(m_Pos.x), static_cast<float>(m_Pos.y), 190.f, 429.f, 6.0f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 6), static_cast<float>(m_Pos.y + 6),
+			178.f, 24.f,
+			platform::enhanced::tokens::kSurfaceRow,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			3.0f, 1.0f);
+		platform::enhanced::DrawGoldDivider(static_cast<float>(m_Pos.x + 8), static_cast<float>(m_Pos.y + 34), 174.f);
+
+		const float wellY[] = { 75.f, 88.f, 101.f };
+		for (int i = 0; i < 3; ++i)
+		{
+			platform::enhanced::DrawObsidianBox(
+				static_cast<float>(m_Pos.x + 15), static_cast<float>(m_Pos.y + wellY[i]),
+				150.f, static_cast<float>(iH),
+				platform::enhanced::tokens::kSurfaceWell,
+				platform::enhanced::tokens::kBorderIron,
+				2.0f, 0.7f);
+		}
+		const float statWellY[] = { 144.f, 158.f, 199.f, 212.f, 225.f, 264.f, 319.f, 332.f };
+		for (int i = 0; i < 8; ++i)
+		{
+			platform::enhanced::DrawObsidianBox(
+				static_cast<float>(m_Pos.x + 15), static_cast<float>(m_Pos.y + statWellY[i]),
+				129.f, static_cast<float>(iH),
+				platform::enhanced::tokens::kSurfaceWell,
+				platform::enhanced::tokens::kBorderIron,
+				2.0f, 0.7f);
+		}
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+		return;
+	}
+
 	RenderImage(IMAGE_CHAINFO_BACK, m_Pos.x, m_Pos.y, 190.f, 429.f);
 
 	const bool useCustomCharInfo = HasCustomCharInfoTextures();

@@ -8,12 +8,16 @@
 #include "ZzzTexture.h"
 #include "ZzzOpenData.h"
 #include "DSPlaySound.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 #include "Platform/RenderColorCompat.h"
 #if defined(__ANDROID__)
 #include "Platform/RenderBackend.h"
 #include "Platform/MobileControls/MobileHudOverlay.h"
 #include "ZzzOpenglUtil.h"
 #include "Widescreen.h"
+#include <cstdio>
+#else
 #include <cstdio>
 #endif
 
@@ -34,6 +38,7 @@ SEASON3B::CNewUIOptionWindow::CNewUIOptionWindow()
 	m_bSlideHelp = true;
 	m_iVolumeLevel = 0;
 	m_iRenderLevel = 4;
+	m_iOptionTab = 0;
 }
 
 SEASON3B::CNewUIOptionWindow::~CNewUIOptionWindow()
@@ -88,87 +93,133 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 	{
 		const float sw = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
 		const float sh = static_cast<float>(GetWindowsY > 100.0f ? GetWindowsY : 480.0f);
-		const float mw = (sw - 40.0f < 320.0f) ? (sw - 40.0f) : 320.0f;
-		const float mh = 296.0f;
+		const float mw = (sw - 40.0f < 332.0f) ? (sw - 40.0f) : 332.0f;
+		const float mh = 324.0f;
 		const float mx0 = (sw - mw) * 0.5f;
 		const float my0 = (sh - mh) * 0.5f;
+		const float tab_w = (mw - 34.0f) * 0.5f;
 
 		const bool tapped = SEASON3B::IsPress(VK_LBUTTON) || MouseLButtonPush;
 		if (tapped)
 		{
 			// Close X (top-right) or FECHAR button (bottom)
 			if (CheckMouseIn(static_cast<int>(mx0 + mw - 38), static_cast<int>(my0 + 6), 30, 26)
-				|| CheckMouseIn(static_cast<int>(mx0 + (mw - 110.0f) * 0.5f), static_cast<int>(my0 + mh - 38), 110, 28))
+				|| CheckMouseIn(static_cast<int>(mx0 + (mw - 110.0f) * 0.5f), static_cast<int>(my0 + mh - 36), 110, 28))
 			{
 				MouseLButtonPush = false;
 				PlayBuffer(SOUND_CLICK01);
 				g_pNewUISystem->Hide(SEASON3B::INTERFACE_OPTION);
 				return false;
 			}
-			// Row 0: Auto Attack
-			if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 42), static_cast<int>(mw - 28), 32))
+			// Tabs: GERAL | VISUAL
+			if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 38), static_cast<int>(tab_w), 26))
 			{
 				MouseLButtonPush = false;
 				PlayBuffer(SOUND_CLICK01);
-				m_bAutoAttack = !m_bAutoAttack;
-				SaveOptions();
+				m_iOptionTab = 0;
 				return false;
 			}
-			// Row 1: Whisper Sound
-			if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 80), static_cast<int>(mw - 28), 32))
+			if (CheckMouseIn(static_cast<int>(mx0 + 20 + tab_w), static_cast<int>(my0 + 38), static_cast<int>(tab_w), 26))
 			{
 				MouseLButtonPush = false;
 				PlayBuffer(SOUND_CLICK01);
-				m_bWhisperSound = !m_bWhisperSound;
-				SaveOptions();
+				m_iOptionTab = 1;
 				return false;
 			}
-			// Row 2: Slide Help
-			if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 118), static_cast<int>(mw - 28), 32))
+
+			if (m_iOptionTab == 0)
 			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				m_bSlideHelp = !m_bSlideHelp;
-				SaveOptions();
-				return false;
+				// Row 0: Auto Attack
+				if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 72), static_cast<int>(mw - 28), 32))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					m_bAutoAttack = !m_bAutoAttack;
+					SaveOptions();
+					return false;
+				}
+				// Row 1: Whisper Sound
+				if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 110), static_cast<int>(mw - 28), 32))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					m_bWhisperSound = !m_bWhisperSound;
+					SaveOptions();
+					return false;
+				}
+				// Row 2: Slide Help
+				if (CheckMouseIn(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 148), static_cast<int>(mw - 28), 32))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					m_bSlideHelp = !m_bSlideHelp;
+					SaveOptions();
+					return false;
+				}
+				// Row 3: Volume (- / +)
+				const int ctrl_plus_x = static_cast<int>(mx0 + mw - 16 - 34);
+				const int ctrl_minus_x = ctrl_plus_x - 54 - 34;
+				if (CheckMouseIn(ctrl_minus_x, static_cast<int>(my0 + 188), 34, 30))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					if (m_iVolumeLevel > 0) --m_iVolumeLevel;
+					SetEffectVolumeLevel(m_iVolumeLevel);
+					SaveOptions();
+					return false;
+				}
+				if (CheckMouseIn(ctrl_plus_x, static_cast<int>(my0 + 188), 34, 30))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					if (m_iVolumeLevel < 10) ++m_iVolumeLevel;
+					SetEffectVolumeLevel(m_iVolumeLevel);
+					SaveOptions();
+					return false;
+				}
+				// Row 4: Render / Graphics Quality (- / +)
+				if (CheckMouseIn(ctrl_minus_x, static_cast<int>(my0 + 228), 34, 30))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					if (m_iRenderLevel > 0) --m_iRenderLevel;
+					SaveOptions();
+					return false;
+				}
+				if (CheckMouseIn(ctrl_plus_x, static_cast<int>(my0 + 228), 34, 30))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					if (m_iRenderLevel < 4) ++m_iRenderLevel;
+					SaveOptions();
+					return false;
+				}
 			}
-			// Row 3: Volume (- / +)
-			const int ctrl_plus_x = static_cast<int>(mx0 + mw - 16 - 34);
-			const int ctrl_minus_x = ctrl_plus_x - 54 - 34;
-			if (CheckMouseIn(ctrl_minus_x, static_cast<int>(my0 + 158), 34, 30))
+			else
 			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				if (m_iVolumeLevel > 0) --m_iVolumeLevel;
-				SetEffectVolumeLevel(m_iVolumeLevel);
-				SaveOptions();
-				return false;
-			}
-			if (CheckMouseIn(ctrl_plus_x, static_cast<int>(my0 + 158), 34, 30))
-			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				if (m_iVolumeLevel < 10) ++m_iVolumeLevel;
-				SetEffectVolumeLevel(m_iVolumeLevel);
-				SaveOptions();
-				return false;
-			}
-			// Row 4: Render / Graphics Quality (- / +)
-			if (CheckMouseIn(ctrl_minus_x, static_cast<int>(my0 + 198), 34, 30))
-			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				if (m_iRenderLevel > 0) --m_iRenderLevel;
-				SaveOptions();
-				return false;
-			}
-			if (CheckMouseIn(ctrl_plus_x, static_cast<int>(my0 + 198), 34, 30))
-			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				if (m_iRenderLevel < 4) ++m_iRenderLevel;
-				SaveOptions();
-				return false;
+				for (int i = 0; i < 7; ++i)
+				{
+					const int ry = static_cast<int>(my0 + 70.0f + static_cast<float>(i) * 30.0f);
+					if (CheckMouseIn(static_cast<int>(mx0 + 14), ry, static_cast<int>(mw - 28), 26))
+					{
+						MouseLButtonPush = false;
+						PlayBuffer(SOUND_CLICK01);
+						platform::enhanced::EnhancedSettings next = platform::enhanced::GetEnhancedSettings();
+						switch (i)
+						{
+						case 0: next.remaster_enabled = !next.remaster_enabled; break;
+						case 1: next.hud_style = platform::enhanced::CycleHudStyle(next.hud_style); break;
+						case 2: next.fog_mode = platform::enhanced::CycleFogMode(next.fog_mode); break;
+						case 3: next.smoke_enabled = !next.smoke_enabled; break;
+						case 4: next.particles_quality = platform::enhanced::CycleParticlesQuality(next.particles_quality); break;
+						case 5: next.equipment_glow_enabled = !next.equipment_glow_enabled; break;
+						case 6: next.fps_overlay_enabled = !next.fps_overlay_enabled; break;
+						default: break;
+						}
+						platform::enhanced::SetAndSaveEnhancedSettings(next);
+						return false;
+					}
+				}
 			}
 			// Tap outside card closes Options
 			if (!CheckMouseIn(static_cast<int>(mx0), static_cast<int>(my0), static_cast<int>(mw), static_cast<int>(mh)))
@@ -180,6 +231,62 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 			}
 		}
 		return false;
+	}
+#else
+	if (SEASON3B::IsPress(VK_LBUTTON))
+	{
+		const int tab_w = 78;
+		if (CheckMouseIn(m_Pos.x + 14, m_Pos.y + 20, tab_w, 18))
+		{
+			PlayBuffer(SOUND_CLICK01);
+			m_iOptionTab = 0;
+			return false;
+		}
+		if (CheckMouseIn(m_Pos.x + 14 + tab_w + 6, m_Pos.y + 20, tab_w, 18))
+		{
+			PlayBuffer(SOUND_CLICK01);
+			m_iOptionTab = 1;
+			return false;
+		}
+	}
+
+	if (m_iOptionTab == 1)
+	{
+		if (m_BtnClose.UpdateMouseEvent() == true)
+		{
+			g_pNewUISystem->Hide(SEASON3B::INTERFACE_OPTION);
+			return false;
+		}
+		if (SEASON3B::IsPress(VK_LBUTTON))
+		{
+			for (int i = 0; i < 7; ++i)
+			{
+				const int ry = m_Pos.y + 44 + i * 24;
+				if (CheckMouseIn(m_Pos.x + 16, ry, 158, 20))
+				{
+					PlayBuffer(SOUND_CLICK01);
+					platform::enhanced::EnhancedSettings next = platform::enhanced::GetEnhancedSettings();
+					switch (i)
+					{
+					case 0: next.remaster_enabled = !next.remaster_enabled; break;
+					case 1: next.hud_style = platform::enhanced::CycleHudStyle(next.hud_style); break;
+					case 2: next.fog_mode = platform::enhanced::CycleFogMode(next.fog_mode); break;
+					case 3: next.smoke_enabled = !next.smoke_enabled; break;
+					case 4: next.particles_quality = platform::enhanced::CycleParticlesQuality(next.particles_quality); break;
+					case 5: next.equipment_glow_enabled = !next.equipment_glow_enabled; break;
+					case 6: next.fps_overlay_enabled = !next.fps_overlay_enabled; break;
+					default: break;
+					}
+					platform::enhanced::SetAndSaveEnhancedSettings(next);
+					return false;
+				}
+			}
+		}
+		if (CheckMouseIn(m_Pos.x, m_Pos.y, 190, 249) == true)
+		{
+			return false;
+		}
+		return true;
 	}
 #endif
 	if(m_BtnClose.UpdateMouseEvent() == true)
@@ -288,10 +395,11 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 	{
 		const float sw = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
 		const float sh = static_cast<float>(GetWindowsY > 100.0f ? GetWindowsY : 480.0f);
-		const float mw = (sw - 40.0f < 320.0f) ? (sw - 40.0f) : 320.0f;
-		const float mh = 296.0f;
+		const float mw = (sw - 40.0f < 332.0f) ? (sw - 40.0f) : 332.0f;
+		const float mh = 324.0f;
 		const float mx0 = (sw - mw) * 0.5f;
 		const float my0 = (sh - mh) * 0.5f;
+		const float tab_w = (mw - 34.0f) * 0.5f;
 
 		auto drawBox = [](float x, float y, float w, float h,
 			float fr, float fg, float fb, float fa,
@@ -314,31 +422,75 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 		// Close X
 		drawBox(mx0 + mw - 38.0f, my0 + 6.0f, 30.0f, 26.0f, 0.72f, 0.15f, 0.17f, 0.96f, 1.0f, 0.86f, 0.46f, 0.96f, 6.0f);
 
-		// 3 toggle rows
+		// Tabs: GERAL | VISUAL
+		drawBox(mx0 + 14.0f, my0 + 38.0f, tab_w, 26.0f,
+			m_iOptionTab == 0 ? 0.26f : 0.10f, m_iOptionTab == 0 ? 0.20f : 0.12f, m_iOptionTab == 0 ? 0.08f : 0.18f, 0.96f,
+			m_iOptionTab == 0 ? 0.96f : 0.50f, m_iOptionTab == 0 ? 0.78f : 0.42f, m_iOptionTab == 0 ? 0.30f : 0.22f, 0.92f, 5.0f);
+		drawBox(mx0 + 20.0f + tab_w, my0 + 38.0f, tab_w, 26.0f,
+			m_iOptionTab == 1 ? 0.26f : 0.10f, m_iOptionTab == 1 ? 0.20f : 0.12f, m_iOptionTab == 1 ? 0.08f : 0.18f, 0.96f,
+			m_iOptionTab == 1 ? 0.96f : 0.50f, m_iOptionTab == 1 ? 0.78f : 0.42f, m_iOptionTab == 1 ? 0.30f : 0.22f, 0.92f, 5.0f);
+
 		const bool states[3] = { m_bAutoAttack, m_bWhisperSound, m_bSlideHelp };
 		const char* labels[3] = { "Ataque Automatico", "Som de Whisper", "Ajuda na Tela" };
-		for (int i = 0; i < 3; ++i)
-		{
-			const float ry = my0 + 42.0f + static_cast<float>(i) * 38.0f;
-			drawBox(mx0 + 14.0f, ry, mw - 28.0f, 32.0f, 0.10f, 0.12f, 0.18f, 0.92f, 0.58f, 0.46f, 0.22f, 0.75f, 6.0f);
-			drawBox(mx0 + mw - 86.0f, ry + 4.0f, 64.0f, 24.0f,
-				states[i] ? 0.13f : 0.30f, states[i] ? 0.48f : 0.12f, states[i] ? 0.20f : 0.14f, 0.96f,
-				0.90f, 0.75f, 0.36f, 0.90f, 5.0f);
-		}
-
-		// Volume & Graphics -/+ controls
 		const float ctrl_plus_x = mx0 + mw - 16.0f - 34.0f;
 		const float ctrl_minus_x = ctrl_plus_x - 54.0f - 34.0f;
-		const float row_ys[2] = { my0 + 158.0f, my0 + 198.0f };
-		for (int i = 0; i < 2; ++i)
+		const float row_ys[2] = { my0 + 188.0f, my0 + 228.0f };
+
+		const platform::enhanced::EnhancedSettings& enh = platform::enhanced::GetEnhancedSettings();
+		const char* enh_labels[7] = {
+			"Remaster Enhanced", "Estilo HUD", "Neblina", "Fumaca",
+			"Particulas", "Brilho Itens", "Contador FPS"
+		};
+		const char* enh_vals[7] = {
+			enh.remaster_enabled ? "ON" : "OFF",
+			platform::enhanced::HudStyleToLabel(enh.hud_style),
+			platform::enhanced::FogModeToLabel(enh.fog_mode),
+			enh.smoke_enabled ? "ON" : "OFF",
+			platform::enhanced::ParticlesQualityToLabel(enh.particles_quality),
+			enh.equipment_glow_enabled ? "ON" : "OFF",
+			enh.fps_overlay_enabled ? "ON" : "OFF"
+		};
+		const bool enh_active[7] = {
+			enh.remaster_enabled,
+			enh.hud_style == platform::enhanced::EnhancedHudStyle::Modern,
+			enh.fog_mode != platform::enhanced::EnhancedFogMode::Off,
+			enh.smoke_enabled,
+			enh.particles_quality != platform::enhanced::EnhancedParticlesQuality::Off,
+			enh.equipment_glow_enabled,
+			enh.fps_overlay_enabled
+		};
+
+		if (m_iOptionTab == 0)
 		{
-			drawBox(mx0 + 14.0f, row_ys[i], mw - 28.0f, 30.0f, 0.10f, 0.12f, 0.18f, 0.92f, 0.58f, 0.46f, 0.22f, 0.75f, 6.0f);
-			drawBox(ctrl_minus_x, row_ys[i] + 2.0f, 34.0f, 26.0f, 0.16f, 0.20f, 0.28f, 0.96f, 0.84f, 0.66f, 0.25f, 0.92f, 5.0f);
-			drawBox(ctrl_plus_x, row_ys[i] + 2.0f, 34.0f, 26.0f, 0.16f, 0.20f, 0.28f, 0.96f, 0.84f, 0.66f, 0.25f, 0.92f, 5.0f);
+			for (int i = 0; i < 3; ++i)
+			{
+				const float ry = my0 + 72.0f + static_cast<float>(i) * 38.0f;
+				drawBox(mx0 + 14.0f, ry, mw - 28.0f, 32.0f, 0.10f, 0.12f, 0.18f, 0.92f, 0.58f, 0.46f, 0.22f, 0.75f, 6.0f);
+				drawBox(mx0 + mw - 86.0f, ry + 4.0f, 64.0f, 24.0f,
+					states[i] ? 0.13f : 0.30f, states[i] ? 0.48f : 0.12f, states[i] ? 0.20f : 0.14f, 0.96f,
+					0.90f, 0.75f, 0.36f, 0.90f, 5.0f);
+			}
+			for (int i = 0; i < 2; ++i)
+			{
+				drawBox(mx0 + 14.0f, row_ys[i], mw - 28.0f, 30.0f, 0.10f, 0.12f, 0.18f, 0.92f, 0.58f, 0.46f, 0.22f, 0.75f, 6.0f);
+				drawBox(ctrl_minus_x, row_ys[i] + 2.0f, 34.0f, 26.0f, 0.16f, 0.20f, 0.28f, 0.96f, 0.84f, 0.66f, 0.25f, 0.92f, 5.0f);
+				drawBox(ctrl_plus_x, row_ys[i] + 2.0f, 34.0f, 26.0f, 0.16f, 0.20f, 0.28f, 0.96f, 0.84f, 0.66f, 0.25f, 0.92f, 5.0f);
+			}
+		}
+		else
+		{
+			for (int i = 0; i < 7; ++i)
+			{
+				const float ry = my0 + 70.0f + static_cast<float>(i) * 30.0f;
+				drawBox(mx0 + 14.0f, ry, mw - 28.0f, 26.0f, 0.10f, 0.12f, 0.18f, 0.92f, 0.58f, 0.46f, 0.22f, 0.75f, 5.0f);
+				drawBox(mx0 + mw - 102.0f, ry + 3.0f, 80.0f, 20.0f,
+					enh_active[i] ? 0.13f : 0.28f, enh_active[i] ? 0.48f : 0.12f, enh_active[i] ? 0.20f : 0.14f, 0.96f,
+					0.90f, 0.75f, 0.36f, 0.90f, 4.0f);
+			}
 		}
 
 		// Bottom FECHAR button
-		drawBox(mx0 + (mw - 110.0f) * 0.5f, my0 + mh - 38.0f, 110.0f, 28.0f, 0.72f, 0.15f, 0.17f, 0.96f, 1.0f, 0.86f, 0.46f, 0.96f, 6.0f);
+		drawBox(mx0 + (mw - 110.0f) * 0.5f, my0 + mh - 36.0f, 110.0f, 28.0f, 0.72f, 0.15f, 0.17f, 0.96f, 1.0f, 0.86f, 0.46f, 0.96f, 6.0f);
 		EndRenderColor();
 
 		if (g_pRenderText != NULL)
@@ -346,48 +498,68 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 			float title_vh = 11.0f;
 			float body_vh = 10.0f;
 			HFONT title_font = platform::mobile::GetScaledMobileFont(1.05f, &title_vh);
-			HFONT body_font = platform::mobile::GetScaledMobileFont(0.95f, &body_vh);
+			HFONT body_font = platform::mobile::GetScaledMobileFont(0.92f, &body_vh);
 			g_pRenderText->SetBgColor(0);
 
 			g_pRenderText->SetFont(title_font);
 			g_pRenderText->SetTextColor(246, 206, 110, 255);
-			g_pRenderText->RenderText(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 11), "OPCOES DO JOGO", static_cast<int>(mw - 60), 0, RT3_SORT_LEFT);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 10), "OPCOES DO JOGO", static_cast<int>(mw - 60), 0, RT3_SORT_LEFT);
 			g_pRenderText->SetTextColor(255, 245, 230, 255);
-			g_pRenderText->RenderText(static_cast<int>(mx0 + mw - 38), static_cast<int>(my0 + 12), "X", 30, 0, RT3_SORT_CENTER);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + mw - 38), static_cast<int>(my0 + 11), "X", 30, 0, RT3_SORT_CENTER);
 
 			g_pRenderText->SetFont(body_font);
-			for (int i = 0; i < 3; ++i)
+			const int tab_ty = static_cast<int>(my0 + 38.0f + (26.0f - body_vh) * 0.5f);
+			g_pRenderText->SetTextColor(m_iOptionTab == 0 ? 255 : 190, m_iOptionTab == 0 ? 232 : 196, m_iOptionTab == 0 ? 148 : 210, 255);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + 14), tab_ty, "GERAL", static_cast<int>(tab_w), 0, RT3_SORT_CENTER);
+			g_pRenderText->SetTextColor(m_iOptionTab == 1 ? 255 : 190, m_iOptionTab == 1 ? 232 : 196, m_iOptionTab == 1 ? 148 : 210, 255);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + 20 + tab_w), tab_ty, "VISUAL", static_cast<int>(tab_w), 0, RT3_SORT_CENTER);
+
+			if (m_iOptionTab == 0)
 			{
-				const int ty = static_cast<int>(my0 + 42.0f + static_cast<float>(i) * 38.0f + (32.0f - body_vh) * 0.5f);
+				for (int i = 0; i < 3; ++i)
+				{
+					const int ty = static_cast<int>(my0 + 72.0f + static_cast<float>(i) * 38.0f + (32.0f - body_vh) * 0.5f);
+					g_pRenderText->SetTextColor(235, 238, 245, 255);
+					g_pRenderText->RenderText(static_cast<int>(mx0 + 22), ty, labels[i], static_cast<int>(mw - 116), 0, RT3_SORT_LEFT);
+					g_pRenderText->SetTextColor(255, 250, 235, 255);
+					g_pRenderText->RenderText(static_cast<int>(mx0 + mw - 86), ty, states[i] ? "ON" : "OFF", 64, 0, RT3_SORT_CENTER);
+				}
+
+				char vol_buf[24];
+				char gfx_buf[24];
+				std::snprintf(vol_buf, sizeof(vol_buf), "%d/10", m_iVolumeLevel);
+				std::snprintf(gfx_buf, sizeof(gfx_buf), "%d/4", m_iRenderLevel);
+
+				const int y_vol = static_cast<int>(row_ys[0] + (30.0f - body_vh) * 0.5f);
 				g_pRenderText->SetTextColor(235, 238, 245, 255);
-				g_pRenderText->RenderText(static_cast<int>(mx0 + 22), ty, labels[i], static_cast<int>(mw - 116), 0, RT3_SORT_LEFT);
-				g_pRenderText->SetTextColor(255, 250, 235, 255);
-				g_pRenderText->RenderText(static_cast<int>(mx0 + mw - 86), ty, states[i] ? "ON" : "OFF", 64, 0, RT3_SORT_CENTER);
+				g_pRenderText->RenderText(static_cast<int>(mx0 + 22), y_vol, "Volume Efeitos", 140, 0, RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x), y_vol, "-", 34, 0, RT3_SORT_CENTER);
+				g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x + 34), y_vol, vol_buf, 54, 0, RT3_SORT_CENTER);
+				g_pRenderText->RenderText(static_cast<int>(ctrl_plus_x), y_vol, "+", 34, 0, RT3_SORT_CENTER);
+
+				const int y_gfx = static_cast<int>(row_ys[1] + (30.0f - body_vh) * 0.5f);
+				g_pRenderText->SetTextColor(235, 238, 245, 255);
+				g_pRenderText->RenderText(static_cast<int>(mx0 + 22), y_gfx, "Graficos (Efeitos)", 140, 0, RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x), y_gfx, "-", 34, 0, RT3_SORT_CENTER);
+				g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x + 34), y_gfx, gfx_buf, 54, 0, RT3_SORT_CENTER);
+				g_pRenderText->RenderText(static_cast<int>(ctrl_plus_x), y_gfx, "+", 34, 0, RT3_SORT_CENTER);
+			}
+			else
+			{
+				for (int i = 0; i < 7; ++i)
+				{
+					const int ty = static_cast<int>(my0 + 70.0f + static_cast<float>(i) * 30.0f + (26.0f - body_vh) * 0.5f);
+					g_pRenderText->SetTextColor(235, 238, 245, 255);
+					g_pRenderText->RenderText(static_cast<int>(mx0 + 22), ty, enh_labels[i], static_cast<int>(mw - 130), 0, RT3_SORT_LEFT);
+					g_pRenderText->SetTextColor(255, 250, 235, 255);
+					g_pRenderText->RenderText(static_cast<int>(mx0 + mw - 102), ty, enh_vals[i], 80, 0, RT3_SORT_CENTER);
+				}
 			}
 
-			char vol_buf[24];
-			char gfx_buf[24];
-			std::snprintf(vol_buf, sizeof(vol_buf), "%d/10", m_iVolumeLevel);
-			std::snprintf(gfx_buf, sizeof(gfx_buf), "%d/4", m_iRenderLevel);
-
-			const int y_vol = static_cast<int>(row_ys[0] + (30.0f - body_vh) * 0.5f);
-			g_pRenderText->SetTextColor(235, 238, 245, 255);
-			g_pRenderText->RenderText(static_cast<int>(mx0 + 22), y_vol, "Volume Efeitos", 140, 0, RT3_SORT_LEFT);
-			g_pRenderText->SetTextColor(255, 224, 130, 255);
-			g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x), y_vol, "-", 34, 0, RT3_SORT_CENTER);
-			g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x + 34), y_vol, vol_buf, 54, 0, RT3_SORT_CENTER);
-			g_pRenderText->RenderText(static_cast<int>(ctrl_plus_x), y_vol, "+", 34, 0, RT3_SORT_CENTER);
-
-			const int y_gfx = static_cast<int>(row_ys[1] + (30.0f - body_vh) * 0.5f);
-			g_pRenderText->SetTextColor(235, 238, 245, 255);
-			g_pRenderText->RenderText(static_cast<int>(mx0 + 22), y_gfx, "Graficos (Efeitos)", 140, 0, RT3_SORT_LEFT);
-			g_pRenderText->SetTextColor(255, 224, 130, 255);
-			g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x), y_gfx, "-", 34, 0, RT3_SORT_CENTER);
-			g_pRenderText->RenderText(static_cast<int>(ctrl_minus_x + 34), y_gfx, gfx_buf, 54, 0, RT3_SORT_CENTER);
-			g_pRenderText->RenderText(static_cast<int>(ctrl_plus_x), y_gfx, "+", 34, 0, RT3_SORT_CENTER);
-
 			g_pRenderText->SetTextColor(255, 245, 230, 255);
-			g_pRenderText->RenderText(static_cast<int>(mx0 + (mw - 110.0f) * 0.5f), static_cast<int>(my0 + mh - 38.0f + (28.0f - body_vh) * 0.5f), "FECHAR", 110, 0, RT3_SORT_CENTER);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + (mw - 110.0f) * 0.5f), static_cast<int>(my0 + mh - 36.0f + (28.0f - body_vh) * 0.5f), "FECHAR", 110, 0, RT3_SORT_CENTER);
 			g_pRenderText->SetFont(g_hFont);
 		}
 		DisableAlphaBlend();
@@ -397,6 +569,84 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 	EnableAlphaTest();
 	glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 	RenderFrame();
+#if !defined(__ANDROID__)
+	{
+		const float tx0 = static_cast<float>(m_Pos.x + 14);
+		const float ty0 = static_cast<float>(m_Pos.y + 20);
+		const float tw = 78.0f;
+		platform::enhanced::DrawObsidianBox(tx0, ty0, tw, 18.0f,
+			m_iOptionTab == 0 ? platform::enhanced::tokens::kSurfaceRowActive : platform::enhanced::tokens::kSurfaceRow,
+			m_iOptionTab == 0 ? platform::enhanced::tokens::kBorderGoldBright : platform::enhanced::tokens::kBorderGoldMuted,
+			3.0f, 1.0f);
+		platform::enhanced::DrawObsidianBox(tx0 + tw + 6.0f, ty0, tw, 18.0f,
+			m_iOptionTab == 1 ? platform::enhanced::tokens::kSurfaceRowActive : platform::enhanced::tokens::kSurfaceRow,
+			m_iOptionTab == 1 ? platform::enhanced::tokens::kBorderGoldBright : platform::enhanced::tokens::kBorderGoldMuted,
+			3.0f, 1.0f);
+		if (m_iOptionTab == 1)
+		{
+			const platform::enhanced::EnhancedSettings& enh = platform::enhanced::GetEnhancedSettings();
+			const bool enh_active[7] = {
+				enh.remaster_enabled,
+				enh.hud_style == platform::enhanced::EnhancedHudStyle::Modern,
+				enh.fog_mode != platform::enhanced::EnhancedFogMode::Off,
+				enh.smoke_enabled,
+				enh.particles_quality != platform::enhanced::EnhancedParticlesQuality::Off,
+				enh.equipment_glow_enabled,
+				enh.fps_overlay_enabled
+			};
+			for (int i = 0; i < 7; ++i)
+			{
+				const float ry = static_cast<float>(m_Pos.y + 44 + i * 24);
+				platform::enhanced::DrawObsidianBox(static_cast<float>(m_Pos.x + 16), ry, 158.0f, 20.0f,
+					platform::enhanced::tokens::kSurfaceRow,
+					platform::enhanced::tokens::kBorderGoldMuted, 3.0f, 0.8f);
+				platform::enhanced::DrawObsidianBox(static_cast<float>(m_Pos.x + 114), ry + 2.0f, 56.0f, 16.0f,
+					enh_active[i] ? platform::enhanced::tokens::kSuccessFill : platform::enhanced::tokens::kDangerFill,
+					platform::enhanced::tokens::kBorderGoldPrimary, 2.5f, 0.8f);
+			}
+			EndRenderColor();
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetTextColor(255, 232, 148, 255);
+			g_pRenderText->RenderText(m_Pos.x + 14, m_Pos.y + 23, "Geral", 78, 0, RT3_SORT_CENTER);
+			g_pRenderText->RenderText(m_Pos.x + 98, m_Pos.y + 23, "Visual", 78, 0, RT3_SORT_CENTER);
+
+			g_pRenderText->SetFont(g_hFont);
+			const char* enh_labels[7] = {
+				"Remaster", "HUD", "Neblina", "Fumaca",
+				"Particulas", "Brilho Itens", "FPS Debug"
+			};
+			const char* enh_vals[7] = {
+				enh.remaster_enabled ? "ON" : "OFF",
+				platform::enhanced::HudStyleToLabel(enh.hud_style),
+				platform::enhanced::FogModeToLabel(enh.fog_mode),
+				enh.smoke_enabled ? "ON" : "OFF",
+				platform::enhanced::ParticlesQualityToLabel(enh.particles_quality),
+				enh.equipment_glow_enabled ? "ON" : "OFF",
+				enh.fps_overlay_enabled ? "ON" : "OFF"
+			};
+			for (int i = 0; i < 7; ++i)
+			{
+				const int ty = m_Pos.y + 48 + i * 24;
+				g_pRenderText->SetTextColor(235, 240, 248, 255);
+				g_pRenderText->RenderText(m_Pos.x + 22, ty, enh_labels[i], 88, 0, RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 250, 235, 255);
+				g_pRenderText->RenderText(m_Pos.x + 114, ty, enh_vals[i], 56, 0, RT3_SORT_CENTER);
+			}
+			m_BtnClose.Render();
+			DisableAlphaBlend();
+			return true;
+		}
+		EndRenderColor();
+		g_pRenderText->SetFont(g_hFontBold);
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetTextColor(255, 232, 148, 255);
+		g_pRenderText->RenderText(m_Pos.x + 14, m_Pos.y + 23, "Geral", 78, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetTextColor(195, 202, 218, 255);
+		g_pRenderText->RenderText(m_Pos.x + 98, m_Pos.y + 23, "Visual", 78, 0, RT3_SORT_CENTER);
+		g_pRenderText->SetFont(g_hFont);
+	}
+#endif
 	RenderContents();
 	RenderButtons();
 	DisableAlphaBlend();

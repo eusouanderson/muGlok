@@ -26,6 +26,10 @@
 #include "Platform/RenderBackend.h"
 #include "Platform/RenderColorCompat.h"
 #include "Platform/RenderStateCompat.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedFrameProfiler.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
+#include "Platform/Enhanced/EnhancedAtmosphere.h"
 #if defined(__ANDROID__)
 #include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/MobileControls/MobileHudOverlay.h"
@@ -2092,6 +2096,14 @@ void MoveMainScene()
         MoveLeaves();
 	}
 	
+	if (gMapManager.WorldActive == WD_2DEVIAS || IsIceCity() || IsSantaTown()
+		|| gMapManager.WorldActive == WD_0LORENCIA
+		|| gMapManager.WorldActive == WD_3NORIA
+		)
+	{
+		platform::enhanced::UpdateEnhancedAtmosphere(gMapManager.WorldActive, Hero->Object.Position);
+	}
+
 	MoveBoids();
    	MoveFishs();
 	MoveBugs();
@@ -2207,6 +2219,10 @@ bool RenderMainScene()
         {
             glDisable ( GL_FOG );
         }
+    }
+    else
+    {
+        platform::enhanced::ApplyEnhancedSceneFog(gMapManager.WorldActive, false);
     }
 
 	CreateScreenVector(MouseX,MouseY,MouseTarget);
@@ -2329,6 +2345,7 @@ bool RenderMainScene()
     }
 
     SelectObjects();
+	platform::enhanced::ClearEnhancedSceneFog();
 	BeginBitmap();	
     RenderObjectDescription();
 	
@@ -2386,6 +2403,49 @@ bool RenderMainScene()
 #else
 	platform::win32_helper::RenderWin32AutoHelperHud();
 #endif
+
+	if (platform::enhanced::IsFpsOverlayEnabled())
+	{
+		const platform::enhanced::FrameProfilerSnapshot snap =
+			platform::enhanced::GetEnhancedFrameProfiler().ComputeSnapshot();
+		const float pill_w = 270.0f;
+		const float pill_h = 18.0f;
+		const float win_w = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
+		const float pill_x = (win_w - pill_w) * 0.5f;
+		const float pill_y = 6.0f;
+		EnableAlphaTest();
+		platform::enhanced::DrawObsidianBox(
+			pill_x, pill_y, pill_w, pill_h,
+			platform::enhanced::tokens::kSurfacePanelSoft,
+			platform::enhanced::tokens::kBorderGoldPrimary,
+			4.0f, 1.0f);
+		EndRenderColor();
+		if (g_pRenderText != NULL)
+		{
+			char fps_buf[96];
+			std::snprintf(
+				fps_buf,
+				sizeof(fps_buf),
+				"FPS %.0f | 1%%L %.0f | %.1fms | p95 %.1fms | ENH %s",
+				snap.avg_fps,
+				snap.fps_1pct_low,
+				snap.avg_frame_ms,
+				snap.p95_frame_ms,
+				platform::enhanced::IsEnhancedActive() ? "ON" : "OFF");
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetTextColor(255, 232, 148, 255);
+			g_pRenderText->RenderText(
+				static_cast<int>(pill_x),
+				static_cast<int>(pill_y + 3.0f),
+				fps_buf,
+				static_cast<int>(pill_w),
+				0,
+				RT3_SORT_CENTER);
+			g_pRenderText->SetFont(g_hFont);
+		}
+		DisableAlphaBlend();
+	}
 
 	RenderInfomation();
 

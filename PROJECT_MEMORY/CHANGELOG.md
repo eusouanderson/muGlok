@@ -1,5 +1,15 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-28 — MU Season 6 Enhanced v1 (`ENH-002`–`ENH-020`) e Release `v0.1.0-alpha.41`
+- **Escopo entregue (`docs/remaster/`, `COMPILED_PENDING_LIVE_VALIDATION`):** modernização visual leve, opcional (default `remaster_enabled=false` preservando baseline M0) e com zero overhead quando desativada, reutilizando `platform::RenderBackend` (`LegacyOpenGLRenderBackend` Win32 GL 1.1 + `OpenGLESRenderBackend` Android GLES 2.0).
+  - **M0/M2 (`ENH-002`–`ENH-006`):** `EnhancedConfig.{h,cpp}` (`.\enhanced_config.ini` no PC / `MobilePreferencesStore` no Android), `EnhancedFrameProfiler.h` (ring buffer 120 frames, overlay `FPS | 1%L | ms | p95`), aba **`Geral | Visual`** em `NewUIOptionWindow.{h,cpp}` (PC e Android).
+  - **M1 HUD & UI (`ENH-007`–`ENH-013`):** `EnhancedUiStyle.{h,cpp}` (*Obsidian & Antique Gold*) aplicado em `NewUIMainFrameWindow.cpp` (barras HP/MP/SD/AG/XP), `NewUIMyInventory.cpp` + `NewUIInventoryCtrl.cpp` (slots e bordas de raridade preservando drag-and-drop Android `TASK-216`), `ZzzInventory.cpp` (`RenderTipTextList` com clamping + bordas por raridade preservando cores `TASK-100`), `NewUIButton.cpp`, `NewUICharacterInfoWindow.cpp`, `NewUIStorageInventory.cpp` e `NewUITrade.cpp` (toggle `Classic ↔ Modern` ao vivo).
+  - **M3 Atmosfera Leve + M4 FX Equipamentos + M5 Piloto Lorencia (`ENH-014`–`ENH-020`):** `EnhancedAtmosphere.{h,cpp}` (neblina linear via `ConfigureLinearFogRange`, fumaça billboard nas piras/taverna de Lorencia, poeira dourada/partículas de luz com cap e yield quando pool > 80%) e `EnhancedEquipmentFx.{h,cpp}` (brilho refinado de armas `+7..+15`, contraste metálico de armaduras e pulso/brilho suave de asas/capas com pass único leve no Android).
+- **Verificação:**
+  - Offline C++17 (`-std=c++17 -Wall -Wextra -Werror`): `EnhancedConfigTests` **`36/36`**, `EnhancedFrameProfilerTests` **`10/10`**, `EnhancedUiStyleTests` **`17/17`**, `EnhancedAtmosphereTests` **`32/32`**, `EnhancedEquipmentFxTests` **`22/22`**, `MobilePreferencesStoreTests` **`45/45`** — total **`162/162 PASS, 0 failures`**.
+  - Windows PC (`Main.exe`): **`MSBUILD_EXIT=0`** (`14.7s`, `7.609.344` B, `+26.6 KB`, SHA-256 `97a0641a6ffc01ce82debebc5ea94cad1dcbfd383dc4a695dcd5fb8b0169eb6c`), implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.
+  - Android Full APK (`arm64-v8a`, `-WithClientData`): **`GRADLE_EXIT=0`** (`765.4s`), **`APKSIGNER_EXIT=0` (v2)**, `1.335.389.276` B (`+39.584` B / `+38.6 KB` vs `alpha.40`, abaixo do teto `< 2 MB`), SHA-256 `c0923c31a539a4ffc81c591b59be2afb28ebf7c324202d3794b3fe2c5fef2000`.
+
 ## 2026-12-27 — `TASK-209` a `TASK-215` e GitHub Release `v0.1.0-alpha.39`
 - **Feedback ao vivo (`v0.1.0-alpha.38` + PC):** (1) chat mobile sem botão de enviar; (2) pedido de controle de fonte dos botões HUD; (3) Auto Attack não atacava monstros próximos; (4) `ALT` mobile e barra de HP/nível de monstros ausentes no PC e Android; (5) Baú (`Vault Keeper 240`) não abria ao toque e itens do Inventário/Baú não saíam/equipavam com facilidade.
 - **Implementação (`COMPILED_PENDING_LIVE_VALIDATION`):**

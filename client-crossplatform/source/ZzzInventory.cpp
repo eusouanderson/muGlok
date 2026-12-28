@@ -13,6 +13,8 @@
 #include "ZzzInterface.h"
 #include "ZzzInventory.h"
 #include "Platform/TipTextColor.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 #include "ZzzAI.h"
 #include "ZzzEffect.h"
 #include "DSPlaySound.h"
@@ -315,15 +317,72 @@ void RenderTipTextList(const int sx, const int sy, int TextNum, int Tab, int iSo
 
 	if (bUseBG == TRUE && TextNum > 0)
 	{
-		glColor4f(0.25f, 0.25f, 0.25f, 0.9f);
-		RenderColor ((float)iPos_x-1, fsy - 1, (float)fWidth + 1, (float)1);
-		RenderColor ((float)iPos_x-1, fsy - 1, (float)1, (float)fHeight + 1);
-		RenderColor ((float)iPos_x-1 + fWidth + 1, (float)fsy - 1, (float)1, (float)fHeight + 1);	
-		RenderColor ((float)iPos_x-1, fsy - 1 + fHeight + 1, (float)fWidth + 2, (float)1);
+		if (platform::enhanced::IsModernHudActive())
+		{
+			const float maxW = static_cast<float>(WindowWidth) / g_fScreenRate_x;
+			const float maxH = static_cast<float>(WindowHeight) / g_fScreenRate_y;
+			const platform::enhanced::ClampedPoint2D clamped = platform::enhanced::ComputeTooltipClampedPos(
+				static_cast<float>(iPos_x),
+				fsy,
+				fWidth + 8.f,
+				fHeight + 8.f,
+				maxW,
+				maxH,
+				4.0f);
+			iPos_x = static_cast<int>(clamped.x);
+			fsx = clamped.x + 1.f;
+			fsy = clamped.y;
 
-		glColor4f(0.0f, 0.0f, 0.0f, 0.82f);
-		RenderColor ((float)iPos_x, fsy, (float)fWidth, (float)fHeight);
-		EndRenderColor();
+			platform::enhanced::EnhancedRgba tipBorder = platform::enhanced::tokens::kBorderGoldMuted;
+			switch (TextListColor[0])
+			{
+			case TEXT_COLOR_GREEN:
+				tipBorder = platform::enhanced::GetRarityBorderRgba(platform::enhanced::UiRarity::Excellent);
+				break;
+			case TEXT_COLOR_BLUE:
+			case TEXT_COLOR_DARKBLUE:
+				tipBorder = platform::enhanced::GetRarityBorderRgba(platform::enhanced::UiRarity::Ancient);
+				break;
+			case TEXT_COLOR_PURPLE:
+			case TEXT_COLOR_VIOLET:
+				tipBorder = platform::enhanced::GetRarityBorderRgba(platform::enhanced::UiRarity::Socket);
+				break;
+			case TEXT_COLOR_YELLOW:
+			case TEXT_COLOR_ORANGE:
+				tipBorder = platform::enhanced::tokens::kBorderGoldBright;
+				break;
+			default:
+				break;
+			}
+
+			platform::enhanced::DrawObsidianBox(
+				clamped.x - 4.f,
+				clamped.y - 4.f,
+				fWidth + 8.f,
+				fHeight + 8.f,
+				platform::enhanced::tokens::kSurfacePanel,
+				tipBorder,
+				5.0f,
+				1.3f);
+			if (TextNum > 1)
+			{
+				platform::enhanced::DrawGoldDivider(clamped.x, clamped.y + 12.f, fWidth);
+			}
+			EndRenderColor();
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
+		else
+		{
+			glColor4f(0.25f, 0.25f, 0.25f, 0.9f);
+			RenderColor ((float)iPos_x-1, fsy - 1, (float)fWidth + 1, (float)1);
+			RenderColor ((float)iPos_x-1, fsy - 1, (float)1, (float)fHeight + 1);
+			RenderColor ((float)iPos_x-1 + fWidth + 1, (float)fsy - 1, (float)1, (float)fHeight + 1);	
+			RenderColor ((float)iPos_x-1, fsy - 1 + fHeight + 1, (float)fWidth + 2, (float)1);
+
+			glColor4f(0.0f, 0.0f, 0.0f, 0.82f);
+			RenderColor ((float)iPos_x, fsy, (float)fWidth, (float)fHeight);
+			EndRenderColor();
+		}
 	}
 
 	for(int i=0;i<TextNum;i++)

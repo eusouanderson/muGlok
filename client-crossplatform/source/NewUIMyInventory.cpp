@@ -141,6 +141,8 @@ namespace
 #include "ElementSlots.h"
 #include "TradeX.h"
 #include "Visuals.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 
 using namespace SEASON3B;
 
@@ -1934,6 +1936,36 @@ void SEASON3B::CNewUIMyInventory::UnloadImages()
 
 void SEASON3B::CNewUIMyInventory::RenderFrame()
 {
+	if (platform::enhanced::IsModernHudActive())
+	{
+		platform::enhanced::DrawObsidianCard(
+			static_cast<float>(m_Pos.x),
+			static_cast<float>(m_Pos.y),
+			static_cast<float>(INVENTORY_WIDTH),
+			static_cast<float>(INVENTORY_HEIGHT),
+			6.0f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 6),
+			static_cast<float>(m_Pos.y + 6),
+			static_cast<float>(INVENTORY_WIDTH - 12),
+			24.f,
+			platform::enhanced::tokens::kSurfaceRow,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			3.0f,
+			1.0f);
+		platform::enhanced::DrawGoldDivider(
+			static_cast<float>(m_Pos.x + 8),
+			static_cast<float>(m_Pos.y + 34),
+			static_cast<float>(INVENTORY_WIDTH - 16));
+		platform::enhanced::DrawGoldDivider(
+			static_cast<float>(m_Pos.x + 8),
+			static_cast<float>(m_Pos.y + 194),
+			static_cast<float>(INVENTORY_WIDTH - 16));
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+		return;
+	}
+
 	RenderImage(IMAGE_INVENTORY_BACK, m_Pos.x, m_Pos.y, 190.f, 429.f);
 	RenderImage(IMAGE_INVENTORY_BACK_TOP2, m_Pos.x, m_Pos.y, 190.f, 64.f);
 	RenderImage(IMAGE_INVENTORY_BACK_LEFT, m_Pos.x, m_Pos.y+64, 21.f, 320.f);
@@ -1971,13 +2003,36 @@ void SEASON3B::CNewUIMyInventory::RenderEquippedItem()
 			}
 		}
 
+		ITEM* pEquipmentItemSlot = &CharacterMachine->Equipment[i];
+		if (platform::enhanced::IsModernHudActive())
+		{
+			const platform::enhanced::EnhancedRgba border =
+				(pEquipmentItemSlot->Type != -1)
+				? platform::enhanced::GetRarityBorderRgba(
+					platform::enhanced::ClassifyItemRarity(
+						pEquipmentItemSlot->Type,
+						pEquipmentItemSlot->Option1,
+						pEquipmentItemSlot->ExtOption))
+				: platform::enhanced::tokens::kBorderIron;
+			EnableAlphaTest();
+			platform::enhanced::DrawObsidianBox(
+				static_cast<float>(m_EquipmentSlots[i].x),
+				static_cast<float>(m_EquipmentSlots[i].y),
+				static_cast<float>(m_EquipmentSlots[i].width - 2),
+				static_cast<float>(m_EquipmentSlots[i].height - 2),
+				platform::enhanced::tokens::kSurfaceWell,
+				border,
+				2.0f,
+				1.0f);
+			EndRenderColor();
+			glColor4f(1.f, 1.f, 1.f, 1.f);
+		}
 		EnableAlphaTest();
 		
 		RenderImageA(m_EquipmentSlots[i].dwBgImage, m_EquipmentSlots[i].x, m_EquipmentSlots[i].y, m_EquipmentSlots[i].width, m_EquipmentSlots[i].height);
 
 		DisableAlphaBlend();
 
-		ITEM* pEquipmentItemSlot = &CharacterMachine->Equipment[i];
 		if(pEquipmentItemSlot->Type != -1)
 		{
 			ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pEquipmentItemSlot->Type];

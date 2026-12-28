@@ -9,6 +9,8 @@
 #include "ZzzInventory.h"
 #include "wsclientinline.h"
 #include "Platform/RenderColorCompat.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedUiStyle.h"
 #if defined(__ANDROID__)
 #include "Platform/RenderBackend.h"
 #include "ZzzOpenglUtil.h"
@@ -360,6 +362,45 @@ bool CNewUIStorageInventory::Render()
 
 void CNewUIStorageInventory::RenderBackImage()
 {
+	if (platform::enhanced::IsModernHudActive())
+	{
+		platform::enhanced::DrawObsidianCard(
+			static_cast<float>(m_Pos.x),
+			static_cast<float>(m_Pos.y),
+			static_cast<float>(STORAGE_WIDTH),
+			static_cast<float>(STORAGE_HEIGHT),
+			6.0f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 6),
+			static_cast<float>(m_Pos.y + 6),
+			static_cast<float>(STORAGE_WIDTH - 12),
+			24.f,
+			platform::enhanced::tokens::kSurfaceRow,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			3.0f, 1.0f);
+		platform::enhanced::DrawGoldDivider(
+			static_cast<float>(m_Pos.x + 8),
+			static_cast<float>(m_Pos.y + 34),
+			static_cast<float>(STORAGE_WIDTH - 16));
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 15),
+			static_cast<float>(m_Pos.y + 346),
+			160.f, 18.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderGoldMuted,
+			2.0f, 0.8f);
+		platform::enhanced::DrawObsidianBox(
+			static_cast<float>(m_Pos.x + 15),
+			static_cast<float>(m_Pos.y + 368),
+			160.f, 18.f,
+			platform::enhanced::tokens::kSurfaceWell,
+			platform::enhanced::tokens::kBorderIron,
+			2.0f, 0.8f);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+		return;
+	}
+
 	RenderImage(IMAGE_STORAGE_BACK, m_Pos.x, m_Pos.y, float(STORAGE_WIDTH), float(STORAGE_HEIGHT));
 	RenderImage(IMAGE_STORAGE_TOP, m_Pos.x, m_Pos.y, float(STORAGE_WIDTH), 64.f);
 	RenderImage(IMAGE_STORAGE_LEFT, m_Pos.x, m_Pos.y + 64, 21.f, 320.f);

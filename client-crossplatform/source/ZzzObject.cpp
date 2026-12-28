@@ -42,6 +42,8 @@
 #include "GMSwampOfQuiet.h"
 #include "CharacterManager.h"
 #include "w_MapHeaders.h"
+#include "Platform/Enhanced/EnhancedConfig.h"
+#include "Platform/Enhanced/EnhancedEquipmentFx.h"
 #ifdef PBG_ADD_NEWCHAR_MONK
 #include "MonkSystem.h"
 #endif //PBG_ADD_NEWCHAR_MONK
@@ -10367,6 +10369,15 @@ void RenderPartObjectEffect(OBJECT *o,int Type,vec3_t Light,float Alpha,int Item
 			return;
 		}
 #endif
+
+		if (platform::enhanced::IsEnhancedEquipmentGlowActive()
+			&& !g_isCharacterBuff(o, eDeBuff_Harden)
+			&& !g_isCharacterBuff(o, eBuff_Cloaking)
+			&& !g_isCharacterBuff(o, eDeBuff_CursedTempleRestraint))
+		{
+			platform::enhanced::ApplyEnhancedEquipmentOverlay(
+				b, o, Type, Level, Option1, ExtOption, Alpha, RenderType);
+		}
 
 		if (gCustomWing.CheckCustomWingByItem(Type - MODEL_ITEM) == 1)
 		{
