@@ -1,5 +1,16 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-28 — `TASK-230` + Árvore do Legado V1 (`LT-001`–`LT-011`) e Release `v0.1.0-alpha.42`
+- **`TASK-230` (Windows PC):** removida a pílula flutuante `AUTO ON` / `CFG` do canto superior esquerdo (que cobria o mapa aberto) em `Win32AutoHelperUi.{h,cpp}` e movida para **`ESC → Opções → aba Auto`** em `NewUIOptionWindow.cpp` (3 abas: `Geral | Visual | Auto`, 5 toggles rápidos + botão `Config. / Filtro Itens`).
+- **Árvore do Legado V1 (`LT-001`–`LT-011`, `docs/legacy-tree/`, `COMPILED_PENDING_LIVE_VALIDATION`):**
+  - **OpenMU (Server-Authoritative):** `Character.LegacyTreeState` (`"MGLT"` v1), 14 chefes reais S6 (`24 pts` totais), 6 ramos / 30 nós mapeados para `Stats.*` reais aplicados em cache via `LegacyTreePowerUps` (`AttributeSystem`), `LegacyBossEncounterTracker` (killer + Party `<= 25` tiles + `>= 5%` dano em `120s`), `LegacyBossRewardPlugIn`, reset pago em Zen e protocolo **`0xF3 0xE3..0xE6`** (`docs/PROTOCOL_GATE_OPENMU.md`).
+  - **Cliente PC + Android:** núcleo C++17 `Platform/LegacyTree/` (`LegacyTreeTypes.h`, `LegacyTreeStore.{h,cpp}`, `LegacyTreeVisualFx.h` pool fixo 64 partículas), janela Grimório *Obsidian & Antique Gold* `CNewUILegacyTreeWindow` (2 abas: `ARVORE` com filtro por ramo/radial + `CHEFES`, toast de conquista `0xF3 0xE5`), atalho **`T`** no PC (`NewUIHotKey.cpp`) e botão **`LEG`** com badge dourado de pontos no menu Android (`MobileHudLayout`, `29` botões no layout expandido).
+- **Verificação:**
+  - C++17 offline (`-std=c++17 -Wall -Wextra -Werror`): **`9/9` suítes (`12.396/12.396 PASS, 0 failures`)**.
+  - OpenMU: **`LegacyTreeTests` `5/5 PASS` (`74 ms`)**, `Startup.csproj` Release **`0 Error(s)`**.
+  - Windows PC (`Main.exe`): **`MSBUILD_EXIT=0` (`17.9s`, `7.830.528` B, SHA-256 `1dfb5ae10f6e62016a956953cf6450fbd7956389b418908037e2510ad2ff96f1`)** em `run-pc-test\` e `releases\`.
+  - Android Full APK (`arm64-v8a`, `-WithClientData`): **`GRADLE_EXIT=0` (`753.8s`)**, **`APKSIGNER_EXIT=0` (v2)**, `1.335.409.275` B (`+19.999` B / `+19.5 KB` vs `alpha.41`), SHA-256 `c9c935bebeb817a9210db2842892ecbb94e3972b93aafcfc14a1bfd940fcbb5d`.
+
 ## 2026-12-28 — MU Season 6 Enhanced v1 (`ENH-002`–`ENH-020`) e Release `v0.1.0-alpha.41`
 - **Escopo entregue (`docs/remaster/`, `COMPILED_PENDING_LIVE_VALIDATION`):** modernização visual leve, opcional (default `remaster_enabled=false` preservando baseline M0) e com zero overhead quando desativada, reutilizando `platform::RenderBackend` (`LegacyOpenGLRenderBackend` Win32 GL 1.1 + `OpenGLESRenderBackend` Android GLES 2.0).
   - **M0/M2 (`ENH-002`–`ENH-006`):** `EnhancedConfig.{h,cpp}` (`.\enhanced_config.ini` no PC / `MobilePreferencesStore` no Android), `EnhancedFrameProfiler.h` (ring buffer 120 frames, overlay `FPS | 1%L | ms | p95`), aba **`Geral | Visual`** em `NewUIOptionWindow.{h,cpp}` (PC e Android).

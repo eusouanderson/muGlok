@@ -38,6 +38,7 @@ namespace mobile
 		ShortcutSmartHunt,
 		ShortcutHudStyle,
 		ShortcutAutoLoot,
+		ShortcutLegacyTree,
 		CustomizerSizeDown,
 		CustomizerSizeUp,
 		CustomizerFontDown,

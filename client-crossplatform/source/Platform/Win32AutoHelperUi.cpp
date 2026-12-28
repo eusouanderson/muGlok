@@ -131,6 +131,38 @@ namespace win32_helper
 		SaveConfigToFile(kConfigPath, g_cfg);
 	}
 
+	void OpenWin32AutoHelperModal(int initial_tab)
+	{
+		if (!g_initialized) InitializeWin32AutoHelper();
+		g_active_tab = (initial_tab == 1) ? 1 : 0;
+		g_name_input_focused = false;
+		g_modal_open = true;
+	}
+
+	void CloseWin32AutoHelperModal()
+	{
+		g_name_input_focused = false;
+		g_modal_open = false;
+		SyncOptionAutoAttack();
+		SaveWin32AutoHelper();
+	}
+
+	void ToggleWin32AutoHelperQuick()
+	{
+		if (!g_initialized) InitializeWin32AutoHelper();
+		const bool nextState = !(g_cfg.auto_attack_enabled || g_cfg.auto_loot_enabled);
+		g_cfg.auto_attack_enabled = nextState;
+		g_cfg.auto_loot_enabled = nextState;
+		SyncOptionAutoAttack();
+		SaveWin32AutoHelper();
+	}
+
+	bool IsWin32AutoHelperActive()
+	{
+		if (!g_initialized) InitializeWin32AutoHelper();
+		return g_cfg.auto_attack_enabled || g_cfg.auto_loot_enabled;
+	}
+
 	bool IsWin32AutoHelperModalOpen()
 	{
 		return g_modal_open;
@@ -178,39 +210,10 @@ namespace win32_helper
 		if (SceneFlag != MAIN_SCENE) return false;
 		if (!g_initialized) InitializeWin32AutoHelper();
 
-		// Discreet compact pill at top-left (below hero coords)
-		const float pill_x = 12.0f;
-		const float pill_y = 46.0f;
-		const float pill_auto_w = 54.0f;
-		const float pill_cfg_w = 34.0f;
-		const float pill_h = 20.0f;
-
-		if (MouseLButtonPush)
-		{
-			if (InRect(pill_x, pill_y, pill_auto_w, pill_h))
-			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				const bool nextState = !(g_cfg.auto_attack_enabled || g_cfg.auto_loot_enabled);
-				g_cfg.auto_attack_enabled = nextState;
-				g_cfg.auto_loot_enabled = nextState;
-				SyncOptionAutoAttack();
-				SaveWin32AutoHelper();
-				return true;
-			}
-			if (InRect(pill_x + pill_auto_w + 3.0f, pill_y, pill_cfg_w, pill_h))
-			{
-				MouseLButtonPush = false;
-				PlayBuffer(SOUND_CLICK01);
-				g_modal_open = !g_modal_open;
-				g_name_input_focused = false;
-				return true;
-			}
-		}
-
+		// TASK-230: floating AUTO ON / CFG pill removed from top-left (now in ESC -> Options -> Auto).
 		if (!g_modal_open)
 		{
-			return InRect(pill_x, pill_y, pill_auto_w + 3.0f + pill_cfg_w, pill_h);
+			return false;
 		}
 
 		const ModalRect m = ComputeModalRect();
@@ -596,20 +599,13 @@ namespace win32_helper
 		if (SceneFlag != MAIN_SCENE) return;
 		if (!g_initialized) InitializeWin32AutoHelper();
 
-		const float pill_x = 12.0f;
-		const float pill_y = 46.0f;
-		const float pill_auto_w = 54.0f;
-		const float pill_cfg_w = 34.0f;
-		const float pill_h = 20.0f;
-		const bool active = (g_cfg.auto_attack_enabled || g_cfg.auto_loot_enabled);
+		// TASK-230: floating pill removed so it never covers the opened map.
+		if (!g_modal_open)
+		{
+			return;
+		}
 
 		EnableAlphaTest();
-		DrawBox(pill_x, pill_y, pill_auto_w, pill_h,
-			active ? 0.10f : 0.07f, active ? 0.42f : 0.08f, active ? 0.18f : 0.13f, 0.88f,
-			active ? 0.56f : 0.78f, active ? 0.94f : 0.62f, active ? 0.62f : 0.24f, 0.92f);
-		DrawBox(pill_x + pill_auto_w + 3.0f, pill_y, pill_cfg_w, pill_h,
-			g_modal_open ? 0.26f : 0.08f, g_modal_open ? 0.20f : 0.09f, g_modal_open ? 0.08f : 0.15f, 0.90f,
-			0.84f, 0.66f, 0.25f, 0.92f);
 
 		if (g_modal_open)
 		{
@@ -700,11 +696,6 @@ namespace win32_helper
 		if (g_pRenderText != NULL)
 		{
 			g_pRenderText->SetBgColor(0);
-			g_pRenderText->SetFont(g_hFontBold);
-			g_pRenderText->SetTextColor(active ? 225 : 230, active ? 255 : 210, active ? 230 : 150, 255);
-			g_pRenderText->RenderText(static_cast<int>(pill_x), static_cast<int>(pill_y + 4.0f), active ? "AUTO ON" : "AUTO", static_cast<int>(pill_auto_w), 0, RT3_SORT_CENTER);
-			g_pRenderText->SetTextColor(246, 206, 110, 255);
-			g_pRenderText->RenderText(static_cast<int>(pill_x + pill_auto_w + 3.0f), static_cast<int>(pill_y + 4.0f), "CFG", static_cast<int>(pill_cfg_w), 0, RT3_SORT_CENTER);
 
 			if (g_modal_open)
 			{

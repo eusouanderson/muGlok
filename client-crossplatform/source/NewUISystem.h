@@ -90,6 +90,7 @@
 #endif // LEM_ADD_LUCKYITEM
 #include "ChaosGenesis.h"
 #include "StackInterface.h"
+#include "NewUILegacyTreeWindow.h"
 
 namespace SEASON3B
 {
@@ -194,6 +195,7 @@ namespace SEASON3B
 #endif
 		CNewUIWindowMenu*				m_pNewWindowMenu;
 		CNewUIOptionWindow*				m_pNewOptionWindow;
+		CNewUILegacyTreeWindow*			m_pNewLegacyTreeWindow;
 		CNewUIHelpWindow*				m_pNewHelpWindow;
 		CNewUIItemExplanationWindow*	m_pNewItemExplanationWindow;
 		CNewUISetItemExplanation*		m_pNewSetItemExplanation;
@@ -278,6 +280,7 @@ namespace SEASON3B
 #endif
 		CNewUIWindowMenu* GetUI_NewWindowMenu() const;
 		CNewUIOptionWindow* GetUI_NewOptionWindow() const;
+		CNewUILegacyTreeWindow* GetUI_NewLegacyTreeWindow() const;
 		CNewUIHelpWindow* GetUI_NewHelpWindow() const;
 		CNewUIItemExplanationWindow* GetUI_NewItemExplanationWindow() const;
 		CNewUISetItemExplanation* GetUI_NewSetItemExplanation() const;
@@ -362,6 +365,7 @@ namespace SEASON3B
 #define g_pCommandWindow SEASON3B::CNewUISystem::GetInstance()->GetUI_NewCommandWindow()
 #define g_pWindowMenu SEASON3B::CNewUISystem::GetInstance()->GetUI_NewWindowMenu()
 #define g_pOption SEASON3B::CNewUISystem::GetInstance()->GetUI_NewOptionWindow()
+#define g_pLegacyTree SEASON3B::CNewUISystem::GetInstance()->GetUI_NewLegacyTreeWindow()
 #define g_pHeroPositionInfo SEASON3B::CNewUISystem::GetInstance()->GetUI_NewHeroPositionInfo()
 #ifdef NEW_MUHELPER_ON
 #define GFxMacroMain SEASON3B::CNewUISystem::GetInstance()->GetGFxMacroMain()

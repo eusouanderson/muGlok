@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-28`
-- **Resumo:** **Pacote `v0.1.0-alpha.41` — MU Season 6 Enhanced v1 (`ENH-002`–`ENH-020`) compilado e assinado** — `Main.exe` Windows (`7.609.344` B, `+26.6 KB`, SHA-256 `97a0641a6ffc01ce82debebc5ea94cad1dcbfd383dc4a695dcd5fb8b0169eb6c`, em `run-pc-test\` e `releases\`) + APK completo `arm64-v8a` (`1.335.389.276` B, `+38.6 KB` delta, SHA-256 `c0923c31a539a4ffc81c591b59be2afb28ebf7c324202d3794b3fe2c5fef2000`, `apksigner` v2 OK).
-- **Tarefa ativa:** Validação ao vivo **MU Season 6 Enhanced v1 (`ENH-001`–`ENH-022`)** (`ESC` → `Opções` → aba `Visual`, A/B `Remaster=OFF` vs `ON` em Lorencia) + planejamento read-only da **Árvore do Legado (Legacy of Power)** via subagente `Legacy Tree Architect`.
+- **Resumo:** **Pacote `v0.1.0-alpha.42` — `TASK-230` (Auto Helper em `ESC → Opções → Auto`) + Árvore do Legado V1 (`LT-001`–`LT-011`)** compilado, assinado e com OpenMU reiniciado — `Main.exe` PC (`7.830.528` B, SHA-256 `1dfb5ae10f6e62016a956953cf6450fbd7956389b418908037e2510ad2ff96f1`), APK Full `arm64-v8a` (`1.335.409.275` B, `+19.5 KB`, SHA-256 `c9c935bebeb817a9210db2842892ecbb94e3972b93aafcfc14a1bfd940fcbb5d`, `apksigner` v2 OK).
+- **Tarefa ativa:** Validação ao vivo de `TASK-230`, **Árvore do Legado (`T` no PC / `MENU → LEG` no Android)** e A/B do **MU Season 6 Enhanced v1** em Lorencia.
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`) já compilado com `TASK-213` (`0xF3 0xE2`).
   - `Main.exe` (`ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`, `7.535.104` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.

@@ -222,6 +222,7 @@ namespace mobile
 			AddButton(HudButtonId::ShortcutSmartHunt, sc_right - sc_w, row3_y, sc_w, sc_h, "HUNT");
 			AddButton(HudButtonId::ShortcutHudStyle, sc_right - 2.0f * sc_w - sc_gap, row3_y, sc_w, sc_h, "HUD");
 			AddButton(HudButtonId::ShortcutAutoLoot, sc_right - 3.0f * sc_w - 2.0f * sc_gap, row3_y, sc_w, sc_h, "LOOT");
+			AddButton(HudButtonId::ShortcutLegacyTree, sc_right - 4.0f * sc_w - 3.0f * sc_gap, row3_y, sc_w, sc_h, "LEG");
 		}
 
 		if (customizer_open_ && !dock_top_left)

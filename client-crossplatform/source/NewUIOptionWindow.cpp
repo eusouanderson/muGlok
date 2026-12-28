@@ -18,6 +18,7 @@
 #include "Widescreen.h"
 #include <cstdio>
 #else
+#include "Platform/Win32AutoHelperUi.h"
 #include <cstdio>
 #endif
 
@@ -235,17 +236,25 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 #else
 	if (SEASON3B::IsPress(VK_LBUTTON))
 	{
-		const int tab_w = 78;
-		if (CheckMouseIn(m_Pos.x + 14, m_Pos.y + 20, tab_w, 18))
+		const int tab_x0 = m_Pos.x + 12;
+		const int tab_w = 52;
+		const int tab_gap = 4;
+		if (CheckMouseIn(tab_x0, m_Pos.y + 20, tab_w, 18))
 		{
 			PlayBuffer(SOUND_CLICK01);
 			m_iOptionTab = 0;
 			return false;
 		}
-		if (CheckMouseIn(m_Pos.x + 14 + tab_w + 6, m_Pos.y + 20, tab_w, 18))
+		if (CheckMouseIn(tab_x0 + tab_w + tab_gap, m_Pos.y + 20, tab_w, 18))
 		{
 			PlayBuffer(SOUND_CLICK01);
 			m_iOptionTab = 1;
+			return false;
+		}
+		if (CheckMouseIn(tab_x0 + 2 * (tab_w + tab_gap), m_Pos.y + 20, tab_w, 18))
+		{
+			PlayBuffer(SOUND_CLICK01);
+			m_iOptionTab = 2;
 			return false;
 		}
 	}
@@ -288,6 +297,64 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 		}
 		return true;
 	}
+
+	if (m_iOptionTab == 2)
+	{
+		if (m_BtnClose.UpdateMouseEvent() == true)
+		{
+			g_pNewUISystem->Hide(SEASON3B::INTERFACE_OPTION);
+			return false;
+		}
+		if (SEASON3B::IsPress(VK_LBUTTON))
+		{
+			platform::win32_helper::Win32AutoHelperConfig& cfg = platform::win32_helper::GetWin32AutoHelperConfig();
+			for (int i = 0; i < 5; ++i)
+			{
+				const int ry = m_Pos.y + 44 + i * 22;
+				if (CheckMouseIn(m_Pos.x + 16, ry, 158, 20))
+				{
+					PlayBuffer(SOUND_CLICK01);
+					switch (i)
+					{
+					case 0:
+						cfg.auto_attack_enabled = !cfg.auto_attack_enabled;
+						m_bAutoAttack = cfg.auto_attack_enabled;
+						SaveOptions();
+						break;
+					case 1:
+						cfg.auto_loot_enabled = !cfg.auto_loot_enabled;
+						break;
+					case 2:
+						cfg.pvp_attack_players = !cfg.pvp_attack_players;
+						break;
+					case 3:
+						cfg.auto_potion_hp = !cfg.auto_potion_hp;
+						break;
+					case 4:
+						cfg.auto_potion_mp = !cfg.auto_potion_mp;
+						break;
+					default:
+						break;
+					}
+					platform::win32_helper::SaveWin32AutoHelper();
+					return false;
+				}
+			}
+			// CTA: open full Auto Attack & Auto Loot + custom item filter modal
+			if (CheckMouseIn(m_Pos.x + 16, m_Pos.y + 160, 158, 24))
+			{
+				PlayBuffer(SOUND_CLICK01);
+				g_pNewUISystem->Hide(SEASON3B::INTERFACE_OPTION);
+				platform::win32_helper::OpenWin32AutoHelperModal(1);
+				return false;
+			}
+		}
+		if (CheckMouseIn(m_Pos.x, m_Pos.y, 190, 249) == true)
+		{
+			return false;
+		}
+		return true;
+	}
 #endif
 	if(m_BtnClose.UpdateMouseEvent() == true)
 	{
@@ -298,6 +365,10 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 	if(SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(m_Pos.x+150, m_Pos.y+43, 15, 15))
 	{
 		m_bAutoAttack = !m_bAutoAttack;
+#if !defined(__ANDROID__)
+		platform::win32_helper::GetWin32AutoHelperConfig().auto_attack_enabled = m_bAutoAttack;
+		platform::win32_helper::SaveWin32AutoHelper();
+#endif
 		SaveOptions();
 	}
 	if(SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(m_Pos.x+150, m_Pos.y+65, 15, 15))
@@ -571,17 +642,17 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 	RenderFrame();
 #if !defined(__ANDROID__)
 	{
-		const float tx0 = static_cast<float>(m_Pos.x + 14);
+		const float tx0 = static_cast<float>(m_Pos.x + 12);
 		const float ty0 = static_cast<float>(m_Pos.y + 20);
-		const float tw = 78.0f;
-		platform::enhanced::DrawObsidianBox(tx0, ty0, tw, 18.0f,
-			m_iOptionTab == 0 ? platform::enhanced::tokens::kSurfaceRowActive : platform::enhanced::tokens::kSurfaceRow,
-			m_iOptionTab == 0 ? platform::enhanced::tokens::kBorderGoldBright : platform::enhanced::tokens::kBorderGoldMuted,
-			3.0f, 1.0f);
-		platform::enhanced::DrawObsidianBox(tx0 + tw + 6.0f, ty0, tw, 18.0f,
-			m_iOptionTab == 1 ? platform::enhanced::tokens::kSurfaceRowActive : platform::enhanced::tokens::kSurfaceRow,
-			m_iOptionTab == 1 ? platform::enhanced::tokens::kBorderGoldBright : platform::enhanced::tokens::kBorderGoldMuted,
-			3.0f, 1.0f);
+		const float tw = 52.0f;
+		const float tgap = 4.0f;
+		for (int t = 0; t < 3; ++t)
+		{
+			platform::enhanced::DrawObsidianBox(tx0 + static_cast<float>(t) * (tw + tgap), ty0, tw, 18.0f,
+				m_iOptionTab == t ? platform::enhanced::tokens::kSurfaceRowActive : platform::enhanced::tokens::kSurfaceRow,
+				m_iOptionTab == t ? platform::enhanced::tokens::kBorderGoldBright : platform::enhanced::tokens::kBorderGoldMuted,
+				3.0f, 1.0f);
+		}
 		if (m_iOptionTab == 1)
 		{
 			const platform::enhanced::EnhancedSettings& enh = platform::enhanced::GetEnhancedSettings();
@@ -607,9 +678,12 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 			EndRenderColor();
 			g_pRenderText->SetFont(g_hFontBold);
 			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetTextColor(195, 202, 218, 255);
+			g_pRenderText->RenderText(m_Pos.x + 12, m_Pos.y + 23, "Geral", 52, 0, RT3_SORT_CENTER);
 			g_pRenderText->SetTextColor(255, 232, 148, 255);
-			g_pRenderText->RenderText(m_Pos.x + 14, m_Pos.y + 23, "Geral", 78, 0, RT3_SORT_CENTER);
-			g_pRenderText->RenderText(m_Pos.x + 98, m_Pos.y + 23, "Visual", 78, 0, RT3_SORT_CENTER);
+			g_pRenderText->RenderText(m_Pos.x + 68, m_Pos.y + 23, "Visual", 52, 0, RT3_SORT_CENTER);
+			g_pRenderText->SetTextColor(195, 202, 218, 255);
+			g_pRenderText->RenderText(m_Pos.x + 124, m_Pos.y + 23, "Auto", 52, 0, RT3_SORT_CENTER);
 
 			g_pRenderText->SetFont(g_hFont);
 			const char* enh_labels[7] = {
@@ -637,13 +711,76 @@ bool SEASON3B::CNewUIOptionWindow::Render()
 			DisableAlphaBlend();
 			return true;
 		}
+		if (m_iOptionTab == 2)
+		{
+			const platform::win32_helper::Win32AutoHelperConfig& cfg = platform::win32_helper::GetWin32AutoHelperConfig();
+			const bool auto_on[5] = {
+				cfg.auto_attack_enabled,
+				cfg.auto_loot_enabled,
+				cfg.pvp_attack_players,
+				cfg.auto_potion_hp,
+				cfg.auto_potion_mp
+			};
+			for (int i = 0; i < 5; ++i)
+			{
+				const float ry = static_cast<float>(m_Pos.y + 44 + i * 22);
+				platform::enhanced::DrawObsidianBox(static_cast<float>(m_Pos.x + 16), ry, 158.0f, 20.0f,
+					platform::enhanced::tokens::kSurfaceRow,
+					platform::enhanced::tokens::kBorderGoldMuted, 3.0f, 0.8f);
+				platform::enhanced::DrawObsidianBox(static_cast<float>(m_Pos.x + 114), ry + 2.0f, 56.0f, 16.0f,
+					auto_on[i] ? platform::enhanced::tokens::kSuccessFill : platform::enhanced::tokens::kDangerFill,
+					platform::enhanced::tokens::kBorderGoldPrimary, 2.5f, 0.8f);
+			}
+			platform::enhanced::DrawObsidianBox(static_cast<float>(m_Pos.x + 16), static_cast<float>(m_Pos.y + 160), 158.0f, 24.0f,
+				platform::enhanced::tokens::kSurfaceRowActive,
+				platform::enhanced::tokens::kBorderGoldBright, 3.5f, 1.0f);
+			EndRenderColor();
+
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetBgColor(0);
+			g_pRenderText->SetTextColor(195, 202, 218, 255);
+			g_pRenderText->RenderText(m_Pos.x + 12, m_Pos.y + 23, "Geral", 52, 0, RT3_SORT_CENTER);
+			g_pRenderText->RenderText(m_Pos.x + 68, m_Pos.y + 23, "Visual", 52, 0, RT3_SORT_CENTER);
+			g_pRenderText->SetTextColor(255, 232, 148, 255);
+			g_pRenderText->RenderText(m_Pos.x + 124, m_Pos.y + 23, "Auto", 52, 0, RT3_SORT_CENTER);
+
+			g_pRenderText->SetFont(g_hFont);
+			char hpBuf[24], mpBuf[24];
+			std::snprintf(hpBuf, sizeof(hpBuf), cfg.auto_potion_hp ? "ON %d%%" : "OFF", cfg.auto_potion_hp_pct);
+			std::snprintf(mpBuf, sizeof(mpBuf), cfg.auto_potion_mp ? "ON %d%%" : "OFF", cfg.auto_potion_mp_pct);
+			const char* auto_labels[5] = { "Auto Ataque", "Auto Loot", "Atacar PvP", "Auto HP", "Auto MP" };
+			const char* auto_vals[5] = {
+				cfg.auto_attack_enabled ? "ON" : "OFF",
+				cfg.auto_loot_enabled ? "ON" : "OFF",
+				cfg.pvp_attack_players ? "ON" : "OFF",
+				hpBuf,
+				mpBuf
+			};
+			for (int i = 0; i < 5; ++i)
+			{
+				const int ty = m_Pos.y + 48 + i * 22;
+				g_pRenderText->SetTextColor(235, 240, 248, 255);
+				g_pRenderText->RenderText(m_Pos.x + 22, ty, auto_labels[i], 88, 0, RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 250, 235, 255);
+				g_pRenderText->RenderText(m_Pos.x + 114, ty, auto_vals[i], 56, 0, RT3_SORT_CENTER);
+			}
+			g_pRenderText->SetFont(g_hFontBold);
+			g_pRenderText->SetTextColor(255, 232, 148, 255);
+			g_pRenderText->RenderText(m_Pos.x + 16, m_Pos.y + 166, "Config. / Filtro Itens", 158, 0, RT3_SORT_CENTER);
+			g_pRenderText->SetFont(g_hFont);
+
+			m_BtnClose.Render();
+			DisableAlphaBlend();
+			return true;
+		}
 		EndRenderColor();
 		g_pRenderText->SetFont(g_hFontBold);
 		g_pRenderText->SetBgColor(0);
 		g_pRenderText->SetTextColor(255, 232, 148, 255);
-		g_pRenderText->RenderText(m_Pos.x + 14, m_Pos.y + 23, "Geral", 78, 0, RT3_SORT_CENTER);
+		g_pRenderText->RenderText(m_Pos.x + 12, m_Pos.y + 23, "Geral", 52, 0, RT3_SORT_CENTER);
 		g_pRenderText->SetTextColor(195, 202, 218, 255);
-		g_pRenderText->RenderText(m_Pos.x + 98, m_Pos.y + 23, "Visual", 78, 0, RT3_SORT_CENTER);
+		g_pRenderText->RenderText(m_Pos.x + 68, m_Pos.y + 23, "Visual", 52, 0, RT3_SORT_CENTER);
+		g_pRenderText->RenderText(m_Pos.x + 124, m_Pos.y + 23, "Auto", 52, 0, RT3_SORT_CENTER);
 		g_pRenderText->SetFont(g_hFont);
 	}
 #endif

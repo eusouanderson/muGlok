@@ -9,6 +9,7 @@
 #include "Platform/MobileControls/MobileAutoLoot.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/MobileControls/MobileNpcTapPicker.h"
+#include "Platform/LegacyTree/LegacyTreeStore.h"
 #include "Platform/Combat/CombatHudIndicators.h"
 #include "Platform/Combat/TargetManager.h"
 #include "NewUICustomMessageBox.h"
@@ -8012,6 +8013,9 @@ void MoveHero()
 					case platform::mobile::HudButtonId::ShortcutCommand:
 						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_COMMAND);
 						break;
+					case platform::mobile::HudButtonId::ShortcutLegacyTree:
+						g_pNewUISystem->Toggle(SEASON3B::INTERFACE_LEGACY_TREE);
+						break;
 					default:
 						break;
 					}
@@ -8229,6 +8233,10 @@ void MoveHero()
 			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::ShortcutAutoAttack, g_pOption != NULL && g_pOption->IsAutoAttack());
 			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::ShortcutAltNames, platform::mobile::IsMobileAltModifierActive());
 			hudLayout.SetButtonToggle(platform::mobile::HudButtonId::ShortcutCtrlPvp, platform::mobile::IsMobileCtrlModifierActive());
+			{
+				const int legacyPts = static_cast<int>(platform::legacy_tree::GetLegacyTreeStore().GetAvailablePoints());
+				hudLayout.SetButtonBadge(platform::mobile::HudButtonId::ShortcutLegacyTree, (legacyPts > 0) ? legacyPts : -1);
+			}
 
 			const platform::mobile::HudButtonId skillBtnIds[4] = {
 				platform::mobile::HudButtonId::SkillSlot1,

@@ -239,6 +239,13 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
 		PlayBuffer(SOUND_CLICK01);
 		return false;
 	}
+#else
+	else if(SEASON3B::IsPress('T'))
+	{
+		g_pNewUISystem->Toggle(SEASON3B::INTERFACE_LEGACY_TREE);
+		PlayBuffer(SOUND_CLICK01);
+		return false;
+	}
 #endif
 	else if(SEASON3B::IsPress('P'))
 	{

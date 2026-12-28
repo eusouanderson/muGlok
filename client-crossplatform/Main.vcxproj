@@ -413,6 +413,10 @@
     <ClCompile Include="source\Platform\Enhanced\EnhancedUiStyle.cpp" />
     <ClCompile Include="source\Platform\Enhanced\EnhancedAtmosphere.cpp" />
     <ClCompile Include="source\Platform\Enhanced\EnhancedEquipmentFx.cpp" />
+    <ClCompile Include="source\Platform\LegacyTree\LegacyTreeStore.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="source\NewUILegacyTreeWindow.cpp" />
     <ClCompile Include="source\Platform\BmdLea256.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -891,6 +895,10 @@
     <ClInclude Include="source\Platform\Enhanced\EnhancedUiStyle.h" />
     <ClInclude Include="source\Platform\Enhanced\EnhancedAtmosphere.h" />
     <ClInclude Include="source\Platform\Enhanced\EnhancedEquipmentFx.h" />
+    <ClInclude Include="source\Platform\LegacyTree\LegacyTreeTypes.h" />
+    <ClInclude Include="source\Platform\LegacyTree\LegacyTreeStore.h" />
+    <ClInclude Include="source\Platform\LegacyTree\LegacyTreeVisualFx.h" />
+    <ClInclude Include="source\NewUILegacyTreeWindow.h" />
     <ClInclude Include="source\Platform\MobileControls\MobileAutoLoot.h" />
     <ClInclude Include="source\Platform\BmdLea256.h" />
     <ClInclude Include="source\Platform\RealMuModelRegistry.h" />

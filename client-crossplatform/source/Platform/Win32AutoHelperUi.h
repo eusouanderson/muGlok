@@ -12,6 +12,11 @@ namespace win32_helper
 	Win32AutoHelperConfig& GetWin32AutoHelperConfig();
 	void SaveWin32AutoHelper();
 
+	void OpenWin32AutoHelperModal(int initial_tab = 0);
+	void CloseWin32AutoHelperModal();
+	void ToggleWin32AutoHelperQuick();
+	bool IsWin32AutoHelperActive();
+
 	bool IsWin32AutoHelperModalOpen();
 	bool IsWin32AutoHelperTextFocused();
 

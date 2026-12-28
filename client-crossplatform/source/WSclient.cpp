@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Platform/MonsterHealthBarStore.h"
+#include "Platform/LegacyTree/LegacyTreeStore.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyClientRuntime.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
@@ -910,6 +911,7 @@ BOOL ReceiveJoinMapServer(BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
 	MouseLButton = false;
 	platform::GetMonsterHealthBarStore().Clear();
+	platform::legacy_tree::GetLegacyTreeStore().Clear();
 
 	LPPRECEIVE_JOIN_MAP_SERVER Data = (LPPRECEIVE_JOIN_MAP_SERVER)ReceiveBuffer;
 
@@ -13538,6 +13540,15 @@ BOOL TranslateProtocol(int HeadCode, BYTE* ReceiveBuffer, int Size, BOOL bEncryp
 			break;
 		case 0xE2:
 			platform::GetMonsterHealthBarStore().HandlePacket(ReceiveBuffer, static_cast<size_t>(Size));
+			return 1;
+		case 0xE3:
+		case 0xE4:
+		case 0xE5:
+		case 0xE6:
+			platform::legacy_tree::GetLegacyTreeStore().HandlePacket(
+				ReceiveBuffer,
+				static_cast<size_t>(Size),
+				(WorldTime > 0.0) ? static_cast<uint64_t>(WorldTime) : 0ULL);
 			return 1;
 		case 0x70:
 			GCCustomPreviewCharListRecv((PMSG_CUSTOM_PREVIEW_CHAR_LIST_RECV*)ReceiveBuffer);

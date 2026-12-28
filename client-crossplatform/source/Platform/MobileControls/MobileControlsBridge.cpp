@@ -366,6 +366,7 @@ namespace mobile
 			case HudButtonId::ShortcutParty:
 			case HudButtonId::ShortcutGuild:
 			case HudButtonId::ShortcutCommand:
+			case HudButtonId::ShortcutLegacyTree:
 				g_hud_layout.SetMenuExpanded(false);
 				g_combat_cluster.EnqueueAction(CombatHudActionType::ToggleShortcutWindow, static_cast<int>(id));
 				break;

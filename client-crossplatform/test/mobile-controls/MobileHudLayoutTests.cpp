@@ -96,7 +96,7 @@ namespace
 			hud.UpdateContext(ctx);
 
 			const auto& layout = hud.GetLayout();
-			Check(layout.button_count == 28, "expanded layout exposes all 28 buttons");
+			Check(layout.button_count == 29, "expanded layout exposes all 29 buttons");
 
 			const auto& safe = hud.GetConfig().safe_area;
 			const float bottom_limit = 480.0f - (56.0f + safe.bottom) + 0.01f;

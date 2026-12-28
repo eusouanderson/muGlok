@@ -30,6 +30,7 @@
 #include "Platform/Enhanced/EnhancedFrameProfiler.h"
 #include "Platform/Enhanced/EnhancedUiStyle.h"
 #include "Platform/Enhanced/EnhancedAtmosphere.h"
+#include "NewUILegacyTreeWindow.h"
 #if defined(__ANDROID__)
 #include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/MobileControls/MobileHudOverlay.h"
@@ -2393,7 +2394,8 @@ bool RenderMainScene()
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_BLOODCASTLE)
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_REFINERY)
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MINI_MAP)
-			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MASTER_LEVEL);
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MASTER_LEVEL)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_LEGACY_TREE);
 		hudCtx.modal_or_chat_open =
 			g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHATINPUTBOX)
 			|| (g_pChatInputBox != NULL && g_pChatInputBox->HaveFocus());
@@ -2403,6 +2405,8 @@ bool RenderMainScene()
 #else
 	platform::win32_helper::RenderWin32AutoHelperHud();
 #endif
+
+	SEASON3B::CNewUILegacyTreeWindow::RenderToastOverlay();
 
 	if (platform::enhanced::IsFpsOverlayEnabled())
 	{

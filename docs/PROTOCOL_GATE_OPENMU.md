@@ -39,3 +39,17 @@ Executado sobre TCP real em `127.0.0.1` usando diretamente `CSimpleModulus` port
 | **Monster Health Update (`0xC1 18 0xF3 0xE2`, S→C)** | `Platform/MonsterHealthBarStore.{h,cpp}` + `WSclient.cpp` (`ReceiveDie` remove, `ReceiveJoinMapServer` limpa) + `NewUINameWindow.cpp` (HUD topo + barra flutuante). | `MonsterHealthPacketExtensions.cs` enviado em `NewNpcsInScopePlugIn.cs` e `ShowHitPlugIn.cs` para `AttackableNpcBase`. | **Implementado (little-endian: `key:u16`, `level:u16`, `currentHp:u32`, `maxHp:u32`, `reserved:u16`).** |
 
 > **Critério de aceite completo da Fase 3:** conexão ConnectServer, login cifrado `C3`, listagem de personagens, seleção de personagem (`0xF3 0x03`) e resposta cifrada S→C `CharacterInformation` (`MapId=0 X=140 Y=118`) foram validados em C++ via TCP contra o OpenMU local (`OpenMuE2EProbe`), e `ProtocolProfile` foi integrado a `StreamPacketEngine`, `PacketManager`, `GameServerBootstrap`, `GameClientRuntimeConfig`, `Main.vcxproj` e Android `CMakeLists.txt`. Falta validar criação de personagem/movimentação e compilar/rodar os binários completos do cliente PC (`Main.sln`, aguarda VS 2022 `v143` + `Data/`) e Android (aguarda dispositivo + `Data/`).
+
+## Extensão `0xF3 0xE3..0xE6` — Árvore do Legado (*Legacy of Power*, `LT-006`/`LT-008`)
+
+Pacotes server-authoritative compartilhados entre Windows e Android (little-endian, logo após `0xF3 0xE2` MonsterHealth):
+
+| Direção | Frame | Head / Sub | Descrição |
+| :---: | :---: | :---: | :--- |
+| C→S | `0xC1` (5 B) | `0xF3 0xE3` | Solicita snapshot (`[C1][05][F3][E3][catalogVer:u8]`, rate-limit 1000 ms). |
+| S→C | `0xC2` (var) | `0xF3 0xE3` | Snapshot completo (`[C2][lenHi][lenLo][F3][E3][ver:u8][avail:u16][spent:u16][resets:u16][nodeCount:u8][bossCount:u8]` + nodes `{nodeId:u16, rank:u8}` + bosses `{bossKey:u16, defeated:u8, rewardPts:u8}`). |
+| C→S | `0xC1` (7 B) | `0xF3 0xE4` | Upgrade de nó (`[C1][07][F3][E4][nodeId:u16][expectedRank:u8]`, rate-limit 200 ms). |
+| S→C | `0xC1` (12 B) | `0xF3 0xE4` | Resposta de upgrade (`result:u8, nodeId:u16, newRank:u8, avail:u16, spent:u16`). |
+| S→C | `0xC1` (13 B) | `0xF3 0xE5` | Notificação de primeira derrota de chefe (`bossKey:u16, ptsGained:u8, avail:u16, defeatedCount:u16, totalBosses:u16`). |
+| C→S | `0xC1` (5 B) | `0xF3 0xE6` | Solicita reset pago em Zen (`confirmToken = 0x5A`, rate-limit 1000 ms). |
+| S→C | `0xC1` (9 B) | `0xF3 0xE6` | Resposta de reset (`result:u8, avail:u16, resetCount:u16`). |

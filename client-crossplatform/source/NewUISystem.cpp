@@ -53,6 +53,7 @@ SEASON3B::CNewUISystem::CNewUISystem()
 	m_pNewCommandWindow = NULL;
 	m_pNewWindowMenu = NULL;
 	m_pNewOptionWindow = NULL;
+	m_pNewLegacyTreeWindow = NULL;
 	m_pNewHeroPositionInfo = NULL;
 #ifdef NEW_MUHELPER_ON
 	m_GFxMacroMain = NULL;
@@ -120,6 +121,12 @@ bool SEASON3B::CNewUISystem::Create()
 		return false;
 	}
 
+	m_pNewLegacyTreeWindow = new CNewUILegacyTreeWindow;
+	if(m_pNewLegacyTreeWindow->Create(m_pNewUIMng, 50, 40) == false)
+	{
+		return false;
+	}
+
 	m_pNewSlideWindow = new CNewUISlideWindow;
 	if(m_pNewSlideWindow->Create(m_pNewUIMng) == false)
 	{
@@ -137,6 +144,7 @@ void SEASON3B::CNewUISystem::Release()
 	UnloadMainSceneInterface();
 
 	SAFE_DELETE(m_pNewSlideWindow);
+	SAFE_DELETE(m_pNewLegacyTreeWindow);
 	SAFE_DELETE(m_pNewOptionWindow);
 	SAFE_DELETE(m_pNewChatLogWindow);
 	SAFE_DELETE(m_pNewUI3DRenderMng);
@@ -859,6 +867,10 @@ void SEASON3B::CNewUISystem::Show(DWORD dwKey)
 		{
 			g_pOption->OpenningProcess();
 		}
+		else if(dwKey == SEASON3B::INTERFACE_LEGACY_TREE)
+		{
+			g_pLegacyTree->OpenningProcess();
+		}
 		else if(dwKey == SEASON3B::INTERFACE_HELP)
 		{
 			Hide(SEASON3B::INTERFACE_MOVEMAP);
@@ -1242,6 +1254,10 @@ void SEASON3B::CNewUISystem::Hide(DWORD dwKey)
 		else if(dwKey == SEASON3B::INTERFACE_OPTION)
 		{
 
+		}
+		else if(dwKey == SEASON3B::INTERFACE_LEGACY_TREE)
+		{
+			g_pLegacyTree->ClosingProcess();
 		}
 		else if( dwKey == SEASON3B::INTERFACE_HERO_POSITION_INFO )
 		{
@@ -1678,6 +1694,7 @@ bool SEASON3B::CNewUISystem::IsImpossibleSendMoveInterface()
 {
 	if(IsVisible(SEASON3B::INTERFACE_MIXINVENTORY) || IsVisible(SEASON3B::INTERFACE_CHAOSGENESIS)
 		|| IsVisible(SEASON3B::INTERFACE_KANTURU2ND_ENTERNPC)
+		|| IsVisible(SEASON3B::INTERFACE_LEGACY_TREE)
 #ifdef LEM_ADD_LUCKYITEM
 		|| IsVisible(SEASON3B::INTERFACE_LUCKYITEMWND)
 #endif // LEM_ADD_LUCKYITEM
@@ -2069,6 +2086,11 @@ CNewUIWindowMenu* SEASON3B::CNewUISystem::GetUI_NewWindowMenu() const
 CNewUIOptionWindow* SEASON3B::CNewUISystem::GetUI_NewOptionWindow() const
 {
 	return m_pNewOptionWindow;
+}
+
+CNewUILegacyTreeWindow* SEASON3B::CNewUISystem::GetUI_NewLegacyTreeWindow() const
+{
+	return m_pNewLegacyTreeWindow;
 }
 
 CNewUIHeroPositionInfo* SEASON3B::CNewUISystem::GetUI_NewHeroPositionInfo() const

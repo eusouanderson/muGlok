@@ -89,6 +89,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private readonly AccountAttributeGrantPowerUps _accountAttributeGrantPowerUps = new();
 
+    private readonly LegacyTreePowerUps _legacyTreePowerUps = new();
+
+    /// <summary>Re-applies passive bonuses from the character's Legacy of Power tree.</summary>
+    public void RefreshLegacyTreePowerUps()
+    {
+        if (this.SelectedCharacter is { } character && this.Attributes is { } attributes)
+        {
+            this._legacyTreePowerUps.Apply(character, attributes);
+        }
+    }
+
     private CancellationTokenSource? _respawnAfterDeathCts;
 
     private Character? _selectedCharacter;
@@ -2113,6 +2124,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         this._mapPowerUps.Remove();
         this._accountAttributeGrantPowerUps.Remove();
+        this._legacyTreePowerUps.Remove();
         if (this.Attributes is { } attributes)
         {
             // The ammunition amount of some classes is a stat attribute, which belongs to the character.
@@ -2246,6 +2258,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this.ReleaseAttributeSystem();
         this.Attributes = new ItemAwareAttributeSystem(this.Account!, selectedCharacter, this.GameContext.Configuration);
         this._accountAttributeGrantPowerUps.Apply(this.Account!, this.Attributes);
+        this._legacyTreePowerUps.Apply(selectedCharacter, this.Attributes);
         this.Attributes[Stats.NearbyPartyMemberCount] = 0;
         this.Attributes[Stats.IsResting] = 0;
         this.LogInvalidInventoryItems();
@@ -2265,6 +2278,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         await this.InvokeViewPlugInAsync<IApplyKeyConfigurationPlugIn>(p => p.ApplyKeyConfigurationAsync()).ConfigureAwait(false);
         await this.InvokeViewPlugInAsync<IQuestStateResponsePlugIn>(p => p.ShowQuestStateAsync(null)).ConfigureAwait(false); // Legacy quest system
         await this.InvokeViewPlugInAsync<ICurrentlyActiveQuestsPlugIn>(p => p.ShowActiveQuestsAsync()).ConfigureAwait(false); // New quest system
+        await this.InvokeViewPlugInAsync<ILegacyTreeViewPlugIn>(p => p.SendLegacyTreeSnapshotAsync(LegacyTree.LegacyTreeService.LoadState(selectedCharacter))).ConfigureAwait(false);
 
         this.Attributes.AttributeValueChanged += this.OnAttributeValueChanged;
         this.Attributes.GetOrCreateAttribute(Stats.TransformationSkin).ValueChanged += this.OnTransformationSkinChanged;

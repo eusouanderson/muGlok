@@ -2398,6 +2398,34 @@ __forceinline bool SendRequestMixExit()
 	spe.Send(); \
 }
 
+#define SendRequestLegacyTreeSync() \
+{ \
+	CStreamPacketEngine spe; \
+	spe.Init(0xC1, 0xF3); \
+	spe << (BYTE)0xE3; \
+	spe << (BYTE)0x01; \
+	spe.Send(); \
+}
+
+#define SendRequestLegacyTreeUpgrade(NodeId, ExpectedRank) \
+{ \
+	CStreamPacketEngine spe; \
+	spe.Init(0xC1, 0xF3); \
+	spe << (BYTE)0xE4; \
+	spe << (WORD)(NodeId); \
+	spe << (BYTE)(ExpectedRank); \
+	spe.Send(); \
+}
+
+#define SendRequestLegacyTreeReset() \
+{ \
+	CStreamPacketEngine spe; \
+	spe.Init(0xC1, 0xF3); \
+	spe << (BYTE)0xE6; \
+	spe << (BYTE)0x5A; \
+	spe.Send(); \
+}
+
 #define SendRequestResetCharacterPoint() \
 { \
     CStreamPacketEngine spe; \

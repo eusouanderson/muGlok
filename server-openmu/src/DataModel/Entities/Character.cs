@@ -1,4 +1,4 @@
-﻿// <copyright file="Character.cs" company="MUnique">
+// <copyright file="Character.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -213,6 +213,11 @@ public class Character
     /// Gets or sets the configuration of the mu helper, which is set by the client and just saved as is.
     /// </summary>
     public byte[]? MuHelperConfiguration { get; set; }
+
+    /// <summary>
+    /// Gets or sets the serialized Legacy of Power tree state (points, defeated bosses, node ranks).
+    /// </summary>
+    public byte[]? LegacyTreeState { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the personal store.
