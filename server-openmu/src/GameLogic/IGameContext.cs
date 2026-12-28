@@ -79,6 +79,19 @@ public interface IGameContext
     long[] MasterExperienceTable { get; }
 
     /// <summary>
+    /// Gets the cumulative experience required to reach <paramref name="level"/>, supporting infinite cumulative leveling beyond <see cref="ExperienceTable"/>.
+    /// </summary>
+    /// <param name="level">The target level.</param>
+    /// <returns>The cumulative experience threshold.</returns>
+    long GetExperienceForLevel(int level) => InfiniteLevelCurve.GetExperienceForLevel(this.ExperienceTable, level);
+
+    /// <summary>
+    /// Gets a value indicating whether infinite cumulative leveling is enabled for this context.
+    /// Automatically active for Season 6+ servers (<c>MaximumLevel &gt;= 400</c>), preserving classic cap behavior in lower-cap test contexts.
+    /// </summary>
+    bool IsInfiniteLevelEnabled => this.Configuration.MaximumLevel >= InfiniteLevelCurve.ClassicMaxLevel;
+
+    /// <summary>
     /// Gets the configuration change mediator.
     /// </summary>
     IConfigurationChangeMediator ConfigurationChangeMediator { get; }

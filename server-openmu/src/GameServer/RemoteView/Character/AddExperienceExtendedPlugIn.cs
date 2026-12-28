@@ -1,4 +1,4 @@
-﻿// <copyright file="AddExperienceExtendedPlugIn.cs" company="MUnique">
+// <copyright file="AddExperienceExtendedPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -55,6 +55,11 @@ public class AddExperienceExtendedPlugIn : IAddExperiencePlugIn
                 killedId,
                 killerId)
             .ConfigureAwait(false);
+
+        if (experienceType == ExperienceType.Normal)
+        {
+            await this._player.SendInfiniteLevelSyncAsync().ConfigureAwait(false);
+        }
     }
 
     private static ExperienceGainedExtended.AddResult Convert(ExperienceType experienceType)

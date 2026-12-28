@@ -1,4 +1,4 @@
-﻿// <copyright file="UpdateLevelExtendedPlugIn.cs" company="MUnique">
+// <copyright file="UpdateLevelExtendedPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -43,8 +43,8 @@ public class UpdateLevelExtendedPlugIn : IUpdateLevelPlugIn
         }
 
         await connection.SendCharacterLevelUpdateExtendedAsync(
-            (ushort)charStats[Stats.Level],
-            (ushort)Math.Max(selectedCharacter.LevelUpPoints, 0),
+            InfiniteLevelPacketExtensions.ClampLevelToUInt16(charStats[Stats.Level]),
+            InfiniteLevelPacketExtensions.ClampToUInt16(selectedCharacter.LevelUpPoints),
             (uint)charStats[Stats.MaximumHealth],
             (uint)charStats[Stats.MaximumMana],
             (uint)charStats[Stats.MaximumShield],
@@ -54,7 +54,9 @@ public class UpdateLevelExtendedPlugIn : IUpdateLevelPlugIn
             (ushort)selectedCharacter.UsedNegFruitPoints,
             selectedCharacter.GetMaximumFruitPoints()).ConfigureAwait(false);
 
-        await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.LevelUpCongrats), charStats[Stats.Level]).ConfigureAwait(false);
+        await this._player.SendInfiniteLevelSyncAsync().ConfigureAwait(false);
+
+        await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.LevelUpCongrats), (int)charStats[Stats.Level]).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>

@@ -17,6 +17,7 @@
 #include "UIManager.h"
 #include "wsclientinline.h"
 #include "Platform/RenderColorCompat.h"
+#include "Platform/InfiniteLevelStore.h"
 #include "ServerListManager.h"
 #include "Platform/Enhanced/EnhancedConfig.h"
 #include "Platform/Enhanced/EnhancedUiStyle.h"
@@ -414,14 +415,41 @@ void SEASON3B::CNewUICharacterInfoWindow::RenderSubjectTexts()
 
 void SEASON3B::CNewUICharacterInfoWindow::RenderTableTexts()
 {
-	unicode::t_char strLevel[32];
+	unicode::t_char strLevel[64];
 	unicode::t_char strExp[128];
 	unicode::t_char strPoint[128];
 
-	unicode::_sprintf(strLevel, GlobalText[200], CharacterAttribute->Level);
-	unicode::_sprintf(strExp, GlobalText[201], CharacterAttribute->Experience, CharacterAttribute->NextExperince);
+	const auto& infStore = platform::infinite_level::GetInfiniteLevelStore();
+	const bool useInf = infStore.IsSynced();
+	const auto& infSnap = infStore.Snapshot();
+	const uint32_t displayLevel = useInf ? infSnap.level : static_cast<uint32_t>(CharacterAttribute->Level);
+	const uint32_t displayPoints = useInf ? infSnap.level_up_points : static_cast<uint32_t>(CharacterAttribute->LevelUpPoint);
 
-	if(CharacterAttribute->Level > 9)
+	if (useInf)
+	{
+		std::snprintf(strLevel, sizeof(strLevel), "Level %u", displayLevel);
+		if (infSnap.exp_needed_in_level >= 1000000000ULL)
+		{
+			char expCur[32];
+			char expNeed[32];
+			platform::infinite_level::InfiniteLevelStore::FormatCompact(infSnap.exp_in_level, expCur, sizeof(expCur));
+			platform::infinite_level::InfiniteLevelStore::FormatCompact(infSnap.exp_needed_in_level, expNeed, sizeof(expNeed));
+			std::snprintf(strExp, sizeof(strExp), "Exp: %s / %s", expCur, expNeed);
+		}
+		else
+		{
+			std::snprintf(strExp, sizeof(strExp), "Exp: %llu / %llu",
+				static_cast<unsigned long long>(infSnap.exp_in_level),
+				static_cast<unsigned long long>(infSnap.exp_needed_in_level));
+		}
+	}
+	else
+	{
+		unicode::_sprintf(strLevel, GlobalText[200], CharacterAttribute->Level);
+		unicode::_sprintf(strExp, GlobalText[201], CharacterAttribute->Experience, CharacterAttribute->NextExperince);
+	}
+
+	if(displayLevel > 9)
 	{
 		int iMinus, iMaxMinus;
 		if(CharacterAttribute->wMinusPoint == 0)
@@ -449,11 +477,18 @@ void SEASON3B::CNewUICharacterInfoWindow::RenderTableTexts()
 	g_pRenderText->SetBgColor(0, 0, 0, 0);
 	g_pRenderText->RenderText(m_Pos.x+18, m_Pos.y+58, strLevel);
 
-	if(CharacterAttribute->LevelUpPoint > 0)
+	if(displayPoints > 0)
 	{
 		unicode::t_char strLevelUpPoint[128];
 
-		unicode::_sprintf(strLevelUpPoint, GlobalText[217], CharacterAttribute->LevelUpPoint);
+		if (useInf)
+		{
+			std::snprintf(strLevelUpPoint, sizeof(strLevelUpPoint), "Pts: %u", displayPoints);
+		}
+		else
+		{
+			unicode::_sprintf(strLevelUpPoint, GlobalText[217], CharacterAttribute->LevelUpPoint);
+		}
 		g_pRenderText->SetFont(g_hFont);
 		g_pRenderText->SetTextColor(255, 255, 255, 255);
 		g_pRenderText->SetBgColor(0, 0, 0, 0);

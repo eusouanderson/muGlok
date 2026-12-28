@@ -1,4 +1,4 @@
-﻿// <copyright file="ShowCharacterListPlugIn075.cs" company="MUnique">
+// <copyright file="ShowCharacterListPlugIn075.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -57,7 +57,7 @@ public class ShowCharacterListPlugIn075 : IShowCharacterListPlugIn
                 var characterBlock = packet[i];
                 characterBlock.SlotIndex = character.CharacterSlot;
                 characterBlock.Name = character.Name;
-                characterBlock.Level = (ushort)(character.Attributes.FirstOrDefault(s => s.Definition == Stats.Level)?.Value ?? 1);
+                characterBlock.Level = InfiniteLevelPacketExtensions.ClampLevelToUInt16(character.Attributes.FirstOrDefault(s => s.Definition == Stats.Level)?.Value ?? 1);
                 characterBlock.Status = character.CharacterStatus.Convert();
                 appearanceSerializer.WriteAppearanceData(characterBlock.Appearance, new CharacterAppearanceDataAdapter(character), false);
                 i++;

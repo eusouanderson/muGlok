@@ -1,4 +1,4 @@
-﻿// <copyright file="GameContext.cs" company="MUnique">
+// <copyright file="GameContext.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -187,6 +187,12 @@ public class GameContext : AsyncDisposable, IGameContext
 
     /// <inheritdoc/>
     public long[] MasterExperienceTable { get; private set; }
+
+    /// <inheritdoc/>
+    public long GetExperienceForLevel(int level) => InfiniteLevelCurve.GetExperienceForLevel(this.ExperienceTable, level);
+
+    /// <inheritdoc/>
+    public bool IsInfiniteLevelEnabled => this.Configuration.MaximumLevel >= InfiniteLevelCurve.ClassicMaxLevel;
 
     /// <inheritdoc/>
     public IConfigurationChangeMediator ConfigurationChangeMediator { get; }

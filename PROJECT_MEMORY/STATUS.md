@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-28`
-- **Resumo:** **Pacote `v0.1.0-alpha.42` — `TASK-230` (Auto Helper em `ESC → Opções → Auto`) + Árvore do Legado V1 (`LT-001`–`LT-011`)** compilado, assinado e com OpenMU reiniciado — `Main.exe` PC (`7.830.528` B, SHA-256 `1dfb5ae10f6e62016a956953cf6450fbd7956389b418908037e2510ad2ff96f1`), APK Full `arm64-v8a` (`1.335.409.275` B, `+19.5 KB`, SHA-256 `c9c935bebeb817a9210db2842892ecbb94e3972b93aafcfc14a1bfd940fcbb5d`, `apksigner` v2 OK).
-- **Tarefa ativa:** Validação ao vivo de `TASK-230`, **Árvore do Legado (`T` no PC / `MENU → LEG` no Android)** e A/B do **MU Season 6 Enhanced v1** em Lorencia.
+- **Resumo:** **Pacote `v0.1.0-alpha.43` — `TASK-240` (Níveis Acumulativos e Infinitos `1 → 16.000.000`) + `TASK-241` (Fix do clone do herói e sumiço visual de itens ao distribuir/resetar pontos da Árvore do Legado)** — `Main.exe` PC (`7.833.088` B, SHA-256 `89bdaff2f627317a2aa6bc9c704b41f8cadf1aecb784a0295986077133beecea`) em `run-pc-test\` e `releases\`, APK Full `arm64-v8a` (`1.335.413.099` B, SHA-256 `97b49afa970eaebadce46916c93c90a686d201f2c6a747a13a478b930abdf5f9`, `apksigner` v2 OK) em `releases\`.
+- **Tarefa ativa:** Validação ao vivo de `TASK-240` (nível infinito acima de `400`, pontos acumulativos e barra XP `0xF3 0xE7`), `TASK-241` (upgrade/reset da Árvore `T` sem clonar herói nem sumir itens equipados) e decisão sobre a proposta de Duelo contra o Próprio Clone (*Shadow Clone Trial*).
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`) já compilado com `TASK-213` (`0xF3 0xE2`).
   - `Main.exe` (`ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`, `7.535.104` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.

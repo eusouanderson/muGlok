@@ -1,4 +1,4 @@
-﻿// <copyright file="PlayerLosesExperienceAfterDeathPlugIn.cs" company="MUnique">
+// <copyright file="PlayerLosesExperienceAfterDeathPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -57,14 +57,17 @@ public class PlayerLosesExperienceAfterDeathPlugIn : IAttackableGotKilledPlugIn,
         this.Configuration ??= CreateDefaultConfiguration();
         if (characterClass.IsMasterClass)
         {
-            if (this.CalculateNewExperience(selectedCharacter, selectedCharacter.MasterExperience, player.GameContext.MasterExperienceTable, attributes, Stats.MasterLevel, player.GameContext.Configuration.MaximumMasterLevel) is { } newExperience)
+            if (this.CalculateNewExperience(selectedCharacter, selectedCharacter.MasterExperience, level => player.GameContext.MasterExperienceTable[level], attributes, Stats.MasterLevel, player.GameContext.Configuration.MaximumMasterLevel) is { } newExperience)
             {
                 selectedCharacter.MasterExperience = newExperience;
             }
         }
         else
         {
-            if (this.CalculateNewExperience(selectedCharacter, selectedCharacter.Experience, player.GameContext.ExperienceTable, attributes, Stats.Level, player.GameContext.Configuration.MaximumLevel) is { } newExperience)
+            var maxNormalLevel = player.GameContext.IsInfiniteLevelEnabled
+                ? InfiniteLevelCurve.MaxSafeLevel
+                : player.GameContext.Configuration.MaximumLevel;
+            if (this.CalculateNewExperience(selectedCharacter, selectedCharacter.Experience, player.GameContext.GetExperienceForLevel, attributes, Stats.Level, maxNormalLevel) is { } newExperience)
             {
                 selectedCharacter.Experience = newExperience;
             }
@@ -135,7 +138,7 @@ public class PlayerLosesExperienceAfterDeathPlugIn : IAttackableGotKilledPlugIn,
         };
     }
 
-    private long? CalculateNewExperience(Character character, long currentExperience, long[] expTable, IAttributeSystem attributes, AttributeDefinition levelDefinition, int maximumLevel)
+    private long? CalculateNewExperience(Character character, long currentExperience, Func<int, long> getExperienceForLevel, IAttributeSystem attributes, AttributeDefinition levelDefinition, int maximumLevel)
     {
         var level = (int)attributes[levelDefinition];
         if (level >= maximumLevel)
@@ -143,11 +146,11 @@ public class PlayerLosesExperienceAfterDeathPlugIn : IAttackableGotKilledPlugIn,
             return null;
         }
 
-        var expForCurrentLevel = expTable[level];
-        var expForNextLevel = expTable[level + 1];
-        var expDiff = expForNextLevel - expForCurrentLevel;
+        var expForCurrentLevel = getExperienceForLevel(level);
+        var expForNextLevel = getExperienceForLevel(level + 1);
+        var expDiff = Math.Max(0L, expForNextLevel - expForCurrentLevel);
         var lossPercentage = this.GetLossPercentage(level, levelDefinition == Stats.MasterLevel, character.State);
-        var loss = (int)(expDiff * (lossPercentage / 100.0));
+        var loss = (long)(expDiff * (lossPercentage / 100.0));
         return Math.Max(expForCurrentLevel, currentExperience - loss);
     }
 

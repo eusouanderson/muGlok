@@ -1,4 +1,4 @@
-﻿// <copyright file="AddExperiencePlugIn.cs" company="MUnique">
+// <copyright file="AddExperiencePlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -47,6 +47,11 @@ public class AddExperiencePlugIn : IAddExperiencePlugIn
             await this._player.Connection.SendExperienceGainedAsync(id, sendExp, damage).ConfigureAwait(false);
             damage = 0; // don't send damage again
             remainingExperience -= sendExp;
+        }
+
+        if (experienceType == ExperienceType.Normal)
+        {
+            await this._player.SendInfiniteLevelSyncAsync().ConfigureAwait(false);
         }
     }
 }

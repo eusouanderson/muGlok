@@ -1,4 +1,4 @@
-﻿// <copyright file="AttackableExtensions.cs" company="MUnique">
+// <copyright file="AttackableExtensions.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -716,9 +716,10 @@ public static class AttackableExtensions
         var targetLevel = killedObject.Attributes[Stats.Level];
         var tempExperience = (targetLevel + 25) * targetLevel / 3.0;
 
-        if (killerLevel > targetLevel + 10)
+        var effectiveKillerLevel = Math.Min(killerLevel, InfiniteLevelCurve.ClassicMaxLevel);
+        if (effectiveKillerLevel > targetLevel + 10)
         {
-            tempExperience *= (targetLevel + 10) / killerLevel;
+            tempExperience *= (targetLevel + 10) / effectiveKillerLevel;
         }
 
         if (killedObject.Attributes[Stats.Level] >= 65)

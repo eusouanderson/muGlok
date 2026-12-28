@@ -1,4 +1,4 @@
-﻿// <copyright file="UpdateCharacterStatsPlugIn097.cs" company="MUnique">
+// <copyright file="UpdateCharacterStatsPlugIn097.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -43,13 +43,13 @@ public class UpdateCharacterStatsPlugIn097 : IUpdateCharacterStatsPlugIn
             this._player.Position.Y,
             (byte)this._player.SelectedCharacter!.CurrentMap!.Number,
             this._player.Rotation.ToPacketByte(),
-            (uint)this._player.SelectedCharacter.Experience,
-            (uint)this._player.GameServerContext.ExperienceTable[(int)this._player.Attributes![Stats.Level] + 1],
-            (ushort)Math.Max(this._player.SelectedCharacter.LevelUpPoints, 0),
-            (ushort)this._player.Attributes[Stats.BaseStrength],
-            (ushort)this._player.Attributes[Stats.BaseAgility],
-            (ushort)this._player.Attributes[Stats.BaseVitality],
-            (ushort)this._player.Attributes[Stats.BaseEnergy],
+            (uint)Math.Min(this._player.SelectedCharacter.Experience, uint.MaxValue),
+            (uint)Math.Min(this._player.GameServerContext.GetExperienceForLevel((int)this._player.Attributes![Stats.Level] + 1), uint.MaxValue),
+            InfiniteLevelPacketExtensions.ClampToUInt16(this._player.SelectedCharacter.LevelUpPoints),
+            this._player.Attributes[Stats.BaseStrength].ToUInt16Clamped(),
+            this._player.Attributes[Stats.BaseAgility].ToUInt16Clamped(),
+            this._player.Attributes[Stats.BaseVitality].ToUInt16Clamped(),
+            this._player.Attributes[Stats.BaseEnergy].ToUInt16Clamped(),
             this._player.Attributes[Stats.CurrentHealth].ToUInt16Clamped(),
             this._player.Attributes[Stats.MaximumHealth].ToUInt16Clamped(),
             this._player.Attributes[Stats.CurrentMana].ToUInt16Clamped(),
@@ -61,7 +61,7 @@ public class UpdateCharacterStatsPlugIn097 : IUpdateCharacterStatsPlugIn
             this._player.SelectedCharacter.CharacterStatus.Convert(),
             (ushort)this._player.SelectedCharacter.UsedFruitPoints,
             this._player.SelectedCharacter.GetMaximumFruitPoints(),
-            (ushort)this._player.Attributes[Stats.BaseLeadership])
+            this._player.Attributes[Stats.BaseLeadership].ToUInt16Clamped())
             .ConfigureAwait(false);
 
         await this._player.InvokeViewPlugInAsync<IApplyKeyConfigurationPlugIn>(p => p.ApplyKeyConfigurationAsync()).ConfigureAwait(false);

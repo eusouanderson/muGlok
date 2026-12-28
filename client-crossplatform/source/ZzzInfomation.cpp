@@ -4122,15 +4122,17 @@ void CHARACTER_MACHINE::CalculateWalkSpeed()
 
 void CHARACTER_MACHINE::CalculateNextExperince()
 {
-
 	Character.Experience = Character.NextExperince;
-	Character.NextExperince = (9+Character.Level)*(Character.Level)*(Character.Level)*10;
+	const unsigned long long lv = static_cast<unsigned long long>(Character.Level);
+	unsigned long long next = (9ULL + lv) * lv * lv * 10ULL;
 
     if ( Character.Level > 255 )
     {
-        int LevelOver_N = Character.Level - 255;
-        Character.NextExperince += (9+LevelOver_N)*LevelOver_N*LevelOver_N*1000;
+        const unsigned long long level_over = static_cast<unsigned long long>(Character.Level - 255);
+        next += (9ULL + level_over) * level_over * level_over * 1000ULL;
     }
+
+	Character.NextExperince = (next > 0xFFFFFFFFULL) ? 0xFFFFFFFFU : static_cast<DWORD>(next);
 }
 
 void CHARACTER_MACHINE::CalulateMasterLevelNextExperience()

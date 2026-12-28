@@ -1,4 +1,4 @@
-﻿// <copyright file="UpdateCharacterStatsPlugIn075.cs" company="MUnique">
+// <copyright file="UpdateCharacterStatsPlugIn075.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -42,13 +42,13 @@ public class UpdateCharacterStatsPlugIn075 : IUpdateCharacterStatsPlugIn
             this._player.Position.X,
             this._player.Position.Y,
             (byte)this._player.SelectedCharacter!.CurrentMap!.Number,
-            (uint)this._player.SelectedCharacter.Experience,
-            (uint)this._player.GameServerContext.ExperienceTable[(int)this._player.Attributes![Stats.Level] + 1],
-            (ushort)Math.Max(this._player.SelectedCharacter.LevelUpPoints, 0),
-            (ushort)this._player.Attributes[Stats.BaseStrength],
-            (ushort)this._player.Attributes[Stats.BaseAgility],
-            (ushort)this._player.Attributes[Stats.BaseVitality],
-            (ushort)this._player.Attributes[Stats.BaseEnergy],
+            (uint)Math.Min(this._player.SelectedCharacter.Experience, uint.MaxValue),
+            (uint)Math.Min(this._player.GameServerContext.GetExperienceForLevel((int)this._player.Attributes![Stats.Level] + 1), uint.MaxValue),
+            InfiniteLevelPacketExtensions.ClampToUInt16(this._player.SelectedCharacter.LevelUpPoints),
+            this._player.Attributes[Stats.BaseStrength].ToUInt16Clamped(),
+            this._player.Attributes[Stats.BaseAgility].ToUInt16Clamped(),
+            this._player.Attributes[Stats.BaseVitality].ToUInt16Clamped(),
+            this._player.Attributes[Stats.BaseEnergy].ToUInt16Clamped(),
             this._player.Attributes[Stats.CurrentHealth].ToUInt16Clamped(),
             this._player.Attributes[Stats.MaximumHealth].ToUInt16Clamped(),
             this._player.Attributes[Stats.CurrentMana].ToUInt16Clamped(),

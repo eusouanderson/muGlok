@@ -537,6 +537,7 @@ add_library(mu_android_bootstrap SHARED
     ${MU_ROOT_DIR}/source/Platform/Enhanced/EnhancedAtmosphere.cpp
     ${MU_ROOT_DIR}/source/Platform/Enhanced/EnhancedEquipmentFx.cpp
     ${MU_ROOT_DIR}/source/Platform/LegacyTree/LegacyTreeStore.cpp
+    ${MU_ROOT_DIR}/source/Platform/InfiniteLevelStore.cpp
     ${MU_ROOT_DIR}/source/NewUILegacyTreeWindow.cpp
     ${MU_ROOT_DIR}/source/Platform/Combat/TargetManager.cpp
     ${MU_ROOT_DIR}/source/Platform/Combat/SkillController.cpp

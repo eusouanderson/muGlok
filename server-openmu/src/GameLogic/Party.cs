@@ -418,10 +418,60 @@ public sealed class Party : AsyncDisposable
     private static async ValueTask<int> AwardExperienceAsync(Player player, float perLevel, IAttackable killed)
     {
         var attributes = player.Attributes!;
-        var isAtMaxLevel = (short)attributes[Stats.Level] == player.GameContext.Configuration.MaximumLevel;
+        var currentLevel = (int)attributes[Stats.Level];
         var isMasterClass = player.SelectedCharacter?.CharacterClass?.IsMasterClass ?? false;
 
-        if (isAtMaxLevel && isMasterClass)
+        if (!player.GameContext.IsInfiniteLevelEnabled)
+        {
+            var isAtMaxLevel = currentLevel == player.GameContext.Configuration.MaximumLevel;
+            if (isAtMaxLevel && isMasterClass)
+            {
+                var masterExpClassic = perLevel
+                                       * attributes[Stats.TotalLevel]
+                                       * player.GameContext.MasterExperienceRate
+                                       * (attributes[Stats.MasterExperienceRate] + attributes[Stats.BonusExperienceRate]);
+                var expClassic = await ApplyExperienceCalculationPlugInsAsync(player, killed, true, masterExpClassic).ConfigureAwait(false);
+
+                await player.AddMasterExperienceAsync(expClassic, killed).ConfigureAwait(false);
+                await NotifyGainedExperienceAsync(player, expClassic, killed, true).ConfigureAwait(false);
+                return expClassic;
+            }
+
+            var calcClassic = perLevel
+                              * attributes[Stats.TotalLevel]
+                              * player.GameContext.ExperienceRate
+                              * (attributes[Stats.ExperienceRate] + attributes[Stats.BonusExperienceRate]);
+            var normalClassic = await ApplyExperienceCalculationPlugInsAsync(player, killed, false, calcClassic).ConfigureAwait(false);
+
+            if (!isAtMaxLevel)
+            {
+                await player.AddExperienceAsync(normalClassic, killed).ConfigureAwait(false);
+                await NotifyGainedExperienceAsync(player, normalClassic, killed, false).ConfigureAwait(false);
+            }
+
+            return normalClassic;
+        }
+
+        var isMasterEligible = currentLevel >= player.GameContext.Configuration.MaximumLevel
+                               && isMasterClass
+                               && (int)attributes[Stats.MasterLevel] < player.GameContext.Configuration.MaximumMasterLevel;
+
+        // Always award normal cumulative experience so characters keep leveling beyond 400.
+        // The share is weighted by the total level, because the experience per level is calculated
+        // by the sum of the total levels.
+        var calculatedExperience = perLevel
+                                   * attributes[Stats.TotalLevel]
+                                   * player.GameContext.ExperienceRate
+                                   * (attributes[Stats.ExperienceRate] + attributes[Stats.BonusExperienceRate]);
+        var normalExperience = await ApplyExperienceCalculationPlugInsAsync(player, killed, false, calculatedExperience).ConfigureAwait(false);
+
+        if (normalExperience > 0)
+        {
+            await player.AddExperienceAsync(normalExperience, killed).ConfigureAwait(false);
+            await NotifyGainedExperienceAsync(player, normalExperience, killed, false).ConfigureAwait(false);
+        }
+
+        if (isMasterEligible)
         {
             var masterExperience = perLevel
                                    * attributes[Stats.TotalLevel]
@@ -429,29 +479,18 @@ public sealed class Party : AsyncDisposable
                                    * (attributes[Stats.MasterExperienceRate] + attributes[Stats.BonusExperienceRate]);
             var exp = await ApplyExperienceCalculationPlugInsAsync(player, killed, true, masterExperience).ConfigureAwait(false);
 
-            await player.AddMasterExperienceAsync(exp, killed).ConfigureAwait(false);
-            await NotifyGainedExperienceAsync(player, exp, killed, true).ConfigureAwait(false);
-            return exp;
+            if (exp > 0)
+            {
+                await player.AddMasterExperienceAsync(exp, killed).ConfigureAwait(false);
+                await NotifyGainedExperienceAsync(player, exp, killed, true).ConfigureAwait(false);
+            }
+
+            if (normalExperience <= 0)
+            {
+                return exp;
+            }
         }
 
-        // The share is weighted by the total level, because the experience per level is calculated
-        // by the sum of the total levels. Otherwise, a member with master levels which is still below
-        // the maximum level (e.g. after a reset) would lose the share of its master levels.
-        var calculatedExperience = perLevel
-                                   * attributes[Stats.TotalLevel]
-                                   * player.GameContext.ExperienceRate
-                                   * (attributes[Stats.ExperienceRate] + attributes[Stats.BonusExperienceRate]);
-        var normalExperience = await ApplyExperienceCalculationPlugInsAsync(player, killed, false, calculatedExperience).ConfigureAwait(false);
-
-        if (!isAtMaxLevel)
-        {
-            await player.AddExperienceAsync(normalExperience, killed).ConfigureAwait(false);
-            await NotifyGainedExperienceAsync(player, normalExperience, killed, false).ConfigureAwait(false);
-        }
-
-        // At the maximum level without the master quest no experience is awarded, but the amount is
-        // still returned: the money drop is derived from it, and a solo kill returns it as well
-        // (see Player.AddExpAfterKillAsync), so such a member must not end up without any money.
         return normalExperience;
     }
 

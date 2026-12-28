@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Platform/MonsterHealthBarStore.h"
 #include "Platform/LegacyTree/LegacyTreeStore.h"
+#include "Platform/InfiniteLevelStore.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyClientRuntime.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
@@ -912,6 +913,7 @@ BOOL ReceiveJoinMapServer(BYTE* ReceiveBuffer, BOOL bEncrypted)
 	MouseLButton = false;
 	platform::GetMonsterHealthBarStore().Clear();
 	platform::legacy_tree::GetLegacyTreeStore().Clear();
+	platform::infinite_level::GetInfiniteLevelStore().Clear();
 
 	LPPRECEIVE_JOIN_MAP_SERVER Data = (LPPRECEIVE_JOIN_MAP_SERVER)ReceiveBuffer;
 
@@ -6504,9 +6506,20 @@ void ReceiveLevelUp(BYTE* ReceiveBuffer)
 	}
 
 	unicode::t_char szText[256] = { NULL, };
-	WORD iExp = CharacterAttribute->NextExperince - CharacterAttribute->Experience;
-	sprintf(szText, GlobalText[486], iExp);
-	g_pChatListBox->AddText("", szText, SEASON3B::TYPE_SYSTEM_MESSAGE);
+	if (!platform::infinite_level::GetInfiniteLevelStore().IsSynced() && CharacterAttribute->NextExperince > CharacterAttribute->Experience)
+	{
+		unsigned long long iExp = static_cast<unsigned long long>(CharacterAttribute->NextExperince - CharacterAttribute->Experience);
+		sprintf(szText, GlobalText[486], static_cast<unsigned int>(std::min<unsigned long long>(iExp, 0xFFFFFFFFULL)));
+		g_pChatListBox->AddText("", szText, SEASON3B::TYPE_SYSTEM_MESSAGE);
+	}
+
+	if (gCharacterManager.IsThirdClass(Hero->Class) == true && CharacterAttribute->Level >= 401)
+	{
+		if (CharacterAttribute->LifeMax > 0) Master_Level_Data.wMaxLife = static_cast<WORD>(std::min<DWORD>(CharacterAttribute->LifeMax, 65535U));
+		if (CharacterAttribute->ManaMax > 0) Master_Level_Data.wMaxMana = static_cast<WORD>(std::min<DWORD>(CharacterAttribute->ManaMax, 65535U));
+		if (CharacterAttribute->ShieldMax > 0) Master_Level_Data.wMaxShield = static_cast<WORD>(std::min<DWORD>(CharacterAttribute->ShieldMax, 65535U));
+		if (CharacterAttribute->SkillManaMax > 0) Master_Level_Data.wMaxBP = static_cast<WORD>(std::min<DWORD>(CharacterAttribute->SkillManaMax, 65535U));
+	}
 
 	CharacterMachine->CalculateNextExperince();
 
@@ -13550,6 +13563,53 @@ BOOL TranslateProtocol(int HeadCode, BYTE* ReceiveBuffer, int Size, BOOL bEncryp
 				static_cast<size_t>(Size),
 				(WorldTime > 0.0) ? static_cast<uint64_t>(WorldTime) : 0ULL);
 			return 1;
+		case 0xE7:
+		{
+			auto& store = platform::infinite_level::GetInfiniteLevelStore();
+			const auto prev = store.Snapshot();
+			if (store.HandlePacket(ReceiveBuffer, static_cast<size_t>(Size)))
+			{
+				const auto& snap = store.Snapshot();
+				const bool statsChanged = !prev.synced
+					|| prev.level != snap.level
+					|| prev.strength != snap.strength
+					|| prev.agility != snap.agility
+					|| prev.vitality != snap.vitality
+					|| prev.energy != snap.energy
+					|| prev.leadership != snap.leadership;
+
+				CharacterAttribute->Level = static_cast<WORD>(std::min<uint32_t>(snap.level, 65535U));
+				CharacterAttribute->LevelUpPoint = snap.level_up_points;
+				CharacterAttribute->Strength = snap.strength;
+				CharacterAttribute->Dexterity = snap.agility;
+				CharacterAttribute->Vitality = snap.vitality;
+				CharacterAttribute->Energy = snap.energy;
+				CharacterAttribute->Charisma = snap.leadership;
+				if (snap.max_health > 0)
+				{
+					CharacterAttribute->LifeMax = snap.max_health;
+					if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+					{
+						Master_Level_Data.wMaxLife = static_cast<WORD>(std::min<uint32_t>(snap.max_health, 65535U));
+					}
+				}
+				if (snap.max_mana > 0)
+				{
+					CharacterAttribute->ManaMax = snap.max_mana;
+					if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
+					{
+						Master_Level_Data.wMaxMana = static_cast<WORD>(std::min<uint32_t>(snap.max_mana, 65535U));
+					}
+				}
+				CharacterAttribute->Experience = static_cast<DWORD>(std::min<uint64_t>(snap.exp_in_level, 0xFFFFFFFFULL));
+				CharacterAttribute->NextExperince = static_cast<DWORD>(std::min<uint64_t>(snap.exp_needed_in_level, 0xFFFFFFFFULL));
+				if (statsChanged)
+				{
+					CharacterMachine->CalculateAll();
+				}
+			}
+			return 1;
+		}
 		case 0x70:
 			GCCustomPreviewCharListRecv((PMSG_CUSTOM_PREVIEW_CHAR_LIST_RECV*)ReceiveBuffer);
 			return 1;

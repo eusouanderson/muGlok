@@ -1,4 +1,4 @@
-﻿// <copyright file="UpdateCharacterStatsExtendedPlugIn.cs" company="MUnique">
+// <copyright file="UpdateCharacterStatsExtendedPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -43,7 +43,7 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
         var character = this._player.SelectedCharacter!;
         var attributes = this._player.Attributes!;
         var map = character.CurrentMap!;
-        var experienceForNextLevel = this._player.GameServerContext.ExperienceTable[(int)attributes[Stats.Level] + 1];
+        var experienceForNextLevel = this._player.GameServerContext.GetExperienceForLevel((int)attributes[Stats.Level] + 1);
 
         // Written by hand instead of with the generated sender, to clear the packet first: its unused
         // byte 89 would keep what an earlier packet left in the reused output buffer.
@@ -59,12 +59,12 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
                 MapId = ShortExtensions.ToUnsigned(map.Number),
                 CurrentExperience = (ulong)character.Experience,
                 ExperienceForNextLevel = (ulong)experienceForNextLevel,
-                LevelUpPoints = (ushort)Math.Max(0, character.LevelUpPoints),
-                Strength = (ushort)attributes[Stats.BaseStrength],
-                Agility = (ushort)attributes[Stats.BaseAgility],
-                Vitality = (ushort)attributes[Stats.BaseVitality],
-                Energy = (ushort)attributes[Stats.BaseEnergy],
-                Leadership = (ushort)attributes[Stats.BaseLeadership],
+                LevelUpPoints = InfiniteLevelPacketExtensions.ClampToUInt16(character.LevelUpPoints),
+                Strength = attributes[Stats.BaseStrength].ToUInt16Clamped(),
+                Agility = attributes[Stats.BaseAgility].ToUInt16Clamped(),
+                Vitality = attributes[Stats.BaseVitality].ToUInt16Clamped(),
+                Energy = attributes[Stats.BaseEnergy].ToUInt16Clamped(),
+                Leadership = attributes[Stats.BaseLeadership].ToUInt16Clamped(),
                 CurrentHealth = (uint)attributes[Stats.CurrentHealth],
                 MaximumHealth = (uint)attributes[Stats.MaximumHealth],
                 CurrentMana = (uint)attributes[Stats.CurrentMana],
@@ -92,6 +92,7 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
         }
 
         await connection.SendAsync(WritePacket).ConfigureAwait(false);
+        await this._player.SendInfiniteLevelSyncAsync().ConfigureAwait(false);
 
         if (character.CharacterClass!.IsMasterClass)
         {

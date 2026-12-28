@@ -1,5 +1,16 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-28 — `TASK-240` (Níveis Infinitos e Acumulativos) + `TASK-241` (Fix Clone/Inventário Árvore do Legado) e Release `v0.1.0-alpha.43`
+- **`TASK-241` (OpenMU Server):** corrigido o bug em que upar ou resetar um nó na Árvore do Legado (`T`) clonava o herói e fazia os itens equipados sumirem visualmente até relogar. Causa raiz: `LegacyTreeUpgradeNodePacketHandlerPlugIn` e `LegacyTreeResetPacketHandlerPlugIn` enviavam `0xF3 0x03` via `IUpdateCharacterStatsPlugIn.UpdateCharacterStatsAsync()` no meio do mapa. Substituído por refresh incremental via `IUpdateStatsPlugIn` (`MaximumHealth`/`CurrentHealth`/`MaximumMana`/`CurrentMana`) + `SendInfiniteLevelSyncAsync()`.
+- **`TASK-240` (OpenMU + Cliente PC/Android, `COMPILED_PENDING_LIVE_VALIDATION`):**
+  - **OpenMU:** criado `InfiniteLevelCurve.cs` (paridade exata S6 `1..400`, continuação `Int128` overflow-safe até `16.000.000` sem erro de precisão `float`), gate `IGameContext.IsInfiniteLevelEnabled` (`MaximumLevel >= 400`, zero migração de banco e 100% compatível com testes upstream), XP normal infinita + Master XP em paralelo em `PlayerExperience.cs` e `Party.cs`, teto de penalidade de XP base em `400` (`AttackableExtensions.cs`), suporte seguro em morte/reset/`/setlevel`, *clamping* `ushort` nos pacotes clássicos (`UpdateCharacterStats*`, `UpdateLevel*`, `ShowCharacterList*`) e novo pacote **`0xC1 0x3C 0xF3 0xE7`** (`InfiniteLevelPacketExtensions.cs`, documentado em `docs/PROTOCOL_GATE_OPENMU.md`).
+  - **Cliente (PC + Android):** criado `Platform/InfiniteLevelStore.{h,cpp}` (compatível C++14/C++17), registrado em `Main.vcxproj` e `CMakeLists.txt`, integrado em `WSclient.cpp` (`0xE7`, `Clear()` no join, sync de `Master_Level_Data` para 3ª classe `>= 401`), `ZzzInfomation.cpp` (cálculo `uint64_t` sem overflow em `CalculateNextExperince`), `NewUIMainFrameWindow.cpp` (barra e tooltip 64-bit) e `NewUICharacterInfoWindow.cpp` (nível `uint32_t`, pontos `uint32_t`, XP compacta mantendo `GlobalText[217]` quando não sincronizado).
+- **Verificação:**
+  - OpenMU NUnit: **`56/56 PASS` (`Failed: 0`)** (`InfiniteLevelTests`, `LegacyTreeTests`, `ExperienceRateSplitTest`, `ExperiencePlugInTests`, `PartyExperienceBonusTest`).
+  - C++17 offline (`-Wall -Wextra -Werror`): **`9/9` suítes PASS** (incluindo `InfiniteLevelStoreTests` `4/4` também em `-std=c++14`).
+  - Windows PC (`Main.exe`): **`MSBUILD_EXIT=0` (`00:16`, `7.833.088` B, SHA-256 `89bdaff2f627317a2aa6bc9c704b41f8cadf1aecb784a0295986077133beecea`)** em `run-pc-test\` e `releases\`.
+  - Android Full APK (`arm64-v8a`, `-WithClientData`): **`GRADLE_EXIT=0` (`06:26`)**, **`APKSIGNER_EXIT=0` (v2)**, `1.335.413.099` B, SHA-256 `97b49afa970eaebadce46916c93c90a686d201f2c6a747a13a478b930abdf5f9`.
+
 ## 2026-12-28 — `TASK-230` + Árvore do Legado V1 (`LT-001`–`LT-011`) e Release `v0.1.0-alpha.42`
 - **`TASK-230` (Windows PC):** removida a pílula flutuante `AUTO ON` / `CFG` do canto superior esquerdo (que cobria o mapa aberto) em `Win32AutoHelperUi.{h,cpp}` e movida para **`ESC → Opções → aba Auto`** em `NewUIOptionWindow.cpp` (3 abas: `Geral | Visual | Auto`, 5 toggles rápidos + botão `Config. / Filtro Itens`).
 - **Árvore do Legado V1 (`LT-001`–`LT-011`, `docs/legacy-tree/`, `COMPILED_PENDING_LIVE_VALIDATION`):**

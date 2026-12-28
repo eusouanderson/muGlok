@@ -5,6 +5,18 @@
 ## P0 — Crítico
 Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e caches upstream já sanitizados em `af35d9f`).
 
+- [ ] `TASK-241` — Corrigir clone do herói e sumiço visual de equipamentos ao distribuir/resetar pontos da Árvore do Legado
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P0
+  - **Descrição:** `LegacyTreeUpgradeNodePacketHandlerPlugIn` e `LegacyTreeResetPacketHandlerPlugIn` chamavam `IUpdateCharacterStatsPlugIn.UpdateCharacterStatsAsync()`, disparando `0xF3 0x03` (`ReceiveJoinMapServer`) no meio do mapa — o cliente tratava como nova entrada em mapa, clonando o herói e zerando a exibição local do inventário até relogar. Substituído por `IUpdateStatsPlugIn` (`MaximumHealth`/`CurrentHealth`/`MaximumMana`/`CurrentMana`) + `SendInfiniteLevelSyncAsync()`.
+  - **Critérios de aceite:** Ao upar nó ou resetar na janela `T`, nenhum clone aparece e os itens equipados permanecem visíveis sem precisar relogar.
+
+- [ ] `TASK-240` — Níveis acumulativos e infinitos (`1 → 16.000.000`) no servidor OpenMU e cliente PC + Android
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P1
+  - **Descrição:** Removido o teto clássico nível `400` via `InfiniteLevelCurve.cs` (curva exata S6 em `1..400`, rampa `Int128` overflow-safe em `401..16.000.000`), gate `IsInfiniteLevelEnabled` (`MaximumLevel >= 400`), XP normal infinita + Master XP em paralelo para 3ª classe, clamping seguro `uint16` nos pacotes clássicos e extensão autoritativa `0xC1 0x3C 0xF3 0xE7` (`InfiniteLevelStore.{h,cpp}` + `WSclient.cpp` + `NewUIMainFrameWindow.cpp` + `NewUICharacterInfoWindow.cpp`).
+  - **Critérios de aceite:** Personagens continuam ganhando XP, subindo `400 → 401 → 402 → ...`, acumulando pontos/atributos, mantendo Master Level ativo e exibindo nível/XP reais no HUD e na janela `C` (PC e Android).
+
 ## P1 — Alta
 - [x] `TASK-004` — Compilar APK Android limpo no Windows e publicar GitHub Release `v0.1.0-alpha.1` (`arm64-v8a`)
   - **Status:** DONE

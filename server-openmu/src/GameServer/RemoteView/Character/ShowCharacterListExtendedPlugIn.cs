@@ -1,4 +1,4 @@
-﻿// <copyright file="ShowCharacterListExtendedPlugIn.cs" company="MUnique">
+// <copyright file="ShowCharacterListExtendedPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -89,7 +89,7 @@ public class ShowCharacterListExtendedPlugIn : IShowCharacterListPlugIn
                 var characterData = packet[j];
                 characterData.SlotIndex = character.CharacterSlot;
                 characterData.Name = character.Name;
-                characterData.Level = (ushort)(character.Attributes.FirstOrDefault(s => s.Definition == Stats.Level)?.Value ?? 1);
+                characterData.Level = InfiniteLevelPacketExtensions.ClampLevelToUInt16(character.Attributes.FirstOrDefault(s => s.Definition == Stats.Level)?.Value ?? 1);
                 characterData.Status = character.CharacterStatus.Convert();
                 characterData.GuildPosition = guildPositions[j].Convert();
                 appearanceSerializer.WriteAppearanceData(characterData.Appearance, new CharacterAppearanceDataAdapter(character), false);

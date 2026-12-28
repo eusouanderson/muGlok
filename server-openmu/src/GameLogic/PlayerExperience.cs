@@ -35,32 +35,64 @@ internal sealed class PlayerExperience
     /// <returns>The gained experience.</returns>
     public async ValueTask<int> AddAfterKillAsync(IAttackable killedObject)
     {
-        if (!this.TryGetExperienceKind(out var isMasterExperience))
+        if (this._player.SelectedCharacter?.CharacterClass is not { } characterClass
+            || this._player.Attributes is not { } attributes)
         {
             return 0;
         }
 
-        var experience = await this.CalculateAfterKillAsync(killedObject).ConfigureAwait(false);
-        if (experience == 0)
+        if (!this._player.GameContext.IsInfiniteLevelEnabled)
         {
-            return 0;
+            var isMasterClassic = characterClass.IsMasterClass
+                                  && (int)attributes[Stats.Level] == this._player.GameContext.Configuration.MaximumLevel;
+            var expClassic = await this.CalculateAfterKillCoreAsync(killedObject, isMasterClassic).ConfigureAwait(false);
+            if (expClassic == 0)
+            {
+                return 0;
+            }
+
+            if (isMasterClassic)
+            {
+                await this.AddMasterExperienceAsync(expClassic, killedObject).ConfigureAwait(false);
+            }
+            else
+            {
+                await this.AddExperienceAsync(expClassic, killedObject).ConfigureAwait(false);
+            }
+
+            if (this._player.GameContext.PlugInManager.GetPlugInPoint<IPlayerGainedExperiencePlugIn>() is { } classicPlugIn)
+            {
+                await classicPlugIn.PlayerGainedExperienceAsync(this._player, expClassic, killedObject, isMasterClassic).ConfigureAwait(false);
+            }
+
+            return expClassic;
         }
 
-        if (isMasterExperience)
+        var normalExperience = await this.CalculateAfterKillCoreAsync(killedObject, isMasterExperience: false).ConfigureAwait(false);
+        if (normalExperience > 0)
         {
-            await this.AddMasterExperienceAsync(experience, killedObject).ConfigureAwait(false);
-        }
-        else
-        {
-            await this.AddExperienceAsync(experience, killedObject).ConfigureAwait(false);
-        }
-
-        if (this._player.GameContext.PlugInManager.GetPlugInPoint<IPlayerGainedExperiencePlugIn>() is { } plugInPoint)
-        {
-            await plugInPoint.PlayerGainedExperienceAsync(this._player, experience, killedObject, isMasterExperience).ConfigureAwait(false);
+            await this.AddExperienceAsync(normalExperience, killedObject).ConfigureAwait(false);
+            if (this._player.GameContext.PlugInManager.GetPlugInPoint<IPlayerGainedExperiencePlugIn>() is { } normalPlugIn)
+            {
+                await normalPlugIn.PlayerGainedExperienceAsync(this._player, normalExperience, killedObject, false).ConfigureAwait(false);
+            }
         }
 
-        return experience;
+        var masterExperience = 0;
+        if (this.CanGainMasterExperience())
+        {
+            masterExperience = await this.CalculateAfterKillCoreAsync(killedObject, isMasterExperience: true).ConfigureAwait(false);
+            if (masterExperience > 0)
+            {
+                await this.AddMasterExperienceAsync(masterExperience, killedObject).ConfigureAwait(false);
+                if (this._player.GameContext.PlugInManager.GetPlugInPoint<IPlayerGainedExperiencePlugIn>() is { } masterPlugIn)
+                {
+                    await masterPlugIn.PlayerGainedExperienceAsync(this._player, masterExperience, killedObject, true).ConfigureAwait(false);
+                }
+            }
+        }
+
+        return normalExperience > 0 ? normalExperience : masterExperience;
     }
 
     /// <summary>
@@ -68,9 +100,14 @@ internal sealed class PlayerExperience
     /// </summary>
     /// <param name="killedObject">The killed monster.</param>
     /// <returns>The calculated experience amount.</returns>
-    public async ValueTask<int> CalculateAfterKillAsync(IAttackable killedObject)
+    public ValueTask<int> CalculateAfterKillAsync(IAttackable killedObject)
     {
-        if (!this.TryGetExperienceKind(out var isMasterExperience)
+        return this.CalculateAfterKillCoreAsync(killedObject, isMasterExperience: false);
+    }
+
+    private async ValueTask<int> CalculateAfterKillCoreAsync(IAttackable killedObject, bool isMasterExperience)
+    {
+        if (this._player.SelectedCharacter?.CharacterClass is null
             || this._player.Attributes is not { } attributes)
         {
             return 0;
@@ -129,23 +166,21 @@ internal sealed class PlayerExperience
     }
 
     /// <summary>
-    /// Determines whether the player gains master experience instead of normal experience.
+    /// Determines whether the player can also earn master experience in parallel with infinite normal leveling.
     /// </summary>
-    /// <param name="isMasterExperience">If set to <c>true</c>, master experience is gained.</param>
-    /// <returns><c>True</c>, if the player can gain experience at all; Otherwise, <c>false</c>.</returns>
-    private bool TryGetExperienceKind(out bool isMasterExperience)
+    private bool CanGainMasterExperience()
     {
-        isMasterExperience = false;
         if (this._player.SelectedCharacter?.CharacterClass is not { } characterClass
             || this._player.Attributes is not { } attributes)
         {
             return false;
         }
 
-        var currentLevel = (short)attributes[Stats.Level];
-        var isMaxLevel = currentLevel == this._player.GameContext.Configuration.MaximumLevel;
-        isMasterExperience = characterClass.IsMasterClass && isMaxLevel;
-        return true;
+        var currentLevel = (int)attributes[Stats.Level];
+        var currentMasterLevel = (int)attributes[Stats.MasterLevel];
+        return characterClass.IsMasterClass
+               && currentLevel >= this._player.GameContext.Configuration.MaximumLevel
+               && currentMasterLevel < this._player.GameContext.Configuration.MaximumMasterLevel;
     }
 
     private async ValueTask AddMasterExperienceCoreAsync(int experience, IAttackable? killedObject)
@@ -197,10 +232,14 @@ internal sealed class PlayerExperience
     private async ValueTask AddExperienceCoreAsync(int experience, IAttackable? killedObject)
     {
         var player = this._player;
+        var maxLevel = player.GameContext.IsInfiniteLevelEnabled
+            ? InfiniteLevelCurve.MaxSafeLevel
+            : player.GameContext.Configuration.MaximumLevel;
         var remainingExperience = experience;
         while (remainingExperience > 0)
         {
-            if (player.Attributes![Stats.Level] >= player.GameContext.Configuration.MaximumLevel)
+            var currentLevel = (int)player.Attributes![Stats.Level];
+            if (currentLevel >= maxLevel)
             {
                 await player.InvokeViewPlugInAsync<IAddExperiencePlugIn>(p => p.AddExperienceAsync(0, killedObject, ExperienceType.MaxLevelReached)).ConfigureAwait(false);
                 return;
@@ -208,11 +247,11 @@ internal sealed class PlayerExperience
 
             long gainedExperience = remainingExperience;
             bool isLevelUp = false;
-            var expTable = player.GameContext.ExperienceTable;
-            var expForNextLevel = expTable[(int)player.Attributes[Stats.Level] + 1];
-            if (expForNextLevel - player.SelectedCharacter!.Experience < gainedExperience)
+            var expForNextLevel = player.GameContext.GetExperienceForLevel(currentLevel + 1);
+            var remainingForNextLevel = expForNextLevel - player.SelectedCharacter!.Experience;
+            if (remainingForNextLevel <= gainedExperience)
             {
-                gainedExperience = expForNextLevel - player.SelectedCharacter.Experience;
+                gainedExperience = Math.Max(0L, remainingForNextLevel);
                 isLevelUp = true;
             }
 
@@ -225,7 +264,7 @@ internal sealed class PlayerExperience
                 return;
             }
 
-            player.Attributes[Stats.Level]++;
+            player.Attributes[Stats.Level] = currentLevel + 1;
             player.SelectedCharacter.LevelUpPoints += (int)player.Attributes[Stats.PointsPerLevelUp];
             player.SetReclaimableAttributesToMaximum();
             player.Logger.LogDebug("Character {0} leveled up to {1}", player.SelectedCharacter.Name, player.Attributes[Stats.Level]);
@@ -237,7 +276,7 @@ internal sealed class PlayerExperience
 
             remainingExperience -= (int)gainedExperience;
             if (remainingExperience <= 0
-                || player.Attributes[Stats.Level] >= player.GameContext.Configuration.MaximumLevel
+                || (int)player.Attributes[Stats.Level] >= maxLevel
                 || player.GameContext.Configuration.PreventExperienceOverflow)
             {
                 return;

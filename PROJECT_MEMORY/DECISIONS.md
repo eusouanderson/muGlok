@@ -64,3 +64,17 @@
 - **Contexto:** `AGENTS.md` e `references/comandos-build.md` forçavam `1 worker` fixo (`--no-daemon`) mesmo com 6–9 GB livres no host (`i7-9700`, `15,93 GB` RAM), `build.gradle` apagava e recopiava `1,3 GB` de `Data/` em todo build, e logs verbosos de compilação entravam crus no contexto consumindo tokens em excesso.
 - **Decisão:** Adotar paralelismo adaptativo pela RAM livre (1 build pesado por vez + prioridade `BelowNormal` no Windows; 2–4 workers com ≥ 5 GB livres, caindo para 1 worker só abaixo de 3 GB; WSL2 `-m:2` com ≥ 2 GiB livre), loop rápido Android sem `-WithClientData` durante debug, `project.sync` incremental em `app/build.gradle` (sem `delete(generatedAssetsDir)`) e redirecionamento obrigatório de logs verbosos para arquivo (`I:\MuGlok-Dev\logs\` / `/tmp/`) retornando apenas resumo curto ao agente.
 - **Impacto:** `.agents/skills/mu-wsl-windows-build/SKILL.md`, `references/comandos-build.md`, `AGENTS.md`, `tools/build-android-apk-safe.ps1`, `client-crossplatform/android/app/build.gradle`.
+
+## DEC-008 — Níveis acumulativos e infinitos (`TASK-240`) com gate `IsInfiniteLevelEnabled` e sync `0xF3 0xE7`
+- **Data:** `2026-12-28`
+- **Status:** Aceita
+- **Contexto:** O OpenMU limitava o nível em `GameConfiguration.MaximumLevel = 400` e usava array fixo `ExperienceTable[maximumLevel + 2]`, enquanto os pacotes clássicos (`0xF3 0x00/0x03/0x05`) usam `uint16` (`65.535`) e o cliente calculava `NextExperince` em 32 bits.
+- **Decisão:** Manter a tabela clássica S6 para `1..400`, estender dinamicamente com `InfiniteLevelCurve` (`Int128` overflow-safe até `16.000.000`, precisão exata de `float`), ativar automaticamente via `IGameContext.IsInfiniteLevelEnabled => Configuration.MaximumLevel >= 400` (zero migração de banco e preservação total dos testes upstream com `MaximumLevel = 2/10`), rodar Master XP em paralelo para 3ª classe e sincronizar o cliente PC+Android com `0xC1 0x3C 0xF3 0xE7` (`InfiniteLevelStore`).
+- **Impacto:** `InfiniteLevelCurve.cs`, `InfiniteLevelPacketExtensions.cs`, `PlayerExperience.cs`, `Party.cs`, `RemoteView/Character/*`, `Platform/InfiniteLevelStore.{h,cpp}`, `WSclient.cpp`, `ZzzInfomation.cpp`, `NewUIMainFrameWindow.cpp`, `NewUICharacterInfoWindow.cpp`, `docs/PROTOCOL_GATE_OPENMU.md`.
+
+## DEC-009 — Atualizações incrementais na Árvore do Legado (nunca `0xF3 0x03` mid-map)
+- **Data:** `2026-12-28`
+- **Status:** Aceita
+- **Contexto:** Chamar `IUpdateCharacterStatsPlugIn.UpdateCharacterStatsAsync()` ao distribuir ou resetar pontos da Árvore do Legado emitia `0xF3 0x03` (`ReceiveJoinMapServer`) no meio do mapa, fazendo o cliente clonar o herói e zerar a exibição do inventário/equipamentos até relogar.
+- **Decisão:** Usar exclusivamente `IUpdateStatsPlugIn` (`MaximumHealth`/`CurrentHealth`/`MaximumMana`/`CurrentMana`) + `SendInfiniteLevelSyncAsync()` em handlers mid-map da Árvore do Legado.
+- **Impacto:** `LegacyTreeUpgradeNodePacketHandlerPlugIn.cs`, `LegacyTreeResetPacketHandlerPlugIn.cs`.

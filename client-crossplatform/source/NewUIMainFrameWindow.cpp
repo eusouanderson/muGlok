@@ -6,6 +6,7 @@
 
 #include "NewUIMainFrameWindow.h"	// self
 #include "NewUIOptionWindow.h"
+#include "Platform/InfiniteLevelStore.h"
 #include "NewUISystem.h"
 #include "UIBaseDef.h"
 #include "DSPlaySound.h"
@@ -811,44 +812,74 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 	__int64 dwExperience;
 	double x, y, width, height;
 
-	wLevel = CharacterAttribute->Level;
-	dwNexExperience = CharacterAttribute->NextExperince;
-	dwExperience = CharacterAttribute->Experience;
+	const auto& infStore = platform::infinite_level::GetInfiniteLevelStore();
+	const bool useInf = infStore.IsSynced();
+	const auto& infSnap = infStore.Snapshot();
+
+	wLevel = useInf ? static_cast<__int64>(infSnap.level) : CharacterAttribute->Level;
+	dwNexExperience = useInf ? static_cast<__int64>(infSnap.exp_needed_in_level) : CharacterAttribute->NextExperince;
+	dwExperience = useInf ? static_cast<__int64>(infSnap.exp_in_level) : CharacterAttribute->Experience;
 
 	x = 0; y = 470; width = 6; height = 4;
 
-	WORD wPriorLevel = wLevel - 1;
-	DWORD dwPriorExperience = 0;
-
-	if (wPriorLevel > 0)
-	{
-		dwPriorExperience = (9 + wPriorLevel) * wPriorLevel * wPriorLevel * 10;
-
-		if (wPriorLevel > 255)
-		{
-			int iLevelOverN = wPriorLevel - 255;
-			dwPriorExperience += (9 + iLevelOverN) * iLevelOverN * iLevelOverN * 1000;
-		}
-	}
-
-	float fNeedExp = dwNexExperience - dwPriorExperience;
-	float fExp = dwExperience - dwPriorExperience;
-
-	if (dwExperience < dwPriorExperience)
-	{
-		fExp = 0.f;
-	}
-
+	float fNeedExp = 1.f;
+	float fExp = 0.f;
 	float fExpBarNum = 0.f;
-	if (fExp > 0.f && fNeedExp > 0)
+	float fProgress = 0.f;
+	__int64 dwPriorExperience = 0;
+
+	if (useInf)
 	{
-		fExpBarNum = (fExp / fNeedExp) * 10.f;
+		fNeedExp = static_cast<float>(infSnap.exp_needed_in_level);
+		fExp = static_cast<float>(infSnap.exp_in_level);
+		const double ratio = infStore.ProgressRatio01();
+		fExpBarNum = static_cast<float>(ratio * 10.0);
+		fProgress = static_cast<float>(infStore.SegmentFill01());
+	}
+	else
+	{
+		const __int64 wPriorLevel = (wLevel > 0) ? (wLevel - 1) : 0;
+		if (wPriorLevel > 0)
+		{
+			unsigned long long prior = (9ULL + static_cast<unsigned long long>(wPriorLevel)) * static_cast<unsigned long long>(wPriorLevel) * static_cast<unsigned long long>(wPriorLevel) * 10ULL;
+			if (wPriorLevel > 255)
+			{
+				const unsigned long long over = static_cast<unsigned long long>(wPriorLevel - 255);
+				prior += (9ULL + over) * over * over * 1000ULL;
+			}
+			dwPriorExperience = static_cast<__int64>(prior);
+		}
+
+		fNeedExp = static_cast<float>(dwNexExperience - dwPriorExperience);
+		fExp = static_cast<float>(dwExperience - dwPriorExperience);
+		if (dwExperience < dwPriorExperience)
+		{
+			fExp = 0.f;
+		}
+		if (fExp > 0.f && fNeedExp > 0.f)
+		{
+			fExpBarNum = (fExp / fNeedExp) * 10.f;
+		}
+		fProgress = fExpBarNum - static_cast<int>(fExpBarNum);
+		if (fProgress < 0.0f) fProgress = 0.0f;
+		if (fProgress > 1.0f) fProgress = 1.0f;
 	}
 
-	float fProgress = fExpBarNum;
-	fProgress = fProgress - (int)fProgress;
-	if (fProgress < 0.0f) fProgress = 0.0f;
-	if (fProgress > 1.0f) fProgress = 1.0f;
+	auto formatExpTip = [&](char* outBuf, size_t outSize)
+	{
+		if (useInf)
+		{
+			std::snprintf(outBuf, outSize, "Lv.%u  Exp: %llu / %llu (%.1f%%)",
+				infSnap.level,
+				static_cast<unsigned long long>(infSnap.exp_in_level),
+				static_cast<unsigned long long>(infSnap.exp_needed_in_level),
+				infStore.ProgressRatio01() * 100.0);
+		}
+		else
+		{
+			std::snprintf(outBuf, outSize, GlobalText[1748], dwExperience, dwNexExperience);
+		}
+	};
 
 	if (platform::enhanced::IsModernHudActive())
 	{
@@ -879,7 +910,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 		if (SEASON3B::CheckMouseIn(static_cast<int>(barX), static_cast<int>(barY - 2.f), static_cast<int>(barMaxW), 10) == true)
 		{
 			char strTipText[256];
-			sprintf_s(strTipText, GlobalText[1748], dwExperience, dwNexExperience);
+			formatExpTip(strTipText, sizeof(strTipText));
 			RenderTipText(static_cast<int>(frame_cx + 280.f), static_cast<int>(static_cast<float>(GetWindowsY) - 64.f), strTipText);
 		}
 		return;
@@ -955,7 +986,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 		if (SEASON3B::CheckMouseIn(barX, barY - 2.f, barMaxW, 8.f) == true)
 		{
 			char strTipText[256];
-			sprintf(strTipText, GlobalText[1748], dwExperience, dwNexExperience);
+			formatExpTip(strTipText, sizeof(strTipText));
 			RenderTipText((int)(frame_cx + 280.f), (int)((float)GetWindowsY - 62.f), strTipText);
 		}
 		return;
@@ -1015,7 +1046,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 	}
 
 	//int iExp = (int)fExpBarNum;
-	int iExp = CharacterAttribute->Level;
+	int iExp = useInf ? static_cast<int>(infSnap.level) : CharacterAttribute->Level;
 
 	x = setPosMidRight(429.f); y = (float)GetWindowsY - 44.f;
 
@@ -1029,7 +1060,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderExperience()
 	{
 		char strTipText[256];
 
-		sprintf(strTipText, GlobalText[1748], dwExperience, dwNexExperience);
+		formatExpTip(strTipText, sizeof(strTipText));
 		RenderTipText(280 + GetWindowsCX(640.f), 418 + (float)(GetWindowsY - 480.f), strTipText);
 	}
 }

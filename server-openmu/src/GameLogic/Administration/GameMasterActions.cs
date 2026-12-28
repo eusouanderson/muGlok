@@ -22,7 +22,9 @@ public static class GameMasterActions
     /// <returns>The action result.</returns>
     public static async ValueTask<GameServerAdminResult> SetLevelAsync(Player player, int level, bool master)
     {
-        var maximum = master ? player.GameContext.Configuration.MaximumMasterLevel : player.GameContext.Configuration.MaximumLevel;
+        var maximum = master
+            ? player.GameContext.Configuration.MaximumMasterLevel
+            : (player.GameContext.IsInfiniteLevelEnabled ? InfiniteLevelCurve.MaxSafeLevel : player.GameContext.Configuration.MaximumLevel);
         if (player.SelectedCharacter is null || player.Attributes is not { } attributes)
         {
             return new(false, "The live character is unavailable. Refresh players_list.");
@@ -40,6 +42,7 @@ public static class GameMasterActions
         }
         else
         {
+            player.SelectedCharacter.Experience = player.GameContext.GetExperienceForLevel(level);
             await player.InvokeViewPlugInAsync<IUpdateLevelPlugIn>(p => p.UpdateLevelAsync()).ConfigureAwait(false);
         }
 

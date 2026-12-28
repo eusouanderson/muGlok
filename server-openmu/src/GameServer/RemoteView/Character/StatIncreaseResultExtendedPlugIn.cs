@@ -1,4 +1,4 @@
-﻿// <copyright file="StatIncreaseResultExtendedPlugIn.cs" company="MUnique">
+// <copyright file="StatIncreaseResultExtendedPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -45,5 +45,10 @@ public class StatIncreaseResultExtendedPlugIn : IStatIncreaseResultPlugIn
             (uint)this._player.Attributes![Stats.MaximumMana],
             (uint)this._player.Attributes![Stats.MaximumShield],
             (uint)this._player.Attributes![Stats.MaximumAbility]).ConfigureAwait(false);
+
+        if (addedPoints > 0)
+        {
+            await this._player.SendInfiniteLevelSyncAsync().ConfigureAwait(false);
+        }
     }
 }

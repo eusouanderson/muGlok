@@ -7,8 +7,10 @@ namespace MUnique.OpenMU.GameServer.MessageHandler.Character;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.LegacyTree;
 using MUnique.OpenMU.GameLogic.Views.Character;
+using MUnique.OpenMU.GameServer.RemoteView;
 using MUnique.OpenMU.GameServer.RemoteView.Character;
 using MUnique.OpenMU.PlugIns;
 
@@ -85,7 +87,18 @@ internal sealed class LegacyTreeResetPacketHandlerPlugIn : ISubPacketHandlerPlug
             // Ignore transient persistence errors in demo mode.
         }
 
-        await player.InvokeViewPlugInAsync<IUpdateCharacterStatsPlugIn>(v => v.UpdateCharacterStatsAsync()).ConfigureAwait(false);
+        if (player.Attributes is { } attrs)
+        {
+            await player.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(v => v.UpdateStatsAsync(Stats.MaximumHealth, attrs[Stats.MaximumHealth])).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(v => v.UpdateStatsAsync(Stats.CurrentHealth, attrs[Stats.CurrentHealth])).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(v => v.UpdateStatsAsync(Stats.MaximumMana, attrs[Stats.MaximumMana])).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(v => v.UpdateStatsAsync(Stats.CurrentMana, attrs[Stats.CurrentMana])).ConfigureAwait(false);
+        }
+
+        if (player is RemotePlayer remotePlayer)
+        {
+            await remotePlayer.SendInfiniteLevelSyncAsync().ConfigureAwait(false);
+        }
         await player.InvokeViewPlugInAsync<ILegacyTreeViewPlugIn>(v =>
             v.SendLegacyTreeResetResultAsync(LegacyUpgradeResult.Ok, updatedState.AvailablePoints, updatedState.ResetCount)).ConfigureAwait(false);
         await player.InvokeViewPlugInAsync<ILegacyTreeViewPlugIn>(v =>

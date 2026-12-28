@@ -118,13 +118,7 @@ public class ResetCharacterAction
     /// <returns>The total experience at the start of the level.</returns>
     internal static long GetExperienceForLevel(IGameContext gameContext, int level)
     {
-        var experienceTable = gameContext.ExperienceTable;
-        if (level <= 0 || experienceTable.Length == 0)
-        {
-            return 0;
-        }
-
-        return experienceTable[Math.Min(level, experienceTable.Length - 1)];
+        return gameContext.GetExperienceForLevel(level);
     }
 
     private async ValueTask ShowMessageAsync(string messageKey, params object?[] args)

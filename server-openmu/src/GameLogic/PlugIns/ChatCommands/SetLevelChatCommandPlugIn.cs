@@ -1,4 +1,4 @@
-﻿// <copyright file="SetLevelChatCommandPlugIn.cs" company="MUnique">
+// <copyright file="SetLevelChatCommandPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -46,9 +46,12 @@ public class SetLevelChatCommandPlugIn : ChatCommandPlugInBase<SetLevelChatComma
             return;
         }
 
-        if (arguments is null || arguments.Level < 1 || arguments.Level > targetPlayer.GameContext.Configuration.MaximumLevel)
+        var maxLevel = targetPlayer.GameContext.IsInfiniteLevelEnabled
+            ? InfiniteLevelCurve.MaxSafeLevel
+            : targetPlayer.GameContext.Configuration.MaximumLevel;
+        if (arguments is null || arguments.Level < 1 || arguments.Level > maxLevel)
         {
-            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.InvalidCharacterLevel), targetPlayer.GameContext.Configuration.MaximumLevel).ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.InvalidCharacterLevel), maxLevel).ConfigureAwait(false);
             return;
         }
 

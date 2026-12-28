@@ -53,3 +53,13 @@ Pacotes server-authoritative compartilhados entre Windows e Android (little-endi
 | S→C | `0xC1` (13 B) | `0xF3 0xE5` | Notificação de primeira derrota de chefe (`bossKey:u16, ptsGained:u8, avail:u16, defeatedCount:u16, totalBosses:u16`). |
 | C→S | `0xC1` (5 B) | `0xF3 0xE6` | Solicita reset pago em Zen (`confirmToken = 0x5A`, rate-limit 1000 ms). |
 | S→C | `0xC1` (9 B) | `0xF3 0xE6` | Resposta de reset (`result:u8, avail:u16, resetCount:u16`). |
+
+## Extensão `0xC1 0x3C 0xF3 0xE7` — Níveis Acumulativos e Infinitos (`TASK-240`)
+
+Sincronização autoritativa servidor → cliente para progressão infinita além do nível 400 e além do limite `uint16` (`65.535`) dos pacotes clássicos:
+
+| Dir | Header | Subcódigo | Payload (little-endian, 60 B total) |
+| --- | --- | --- | --- |
+| S→C | `0xC1` `0x3C` (60 B) | `0xF3 0xE7` | `[4..8] level:u32`, `[8..12] levelUpPoints:u32`, `[12..20] expInLevel:u64`, `[20..28] expNeededInLevel:u64`, `[28..32] str:u32`, `[32..36] agi:u32`, `[36..40] vit:u32`, `[40..44] ene:u32`, `[44..48] cmd:u32`, `[48..52] maxHp:u32`, `[52..56] maxMp:u32`, `[56..60] flags:u32` (`1` = infinite enabled, `2` = master class). |
+
+Pacotes clássicos (`0xF3 0x00/0x03/0x05`) continuam sendo enviados com *clamping* seguro em `ushort.MaxValue` para preservar compatibilidade.
