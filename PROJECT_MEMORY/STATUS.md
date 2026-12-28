@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-28`
-- **Resumo:** **Pacote `v0.1.0-alpha.43` — `TASK-240` (Níveis Acumulativos e Infinitos `1 → 16.000.000`) + `TASK-241` (Fix do clone do herói e sumiço visual de itens ao distribuir/resetar pontos da Árvore do Legado)** — `Main.exe` PC (`7.833.088` B, SHA-256 `89bdaff2f627317a2aa6bc9c704b41f8cadf1aecb784a0295986077133beecea`) em `run-pc-test\` e `releases\`, APK Full `arm64-v8a` (`1.335.413.099` B, SHA-256 `97b49afa970eaebadce46916c93c90a686d201f2c6a747a13a478b930abdf5f9`, `apksigner` v2 OK) em `releases\`.
-- **Tarefa ativa:** Validação ao vivo de `TASK-240` (nível infinito acima de `400`, pontos acumulativos e barra XP `0xF3 0xE7`), `TASK-241` (upgrade/reset da Árvore `T` sem clonar herói nem sumir itens equipados) e decisão sobre a proposta de Duelo contra o Próprio Clone (*Shadow Clone Trial*).
+- **Resumo:** **Pacote `v0.1.0-alpha.44` — `TASK-242` (Duelo *Provação da Sombra* / Shadow Clone Trial na Árvore do Legado) + `TASK-243` (APK Android Full reempacotado com rota LAN + OpenMU com `OPENMU_RESOLVE_IP`)** — APK Full `arm64-v8a` (`1.335.413.098` B, SHA-256 `f48f47c9cd59fed7e7f9f896aad087fdfd6d84d88a7200815ec9e56f09f6bfb3`, `apksigner` v2 OK) + `Main.exe` PC (`7.833.088` B, SHA-256 `89bdaff2f627317a2aa6bc9c704b41f8cadf1aecb784a0295986077133beecea`).
+- **Tarefa ativa:** Validação ao vivo de `TASK-242` (matar 1 chefe da Árvore do Legado → derrotar a própria Sombra → receber Ponto de Poder), `TASK-243` (conectar pelo celular na Wi-Fi local), `TASK-240` (níveis infinitos) e `TASK-241` (fix clone/inventário na janela `T`).
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`) já compilado com `TASK-213` (`0xF3 0xE2`).
   - `Main.exe` (`ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`, `7.535.104` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.

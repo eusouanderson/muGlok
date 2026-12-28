@@ -5,6 +5,18 @@
 ## P0 — Crítico
 Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e caches upstream já sanitizados em `af35d9f`).
 
+- [ ] `TASK-243` — Restaurar conectividade LAN do APK Android físico (`-ServerHost` + `OPENMU_RESOLVE_IP`)
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P0
+  - **Descrição:** Diagnosticado que `v0.1.0-alpha.41/42/43` foram empacotados sem `-ServerHost <LAN_IP>` (`assets/client_runtime.ini` com `127.0.0.1`) e o OpenMU iniciou sem `OPENMU_RESOLVE_IP=<LAN_IP>`. APK `v0.1.0-alpha.44` reempacotado com `-ServerHost` (fonte no Git preservada em `127.0.0.1`), `assets/client_runtime.ini` dentro do APK verificado via Python `zipfile`, firewall/portproxy Windows confirmados e OpenMU iniciado com `OPENMU_RESOLVE_IP`.
+  - **Critérios de aceite:** Celular na mesma Wi-Fi local conecta ao ConnectServer (`44405`), seleciona servidor e entra no GameServer (`45901`).
+
+- [ ] `TASK-242` — Duelo *Provação da Sombra* (Shadow Clone Trial) na Árvore do Legado
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P1
+  - **Descrição:** Ao derrotar qualquer um dos 14 chefes da Árvore do Legado pela primeira vez, em vez de conceder o ponto imediatamente, `ShadowCloneTrialManager` spawna `ShadowClonePlayer` (efêmero em memória, nome `S_<nome>` até 10 chars, aura PK vermelha, classe/equipamentos slots `0..11`/skills/`100%` dos atributos espelhados, sem poções, timeout `3 min`, leash `22` tiles). Somente o dono causa dano; zero penalidade PK; vencer o clone concede o(s) Ponto(s) atomicamente via `TryGrantBossKill` + `0xF3 0xE5`.
+  - **Critérios de aceite:** Derrotar o chefe spawna o próprio clone; terceiros não causam dano; perder/timeout/deslogar limpa o clone sem bloquear o chefe; vencer o clone concede os pontos sem PK.
+
 - [ ] `TASK-241` — Corrigir clone do herói e sumiço visual de equipamentos ao distribuir/resetar pontos da Árvore do Legado
   - **Status:** IN PROGRESS (Awaiting Live Validation)
   - **Prioridade:** P0

@@ -1,5 +1,15 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-28 — `TASK-242` (Duelo *Provação da Sombra*) + `TASK-243` (Fix LAN Android) e Release `v0.1.0-alpha.44`
+- **`TASK-242` (OpenMU Server — zero mudança de protocolo/cliente):**
+  - Criados `ShadowClonePlayer.cs` (clone efêmero em memória com nome `S_<nome>` ≤ 10 chars, `HeroState.PlayerKiller2ndStage`, cópia de classe, slots equipados `0..11` com opções, skills aprendidas, `LegacyTreeState` e `100%` dos atributos base, IA tick `550ms` sem poções, leash `22` tiles, timeout `3 min`) e `ShadowCloneTrialManager.cs` (1 clone ativo por personagem, spawn fora de safezone em anéis `2..8`, exclusividade 1v1, concessão atômica em `TryGrantBossKill` apenas na vitória do dono, falha/timeout sem bloquear retry).
+  - Atualizados `Player.cs` (bloqueio de dano de terceiros, duelo liberado independente de `PvpEnabled`, zero penalidade PK e sem respawn automático do clone) e `LegacyBossRewardPlugIn.cs` (chefe → inicia provação; morte do clone → recompensa; morte do dono → encerra desafio).
+  - Testes: `ShadowCloneTrialTests` + `LegacyTreeTests` + `InfiniteLevelTests` **`14/14 PASS`**; `Startup.csproj` Release **`0 Warning(s), 0 Error(s)`**.
+- **`TASK-243` (Android LAN):**
+  - Causa raiz: `alpha.41/42/43` foram gerados sem `-ServerHost <LAN_IP>` (`assets/client_runtime.ini` em `127.0.0.1`) e OpenMU rodava sem `OPENMU_RESOLVE_IP=<LAN_IP>`.
+  - Reempacotado APK Full `arm64-v8a` com `-ServerHost` (mantendo o arquivo do Git em `127.0.0.1`), `assets/client_runtime.ini` do APK conferido via `zipfile`, firewall/portproxy Windows verificados e OpenMU iniciado com `OPENMU_RESOLVE_IP`.
+  - APK: `1.335.413.098` B, SHA-256 `f48f47c9cd59fed7e7f9f896aad087fdfd6d84d88a7200815ec9e56f09f6bfb3` (`GRADLE_EXIT=0`, `06:37`, `apksigner` v2 OK).
+
 ## 2026-12-28 — `TASK-240` (Níveis Infinitos e Acumulativos) + `TASK-241` (Fix Clone/Inventário Árvore do Legado) e Release `v0.1.0-alpha.43`
 - **`TASK-241` (OpenMU Server):** corrigido o bug em que upar ou resetar um nó na Árvore do Legado (`T`) clonava o herói e fazia os itens equipados sumirem visualmente até relogar. Causa raiz: `LegacyTreeUpgradeNodePacketHandlerPlugIn` e `LegacyTreeResetPacketHandlerPlugIn` enviavam `0xF3 0x03` via `IUpdateCharacterStatsPlugIn.UpdateCharacterStatsAsync()` no meio do mapa. Substituído por refresh incremental via `IUpdateStatsPlugIn` (`MaximumHealth`/`CurrentHealth`/`MaximumMana`/`CurrentMana`) + `SendInfiniteLevelSyncAsync()`.
 - **`TASK-240` (OpenMU + Cliente PC/Android, `COMPILED_PENDING_LIVE_VALIDATION`):**

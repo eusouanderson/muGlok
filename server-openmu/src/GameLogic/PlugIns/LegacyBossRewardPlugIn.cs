@@ -40,6 +40,18 @@ public sealed class LegacyBossRewardPlugIn : IAttackableGotHitPlugIn, IAttackabl
     /// <inheritdoc />
     public async ValueTask AttackableGotKilledAsync(IAttackable killed, IAttacker? killer)
     {
+        if (killed is ShadowClonePlayer shadowClone)
+        {
+            await ShadowCloneTrialManager.HandleCloneKilledAsync(shadowClone, killer).ConfigureAwait(false);
+            return;
+        }
+
+        if (killed is Player deadOwner && killer is ShadowClonePlayer)
+        {
+            await ShadowCloneTrialManager.HandleOwnerFailedAsync(deadOwner, "você foi derrotado pela sua Sombra").ConfigureAwait(false);
+            return;
+        }
+
         if (killed is not AttackableNpcBase npc)
         {
             return;
@@ -52,7 +64,6 @@ public sealed class LegacyBossRewardPlugIn : IAttackableGotHitPlugIn, IAttackabl
 
         var mapNumber = npc.CurrentMap?.Definition.Number is { } num ? (ushort)num : boss.MapNumber;
         var eligiblePlayers = LegacyBossEncounterTracker.ResolveEligiblePlayers(npc, killer);
-        var totalBosses = (ushort)LegacyBossCatalog.All.Count;
 
         foreach (var player in eligiblePlayers)
         {
@@ -61,32 +72,12 @@ public sealed class LegacyBossRewardPlugIn : IAttackableGotHitPlugIn, IAttackabl
                 continue;
             }
 
-            if (!LegacyTreeService.TryGrantBossKill(character, boss, mapNumber, out var pointsAwarded, out var updatedState))
+            if (LegacyTreeService.LoadState(character).DefeatedBosses.ContainsKey(boss.BossKey))
             {
                 continue;
             }
 
-            try
-            {
-                await player.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
-            }
-            catch
-            {
-                // Keep in-memory state consistent even if transient persistence error occurs.
-            }
-
-            await player.InvokeViewPlugInAsync<ILegacyTreeViewPlugIn>(v =>
-                v.SendLegacyTreeBossRewardAsync(
-                    boss.BossKey,
-                    pointsAwarded,
-                    updatedState.AvailablePoints,
-                    (ushort)updatedState.DefeatedBosses.Count,
-                    totalBosses)).ConfigureAwait(false);
-
-            await player.InvokeViewPlugInAsync<IShowMessagePlugIn>(v =>
-                v.ShowMessageAsync(
-                    $"[Legado] +{pointsAwarded} Ponto(s) de Poder por derrotar {boss.Name}! (Tecla T)",
-                    MessageType.GoldenCenter)).ConfigureAwait(false);
+            await ShadowCloneTrialManager.TryStartTrialAsync(player, boss, mapNumber).ConfigureAwait(false);
         }
     }
 }

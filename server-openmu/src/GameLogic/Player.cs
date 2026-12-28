@@ -835,8 +835,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return null;
         }
 
-        if (!this.GameContext.PvpEnabled && this.CurrentMap?.Definition.BattleZone == null &&
-            this.CurrentMiniGame?.AllowPlayerKilling is false)
+        if (this is LegacyTree.ShadowClonePlayer targetClone
+            && !LegacyTree.ShadowCloneTrialManager.CanAttackShadowClone(attacker, targetClone))
+        {
+            return null;
+        }
+
+        var isShadowDuel = this is LegacyTree.ShadowClonePlayer || attacker is LegacyTree.ShadowClonePlayer;
+        if (!isShadowDuel
+            && !this.GameContext.PvpEnabled
+            && this.CurrentMap?.Definition.BattleZone == null
+            && this.CurrentMiniGame?.AllowPlayerKilling is false)
         {
             return null;
         }
@@ -1557,6 +1566,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return;
         }
 
+        if (killedPlayer is LegacyTree.ShadowClonePlayer || this is LegacyTree.ShadowClonePlayer)
+        {
+            return;
+        }
+
         var killedPlayerState = killedPlayer.SelectedCharacter?.State;
         if (killedPlayerState is null)
         {
@@ -1994,7 +2008,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             }
         }
 
-        _ = RespawnAsync(this._respawnAfterDeathCts.Token);
+        if (this is not LegacyTree.ShadowClonePlayer)
+        {
+            _ = RespawnAsync(this._respawnAfterDeathCts.Token);
+        }
 
         if (this.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotKilledPlugIn>() is { } plugInPoint)
         {
