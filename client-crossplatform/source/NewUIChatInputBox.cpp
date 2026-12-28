@@ -13,6 +13,7 @@
 #if defined(__ANDROID__)
 #include "Platform/RenderBackend.h"
 #include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobileHudOverlay.h"
 #include "Platform/MobileControls/MobilePreGameUi.h"
 #include "ZzzOpenglUtil.h"
 #include "WideScreen.h"
@@ -24,34 +25,66 @@ namespace
 	struct AndroidChatBar
 	{
 		int x, y, w, h;
+		int tab_y, tab_h, tab_w, tab_gap;
+		int tab_x[4]; // 0=GERAL, 1=PARTY, 2=GUILD, 3=WHISPER
+		int whspr_x, whspr_y, whspr_w, whspr_h;
 		int input_x, input_y, input_w, input_h;
 		int send_x, send_y, send_w, send_h;
 		int close_x, close_y, close_w, close_h;
 	};
 
-	AndroidChatBar ComputeAndroidChatBar()
+	AndroidChatBar ComputeAndroidChatBar(bool whisper_mode = false)
 	{
 		const int win_w = (GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX;
-		int bar_w = win_w - 140;
-		if (bar_w < 360) bar_w = 360;
-		if (bar_w > 520) bar_w = 520;
-		AndroidChatBar b;
+		int bar_w = win_w - 110;
+		if (bar_w < 380) bar_w = 380;
+		if (bar_w > 540) bar_w = 540;
+		AndroidChatBar b{};
 		b.w = bar_w;
-		b.h = 44;
+		b.h = 74;
 		b.x = (win_w - bar_w) / 2;
-		b.y = 68;
-		b.input_x = b.x + 10;
-		b.input_y = b.y + 6;
-		b.input_w = b.w - 134;
-		b.input_h = 32;
-		b.send_x = b.x + b.w - 118;
-		b.send_y = b.y + 6;
-		b.send_w = 74;
-		b.send_h = 32;
-		b.close_x = b.x + b.w - 38;
-		b.close_y = b.y + 6;
+		b.y = 48;
+
+		b.tab_y = b.y + 6;
+		b.tab_h = 22;
+		b.tab_gap = 6;
+		b.tab_w = (b.w - 20 - 3 * b.tab_gap) / 4;
+		for (int i = 0; i < 4; ++i)
+		{
+			b.tab_x[i] = b.x + 10 + i * (b.tab_w + b.tab_gap);
+		}
+
+		const int row_y = b.y + 34;
+		const int row_h = 32;
 		b.close_w = 30;
-		b.close_h = 32;
+		b.close_h = row_h;
+		b.close_x = b.x + b.w - 8 - b.close_w;
+		b.close_y = row_y;
+
+		b.send_w = 72;
+		b.send_h = row_h;
+		b.send_x = b.close_x - 6 - b.send_w;
+		b.send_y = row_y;
+
+		if (whisper_mode)
+		{
+			b.whspr_x = b.x + 10;
+			b.whspr_y = row_y;
+			b.whspr_w = 104;
+			b.whspr_h = row_h;
+			b.input_x = b.whspr_x + b.whspr_w + 6;
+			b.input_y = row_y;
+			b.input_w = b.send_x - 6 - b.input_x;
+			b.input_h = row_h;
+		}
+		else
+		{
+			b.whspr_x = 0; b.whspr_y = 0; b.whspr_w = 0; b.whspr_h = 0;
+			b.input_x = b.x + 10;
+			b.input_y = row_y;
+			b.input_w = b.send_x - 6 - b.input_x;
+			b.input_h = row_h;
+		}
 		return b;
 	}
 
@@ -277,9 +310,79 @@ bool SEASON3B::CNewUIChatInputBox::UpdateMouseEvent()
 	{
 		return true;
 	}
-	const AndroidChatBar bar = ComputeAndroidChatBar();
+	const bool whisper_mode = (m_pWhsprIDInputBox != NULL && m_pWhsprIDInputBox->GetState() == UISTATE_NORMAL);
+	const AndroidChatBar bar = ComputeAndroidChatBar(whisper_mode);
+
+	// Tapping a nearby player while Chat is open auto-fills Whisper target & switches to Whisper tab
+	if ((MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
+		&& !SEASON3B::CheckMouseIn(bar.x, bar.y, bar.w, bar.h)
+		&& SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+	{
+		CHARACTER* ch = &CharactersClient[SelectedCharacter];
+		if (ch->Object.Live && ch->Object.Kind == KIND_PLAYER && ch != Hero)
+		{
+			SetWhsprID(ch->ID);
+			if (m_pWhsprIDInputBox != NULL)
+			{
+				m_pWhsprIDInputBox->SetState(UISTATE_NORMAL);
+			}
+			m_bWhisperSend = true;
+			SetInputMsgType(INPUT_CHAT_MESSAGE);
+			if (m_pChatInputBox != NULL)
+			{
+				m_pChatInputBox->GiveFocus();
+			}
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			PlayBuffer(SOUND_CLICK01);
+			return false;
+		}
+	}
+
 	if (MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
 	{
+		// Channel mode tabs: 0=GERAL, 1=PARTY, 2=GUILD, 3=WHISPER
+		for (int t = 0; t < 4; ++t)
+		{
+			if (SEASON3B::CheckMouseIn(bar.tab_x[t], bar.tab_y, bar.tab_w, bar.tab_h))
+			{
+				MouseLButtonPush = false;
+				MouseLButtonPop = false;
+				PlayBuffer(SOUND_CLICK01);
+				if (t == 0)
+				{
+					SetInputMsgType(INPUT_CHAT_MESSAGE);
+					if (m_pWhsprIDInputBox != NULL) m_pWhsprIDInputBox->SetState(UISTATE_HIDE);
+				}
+				else if (t == 1)
+				{
+					SetInputMsgType(INPUT_PARTY_MESSAGE);
+					if (m_pWhsprIDInputBox != NULL) m_pWhsprIDInputBox->SetState(UISTATE_HIDE);
+				}
+				else if (t == 2)
+				{
+					SetInputMsgType(INPUT_GUILD_MESSAGE);
+					if (m_pWhsprIDInputBox != NULL) m_pWhsprIDInputBox->SetState(UISTATE_HIDE);
+				}
+				else
+				{
+					SetInputMsgType(INPUT_CHAT_MESSAGE);
+					m_bWhisperSend = true;
+					if (m_pWhsprIDInputBox != NULL)
+					{
+						m_pWhsprIDInputBox->SetState(UISTATE_NORMAL);
+						char curTarget[MAX_ID_SIZE + 1] = { 0 };
+						m_pWhsprIDInputBox->GetText(curTarget, sizeof(curTarget));
+						if (curTarget[0] == '\0')
+						{
+							m_pWhsprIDInputBox->GiveFocus();
+						}
+					}
+				}
+				return false;
+			}
+		}
+
 		if (SEASON3B::CheckMouseIn(bar.send_x, bar.send_y, bar.send_w, bar.send_h))
 		{
 			MouseLButtonPush = false;
@@ -296,6 +399,16 @@ bool SEASON3B::CNewUIChatInputBox::UpdateMouseEvent()
 			g_pNewUISystem->Hide(SEASON3B::INTERFACE_CHATINPUTBOX);
 			platform::NotifyAndroidSoftKeyboard(false);
 			PlayBuffer(SOUND_CLICK01);
+			return false;
+		}
+		if (whisper_mode && SEASON3B::CheckMouseIn(bar.whspr_x, bar.whspr_y, bar.whspr_w, bar.whspr_h))
+		{
+			MouseLButtonPush = false;
+			MouseLButtonPop = false;
+			if (m_pWhsprIDInputBox != NULL)
+			{
+				m_pWhsprIDInputBox->GiveFocus();
+			}
 			return false;
 		}
 		if (SEASON3B::CheckMouseIn(bar.input_x, bar.input_y, bar.input_w, bar.input_h))
@@ -829,12 +942,22 @@ bool SEASON3B::CNewUIChatInputBox::Update()
 bool SEASON3B::CNewUIChatInputBox::Render()
 {
 #if defined(__ANDROID__)
-	const AndroidChatBar bar = ComputeAndroidChatBar();
+	const bool whisper_mode = (m_pWhsprIDInputBox != NULL && m_pWhsprIDInputBox->GetState() == UISTATE_NORMAL);
+	const AndroidChatBar bar = ComputeAndroidChatBar(whisper_mode);
 	if (m_pChatInputBox != NULL)
 	{
 		m_pChatInputBox->SetPosition(bar.input_x + 6, bar.input_y);
 		m_pChatInputBox->SetSize(bar.input_w - 12, bar.input_h);
 	}
+	if (whisper_mode && m_pWhsprIDInputBox != NULL)
+	{
+		m_pWhsprIDInputBox->SetPosition(bar.whspr_x + 6, bar.whspr_y);
+		m_pWhsprIDInputBox->SetSize(bar.whspr_w - 12, bar.whspr_h);
+	}
+
+	const int active_tab = whisper_mode ? 3
+		: (m_iInputMsgType == INPUT_GUILD_MESSAGE ? 2
+		: (m_iInputMsgType == INPUT_PARTY_MESSAGE ? 1 : 0));
 
 	EnableAlphaTest();
 	// Obsidian & Antique Gold outer bar
@@ -844,6 +967,30 @@ bool SEASON3B::CNewUIChatInputBox::Render()
 		0.06f, 0.07f, 0.11f, 0.96f,
 		0.84f, 0.66f, 0.25f, 0.98f,
 		9.0f, 1.6f);
+
+	// Mode tabs (GERAL / PARTY / GUILD / WHISPER)
+	for (int t = 0; t < 4; ++t)
+	{
+		const bool sel = (t == active_tab);
+		DrawAndroidChatBordered(
+			static_cast<float>(bar.tab_x[t]), static_cast<float>(bar.tab_y),
+			static_cast<float>(bar.tab_w), static_cast<float>(bar.tab_h),
+			sel ? 0.28f : 0.10f, sel ? 0.22f : 0.12f, sel ? 0.08f : 0.18f, 0.96f,
+			sel ? 0.96f : 0.50f, sel ? 0.78f : 0.42f, sel ? 0.30f : 0.22f, 0.94f,
+			5.0f, 1.1f);
+	}
+
+	// Whisper target input well
+	if (whisper_mode)
+	{
+		DrawAndroidChatBordered(
+			static_cast<float>(bar.whspr_x), static_cast<float>(bar.whspr_y),
+			static_cast<float>(bar.whspr_w), static_cast<float>(bar.whspr_h),
+			0.04f, 0.04f, 0.08f, 0.95f,
+			0.86f, 0.68f, 0.28f, 0.92f,
+			6.0f, 1.1f);
+	}
+
 	// Dark recessed input well
 	DrawAndroidChatBordered(
 		static_cast<float>(bar.input_x), static_cast<float>(bar.input_y),
@@ -867,6 +1014,10 @@ bool SEASON3B::CNewUIChatInputBox::Render()
 		6.0f, 1.2f);
 	EndRenderColor();
 
+	if (whisper_mode && m_pWhsprIDInputBox != NULL)
+	{
+		m_pWhsprIDInputBox->Render();
+	}
 	if (m_pChatInputBox != NULL)
 	{
 		m_pChatInputBox->Render();
@@ -875,25 +1026,49 @@ bool SEASON3B::CNewUIChatInputBox::Render()
 	if (g_pRenderText != NULL)
 	{
 		g_pRenderText->SetBgColor(0);
+		float tab_vh = 10.0f;
+		HFONT tab_font = platform::mobile::GetScaledMobileFont(0.88f, &tab_vh);
+		const char* kTabLabels[4] = { "GERAL", "PARTY", "GUILD", "WHISPER" };
+		const int tab_ty = bar.tab_y + static_cast<int>((static_cast<float>(bar.tab_h) - tab_vh) * 0.5f);
+		g_pRenderText->SetFont(tab_font);
+		for (int t = 0; t < 4; ++t)
+		{
+			if (t == active_tab)
+				g_pRenderText->SetTextColor(255, 232, 148, 255);
+			else
+				g_pRenderText->SetTextColor(195, 202, 218, 230);
+			g_pRenderText->RenderText(bar.tab_x[t], tab_ty, kTabLabels[t], bar.tab_w, 0, RT3_SORT_CENTER);
+		}
+
+		float body_vh = 10.0f;
+		HFONT body_font = platform::mobile::GetScaledMobileFont(0.95f, &body_vh);
+		if (whisper_mode && m_pWhsprIDInputBox != NULL)
+		{
+			char whspr_buf[8] = { 0 };
+			m_pWhsprIDInputBox->GetText(whspr_buf, sizeof(whspr_buf));
+			if (whspr_buf[0] == '\0')
+			{
+				const int wy = bar.whspr_y + static_cast<int>((static_cast<float>(bar.whspr_h) - body_vh) * 0.5f);
+				g_pRenderText->SetFont(body_font);
+				g_pRenderText->SetTextColor(210, 185, 130, 220);
+				g_pRenderText->RenderText(bar.whspr_x + 6, wy, "Nome...", bar.whspr_w - 12, 0, RT3_SORT_LEFT);
+			}
+		}
 		if (m_pChatInputBox != NULL)
 		{
 			unicode::t_char preview_buf[8] = { 0 };
 			m_pChatInputBox->GetText(preview_buf, 8);
 			if (preview_buf[0] == 0)
 			{
-				HFONT body_font = platform::mobile::GetAndroidUiBodyFont();
-				const float font_vh = platform::mobile::GetAndroidFontVirtualHeight(body_font);
-				const int py = bar.input_y + static_cast<int>((static_cast<float>(bar.input_h) - font_vh) * 0.5f);
+				const int py = bar.input_y + static_cast<int>((static_cast<float>(bar.input_h) - body_vh) * 0.5f);
 				g_pRenderText->SetFont(body_font);
 				g_pRenderText->SetTextColor(150, 158, 175, 220);
 				g_pRenderText->RenderText(bar.input_x + 8, py, "Toque para digitar...", bar.input_w - 16, 0, RT3_SORT_LEFT);
 			}
 		}
 
-		HFONT btn_font = platform::mobile::GetAndroidUiSmallFont();
-		const float btn_vh = platform::mobile::GetAndroidFontVirtualHeight(btn_font);
-		const int btn_y = bar.send_y + static_cast<int>((static_cast<float>(bar.send_h) - btn_vh) * 0.5f);
-		g_pRenderText->SetFont(btn_font);
+		const int btn_y = bar.send_y + static_cast<int>((static_cast<float>(bar.send_h) - tab_vh) * 0.5f);
+		g_pRenderText->SetFont(tab_font);
 		g_pRenderText->SetTextColor(245, 255, 246, 255);
 		g_pRenderText->RenderText(bar.send_x, btn_y, "ENVIAR", bar.send_w, 0, RT3_SORT_CENTER);
 		g_pRenderText->SetTextColor(255, 246, 232, 255);

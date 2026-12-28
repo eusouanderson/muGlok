@@ -23,6 +23,7 @@
 #include "Platform/RenderColorCompat.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyAndroidUiCompat.h"
+#include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/MobileControls/MobilePreGameLayout.h"
 #include "Platform/MobileControls/MobilePreGameUi.h"
 #include "ZzzOpenglUtil.h"
@@ -130,9 +131,38 @@ void CLoginWin::Create()
 	}
 #endif
 
-	char Acc[32], Pass[32];
+	char Acc[32] = { 0 };
+	char Pass[32] = { 0 };
+#if defined(__ANDROID__)
+	{
+		const platform::mobile::MobilePreferences& prefs = platform::mobile::GetMobilePreferences();
+		m_bRememberLogin = prefs.remember_login;
+		if (prefs.remember_login && !prefs.saved_login_user.empty())
+		{
+			strncpy(Acc, prefs.saved_login_user.c_str(), sizeof(Acc) - 1);
+			strncpy(Pass, prefs.saved_login_pass.c_str(), sizeof(Pass) - 1);
+		}
+	}
+#else
 	GetPrivateProfileString("AutoLogin", "User", "", Acc, 32, ".\\config.ini");
 	GetPrivateProfileString("AutoLogin", "Password", "", Pass, 32, ".\\config.ini");
+	{
+		char RememberBuf[8] = { 0 };
+		GetPrivateProfileString("AutoLogin", "Remember", "", RememberBuf, sizeof(RememberBuf), ".\\config.ini");
+		if (RememberBuf[0] == '1')
+		{
+			m_bRememberLogin = true;
+		}
+		else if (RememberBuf[0] == '0')
+		{
+			m_bRememberLogin = false;
+		}
+		else
+		{
+			m_bRememberLogin = (Acc[0] != '\0' && Pass[0] != '\0');
+		}
+	}
+#endif
 
 #if defined(__ANDROID__)
 	const int inputW = 192;
@@ -341,6 +371,21 @@ void CLoginWin::UpdateWhileShow(double dDeltaTick)
 				m_pPassInputBox->GiveFocus(TRUE);
 			return;
 		}
+		if (layout.remember_toggle.Contains(mx, my))
+		{
+			MouseLButtonPush = false;
+			::PlayBuffer(SOUND_CLICK01);
+			m_bRememberLogin = !m_bRememberLogin;
+			if (!m_bRememberLogin)
+			{
+				platform::mobile::MobilePreferences prefs = platform::mobile::GetMobilePreferences();
+				prefs.remember_login = false;
+				prefs.saved_login_user.clear();
+				prefs.saved_login_pass.clear();
+				platform::mobile::ApplyAndSaveMobilePreferences(prefs);
+			}
+			return;
+		}
 		if (layout.connect_btn.Contains(mx, my))
 		{
 			MouseLButtonPush = false;
@@ -412,6 +457,17 @@ void CLoginWin::RenderControls()
 		passFocused,
 		passBuf[0] == '\0');
 
+	{
+		const platform::mobile::UiRect& rt = layout.remember_toggle;
+		platform::mobile::DrawGoldButton(
+			rt,
+			m_bRememberLogin ? "[X] Lembrar login e senha" : "[ ] Lembrar login e senha",
+			m_bRememberLogin ? platform::mobile::PreGameBtnStyle::PrimaryGold : platform::mobile::PreGameBtnStyle::SecondaryObsidian,
+			false,
+			true,
+			rt.Contains(static_cast<float>(MouseX), static_cast<float>(MouseY)));
+	}
+
 	const float mx = static_cast<float>(MouseX);
 	const float my = static_cast<float>(MouseY);
 	const bool okPressed = MouseLButton && layout.connect_btn.Contains(mx, my);
@@ -466,6 +522,29 @@ void CLoginWin::RenderControls()
 		g_pRenderText->SetTextColor(CLRDW_WHITE);
 		g_pRenderText->RenderText(int((CWin::GetXPos() + 26) / g_fScreenRate_x), int((CWin::GetYPos() + 111) / g_fScreenRate_y), GlobalText[450], int(76 / g_fScreenRate_x), 0, RT3_SORT_RIGHT);
 		g_pRenderText->RenderText(int((CWin::GetXPos() + 26) / g_fScreenRate_x), int((CWin::GetYPos() + 136) / g_fScreenRate_y), GlobalText[451], int(76 / g_fScreenRate_x), 0, RT3_SORT_RIGHT);
+
+		{
+			const float remX = float(CWin::GetXPos() + 109) / g_fScreenRate_x;
+			const float remY = float(CWin::GetYPos() + 162) / g_fScreenRate_y;
+			const float remW = 156.0f / g_fScreenRate_x;
+			const float remH = 18.0f;
+			if (CheckMouseIn(int(remX), int(remY), int(remW), int(remH)) && MouseLButtonPush)
+			{
+				MouseLButtonPush = false;
+				::PlayBuffer(SOUND_CLICK01);
+				m_bRememberLogin = !m_bRememberLogin;
+				if (!m_bRememberLogin)
+				{
+#if !defined(__ANDROID__)
+					WritePrivateProfileString("AutoLogin", "Remember", "0", ".\\config.ini");
+					WritePrivateProfileString("AutoLogin", "User", "", ".\\config.ini");
+					WritePrivateProfileString("AutoLogin", "Password", "", ".\\config.ini");
+#endif
+				}
+			}
+			g_pRenderText->SetTextColor(m_bRememberLogin ? ARGB(255, 255, 224, 128) : ARGB(255, 200, 200, 210));
+			g_pRenderText->RenderText(int(remX), int(remY + 2), m_bRememberLogin ? "[X] Lembrar login" : "[ ] Lembrar login");
+		}
 
 		m_pIDInputBox->Render();
 		m_pPassInputBox->Render();
@@ -561,6 +640,36 @@ void CLoginWin::RequestLogin()
 	{
 		if (CurrentProtocolState == RECEIVE_JOIN_SERVER_SUCCESS)
 		{
+#if defined(__ANDROID__)
+			{
+				platform::mobile::MobilePreferences prefs = platform::mobile::GetMobilePreferences();
+				prefs.remember_login = m_bRememberLogin;
+				if (m_bRememberLogin)
+				{
+					prefs.saved_login_user = szID;
+					prefs.saved_login_pass = szPass;
+				}
+				else
+				{
+					prefs.saved_login_user.clear();
+					prefs.saved_login_pass.clear();
+				}
+				platform::mobile::ApplyAndSaveMobilePreferences(prefs);
+			}
+#else
+			if (m_bRememberLogin)
+			{
+				WritePrivateProfileString("AutoLogin", "Remember", "1", ".\\config.ini");
+				WritePrivateProfileString("AutoLogin", "User", szID, ".\\config.ini");
+				WritePrivateProfileString("AutoLogin", "Password", szPass, ".\\config.ini");
+			}
+			else
+			{
+				WritePrivateProfileString("AutoLogin", "Remember", "0", ".\\config.ini");
+				WritePrivateProfileString("AutoLogin", "User", "", ".\\config.ini");
+				WritePrivateProfileString("AutoLogin", "Password", "", ".\\config.ini");
+			}
+#endif
 			g_ConsoleDebug->Write( MCD_NORMAL, "Login with the following account: %s", szID);
 
 			g_ErrorReport.Write("> Login Request.\r\n");

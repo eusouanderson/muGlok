@@ -114,6 +114,7 @@ namespace mobile
 
 		layout_ = HudComputedLayout{};
 		layout_.opacity = ClampFloat(config_.hud_opacity, 0.20f, 1.00f);
+		right_panel_open_ = ctx.in_main_scene && ctx.right_panel_open;
 
 		if (!ctx.in_main_scene || ctx.modal_or_chat_open)
 		{
@@ -220,12 +221,13 @@ namespace mobile
 			const float row3_y = row2_y + sc_h + sc_gap;
 			AddButton(HudButtonId::ShortcutSmartHunt, sc_right - sc_w, row3_y, sc_w, sc_h, "HUNT");
 			AddButton(HudButtonId::ShortcutHudStyle, sc_right - 2.0f * sc_w - sc_gap, row3_y, sc_w, sc_h, "HUD");
+			AddButton(HudButtonId::ShortcutAutoLoot, sc_right - 3.0f * sc_w - 2.0f * sc_gap, row3_y, sc_w, sc_h, "LOOT");
 		}
 
 		if (customizer_open_ && !dock_top_left)
 		{
-			const float panel_w = 248.0f;
-			const float panel_h = 176.0f;
+			const float panel_w = 256.0f;
+			const float panel_h = 204.0f;
 			const float panel_x = (width - panel_w) * 0.5f;
 			const float panel_y = safe_top + 6.0f;
 			layout_.customizer_open = true;
@@ -234,21 +236,23 @@ namespace mobile
 			const float pm_w = 28.0f;
 			const float pm_h = 22.0f;
 			const float plus_x = panel_x + panel_w - 10.0f - pm_w;
-			const float minus_x = plus_x - 42.0f - pm_w;
+			const float minus_x = plus_x - 44.0f - pm_w;
 
 			AddButton(HudButtonId::CustomizerSizeDown, minus_x, panel_y + 24.0f, pm_w, pm_h, "-");
 			AddButton(HudButtonId::CustomizerSizeUp, plus_x, panel_y + 24.0f, pm_w, pm_h, "+");
 			AddButton(HudButtonId::CustomizerFontDown, minus_x, panel_y + 52.0f, pm_w, pm_h, "-");
 			AddButton(HudButtonId::CustomizerFontUp, plus_x, panel_y + 52.0f, pm_w, pm_h, "+");
-			AddButton(HudButtonId::CustomizerOpacityDown, minus_x, panel_y + 80.0f, pm_w, pm_h, "-");
-			AddButton(HudButtonId::CustomizerOpacityUp, plus_x, panel_y + 80.0f, pm_w, pm_h, "+");
+			AddButton(HudButtonId::CustomizerZoomDown, minus_x, panel_y + 80.0f, pm_w, pm_h, "-");
+			AddButton(HudButtonId::CustomizerZoomUp, plus_x, panel_y + 80.0f, pm_w, pm_h, "+");
+			AddButton(HudButtonId::CustomizerOpacityDown, minus_x, panel_y + 108.0f, pm_w, pm_h, "-");
+			AddButton(HudButtonId::CustomizerOpacityUp, plus_x, panel_y + 108.0f, pm_w, pm_h, "+");
 
 			const float swatch_w = 32.0f;
 			const float swatch_h = 24.0f;
 			const float swatch_gap = 6.0f;
 			const float swatches_total = 6.0f * swatch_w + 5.0f * swatch_gap;
 			float sw_x = panel_x + (panel_w - swatches_total) * 0.5f;
-			const float sw_y = panel_y + 112.0f;
+			const float sw_y = panel_y + 140.0f;
 			const HudButtonId swatch_ids[6] = {
 				HudButtonId::CustomizerColor0,
 				HudButtonId::CustomizerColor1,
@@ -263,16 +267,60 @@ namespace mobile
 				sw_x += swatch_w + swatch_gap;
 			}
 
-			const float footer_y = panel_y + 144.0f;
-			const float footer_h = 22.0f;
+			const float footer_y = panel_y + 172.0f;
+			const float footer_h = 24.0f;
 			const float footer_gap = 8.0f;
-			const float joy_w = 76.0f;
-			const float reset_w = 70.0f;
-			const float close_w = 66.0f;
+			const float joy_w = 78.0f;
+			const float reset_w = 72.0f;
+			const float close_w = 68.0f;
 			const float footer_x = panel_x + (panel_w - (joy_w + reset_w + close_w + 2.0f * footer_gap)) * 0.5f;
 			AddButton(HudButtonId::CustomizerJoyMode, footer_x, footer_y, joy_w, footer_h, "JOY");
 			AddButton(HudButtonId::CustomizerReset, footer_x + joy_w + footer_gap, footer_y, reset_w, footer_h, "PADRAO");
 			AddButton(HudButtonId::CustomizerClose, footer_x + joy_w + reset_w + 2.0f * footer_gap, footer_y, close_w, footer_h, "OK");
+		}
+
+		if (auto_loot_panel_open_ && !dock_top_left)
+		{
+			const float panel_w = 272.0f;
+			const float panel_h = 228.0f;
+			const float panel_x = (width - panel_w) * 0.5f;
+			const float panel_y = safe_top + 6.0f;
+			layout_.auto_loot_panel_open = true;
+			layout_.auto_loot_panel_bounds = TouchRect{ panel_x, panel_y, panel_w, panel_h };
+
+			AddButton(HudButtonId::AutoLootMasterToggle, panel_x + 12.0f, panel_y + 24.0f, panel_w - 24.0f, 24.0f, "AUTO LOOT");
+
+			const float cat_gap = 6.0f;
+			const float cat_w = (panel_w - 24.0f - cat_gap) * 0.5f;
+			const float cat_h = 22.0f;
+			const float cat_y0 = panel_y + 54.0f;
+			const HudButtonId cat_ids[9] = {
+				HudButtonId::AutoLootCat0,
+				HudButtonId::AutoLootCat1,
+				HudButtonId::AutoLootCat2,
+				HudButtonId::AutoLootCat3,
+				HudButtonId::AutoLootCat4,
+				HudButtonId::AutoLootCat5,
+				HudButtonId::AutoLootCat6,
+				HudButtonId::AutoLootCat7,
+				HudButtonId::AutoLootCat8
+			};
+			const char* cat_labels[9] = {
+				"Zen", "Joias", "Excelentes", "Ancient",
+				"Pocoes", "Equipamentos", "Livros/Orbs", "Evento/Box",
+				"Pegar Tudo"
+			};
+			for (int c = 0; c < 9; ++c)
+			{
+				const int col = c % 2;
+				const int row = c / 2;
+				const float cx = panel_x + 12.0f + static_cast<float>(col) * (cat_w + cat_gap);
+				const float cy = cat_y0 + static_cast<float>(row) * (cat_h + 4.0f);
+				const float cw = (c == 8) ? (panel_w - 24.0f) : cat_w;
+				AddButton(cat_ids[c], cx, cy, cw, cat_h, cat_labels[c]);
+			}
+
+			AddButton(HudButtonId::AutoLootClose, panel_x + (panel_w - 84.0f) * 0.5f, panel_y + panel_h - 30.0f, 84.0f, 24.0f, "OK");
 		}
 
 		if (ctx.right_panel_open && config_.hide_right_cluster_when_panel_open)
@@ -406,6 +454,14 @@ namespace mobile
 			return decision;
 		}
 
+		if (layout_.auto_loot_panel_open && layout_.auto_loot_panel_bounds.Contains(x, y))
+		{
+			decision.owner = TouchOwner::HudButton;
+			decision.owner_tag = 0;
+			decision.consumed = true;
+			return decision;
+		}
+
 		decision.owner = TouchOwner::WorldTap;
 		decision.owner_tag = -1;
 		decision.consumed = false;
@@ -468,12 +524,38 @@ namespace mobile
 	void MobileHudLayout::SetHudCustomizerOpen(bool open)
 	{
 		customizer_open_ = open;
+		if (open)
+		{
+			auto_loot_panel_open_ = false;
+		}
 		SetButtonToggle(HudButtonId::ShortcutHudStyle, open);
+		SetButtonToggle(HudButtonId::ShortcutAutoLoot, auto_loot_panel_open_);
 	}
 
 	bool MobileHudLayout::IsHudCustomizerOpen() const
 	{
 		return customizer_open_;
+	}
+
+	void MobileHudLayout::SetAutoLootPanelOpen(bool open)
+	{
+		auto_loot_panel_open_ = open;
+		if (open)
+		{
+			customizer_open_ = false;
+		}
+		SetButtonToggle(HudButtonId::ShortcutAutoLoot, open);
+		SetButtonToggle(HudButtonId::ShortcutHudStyle, customizer_open_);
+	}
+
+	bool MobileHudLayout::IsAutoLootPanelOpen() const
+	{
+		return auto_loot_panel_open_;
+	}
+
+	bool MobileHudLayout::IsRightPanelOpen() const
+	{
+		return right_panel_open_;
 	}
 
 	void MobileHudLayout::ClearAllButtonPresses()

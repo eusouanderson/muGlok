@@ -1354,6 +1354,34 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Prioridade:** P0
   - **Arquivos:** `client-crossplatform/source/Platform/MobileControls/MobileNpcTapPicker.h`, `client-crossplatform/source/ZzzInterface.cpp`, `client-crossplatform/test/mobile-controls/MobileNpcTapPickerTests.cpp`.
 - [ ] `TASK-190`–`TASK-192` — **Opcionais / Servidor (fora do caminho crítico):** duração real de buffs no pacote `0x07`, sync opcional `MuHelper` (`0xBF 0x51`/`0xAE`), auditoria de rate-limit servidor (`TODO`).
+- [ ] `TASK-216` — **Android: Correção definitiva de Drag-and-Drop no Inventário, Baú e Equipamentos** (`IN_PROGRESS_PENDING_APK_RELEASE`)
+  - **Prioridade:** P0 | **Arquivos:** `MobileInventoryTouchPolicy.h`, `NewUIInventoryCtrl.cpp`, `MobileHudLayout.{h,cpp}`, `android_bootstrap.cpp`, `NewUIMyInventory.cpp`, `MobileInventoryTouchPolicyTests.cpp`.
+- [ ] `TASK-217` — **Android: Zoom Global de UI (`MobileUiZoom` `100%–135%`) para ampliar itens, skills, joias e HUD**
+  - **Prioridade:** P0 | **Arquivos:** `MobilePreferencesStore.{h,cpp}`, `MobileHudLayout.{h,cpp}`, `MobileControlsBridge.{h,cpp}`, `AndroidGameInit.cpp`, `android_bootstrap.cpp`, `ZzzScene.cpp`.
+- [ ] `TASK-218` — **Android: Corrigir giro no próprio corpo ao virar para esquerda e colisão com construções no Joystick**
+  - **Prioridade:** P0 | **Arquivos:** `MobileVirtualJoystick.{h,cpp}`, `ZzzInterface.cpp`, `ZzzAI.cpp`, `MobileVirtualJoystickTests.cpp`.
+- [ ] `TASK-219` — **PC + Android: Desempenho Cliente–Servidor (`TCP_NODELAY`, drenagem de recv no Android e sincronia de ataque/posição de monstros)**
+  - **Prioridade:** P1 | **Arquivos:** `WSctlc.cpp`, `AndroidNetworkPollCompat.cpp`, `WSclient.cpp`.
+- [ ] `TASK-220` — **Android: Corrigir Menu Options (gráficos, volume, auto attack, whisper, ajuda) no estilo Obsidian & Antique Gold**
+  - **Prioridade:** P0 | **Arquivos:** `NewUIOptionWindow.{h,cpp}`.
+- [ ] `TASK-221` — **Android: Corrigir botão OK na tela "Desconectado do Servidor" (encerramento limpo da Activity)**
+  - **Prioridade:** P0 | **Arquivos:** `AndroidWin32Compat.{h,cpp}`, `android_bootstrap.cpp`.
+- [ ] `TASK-222` — **PC + Android: Opção "Lembrar login e senha" (salvar/limpar credenciais localmente sem commitar)**
+  - **Prioridade:** P1 | **Arquivos:** `LoginWin.{h,cpp}`, `MobilePreGameLayout.{h,cpp}`, `MobilePreGameUi.{h,cpp}`, `MobilePreferencesStore.{h,cpp}`, `MobileControlsBridge.{h,cpp}`, `MuNativeActivity.java`, `android_bootstrap.cpp`.
+- [ ] `TASK-223` — **Android: Habilitar todas as 16 classes na Criação de Personagem (paridade com Windows)**
+  - **Prioridade:** P0 | **Arquivos:** `Defined_Global.h`, `CharMakeWin.cpp`, `CMakeLists.txt`.
+- [ ] `TASK-224` — **Android: Regra Global de Tamanho de Fonte (`MobileHudFontScale`) + Identidade Visual Unificada (estilo Login HUD)**
+  - **Prioridade:** P0 | **Arquivos:** `MobileHudOverlay.{h,cpp}`, `NewUIMoveCommandWindow.cpp`, `NewUIOptionWindow.cpp`, `NewUICommandWindow.cpp`, `NewUIChatInputBox.cpp`, `NewUIStorageInventory.cpp`, `NewUIMyInventory.cpp`.
+- [ ] `TASK-225` — **Android: Auto Loot Personalizado (configurável por categoria: Zen, Joias, Excelentes, Ancient, Poções, Equipamentos, Livros/Scrolls, Evento/Quest, Tudo)**
+  - **Prioridade:** P1 | **Arquivos:** `Platform/MobileControls/MobileAutoLoot.{h,cpp}`, `MobilePreferencesStore.{h,cpp}`, `MobileHudLayout.{h,cpp}`, `MobileHudOverlay.cpp`, `MobileControlsBridge.{h,cpp}`, `ZzzInterface.cpp`, `CMakeLists.txt`, `test/mobile-controls/MobileAutoLootTests.cpp`.
+- [ ] `TASK-226` — **PC + Android: Corrigir Chat Local, Chat de Guild, Party e Whisper (mensagem direta)**
+  - **Prioridade:** P0 | **Arquivos:** `NewUIChatInputBox.{h,cpp}`, `Platform/LegacyAndroidUiCompat.cpp`.
+- [ ] `TASK-227` — **Android: Integrar modo PvP ao Auto Attack (atacar jogadores e monstros quando PvP + Auto Attack ativos fora de safezone)**
+  - **Prioridade:** P1 | **Arquivos:** `MobileCombatCluster.{h,cpp}`, `ZzzInterface.cpp`, `MobileCombatClusterTests.cpp`.
+- [ ] `TASK-228` — **PC + Android: Corrigir janela CMD (Trade, Buy, Party, Whisper, Guild, Follow, Duel) — alinhamento de botões + execução por toque**
+  - **Prioridade:** P0 | **Arquivos:** `NewUICommandWindow.{h,cpp}`, `ZzzInterface.cpp`.
+- [ ] `TASK-229` — **Windows PC: HUD discreto e configurável de Auto Attack + Auto Loot (com filtro por nome de item independente do nível +0..+15, Auto HP/MP e modo PvP)**
+  - **Prioridade:** P0 | **Arquivos:** `Platform/MobileControls/MobileAutoLoot.h`, `Platform/Win32AutoHelperConfig.h`, `Platform/Win32AutoHelperUi.{h,cpp}`, `Main.vcxproj`, `Winmain.cpp`, `ZzzScene.cpp`, `ZzzInterface.cpp`, `test/client-config/Win32AutoHelperConfigTests.cpp`.
 
 ## Em andamento
 Nenhuma.

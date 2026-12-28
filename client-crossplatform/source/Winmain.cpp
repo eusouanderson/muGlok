@@ -1,6 +1,9 @@
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "stdafx.h"
+#if !defined(__ANDROID__)
+#include "Platform/Win32AutoHelperUi.h"
+#endif
 #include "Platform/GameClientConfig.h"
 #include "Platform/GameConfigBootstrap.h"
 
@@ -882,6 +885,12 @@ LONG FAR PASCAL WndProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam)
 		break;
 	case WM_CHAR:
 		{
+#if !defined(__ANDROID__)
+			if (platform::win32_helper::HandleWin32AutoHelperChar(static_cast<unsigned int>(wParam)))
+			{
+				return 0;
+			}
+#endif
 			switch(wParam)
 			{
 			case VK_RETURN:

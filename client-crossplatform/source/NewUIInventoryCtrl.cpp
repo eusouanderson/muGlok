@@ -842,13 +842,18 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 	else if (touchAction == platform::mobile::InventoryTouchAction::DragPick
 		|| touchAction == platform::mobile::InventoryTouchAction::TapPick)
 	{
-		m_EventState = EVENT_PICKING;
-		m_dwAndroidSelectedKey = 0;
-		ITEM* pItem = FindItemByKey(m_pdwItemCheckBox[m_iPointedSquareIndex]);
-		if (pItem)
+		int pickSquare = m_TouchPolicy.GetLastPickSquare();
+		if (pickSquare < 0 || pickSquare >= (m_nColumn * m_nRow))
 		{
-			if (CreatePickedItem(this, pItem))
+			pickSquare = m_iPointedSquareIndex;
+		}
+		if (pickSquare >= 0 && pickSquare < (m_nColumn * m_nRow) && m_pdwItemCheckBox[pickSquare] > 1)
+		{
+			ITEM* pItem = FindItemByKey(m_pdwItemCheckBox[pickSquare]);
+			if (pItem && CreatePickedItem(this, pItem))
 			{
+				m_EventState = EVENT_PICKING;
+				m_dwAndroidSelectedKey = 0;
 				RemoveItem(pItem);
 				return false;
 			}
@@ -932,7 +937,10 @@ void SEASON3B::CNewUIInventoryCtrl::UpdateProcess()
 	{
 		m_EventState = EVENT_NONE;
 #if defined(__ANDROID__)
-		m_TouchPolicy.Reset();
+		if (!m_TouchPolicy.IsPressActive())
+		{
+			m_TouchPolicy.Reset();
+		}
 #endif
 		DeleteItemToolTip();
 	}

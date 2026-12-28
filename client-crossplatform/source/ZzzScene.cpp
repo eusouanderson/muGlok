@@ -29,6 +29,8 @@
 #if defined(__ANDROID__)
 #include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/MobileControls/MobileHudOverlay.h"
+#else
+#include "Platform/Win32AutoHelperUi.h"
 #endif
 #include "./Utilities/Log/ErrorReport.h"
 #include "CSQuest.h"
@@ -2381,6 +2383,8 @@ bool RenderMainScene()
 		platform::mobile::UpdateMobileHudFrameContext(hudCtx);
 		platform::mobile::RenderMobileHudOverlay();
 	}
+#else
+	platform::win32_helper::RenderWin32AutoHelperHud();
 #endif
 
 	RenderInfomation();
@@ -2433,6 +2437,10 @@ void UpdateSceneState()
 	if (EnableUse > 0)
 	{
 		--EnableUse;
+	}
+	if (ChatTime > 0)
+	{
+		--ChatTime;
 	}
 
 	g_pNewKeyInput->ScanAsyncKeyState();

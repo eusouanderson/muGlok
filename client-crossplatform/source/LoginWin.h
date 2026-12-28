@@ -38,6 +38,7 @@ public:
 	void CancelLogin();
 private:
 	int FirstLoad = 0;
+	bool m_bRememberLogin = false;
 
 protected:
 	void PreRelease();

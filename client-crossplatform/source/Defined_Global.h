@@ -3,11 +3,9 @@
 	#define KWAK_FIX_ALT_KEYDOWN_MENU_BLOCK
 #endif // _DEBUG
 
-// Rage Fighter (monk) base class enabled on the Windows client so it appears
-// on the character creation screen (MAX_CLASS=7). Android stays at 6 classes
-// until its creation UI is ported and tested. The ITEM/SKILL companion defines
-// provide the monk model/action/skill enum blocks MonkSystem.cpp needs.
-#if defined(_WIN32)
+// Extended 16 classes (Monk/Rage Fighter + Grow Lancer + Classes #9-#16)
+// enabled on both Windows and Android so Character Creation has full parity.
+#if defined(_WIN32) || defined(__ANDROID__)
 	#define PBG_ADD_NEWCHAR_MONK
 	#define PBG_ADD_NEWCHAR_MONK_ITEM
 	#define PBG_ADD_NEWCHAR_MONK_SKILL

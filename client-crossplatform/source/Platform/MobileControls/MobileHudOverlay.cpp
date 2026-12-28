@@ -72,6 +72,8 @@ namespace mobile
 				|| id == HudButtonId::CustomizerSizeUp
 				|| id == HudButtonId::CustomizerFontDown
 				|| id == HudButtonId::CustomizerFontUp
+				|| id == HudButtonId::CustomizerZoomDown
+				|| id == HudButtonId::CustomizerZoomUp
 				|| id == HudButtonId::CustomizerOpacityDown
 				|| id == HudButtonId::CustomizerOpacityUp
 				|| id == HudButtonId::CustomizerJoyMode
@@ -80,13 +82,15 @@ namespace mobile
 		}
 
 #if defined(__ANDROID__)
-		struct ScaledHudButtonFont
+		struct ScaledFontCacheSlot
 		{
 			HFONT handle = NULL;
 			int pixel_height = 0;
 		};
 
-		ScaledHudButtonFont g_hud_btn_font;
+		constexpr int kScaledFontCacheSize = 6;
+		ScaledFontCacheSlot g_scaled_font_cache[kScaledFontCacheSize];
+		int g_scaled_font_next_evict = 0;
 
 		HFONT GetScaledHudButtonFont(float hud_font_scale, float* out_virtual_height)
 		{
@@ -95,27 +99,49 @@ namespace mobile
 			if (base_px < 12.0f) base_px = 12.0f;
 			int target_px = static_cast<int>(std::lround(base_px * hud_font_scale));
 			if (target_px < 10) target_px = 10;
-			if (target_px > 42) target_px = 42;
+			if (target_px > 46) target_px = 46;
 
-			if (g_hud_btn_font.handle == NULL || g_hud_btn_font.pixel_height != target_px)
+			HFONT found = NULL;
+			for (int i = 0; i < kScaledFontCacheSize; ++i)
 			{
-				if (g_hud_btn_font.handle != NULL)
+				if (g_scaled_font_cache[i].handle != NULL && g_scaled_font_cache[i].pixel_height == target_px)
 				{
-					DeleteObject(reinterpret_cast<HGDIOBJ>(g_hud_btn_font.handle));
-					g_hud_btn_font.handle = NULL;
+					found = g_scaled_font_cache[i].handle;
+					break;
 				}
-				g_hud_btn_font.handle = CreateFont(
+			}
+
+			if (found == NULL)
+			{
+				int slot = -1;
+				for (int i = 0; i < kScaledFontCacheSize; ++i)
+				{
+					if (g_scaled_font_cache[i].handle == NULL)
+					{
+						slot = i;
+						break;
+					}
+				}
+				if (slot < 0)
+				{
+					slot = g_scaled_font_next_evict;
+					g_scaled_font_next_evict = (g_scaled_font_next_evict + 1) % kScaledFontCacheSize;
+					DeleteObject(reinterpret_cast<HGDIOBJ>(g_scaled_font_cache[slot].handle));
+					g_scaled_font_cache[slot].handle = NULL;
+				}
+				found = CreateFont(
 					target_px, 0, 0, 0, FW_BOLD, 0, 0, 0,
 					DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY,
 					DEFAULT_PITCH | FF_DONTCARE, NULL);
-				g_hud_btn_font.pixel_height = target_px;
+				g_scaled_font_cache[slot].handle = found;
+				g_scaled_font_cache[slot].pixel_height = target_px;
 			}
 			const float rate_y = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
 			if (out_virtual_height != nullptr)
 			{
 				*out_virtual_height = static_cast<float>(target_px) / rate_y;
 			}
-			return (g_hud_btn_font.handle != NULL) ? g_hud_btn_font.handle : g_hFont;
+			return (found != NULL) ? found : g_hFont;
 		}
 #else
 		HFONT GetScaledHudButtonFont(float /*hud_font_scale*/, float* out_virtual_height)
@@ -185,6 +211,15 @@ namespace mobile
 			const TouchRect& p = layout.customizer_panel_bounds;
 			const HudRgba panel_bg{ 0.06f, 0.07f, 0.10f, 0.94f };
 			const HudRgba panel_border{ 0.82f, 0.65f, 0.25f, 0.95f };
+			DrawBorderedPanel(p.x, p.y, p.width, p.height, panel_bg, panel_border, 1.0f, 8.0f, 1.6f);
+		}
+
+		// Auto Loot configuration panel backdrop (Obsidian & Antique Gold)
+		if (layout.auto_loot_panel_open)
+		{
+			const TouchRect& p = layout.auto_loot_panel_bounds;
+			const HudRgba panel_bg{ 0.06f, 0.07f, 0.10f, 0.96f };
+			const HudRgba panel_border{ 0.84f, 0.66f, 0.25f, 0.98f };
 			DrawBorderedPanel(p.x, p.y, p.width, p.height, panel_bg, panel_border, 1.0f, 8.0f, 1.6f);
 		}
 
@@ -384,25 +419,32 @@ namespace mobile
 					RT3_SORT_CENTER);
 			}
 
+			float hud_font_vh = 10.0f;
+			HFONT hud_btn_font = GetScaledHudButtonFont(prefs.hud_font_scale, &hud_font_vh);
+
 			if (layout.customizer_open)
 			{
 				const TouchRect& p = layout.customizer_panel_bounds;
 				const int size_pct = static_cast<int>(prefs.hud_scale * 100.0f + 0.5f);
 				const int font_pct = static_cast<int>(prefs.hud_font_scale * 100.0f + 0.5f);
+				const int zoom_pct = static_cast<int>(prefs.ui_zoom * 100.0f + 0.5f);
 				const int opac_pct = static_cast<int>(prefs.hud_opacity * 100.0f + 0.5f);
 				char size_buf[24];
 				char font_buf[24];
+				char zoom_buf[24];
 				char opac_buf[24];
 				char color_buf[48];
 				std::snprintf(size_buf, sizeof(size_buf), "%d%%", size_pct);
 				std::snprintf(font_buf, sizeof(font_buf), "%d%%", font_pct);
+				std::snprintf(zoom_buf, sizeof(zoom_buf), "%d%%", zoom_pct);
 				std::snprintf(opac_buf, sizeof(opac_buf), "%d%%", opac_pct);
 				std::snprintf(color_buf, sizeof(color_buf), "COR: %s", theme.display_name);
 
+				g_pRenderText->SetFont(hud_btn_font);
 				g_pRenderText->SetTextColor(246, 206, 110, 255);
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x),
-					static_cast<int>(p.y + 6.0f),
+					static_cast<int>(p.y + 5.0f),
 					"PERSONALIZAR HUD",
 					static_cast<int>(p.width),
 					0,
@@ -411,66 +453,94 @@ namespace mobile
 				g_pRenderText->SetTextColor(235, 238, 245, 255);
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + 12.0f),
-					static_cast<int>(p.y + 29.0f),
+					static_cast<int>(p.y + 28.0f),
 					"TAMANHO",
 					120,
 					0,
 					RT3_SORT_LEFT);
 				g_pRenderText->SetTextColor(255, 224, 130, 255);
 				g_pRenderText->RenderText(
-					static_cast<int>(p.x + p.width - 80.0f),
-					static_cast<int>(p.y + 29.0f),
+					static_cast<int>(p.x + p.width - 82.0f),
+					static_cast<int>(p.y + 28.0f),
 					size_buf,
-					42,
+					44,
 					0,
 					RT3_SORT_CENTER);
 
 				g_pRenderText->SetTextColor(235, 238, 245, 255);
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + 12.0f),
-					static_cast<int>(p.y + 57.0f),
+					static_cast<int>(p.y + 56.0f),
 					"FONTE",
 					120,
 					0,
 					RT3_SORT_LEFT);
 				g_pRenderText->SetTextColor(255, 224, 130, 255);
 				g_pRenderText->RenderText(
-					static_cast<int>(p.x + p.width - 80.0f),
-					static_cast<int>(p.y + 57.0f),
+					static_cast<int>(p.x + p.width - 82.0f),
+					static_cast<int>(p.y + 56.0f),
 					font_buf,
-					42,
+					44,
 					0,
 					RT3_SORT_CENTER);
 
 				g_pRenderText->SetTextColor(235, 238, 245, 255);
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + 12.0f),
-					static_cast<int>(p.y + 85.0f),
+					static_cast<int>(p.y + 84.0f),
+					"ZOOM UI",
+					120,
+					0,
+					RT3_SORT_LEFT);
+				g_pRenderText->SetTextColor(255, 224, 130, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + p.width - 82.0f),
+					static_cast<int>(p.y + 84.0f),
+					zoom_buf,
+					44,
+					0,
+					RT3_SORT_CENTER);
+
+				g_pRenderText->SetTextColor(235, 238, 245, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x + 12.0f),
+					static_cast<int>(p.y + 112.0f),
 					"OPACIDADE",
 					120,
 					0,
 					RT3_SORT_LEFT);
 				g_pRenderText->SetTextColor(255, 224, 130, 255);
 				g_pRenderText->RenderText(
-					static_cast<int>(p.x + p.width - 80.0f),
-					static_cast<int>(p.y + 85.0f),
+					static_cast<int>(p.x + p.width - 82.0f),
+					static_cast<int>(p.y + 112.0f),
 					opac_buf,
-					42,
+					44,
 					0,
 					RT3_SORT_CENTER);
 
 				g_pRenderText->SetTextColor(218, 224, 236, 255);
 				g_pRenderText->RenderText(
 					static_cast<int>(p.x + 12.0f),
-					static_cast<int>(p.y + 100.0f),
+					static_cast<int>(p.y + 128.0f),
 					color_buf,
 					static_cast<int>(p.width - 24.0f),
 					0,
 					RT3_SORT_CENTER);
 			}
 
-			float hud_font_vh = 10.0f;
-			HFONT hud_btn_font = GetScaledHudButtonFont(prefs.hud_font_scale, &hud_font_vh);
+			if (layout.auto_loot_panel_open)
+			{
+				const TouchRect& p = layout.auto_loot_panel_bounds;
+				g_pRenderText->SetFont(hud_btn_font);
+				g_pRenderText->SetTextColor(246, 206, 110, 255);
+				g_pRenderText->RenderText(
+					static_cast<int>(p.x),
+					static_cast<int>(p.y + 5.0f),
+					"AUTO LOOT PERSONALIZADO",
+					static_cast<int>(p.width),
+					0,
+					RT3_SORT_CENTER);
+			}
 
 			for (int i = 0; i < layout.button_count; ++i)
 			{
@@ -480,15 +550,28 @@ namespace mobile
 					continue;
 				}
 				const char* label = btn.label;
+				char dynamic_label[48];
 				if (btn.id == HudButtonId::CustomizerJoyMode)
 				{
 					label = prefs.joystick_floating ? "JOY: FLUT" : "JOY: FIXO";
 				}
+				else if (btn.id == HudButtonId::AutoLootMasterToggle)
+				{
+					label = prefs.auto_loot_enabled ? "AUTO LOOT: LIGADO" : "AUTO LOOT: DESLIGADO";
+				}
+				else if (static_cast<int>(btn.id) >= static_cast<int>(HudButtonId::AutoLootCat0)
+					&& static_cast<int>(btn.id) <= static_cast<int>(HudButtonId::AutoLootCat8))
+				{
+					const int cat_idx = static_cast<int>(btn.id) - static_cast<int>(HudButtonId::AutoLootCat0);
+					const bool on = (prefs.auto_loot_mask & (1u << static_cast<uint32_t>(cat_idx))) != 0u;
+					std::snprintf(dynamic_label, sizeof(dynamic_label), "%s %s", on ? "[X]" : "[ ]", btn.label != NULL ? btn.label : "");
+					label = dynamic_label;
+				}
 				if (label != NULL && label[0] != '\0')
 				{
-					const bool chrome = IsCustomizerChromeButton(btn.id);
-					g_pRenderText->SetFont(chrome ? g_hFont : hud_btn_font);
-					const float label_h = chrome ? 10.0f : hud_font_vh;
+					(void)IsCustomizerChromeButton(btn.id);
+					g_pRenderText->SetFont(hud_btn_font);
+					const float label_h = hud_font_vh;
 					g_pRenderText->SetTextColor(theme.text_r, theme.text_g, theme.text_b, 250);
 					const int text_y = static_cast<int>(btn.bounds.y + (btn.bounds.height - label_h) * 0.5f);
 					g_pRenderText->RenderText(
@@ -538,5 +621,14 @@ namespace mobile
 
 		DisableAlphaBlend();
 	}
+
+#if defined(__ANDROID__)
+	HFONT GetScaledMobileFont(float extra_scale, float* out_virtual_height)
+	{
+		const float base_scale = GetMobilePreferences().hud_font_scale;
+		const float mult = (extra_scale > 0.3f && extra_scale < 2.5f) ? extra_scale : 1.0f;
+		return GetScaledHudButtonFont(base_scale * mult, out_virtual_height);
+	}
+#endif
 } // namespace mobile
 } // namespace platform

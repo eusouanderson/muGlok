@@ -64,3 +64,6 @@ server-openmu/**/node_modules/
 server-openmu/TestResults/
 server-openmu/**/*.db
 server-openmu/**/*.log
+
+# Local runtime Auto Helper settings (Windows PC)
+auto_helper.ini

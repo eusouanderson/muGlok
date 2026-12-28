@@ -37,10 +37,13 @@ namespace mobile
 		ShortcutCamReset,
 		ShortcutSmartHunt,
 		ShortcutHudStyle,
+		ShortcutAutoLoot,
 		CustomizerSizeDown,
 		CustomizerSizeUp,
 		CustomizerFontDown,
 		CustomizerFontUp,
+		CustomizerZoomDown,
+		CustomizerZoomUp,
 		CustomizerOpacityDown,
 		CustomizerOpacityUp,
 		CustomizerColor0,
@@ -52,6 +55,17 @@ namespace mobile
 		CustomizerJoyMode,
 		CustomizerReset,
 		CustomizerClose,
+		AutoLootMasterToggle,
+		AutoLootCat0,
+		AutoLootCat1,
+		AutoLootCat2,
+		AutoLootCat3,
+		AutoLootCat4,
+		AutoLootCat5,
+		AutoLootCat6,
+		AutoLootCat7,
+		AutoLootCat8,
+		AutoLootClose,
 		CloseActivePanel
 	};
 
@@ -92,7 +106,7 @@ namespace mobile
 		const char* label = "";
 	};
 
-	constexpr int kMaxHudButtons = 48;
+	constexpr int kMaxHudButtons = 64;
 
 	struct HudComputedLayout
 	{
@@ -100,6 +114,8 @@ namespace mobile
 		bool joystick_visible = false;
 		bool customizer_open = false;
 		TouchRect customizer_panel_bounds;
+		bool auto_loot_panel_open = false;
+		TouchRect auto_loot_panel_bounds;
 		float opacity = 0.72f;
 		JoystickConfig joystick;
 		HudButtonSlot buttons[kMaxHudButtons];
@@ -128,6 +144,9 @@ namespace mobile
 		bool IsMenuExpanded() const;
 		void SetHudCustomizerOpen(bool open);
 		bool IsHudCustomizerOpen() const;
+		void SetAutoLootPanelOpen(bool open);
+		bool IsAutoLootPanelOpen() const;
+		bool IsRightPanelOpen() const;
 		void ClearAllButtonPresses();
 
 	private:
@@ -140,6 +159,8 @@ namespace mobile
 		HudComputedLayout layout_;
 		bool menu_expanded_ = false;
 		bool customizer_open_ = false;
+		bool auto_loot_panel_open_ = false;
+		bool right_panel_open_ = false;
 		bool stored_pressed_[kMaxHudButtons];
 		bool stored_toggle_[kMaxHudButtons];
 		int stored_badge_[kMaxHudButtons];

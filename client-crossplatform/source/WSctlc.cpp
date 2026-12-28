@@ -3,6 +3,7 @@
 #include "stdafx.h"
 #if defined(__ANDROID__)
 #include "Platform/WinsockAndroidCompat.h"
+#include <netinet/tcp.h>
 #endif
 #include "wsctlc.h"
 #include "wsctlc_addon.h"
@@ -273,6 +274,11 @@ int CWsctlc::Connect(char *ip_addr, unsigned short port, DWORD WinMsgNum)
 		}
     }
 #endif
+
+	{
+		const int noDelay = 1;
+		setsockopt(m_socket, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&noDelay), sizeof(noDelay));
+	}
 
     nResult = WSAAsyncSelect( m_socket, m_hWnd, WinMsgNum, FD_READ | FD_WRITE | FD_CLOSE);
     if( nResult == SOCKET_ERROR) 

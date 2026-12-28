@@ -36,7 +36,7 @@ namespace mobile
 	class MobileInventoryTouchPolicy
 	{
 	public:
-		static constexpr int kDefaultDragSlopPx = 8;
+		static constexpr int kDefaultDragSlopPx = 6;
 
 		explicit MobileInventoryTouchPolicy(int drag_slop_px = kDefaultDragSlopPx)
 			: drag_slop_px_(drag_slop_px > 0 ? drag_slop_px : kDefaultDragSlopPx)
@@ -53,23 +53,40 @@ namespace mobile
 			return drag_slop_px_;
 		}
 
+		bool IsPressActive() const
+		{
+			return press_active_;
+		}
+
+		int GetLastPickSquare() const
+		{
+			return last_pick_square_;
+		}
+
 		void Reset()
 		{
 			just_hovered_ = false;
 			press_active_ = false;
 			press_square_ = -1;
+			last_pick_square_ = -1;
 			press_x_ = 0;
 			press_y_ = 0;
 		}
 
 		void OnPointedSquareChanged(int new_square)
 		{
+			if (press_active_)
+			{
+				// Keep press tracking alive while finger is held down so dragging across
+				// narrow 20x20 virtual slots or onto empty cells triggers DragPick cleanly.
+				return;
+			}
 			if (new_square < 0)
 			{
 				Reset();
 				return;
 			}
-			if (!press_active_ && new_square != press_square_)
+			if (new_square != press_square_)
 			{
 				just_hovered_ = false;
 			}
@@ -77,6 +94,67 @@ namespace mobile
 
 		InventoryTouchAction Evaluate(const InventoryTouchInput& in)
 		{
+			// Handle an already-active drag gesture FIRST, even if the finger has slid
+			// onto an empty square or outside the inventory grid.
+			if (press_active_)
+			{
+				if (in.has_picked_item || in.locked || in.repair_mode || in.right_active || in.left_double_click)
+				{
+					press_active_ = false;
+					just_hovered_ = false;
+					return InventoryTouchAction::None;
+				}
+
+				const int dx = std::abs(in.mouse_x - press_x_);
+				const int dy = std::abs(in.mouse_y - press_y_);
+				const bool moved_beyond_slop = (dx * dx + dy * dy) >= (drag_slop_px_ * drag_slop_px_);
+				const bool left_start_square = (in.pointed_square != press_square_);
+
+				if (in.left_repeat)
+				{
+					if (moved_beyond_slop || left_start_square)
+					{
+						last_pick_square_ = press_square_;
+						press_active_ = false;
+						just_hovered_ = false;
+						return InventoryTouchAction::DragPick;
+					}
+					return InventoryTouchAction::None;
+				}
+
+				if (in.left_release)
+				{
+					const int start_square = press_square_;
+					const bool was_just_hovered = just_hovered_;
+					press_active_ = false;
+					just_hovered_ = false;
+					if (!left_start_square && in.has_item_at_square)
+					{
+						if (was_just_hovered)
+						{
+							return InventoryTouchAction::PreviewTooltip;
+						}
+						if (in.is_currently_hovered)
+						{
+							last_pick_square_ = start_square;
+							return InventoryTouchAction::TapPick;
+						}
+						return InventoryTouchAction::None;
+					}
+					if (moved_beyond_slop || left_start_square)
+					{
+						last_pick_square_ = start_square;
+						return InventoryTouchAction::DragPick;
+					}
+					return InventoryTouchAction::None;
+				}
+
+				if (in.left_none)
+				{
+					press_active_ = false;
+				}
+			}
+
 			if (in.pointed_square < 0 || !in.has_item_at_square)
 			{
 				Reset();
@@ -109,6 +187,7 @@ namespace mobile
 			{
 				if (in.left_release && in.is_currently_hovered)
 				{
+					last_pick_square_ = in.pointed_square;
 					press_active_ = false;
 					just_hovered_ = false;
 					return InventoryTouchAction::TapPick;
@@ -121,35 +200,6 @@ namespace mobile
 				{
 					just_hovered_ = true;
 					return InventoryTouchAction::PreviewTooltip;
-				}
-				return InventoryTouchAction::None;
-			}
-
-			if (in.left_repeat && press_active_)
-			{
-				const int dx = std::abs(in.mouse_x - press_x_);
-				const int dy = std::abs(in.mouse_y - press_y_);
-				if ((dx * dx + dy * dy) >= (drag_slop_px_ * drag_slop_px_))
-				{
-					press_active_ = false;
-					just_hovered_ = false;
-					return InventoryTouchAction::DragPick;
-				}
-				return InventoryTouchAction::None;
-			}
-
-			if (in.left_release)
-			{
-				const bool was_just_hovered = just_hovered_;
-				press_active_ = false;
-				just_hovered_ = false;
-				if (was_just_hovered)
-				{
-					return InventoryTouchAction::PreviewTooltip;
-				}
-				if (in.is_currently_hovered)
-				{
-					return InventoryTouchAction::TapPick;
 				}
 				return InventoryTouchAction::None;
 			}
@@ -167,6 +217,7 @@ namespace mobile
 		bool just_hovered_ = false;
 		bool press_active_ = false;
 		int press_square_ = -1;
+		int last_pick_square_ = -1;
 		int press_x_ = 0;
 		int press_y_ = 0;
 	};

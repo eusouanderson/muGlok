@@ -2117,6 +2117,48 @@ bool SEASON3B::CNewUIMyInventory::EquipmentWindowProcess()
 		return true;
 	}
 
+#if defined(__ANDROID__)
+	{
+		static int s_android_pressed_equip_slot = -1;
+		CNewUIPickedItem* pPickedEquip = CNewUIInventoryCtrl::GetPickedItem();
+		if (pPickedEquip == NULL && GetRepairMode() != REPAIR_MODE_ON)
+		{
+			if (SEASON3B::IsPress(VK_LBUTTON))
+			{
+				if (m_iPointedSlot >= 0 && m_iPointedSlot < MAX_EQUIPMENT_INDEX
+					&& CharacterMachine->Equipment[m_iPointedSlot].Type >= 0)
+				{
+					s_android_pressed_equip_slot = m_iPointedSlot;
+				}
+				else
+				{
+					s_android_pressed_equip_slot = -1;
+				}
+			}
+			else if (SEASON3B::IsRepeat(VK_LBUTTON) && s_android_pressed_equip_slot >= 0
+				&& m_iPointedSlot != s_android_pressed_equip_slot)
+			{
+				const int dragSlot = s_android_pressed_equip_slot;
+				s_android_pressed_equip_slot = -1;
+				ITEM* pEquippedItem = &CharacterMachine->Equipment[dragSlot];
+				if (pEquippedItem->Type >= 0 && CNewUIInventoryCtrl::CreatePickedItem(NULL, pEquippedItem))
+				{
+					UnequipItem(dragSlot);
+					return true;
+				}
+			}
+			else if (SEASON3B::IsRelease(VK_LBUTTON) || SEASON3B::IsNone(VK_LBUTTON))
+			{
+				s_android_pressed_equip_slot = -1;
+			}
+		}
+		else
+		{
+			s_android_pressed_equip_slot = -1;
+		}
+	}
+#endif
+
 	if (m_iPointedSlot != -1)
 	{
 		if (IsRelease(VK_LBUTTON))

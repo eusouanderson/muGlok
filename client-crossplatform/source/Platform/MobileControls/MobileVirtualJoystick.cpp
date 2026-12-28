@@ -265,6 +265,34 @@ namespace mobile
 		const int max_steps = config_.step_tiles_max >= min_steps ? config_.step_tiles_max : min_steps;
 		const int desired_steps = min_steps + static_cast<int>(std::lround(out.magnitude * static_cast<float>(max_steps - min_steps)));
 
+		auto is_segment_walkable = [&](int tx, int ty) -> bool
+		{
+			if (is_walkable == nullptr)
+			{
+				return true;
+			}
+			const int dx = tx - hero_tile_x;
+			const int dy = ty - hero_tile_y;
+			const int adx = dx < 0 ? -dx : dx;
+			const int ady = dy < 0 ? -dy : dy;
+			const int steps = adx > ady ? adx : ady;
+			if (steps <= 0)
+			{
+				return false;
+			}
+			for (int k = 1; k <= steps; ++k)
+			{
+				const float t = static_cast<float>(k) / static_cast<float>(steps);
+				const int sx = ClampTile(hero_tile_x + static_cast<int>(std::lround(static_cast<float>(dx) * t)));
+				const int sy = ClampTile(hero_tile_y + static_cast<int>(std::lround(static_cast<float>(dy) * t)));
+				if (!is_walkable(sx, sy, user_data))
+				{
+					return false;
+				}
+			}
+			return true;
+		};
+
 		static const float kSlideAnglesDeg[] = { 0.0f, 35.0f, -35.0f, 60.0f, -60.0f };
 		for (int a = 0; a < 5; ++a)
 		{
@@ -282,7 +310,7 @@ namespace mobile
 				{
 					continue;
 				}
-				if (is_walkable == nullptr || is_walkable(tx, ty, user_data))
+				if (is_segment_walkable(tx, ty))
 				{
 					if (hero_is_moving && has_last_emit_ && tx == last_target_x_ && ty == last_target_y_
 						&& (now_ms - last_emit_time_ms_) < config_.move_emit_interval_ms)

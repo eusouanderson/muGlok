@@ -15,6 +15,50 @@
 #include "DuelMgr.h"
 #include "MapManager.h"
 #include "NewUIPCPoint.h"
+#if defined(__ANDROID__)
+#include "Platform/RenderBackend.h"
+#include "Platform/MobileControls/MobileHudOverlay.h"
+#include "ZzzOpenglUtil.h"
+#include "WideScreen.h"
+#include <cstdio>
+extern float g_fScreenRate_x;
+extern float g_fScreenRate_y;
+namespace
+{
+	int FindNearbyCommandTargetIndex()
+	{
+		if (Hero == NULL) return -1;
+		auto isValidPlayer = [](int idx) -> bool
+		{
+			if (idx < 0 || idx >= MAX_CHARACTERS_CLIENT) return false;
+			CHARACTER* c = &CharactersClient[idx];
+			if (!c->Object.Live || c == Hero || c->Object.Kind != KIND_PLAYER) return false;
+			if (!(c->Object.Type == MODEL_PLAYER || c->Change)) return false;
+			const int dx = abs(c->PositionX - Hero->PositionX);
+			const int dy = abs(c->PositionY - Hero->PositionY);
+			return dx <= 4 && dy <= 4;
+		};
+		if (isValidPlayer(SelectedCharacter))
+		{
+			return SelectedCharacter;
+		}
+		int best = -1;
+		int bestDist = 999;
+		for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
+		{
+			if (!isValidPlayer(i)) continue;
+			const int d = abs(CharactersClient[i].PositionX - Hero->PositionX)
+				+ abs(CharactersClient[i].PositionY - Hero->PositionY);
+			if (d < bestDist)
+			{
+				bestDist = d;
+				best = i;
+			}
+		}
+		return best;
+	}
+}
+#endif
 
 using namespace SEASON3B;
 
@@ -75,7 +119,7 @@ void SEASON3B::CNewUICommandWindow::InitButtons( )
 	for(int i=COMMAND_TRADE ; i<COMMAND_END ; i++)
 	{
 		m_BtnCommand[i].ChangeButtonImgState( true, IMAGE_COMMAND_BTN, true );
-		m_BtnCommand[i].ChangeButtonInfo( m_Pos.x+(COMMAND_WINDOW_WIDTH/2-108/2), (m_Pos.y+59)+(i*(29+COMMAND_BTN_INTERVAL_SIZE)), 120, 29 );
+		m_BtnCommand[i].ChangeButtonInfo( m_Pos.x+(COMMAND_WINDOW_WIDTH/2-108/2), (m_Pos.y+33)+((i-1)*(29+COMMAND_BTN_INTERVAL_SIZE)), 108, 29 );
 	}
 
 	m_BtnCommand[COMMAND_TRADE].ChangeText( GlobalText[943] );
@@ -155,6 +199,86 @@ bool SEASON3B::CNewUICommandWindow::BtnProcess()
 
 bool SEASON3B::CNewUICommandWindow::UpdateMouseEvent()
 {
+#if defined(__ANDROID__)
+	{
+		const float sw = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
+		const float sh = static_cast<float>(GetWindowsY > 100.0f ? GetWindowsY : 480.0f);
+		const float mw = (sw - 40.0f < 310.0f) ? (sw - 40.0f) : 310.0f;
+		const float mh = 296.0f;
+		const float mx0 = (sw - mw) * 0.5f;
+		const float my0 = (sh - mh) * 0.5f;
+
+		if (SEASON3B::IsPress(VK_LBUTTON) || MouseLButtonPush)
+		{
+			// Close X or bottom FECHAR
+			if (CheckMouseIn(static_cast<int>(mx0 + mw - 38), static_cast<int>(my0 + 6), 30, 26)
+				|| CheckMouseIn(static_cast<int>(mx0 + (mw - 110.0f) * 0.5f), static_cast<int>(my0 + mh - 36), 110, 28))
+			{
+				MouseLButtonPush = false;
+				PlayBuffer(SOUND_CLICK01);
+				g_pNewUISystem->Hide(SEASON3B::INTERFACE_COMMAND);
+				return false;
+			}
+
+			// 2-column command grid
+			const int totalCmds = COMMAND_END - COMMAND_TRADE;
+			const float gap = 8.0f;
+			const float col_w = (mw - 28.0f - gap) * 0.5f;
+			const float btn_h = 28.0f;
+			const float start_y = my0 + 58.0f;
+			for (int idx = 0; idx < totalCmds; ++idx)
+			{
+				const int cmdId = COMMAND_TRADE + idx;
+				const int col = idx % 2;
+				const int row = idx / 2;
+				const float bx = mx0 + 14.0f + static_cast<float>(col) * (col_w + gap);
+				const float by = start_y + static_cast<float>(row) * (btn_h + 6.0f);
+				if (CheckMouseIn(static_cast<int>(bx), static_cast<int>(by), static_cast<int>(col_w), static_cast<int>(btn_h)))
+				{
+					MouseLButtonPush = false;
+					PlayBuffer(SOUND_CLICK01);
+					const int targetIdx = FindNearbyCommandTargetIndex();
+					if (targetIdx >= 0)
+					{
+						CHARACTER* targetCha = &CharactersClient[targetIdx];
+						switch (cmdId)
+						{
+						case COMMAND_TRADE: CommandTrade(targetCha); break;
+						case COMMAND_PURCHASE: CommandPurchase(targetCha); break;
+						case COMMAND_PARTY: CommandParty(targetCha->Key); break;
+						case COMMAND_WHISPER: CommandWhisper(targetCha); break;
+						case COMMAND_GUILD: CommandGuild(targetCha); break;
+						case COMMAND_GUILDUNION: CommandGuildUnion(targetCha); break;
+						case COMMAND_RIVAL: CommandGuildRival(targetCha); break;
+						case COMMAND_RIVALOFF: CommandCancelGuildRival(targetCha); break;
+						case COMMAND_ADD_FRIEND: CommandAddFriend(targetCha); break;
+						case COMMAND_FOLLOW: CommandFollow(targetIdx); break;
+						case COMMAND_BATTLE: CommandDual(targetCha); break;
+						default: break;
+						}
+						m_iCurSelectCommand = COMMAND_NONE;
+						g_pNewUISystem->Hide(SEASON3B::INTERFACE_COMMAND);
+					}
+					else
+					{
+						m_iCurSelectCommand = cmdId;
+						g_pChatListBox->AddText("", "Aproxime-se de um jogador para usar este comando.", SEASON3B::TYPE_SYSTEM_MESSAGE);
+					}
+					return false;
+				}
+			}
+
+			if (!CheckMouseIn(static_cast<int>(mx0), static_cast<int>(my0), static_cast<int>(mw), static_cast<int>(mh)))
+			{
+				MouseLButtonPush = false;
+				PlayBuffer(SOUND_CLICK01);
+				g_pNewUISystem->Hide(SEASON3B::INTERFACE_COMMAND);
+				return false;
+			}
+		}
+		return false;
+	}
+#endif
 	if( true == BtnProcess() )
 		return false;
 	
@@ -199,6 +323,108 @@ bool SEASON3B::CNewUICommandWindow::Update()
 
 bool SEASON3B::CNewUICommandWindow::Render()
 {
+#if defined(__ANDROID__)
+	{
+		const float sw = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
+		const float sh = static_cast<float>(GetWindowsY > 100.0f ? GetWindowsY : 480.0f);
+		const float mw = (sw - 40.0f < 310.0f) ? (sw - 40.0f) : 310.0f;
+		const float mh = 296.0f;
+		const float mx0 = (sw - mw) * 0.5f;
+		const float my0 = (sh - mh) * 0.5f;
+
+		auto drawBox = [](float x, float y, float w, float h,
+			float fr, float fg, float fb, float fa,
+			float br, float bg, float bb, float ba, float r)
+		{
+			const float rx = (g_fScreenRate_x > 0.01f) ? g_fScreenRate_x : 1.0f;
+			const float ry = (g_fScreenRate_y > 0.01f) ? g_fScreenRate_y : 1.0f;
+			const float px_r = r * ((rx < ry) ? rx : ry);
+			platform::GetRenderBackend().SetCurrentColor(br, bg, bb, ba);
+			RenderColorRadius(x - 1.4f, y - 1.4f, w + 2.8f, h + 2.8f, 0.0f, 0, px_r + 1.4f);
+			platform::GetRenderBackend().SetCurrentColor(fr, fg, fb, fa);
+			RenderColorRadius(x, y, w, h, 0.0f, 0, px_r);
+		};
+
+		const int targetIdx = FindNearbyCommandTargetIndex();
+		const int totalCmds = COMMAND_END - COMMAND_TRADE;
+		const float gap = 8.0f;
+		const float col_w = (mw - 28.0f - gap) * 0.5f;
+		const float btn_h = 28.0f;
+		const float start_y = my0 + 58.0f;
+
+		EnableAlphaTest();
+		platform::GetRenderBackend().SetCurrentColor(0.0f, 0.0f, 0.0f, 0.48f);
+		RenderColorRadius(0.0f, 0.0f, sw, sh, 0.0f, 0, 0.0f);
+		drawBox(mx0, my0, mw, mh, 0.06f, 0.07f, 0.11f, 0.96f, 0.84f, 0.66f, 0.25f, 0.98f, 10.0f);
+		drawBox(mx0 + mw - 38.0f, my0 + 6.0f, 30.0f, 26.0f, 0.72f, 0.15f, 0.17f, 0.96f, 1.0f, 0.86f, 0.46f, 0.96f, 6.0f);
+
+		for (int idx = 0; idx < totalCmds; ++idx)
+		{
+			const int cmdId = COMMAND_TRADE + idx;
+			const int col = idx % 2;
+			const int row = idx / 2;
+			const float bx = mx0 + 14.0f + static_cast<float>(col) * (col_w + gap);
+			const float by = start_y + static_cast<float>(row) * (btn_h + 6.0f);
+			const bool sel = (m_iCurSelectCommand == cmdId);
+			drawBox(bx, by, col_w, btn_h,
+				sel ? 0.28f : 0.11f, sel ? 0.22f : 0.14f, sel ? 0.08f : 0.20f, 0.95f,
+				sel ? 0.98f : 0.66f, sel ? 0.82f : 0.52f, sel ? 0.34f : 0.24f, 0.88f, 6.0f);
+		}
+		drawBox(mx0 + (mw - 110.0f) * 0.5f, my0 + mh - 36.0f, 110.0f, 28.0f, 0.72f, 0.15f, 0.17f, 0.96f, 1.0f, 0.86f, 0.46f, 0.96f, 6.0f);
+		EndRenderColor();
+
+		if (g_pRenderText != NULL)
+		{
+			float title_vh = 11.0f;
+			float body_vh = 10.0f;
+			HFONT title_font = platform::mobile::GetScaledMobileFont(1.02f, &title_vh);
+			HFONT body_font = platform::mobile::GetScaledMobileFont(0.92f, &body_vh);
+			g_pRenderText->SetBgColor(0);
+
+			g_pRenderText->SetFont(title_font);
+			g_pRenderText->SetTextColor(246, 206, 110, 255);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 10), "COMANDOS (CMD)", static_cast<int>(mw - 60), 0, RT3_SORT_LEFT);
+			g_pRenderText->SetTextColor(255, 245, 230, 255);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + mw - 38), static_cast<int>(my0 + 12), "X", 30, 0, RT3_SORT_CENTER);
+
+			g_pRenderText->SetFont(body_font);
+			char target_buf[96];
+			if (targetIdx >= 0)
+			{
+				std::snprintf(target_buf, sizeof(target_buf), "Alvo proximo: %s", CharactersClient[targetIdx].ID);
+				g_pRenderText->SetTextColor(145, 240, 165, 255);
+			}
+			else
+			{
+				std::snprintf(target_buf, sizeof(target_buf), "Nenhum jogador proximo (aproxime-se)");
+				g_pRenderText->SetTextColor(220, 175, 130, 255);
+			}
+			g_pRenderText->RenderText(static_cast<int>(mx0 + 14), static_cast<int>(my0 + 36), target_buf, static_cast<int>(mw - 28), 0, RT3_SORT_LEFT);
+
+			const char* kCmdNames[] = {
+				"Trade", "Comprar", "Party", "Whisper",
+				"Guild", "Alianca", "Rival", "Cancelar Rival",
+				"Add Amigo", "Seguir", "Duelo", "PC Point"
+			};
+			for (int idx = 0; idx < totalCmds; ++idx)
+			{
+				const int col = idx % 2;
+				const int row = idx / 2;
+				const float bx = mx0 + 14.0f + static_cast<float>(col) * (col_w + gap);
+				const float by = start_y + static_cast<float>(row) * (btn_h + 6.0f);
+				const char* lbl = (idx < static_cast<int>(sizeof(kCmdNames) / sizeof(kCmdNames[0]))) ? kCmdNames[idx] : "CMD";
+				g_pRenderText->SetTextColor(245, 242, 232, 255);
+				g_pRenderText->RenderText(static_cast<int>(bx), static_cast<int>(by + (btn_h - body_vh) * 0.5f), lbl, static_cast<int>(col_w), 0, RT3_SORT_CENTER);
+			}
+
+			g_pRenderText->SetTextColor(255, 245, 230, 255);
+			g_pRenderText->RenderText(static_cast<int>(mx0 + (mw - 110.0f) * 0.5f), static_cast<int>(my0 + mh - 36.0f + (28.0f - body_vh) * 0.5f), "FECHAR", 110, 0, RT3_SORT_CENTER);
+			g_pRenderText->SetFont(g_hFont);
+		}
+		DisableAlphaBlend();
+		return true;
+	}
+#endif
 	EnableAlphaTest();
 	glColor4f(1.f, 1.f, 1.f, 1.f);
 	

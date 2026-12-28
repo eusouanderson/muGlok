@@ -81,6 +81,38 @@ namespace mobile
 			return std::string(buf);
 		}
 
+		std::string FormatUint(uint32_t v)
+		{
+			char buf[32];
+			std::snprintf(buf, sizeof(buf), "%u", static_cast<unsigned int>(v));
+			return std::string(buf);
+		}
+
+		bool ParseUint(const std::string& s, uint32_t* out_val)
+		{
+			if (s.empty()) return false;
+			char* end = nullptr;
+			const unsigned long v = std::strtoul(s.c_str(), &end, 10);
+			if (end == s.c_str() || *end != '\0') return false;
+			*out_val = static_cast<uint32_t>(v);
+			return true;
+		}
+
+		std::string SanitizeSingleLine(const std::string& s, size_t max_len)
+		{
+			std::string out;
+			out.reserve(s.size() < max_len ? s.size() : max_len);
+			for (size_t i = 0; i < s.size() && out.size() < max_len; ++i)
+			{
+				const unsigned char ch = static_cast<unsigned char>(s[i]);
+				if (ch >= 32 && ch <= 126 && ch != '\r' && ch != '\n')
+				{
+					out.push_back(static_cast<char>(ch));
+				}
+			}
+			return out;
+		}
+
 		std::vector<std::string> SplitLines(const std::string& text)
 		{
 			std::vector<std::string> lines;
@@ -113,7 +145,16 @@ namespace mobile
 		p.hud_scale = ClampFloat(p.hud_scale, 0.70f, 1.35f);
 		p.hud_font_scale = ClampFloat(p.hud_font_scale, 0.70f, 1.60f);
 		p.hud_opacity = ClampFloat(p.hud_opacity, 0.20f, 1.00f);
+		p.ui_zoom = ClampFloat(p.ui_zoom, 1.00f, 1.35f);
 		p.hud_color_theme = SanitizeHudColorTheme(static_cast<int>(p.hud_color_theme));
+		p.saved_login_user = SanitizeSingleLine(p.saved_login_user, 16);
+		p.saved_login_pass = SanitizeSingleLine(p.saved_login_pass, 20);
+		if (!p.remember_login)
+		{
+			p.saved_login_user.clear();
+			p.saved_login_pass.clear();
+		}
+		p.auto_loot_mask &= 0x1FFu;
 		return p;
 	}
 
@@ -153,6 +194,34 @@ namespace mobile
 			else if (EqualsIgnoreCase(key.c_str(), "MobileHudOpacity") && ParseFloat(val, &f))
 			{
 				prefs.hud_opacity = f;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileUiZoom") && ParseFloat(val, &f))
+			{
+				prefs.ui_zoom = f;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileRememberLogin") && ParseBool(val, &b))
+			{
+				prefs.remember_login = b;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileSavedLoginUser"))
+			{
+				prefs.saved_login_user = val;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileSavedLoginPass"))
+			{
+				prefs.saved_login_pass = val;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileAutoLootEnabled") && ParseBool(val, &b))
+			{
+				prefs.auto_loot_enabled = b;
+			}
+			else if (EqualsIgnoreCase(key.c_str(), "MobileAutoLootMask"))
+			{
+				uint32_t mask = 0;
+				if (ParseUint(val, &mask))
+				{
+					prefs.auto_loot_mask = mask;
+				}
 			}
 			else if (EqualsIgnoreCase(key.c_str(), "MobileJoystickFloating") && ParseBool(val, &b))
 			{
@@ -220,30 +289,46 @@ namespace mobile
 		const MobilePreferences& raw_prefs)
 	{
 		const MobilePreferences prefs = Sanitize(raw_prefs);
-		constexpr size_t kKeyCount = 9;
+		constexpr size_t kKeyCount = 15;
 		const char* kKeys[kKeyCount] = {
 			"MobileHudEnabled",
 			"MobileHudScale",
 			"MobileHudFontScale",
 			"MobileHudOpacity",
+			"MobileUiZoom",
 			"MobileJoystickFloating",
 			"MobileAutoHidePhysicalInput",
 			"MobileManualHudOverride",
 			"MobileActiveCombatMode",
-			"MobileHudColorTheme"
+			"MobileHudColorTheme",
+			"MobileRememberLogin",
+			"MobileSavedLoginUser",
+			"MobileSavedLoginPass",
+			"MobileAutoLootEnabled",
+			"MobileAutoLootMask"
 		};
 		const std::string kValues[kKeyCount] = {
 			prefs.hud_enabled ? "1" : "0",
 			FormatFloat(prefs.hud_scale),
 			FormatFloat(prefs.hud_font_scale),
 			FormatFloat(prefs.hud_opacity),
+			FormatFloat(prefs.ui_zoom),
 			prefs.joystick_floating ? "1" : "0",
 			prefs.auto_hide_on_physical_input ? "1" : "0",
 			prefs.manual_hud_override ? "1" : "0",
 			platform::combat::CombatProfileStore::ModeToString(prefs.active_combat_mode),
-			HudColorThemeToString(prefs.hud_color_theme)
+			HudColorThemeToString(prefs.hud_color_theme),
+			prefs.remember_login ? "1" : "0",
+			prefs.saved_login_user,
+			prefs.saved_login_pass,
+			prefs.auto_loot_enabled ? "1" : "0",
+			FormatUint(prefs.auto_loot_mask)
 		};
-		bool replaced[kKeyCount] = { false, false, false, false, false, false, false, false, false };
+		bool replaced[kKeyCount] = {
+			false, false, false, false, false,
+			false, false, false, false, false,
+			false, false, false, false, false
+		};
 
 		std::vector<std::string> lines = SplitLines(existing_ini);
 		for (size_t i = 0; i < lines.size(); ++i)

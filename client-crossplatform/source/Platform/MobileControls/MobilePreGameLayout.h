@@ -43,6 +43,7 @@ namespace mobile
 		UiRect account_input;
 		UiRect password_label;
 		UiRect password_input;
+		UiRect remember_toggle;
 		UiRect connect_btn;
 		UiRect cancel_btn;
 	};

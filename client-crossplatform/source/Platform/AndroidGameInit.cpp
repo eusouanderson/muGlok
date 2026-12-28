@@ -7,6 +7,7 @@
 #include "Platform/GameClientConfig.h"
 #include "Platform/GameConfigBootstrap.h"
 #include "Platform/LegacyClientRuntime.h"
+#include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/RenderBackend.h"
 
 #include "ZzzBMD.h"
@@ -96,13 +97,17 @@ namespace platform
 		WindowHeight = static_cast<unsigned int>(surface_height);
 		OpenglWindowWidth = surface_width;
 		OpenglWindowHeight = surface_height;
-		const float uniform_rate = static_cast<float>(surface_height) / 480.0f;
+		float ui_zoom = platform::mobile::GetMobilePreferences().ui_zoom;
+		if (ui_zoom < 1.0f) ui_zoom = 1.0f;
+		if (ui_zoom > 1.35f) ui_zoom = 1.35f;
+		const float effective_virtual_h = 480.0f / ui_zoom;
+		const float uniform_rate = static_cast<float>(surface_height) / effective_virtual_h;
 		g_fScreenRate_x = uniform_rate;
 		g_fScreenRate_y = uniform_rate;
 		SyncSeason3BScreenRates();
 		GWidescreen.Init();
-		LogInfo("Viewport: WindowWidth=%u WindowHeight=%u ScreenRate=%.3f,%.3f",
-			WindowWidth, WindowHeight, g_fScreenRate_x, g_fScreenRate_y);
+		LogInfo("Viewport: WindowWidth=%u WindowHeight=%u UiZoom=%.2f ScreenRate=%.3f,%.3f",
+			WindowWidth, WindowHeight, ui_zoom, g_fScreenRate_x, g_fScreenRate_y);
 	}
 
 	bool InitializeOriginalGameClient(int surface_width, int surface_height)

@@ -18,6 +18,7 @@
 #include "Platform/RenderColorCompat.h"
 #if defined(__ANDROID__)
 #include "Platform/RenderBackend.h"
+#include "Platform/MobileControls/MobileHudOverlay.h"
 #include "ZzzOpenglUtil.h"
 #include "WideScreen.h"
 #include <cstdio>
@@ -962,7 +963,8 @@ bool SEASON3B::CNewUIMoveCommandWindow::Render()
 
 	// Subtle dim backdrop + Obsidian & Antique Gold modal frame
 	const float full_w = static_cast<float>((GWidescreen.JCWinWidth > 0) ? GWidescreen.JCWinWidth : GetWindowsX);
-	DrawAndroidMovePanel(0.0f, 0.0f, full_w, 480.0f, 0.0f, 0.0f, 0.0f, 0.45f, 0.0f);
+	const float full_h = static_cast<float>(GetWindowsY > 100.0f ? GetWindowsY : 480.0f);
+	DrawAndroidMovePanel(0.0f, 0.0f, full_w, full_h, 0.0f, 0.0f, 0.0f, 0.45f, 0.0f);
 	DrawAndroidMoveBordered(
 		static_cast<float>(m.x), static_cast<float>(m.y),
 		static_cast<float>(m.w), static_cast<float>(m.h),
@@ -1046,10 +1048,15 @@ bool SEASON3B::CNewUIMoveCommandWindow::Render()
 	{
 		g_pRenderText->SetBgColor(0);
 
+		float title_vh = 11.0f;
+		float body_vh = 10.0f;
+		HFONT title_font = platform::mobile::GetScaledMobileFont(1.05f, &title_vh);
+		HFONT body_font = platform::mobile::GetScaledMobileFont(0.95f, &body_vh);
+
 		// Title + page indicator
 		char title_buf[64];
 		std::snprintf(title_buf, sizeof(title_buf), "MOVER MAPA  (%d/%d)", m_iCurPage, m_iNumPage);
-		g_pRenderText->SetFont(g_hFontBold);
+		g_pRenderText->SetFont(title_font);
 		g_pRenderText->SetTextColor(246, 206, 110, 255);
 		g_pRenderText->RenderText(m.x + 12, m.y + 11, title_buf, m.w - 60, 0, RT3_SORT_LEFT);
 		g_pRenderText->SetTextColor(255, 245, 230, 255);
@@ -1062,7 +1069,7 @@ bool SEASON3B::CNewUIMoveCommandWindow::Render()
 		const int lvl_w = 50;
 		const int zen_x = m.x + m.w - 76;
 		const int zen_w = 60;
-		g_pRenderText->SetFont(g_hFont);
+		g_pRenderText->SetFont(body_font);
 		g_pRenderText->SetTextColor(135, 185, 255, 255);
 		g_pRenderText->RenderText(name_x, m.col_header_y, "MAPA", name_w, 0, RT3_SORT_LEFT);
 		g_pRenderText->RenderText(lvl_x, m.col_header_y, "LVL", lvl_w, 0, RT3_SORT_CENTER);
@@ -1077,7 +1084,7 @@ bool SEASON3B::CNewUIMoveCommandWindow::Render()
 #endif
 		);
 
-		g_pRenderText->SetFont(g_hFontBold);
+		g_pRenderText->SetFont(body_font);
 		li = m_listMoveInfoData.begin();
 		idx = 0;
 		row = 0;

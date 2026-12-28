@@ -286,6 +286,10 @@ typedef struct tagBITMAPINFOHEADER
 #define WM_CLOSE 0x0010
 #endif
 
+#ifndef WM_QUIT
+#define WM_QUIT 0x0012
+#endif
+
 #ifndef WM_DESTROY
 #define WM_DESTROY 0x0002
 #endif
@@ -723,6 +727,12 @@ HINSTANCE ShellExecuteA(HWND window, const char* operation, const char* file, co
 void ExitProcess(UINT exit_code);
 BOOL PostMessage(HWND window, UINT message, WPARAM w_param, LPARAM l_param);
 LRESULT SendMessage(HWND window, UINT message, WPARAM w_param, LPARAM l_param);
+
+namespace platform
+{
+	void RequestAndroidQuit();
+	bool ConsumeAndroidQuitRequested();
+}
 DWORD GetFileAttributesA(const char* path);
 DWORD GetCurrentDirectoryA(DWORD buffer_length, char* buffer);
 DWORD GetModuleFileNameA(HMODULE module, char* buffer, DWORD buffer_length);

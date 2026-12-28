@@ -387,6 +387,37 @@ namespace mobile
 				g_hud_layout.SetMenuExpanded(false);
 				g_hud_layout.SetHudCustomizerOpen(!g_hud_layout.IsHudCustomizerOpen());
 				break;
+			case HudButtonId::ShortcutAutoLoot:
+				g_hud_layout.SetMenuExpanded(false);
+				g_hud_layout.SetAutoLootPanelOpen(!g_hud_layout.IsAutoLootPanelOpen());
+				break;
+			case HudButtonId::AutoLootMasterToggle:
+			{
+				MobilePreferences next = g_mobile_prefs;
+				next.auto_loot_enabled = !next.auto_loot_enabled;
+				ApplyAndSaveMobilePreferences(next);
+				break;
+			}
+			case HudButtonId::AutoLootCat0:
+			case HudButtonId::AutoLootCat1:
+			case HudButtonId::AutoLootCat2:
+			case HudButtonId::AutoLootCat3:
+			case HudButtonId::AutoLootCat4:
+			case HudButtonId::AutoLootCat5:
+			case HudButtonId::AutoLootCat6:
+			case HudButtonId::AutoLootCat7:
+			case HudButtonId::AutoLootCat8:
+			{
+				MobilePreferences next = g_mobile_prefs;
+				const int cat_idx = static_cast<int>(id) - static_cast<int>(HudButtonId::AutoLootCat0);
+				next.auto_loot_mask ^= (1u << static_cast<uint32_t>(cat_idx));
+				ApplyAndSaveMobilePreferences(next);
+				break;
+			}
+			case HudButtonId::AutoLootClose:
+				g_hud_layout.SetAutoLootPanelOpen(false);
+				ApplyAndSaveMobilePreferences(g_mobile_prefs);
+				break;
 			case HudButtonId::CustomizerSizeDown:
 			{
 				MobilePreferences next = g_mobile_prefs;
@@ -416,6 +447,22 @@ namespace mobile
 				MobilePreferences next = g_mobile_prefs;
 				next.hud_font_scale = next.hud_font_scale + 0.10f;
 				if (next.hud_font_scale > 1.60f) next.hud_font_scale = 1.60f;
+				ApplyAndSaveMobilePreferences(next);
+				break;
+			}
+			case HudButtonId::CustomizerZoomDown:
+			{
+				MobilePreferences next = g_mobile_prefs;
+				next.ui_zoom = next.ui_zoom - 0.05f;
+				if (next.ui_zoom < 1.00f) next.ui_zoom = 1.00f;
+				ApplyAndSaveMobilePreferences(next);
+				break;
+			}
+			case HudButtonId::CustomizerZoomUp:
+			{
+				MobilePreferences next = g_mobile_prefs;
+				next.ui_zoom = next.ui_zoom + 0.05f;
+				if (next.ui_zoom > 1.35f) next.ui_zoom = 1.35f;
 				ApplyAndSaveMobilePreferences(next);
 				break;
 			}

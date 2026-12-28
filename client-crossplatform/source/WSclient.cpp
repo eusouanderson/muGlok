@@ -3462,6 +3462,11 @@ void ReceiveAction(BYTE* ReceiveBuffer, int Size)
 
 	c->Object.Angle[2] = ((float)(Data->Angle) - 1.f) * 45.f;
 	c->Movement = false;
+	c->Path.PathNum = 0;
+	c->Path.CurrentPath = 0;
+	c->Path.CurrentPathFloat = 0;
+	c->PositionX = c->TargetX;
+	c->PositionY = c->TargetY;
 
 	c->Object.Position[0] = c->TargetX * TERRAIN_SCALE + TERRAIN_SCALE * 0.5f;
 	c->Object.Position[1] = c->TargetY * TERRAIN_SCALE + TERRAIN_SCALE * 0.5f;
@@ -3473,11 +3478,22 @@ void ReceiveAction(BYTE* ReceiveBuffer, int Size)
 		break;
 	case AT_ATTACK1:
 	case AT_ATTACK2:
+		if (iTargetIndex >= 0 && iTargetIndex < MAX_CHARACTERS_CLIENT && CharactersClient[iTargetIndex].Object.Live)
+		{
+			c->TargetCharacter = iTargetIndex;
+			c->Object.Angle[2] = CreateAngle(
+				c->Object.Position[0],
+				c->Object.Position[1],
+				CharactersClient[iTargetIndex].Object.Position[0],
+				CharactersClient[iTargetIndex].Object.Position[1]);
+		}
+		else
+		{
+			c->TargetCharacter = HeroIndex;
+		}
 		SetPlayerAttack(c);
 		c->AttackTime = 1;
 		c->Object.AnimationFrame = 0;
-
-		c->TargetCharacter = HeroIndex;
 
 		AttackPlayer = Index;
 		break;

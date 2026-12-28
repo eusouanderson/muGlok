@@ -196,6 +196,13 @@ namespace
 		Check(ts.should_emit && (ts.target_x != 100 || ts.target_y != 100), "wall slide picks alternate walkable tile");
 		Check(BlockStraightAhead(ts.target_x, ts.target_y, &wall), "wall slide tile is actually walkable");
 
+		// Thin horizontal building wall at y=101 (spanning x=95..105) must NOT be jumped over to y=103!
+		BlockRect thinWall{ 95, 101, 105, 101 };
+		joy.Reset();
+		joy.OnPointerDown(0, 100.0f, 250.0f);
+		auto twThin = joy.ComputeMoveTarget(100, 100, false, 0.0f, 1050, &BlockStraightAhead, &thinWall);
+		Check(!twThin.should_emit || twThin.target_y < 101, "thin building wall at y=101 must never be crossed to y=102/103");
+
 		// Completely walled in -> no emit
 		joy.Reset();
 		joy.OnPointerDown(0, 100.0f, 250.0f);

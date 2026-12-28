@@ -4,7 +4,9 @@
 #include "stdafx.h"
 #if !defined(__ANDROID__)
 #include <imm.h>
+#include "Platform/Win32AutoHelperUi.h"
 #else
+#include "Platform/MobileControls/MobileAutoLoot.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
 #include "Platform/MobileControls/MobileNpcTapPicker.h"
 #include "Platform/Combat/CombatHudIndicators.h"
@@ -7757,6 +7759,14 @@ void MoveHero()
 		
 	CheckGate();
 
+#if !defined(__ANDROID__)
+	if (platform::win32_helper::UpdateWin32AutoHelperMouse())
+	{
+		MouseLButtonPush = false;
+	}
+	platform::win32_helper::TickWin32AutoHelperGameplay();
+#endif
+
 #if defined(__ANDROID__)
 	if (platform::mobile::IsGameplayHudEnabled()
 		&& platform::mobile::GetVirtualJoystick().IsActive()
@@ -7768,26 +7778,28 @@ void MoveHero()
 	{
 		auto isJoystickWalkable = [](int tx, int ty, void*) -> bool
 		{
-			if (tx < 0 || tx >= 256 || ty < 0 || ty >= 256)
+			if (tx < 1 || tx >= 255 || ty < 1 || ty >= 255)
 			{
 				return false;
 			}
 			const WORD attr = TerrainWall[ty * 256 + tx];
-			if ((attr & TW_NOMOVE) == TW_NOMOVE)
-			{
-				return false;
-			}
-			if (attr >= TW_NOGROUND && (attr & TW_ACTION) != TW_ACTION && (attr & TW_HEIGHT) != TW_HEIGHT)
+			if ((attr & (TW_NOMOVE | TW_NOGROUND)) != 0)
 			{
 				return false;
 			}
 			return true;
 		};
+		int physTileX = static_cast<int>(o->Position[0] / TERRAIN_SCALE);
+		int physTileY = static_cast<int>(o->Position[1] / TERRAIN_SCALE);
+		if (physTileX < 1) physTileX = 1;
+		if (physTileX > 254) physTileX = 254;
+		if (physTileY < 1) physTileY = 1;
+		if (physTileY > 254) physTileY = 254;
 		int joyTargetX = 0;
 		int joyTargetY = 0;
 		if (platform::mobile::TryConsumeJoystickMoveTarget(
-			c->PositionX,
-			c->PositionY,
+			physTileX,
+			physTileY,
 			c->Movement,
 			CameraAngle[2],
 			static_cast<int64_t>(GetTickCount()),
@@ -7796,8 +7808,20 @@ void MoveHero()
 			&joyTargetX,
 			&joyTargetY))
 		{
-			if (PathFinding2(c->PositionX, c->PositionY, joyTargetX, joyTargetY, &c->Path))
+			if (PathFinding2(physTileX, physTileY, joyTargetX, joyTargetY, &c->Path, 0.0f, TW_NOMOVE | TW_NOGROUND))
 			{
+				c->PositionX = physTileX;
+				c->PositionY = physTileY;
+				if (c->Path.PathNum > 1)
+				{
+					// Advance spline past tile-0 backtrack so reversing direction turns cleanly
+					// without looping around the hero's body.
+					c->Path.CurrentPath = 0;
+					c->Path.CurrentPathFloat = 1;
+					const float nextX = (static_cast<float>(c->Path.PathX[1]) + 0.5f) * TERRAIN_SCALE;
+					const float nextY = (static_cast<float>(c->Path.PathY[1]) + 0.5f) * TERRAIN_SCALE;
+					o->Angle[2] = CreateAngle(o->Position[0], o->Position[1], nextX, nextY);
+				}
 				TargetX = static_cast<BYTE>(joyTargetX);
 				TargetY = static_cast<BYTE>(joyTargetY);
 				g_iFollowCharacter = -1;
@@ -7832,7 +7856,8 @@ void MoveHero()
 	if (platform::mobile::IsGameplayHudEnabled())
 	{
 		const int64_t hudNowMs = static_cast<int64_t>(GetTickCount());
-		auto collectMonsters = [](CHARACTER* heroChar, platform::mobile::NearbyCandidate* out, int maxCount) -> int
+		const bool pvpEnabledForAuto = platform::mobile::IsMobileCtrlModifierActive();
+		auto collectMonsters = [pvpEnabledForAuto](CHARACTER* heroChar, platform::mobile::NearbyCandidate* out, int maxCount) -> int
 		{
 			if (heroChar == NULL || out == NULL || maxCount <= 0)
 			{
@@ -7843,7 +7868,17 @@ void MoveHero()
 			{
 				CHARACTER* tc = &CharactersClient[i];
 				OBJECT* to = &tc->Object;
-				if (tc == heroChar || !to->Live || !to->Visible || tc->Dead > 0 || to->Kind != KIND_MONSTER)
+				if (tc == heroChar || !to->Live || !to->Visible || tc->Dead > 0)
+				{
+					continue;
+				}
+				const bool isMonster = (to->Kind == KIND_MONSTER);
+				const bool isValidPvpPlayer = (pvpEnabledForAuto
+					&& !heroChar->SafeZone
+					&& to->Kind == KIND_PLAYER
+					&& !tc->SafeZone
+					&& (g_pPartyManager == NULL || !g_pPartyManager->IsPartyMember(i)));
+				if (!isMonster && !isValidPvpPlayer)
 				{
 					continue;
 				}
@@ -7855,7 +7890,7 @@ void MoveHero()
 				const float dy = to->Position[1] - heroChar->Object.Position[1];
 				out[count].client_index = i;
 				out[count].dist_sq = dx * dx + dy * dy;
-				out[count].is_monster = true;
+				out[count].is_monster = isMonster;
 				++count;
 			}
 			return count;
@@ -8072,8 +8107,14 @@ void MoveHero()
 			{
 				CHARACTER* cur = &CharactersClient[SelectedCharacter];
 				OBJECT* curObj = &cur->Object;
+				const bool curIsMonster = (curObj->Kind == KIND_MONSTER);
+				const bool curIsValidPvp = (pvpEnabledForAuto
+					&& !c->SafeZone
+					&& curObj->Kind == KIND_PLAYER
+					&& !cur->SafeZone
+					&& (g_pPartyManager == NULL || !g_pPartyManager->IsPartyMember(SelectedCharacter)));
 				if (cur != c && curObj->Live && curObj->Visible
-					&& cur->Dead == 0 && curObj->Kind == KIND_MONSTER
+					&& cur->Dead == 0 && (curIsMonster || curIsValidPvp)
 					&& !g_isCharacterBuff(curObj, eBuff_CrywolfNPCHide))
 				{
 					const float dx = curObj->Position[0] - o->Position[0];
@@ -8125,6 +8166,52 @@ void MoveHero()
 			{
 				SelectedCharacter = -1;
 				Attacking = -1;
+			}
+		}
+
+		{
+			static int64_t s_lastAutoLootMs = 0;
+			const platform::mobile::MobilePreferences& lootPrefs = platform::mobile::GetMobilePreferences();
+			if (lootPrefs.auto_loot_enabled
+				&& lootPrefs.auto_loot_mask != 0u
+				&& c->Dead == 0
+				&& c->Object.Live
+				&& !c->SafeZone
+				&& (hudNowMs - s_lastAutoLootMs) >= 350)
+			{
+				platform::mobile::AutoLootDropCandidate drops[32];
+				int dropCount = 0;
+				for (int ii = 0; ii < MAX_ITEMS && dropCount < 32; ++ii)
+				{
+					OBJECT* pItemObj = &Items[ii].Object;
+					if (!pItemObj->Live || !pItemObj->Visible)
+					{
+						continue;
+					}
+					const float dx = pItemObj->Position[0] - o->Position[0];
+					const float dy = pItemObj->Position[1] - o->Position[1];
+					const float dsq = dx * dx + dy * dy;
+					if (dsq > 360000.0f)
+					{
+						continue;
+					}
+					const int itemType = Items[ii].Item.Type;
+					const bool hasSpace = platform::mobile::IsAutoLootZen(itemType)
+						|| (g_pMyInventory != NULL && g_pMyInventory->FindEmptySlot(&Items[ii].Item) != -1);
+					drops[dropCount].item_key = ii;
+					drops[dropCount].item_type = itemType;
+					drops[dropCount].option1 = Items[ii].Item.Option1;
+					drops[dropCount].ext_option = Items[ii].Item.ExtOption;
+					drops[dropCount].dist_sq = dsq;
+					drops[dropCount].has_inventory_space = hasSpace;
+					++dropCount;
+				}
+				const int bestKey = platform::mobile::PickBestAutoLootKey(lootPrefs.auto_loot_mask, drops, dropCount);
+				if (bestKey >= 0)
+				{
+					s_lastAutoLootMs = hudNowMs;
+					SendRequestGetItem(bestKey);
+				}
 			}
 		}
 

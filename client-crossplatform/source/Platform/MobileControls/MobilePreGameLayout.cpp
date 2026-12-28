@@ -85,26 +85,27 @@ namespace mobile
 		LoginDialogLayout out;
 		const float sw = SafeScreenW(screen_w);
 		const float card_w = (std::min)(348.0f, sw - 40.0f);
-		const float card_h = 264.0f;
+		const float card_h = 278.0f;
 		const float card_x = (sw - card_w) * 0.5f;
-		const float card_y = 20.0f; // Bottom at 284 keeps fields & buttons above soft keyboard
+		const float card_y = 6.0f; // Bottom at 284 keeps fields & buttons above soft keyboard
 
 		const float pad_x = 26.0f;
 		const float inner_x = card_x + pad_x;
 		const float inner_w = card_w - pad_x * 2.0f;
 		const float btn_gap = 12.0f;
 		const float btn_w = (inner_w - btn_gap) * 0.5f;
-		const float btn_h = 42.0f;
+		const float btn_h = 38.0f;
 
 		out.card = UiRect{ card_x, card_y, card_w, card_h };
-		out.header_area = UiRect{ card_x, card_y + 10.0f, card_w, 50.0f };
-		out.divider = UiRect{ card_x + 28.0f, card_y + 66.0f, card_w - 56.0f, 1.5f };
-		out.account_label = UiRect{ inner_x, card_y + 76.0f, inner_w, 16.0f };
-		out.account_input = UiRect{ inner_x, card_y + 93.0f, inner_w, 38.0f };
-		out.password_label = UiRect{ inner_x, card_y + 139.0f, inner_w, 16.0f };
-		out.password_input = UiRect{ inner_x, card_y + 156.0f, inner_w, 38.0f };
-		out.connect_btn = UiRect{ inner_x, card_y + 206.0f, btn_w, btn_h };
-		out.cancel_btn = UiRect{ inner_x + btn_w + btn_gap, card_y + 206.0f, btn_w, btn_h };
+		out.header_area = UiRect{ card_x, card_y + 6.0f, card_w, 40.0f };
+		out.divider = UiRect{ card_x + 28.0f, card_y + 50.0f, card_w - 56.0f, 1.5f };
+		out.account_label = UiRect{ inner_x, card_y + 56.0f, inner_w, 15.0f };
+		out.account_input = UiRect{ inner_x, card_y + 72.0f, inner_w, 36.0f };
+		out.password_label = UiRect{ inner_x, card_y + 114.0f, inner_w, 15.0f };
+		out.password_input = UiRect{ inner_x, card_y + 130.0f, inner_w, 36.0f };
+		out.remember_toggle = UiRect{ inner_x, card_y + 174.0f, inner_w, 26.0f };
+		out.connect_btn = UiRect{ inner_x, card_y + 214.0f, btn_w, btn_h };
+		out.cancel_btn = UiRect{ inner_x + btn_w + btn_gap, card_y + 214.0f, btn_w, btn_h };
 		return out;
 	}
 

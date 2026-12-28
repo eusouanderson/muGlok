@@ -7,6 +7,7 @@
 #include "Platform/MobileControls/MobileControlsBridge.h"
 
 #include <android/log.h>
+#include <atomic>
 
 #include <algorithm>
 #include <chrono>
@@ -329,6 +330,24 @@ void ExitProcess(UINT exit_code)
 	std::exit(static_cast<int>(exit_code));
 }
 
+namespace
+{
+	std::atomic<bool> g_android_quit_requested{ false };
+}
+
+namespace platform
+{
+	void RequestAndroidQuit()
+	{
+		g_android_quit_requested.store(true);
+	}
+
+	bool ConsumeAndroidQuitRequested()
+	{
+		return g_android_quit_requested.exchange(false);
+	}
+}
+
 BOOL PostMessage(HWND, UINT message, WPARAM w_param, LPARAM l_param)
 {
 	__android_log_print(
@@ -338,6 +357,10 @@ BOOL PostMessage(HWND, UINT message, WPARAM w_param, LPARAM l_param)
 		static_cast<unsigned int>(message),
 		static_cast<long long>(w_param),
 		static_cast<long long>(l_param));
+	if (message == WM_DESTROY || message == WM_CLOSE || message == WM_QUIT)
+	{
+		platform::RequestAndroidQuit();
+	}
 	return TRUE;
 }
 

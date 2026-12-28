@@ -88,10 +88,53 @@ namespace
 		press.left_press = true;
 		Check(policy.Evaluate(press) == InventoryTouchAction::PreviewTooltip, "drag start previews");
 
-		auto drag = BaseItemInput(3, 66, 50); // 16px >= 12px slop
+		auto drag = BaseItemInput(3, 66, 50); // 16px >= 6px slop
 		drag.left_repeat = true;
 		drag.is_currently_hovered = true;
-		Check(policy.Evaluate(drag) == InventoryTouchAction::DragPick, "drag beyond slop picks immediately");
+		Check(policy.Evaluate(drag) == InventoryTouchAction::DragPick && policy.GetLastPickSquare() == 3, "drag beyond slop picks immediately");
+
+		// Cross-square drag onto an EMPTY neighbor slot (common on 20x20 virtual slots)
+		MobileInventoryTouchPolicy crossPolicy;
+		auto cp1 = BaseItemInput(0, 55, 210);
+		cp1.left_press = true;
+		cp1.is_currently_hovered = false;
+		Check(crossPolicy.Evaluate(cp1) == InventoryTouchAction::PreviewTooltip, "cross-drag press previews slot 0");
+		crossPolicy.OnPointedSquareChanged(1); // must NOT wipe press_active_
+		InventoryTouchInput cp2;
+		cp2.pointed_square = 1;
+		cp2.has_item_at_square = false; // empty neighbor cell!
+		cp2.left_repeat = true;
+		cp2.mouse_x = 67;
+		cp2.mouse_y = 210;
+		Check(crossPolicy.Evaluate(cp2) == InventoryTouchAction::DragPick && crossPolicy.GetLastPickSquare() == 0, "cross-drag onto empty cell picks origin square 0");
+
+		// Cross-square drag completely outside grid (-1)
+		MobileInventoryTouchPolicy outPolicy;
+		auto op1 = BaseItemInput(7, 180, 210);
+		op1.left_press = true;
+		(void)outPolicy.Evaluate(op1);
+		outPolicy.OnPointedSquareChanged(-1);
+		InventoryTouchInput op2;
+		op2.pointed_square = -1;
+		op2.has_item_at_square = false;
+		op2.left_repeat = true;
+		op2.mouse_x = 205;
+		op2.mouse_y = 210;
+		Check(outPolicy.Evaluate(op2) == InventoryTouchAction::DragPick && outPolicy.GetLastPickSquare() == 7, "drag leaving grid picks origin square 7");
+
+		// Fast flick (press on slot 2, release 1 frame later on empty slot 3)
+		MobileInventoryTouchPolicy flickPolicy;
+		auto fp1 = BaseItemInput(2, 50, 210);
+		fp1.left_press = true;
+		(void)flickPolicy.Evaluate(fp1);
+		flickPolicy.OnPointedSquareChanged(3);
+		InventoryTouchInput fp2;
+		fp2.pointed_square = 3;
+		fp2.has_item_at_square = false;
+		fp2.left_release = true;
+		fp2.mouse_x = 72;
+		fp2.mouse_y = 210;
+		Check(flickPolicy.Evaluate(fp2) == InventoryTouchAction::DragPick && flickPolicy.GetLastPickSquare() == 2, "fast flick across slots picks origin square 2");
 	}
 
 	void TestLongPressAndDoubleTapGuards()

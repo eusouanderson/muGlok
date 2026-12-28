@@ -430,7 +430,11 @@ namespace
 		float pointer_scale = state->runtime_config.screen_rate_y;
 		if (surface_height > 0)
 		{
-			pointer_scale = static_cast<float>(surface_height) / kLegacyPreviewHeight;
+			float ui_zoom = platform::mobile::GetMobilePreferences().ui_zoom;
+			if (ui_zoom < 1.0f) ui_zoom = 1.0f;
+			if (ui_zoom > 1.35f) ui_zoom = 1.35f;
+			const float effective_virtual_h = kLegacyPreviewHeight / ui_zoom;
+			pointer_scale = static_cast<float>(surface_height) / effective_virtual_h;
 		}
 
 		state->game_mouse_metrics = platform::CreateGameMouseMetrics(
@@ -7171,8 +7175,25 @@ log_preview_action:
 		// Render if frame pacing allows
 		if (CheckRenderNextFrame())
 		{
+			static float s_applied_ui_zoom = -1.0f;
+			const float desired_ui_zoom = platform::mobile::GetMobilePreferences().ui_zoom;
+			if (s_applied_ui_zoom < 0.0f || std::fabs(desired_ui_zoom - s_applied_ui_zoom) > 0.001f)
+			{
+				s_applied_ui_zoom = desired_ui_zoom;
+				if (state->egl_window.IsReady())
+				{
+					platform::UpdateOriginalGameClientViewport(
+						state->egl_window.GetWidth(),
+						state->egl_window.GetHeight());
+					RefreshGameMouseMetrics(state);
+				}
+			}
+
 			// Deliver latched multi-touch mouse projection so fast taps (<1 frame) never drop push or pop.
 			state->mobile_touch_router.SetVirtualRightButton(platform::mobile::IsMobileAttackHeld());
+			// Disable long-press->right-click while inventory/vault/shop panels are open so holding
+			// and dragging an item never cancels VK_LBUTTON.
+			state->mobile_touch_router.SetLongPressRightClickEnabled(!platform::mobile::GetHudLayout().IsRightPanelOpen());
 			const platform::mobile::TouchMouseProjection proj = state->mobile_touch_router.ConsumeFrameMouseProjection(GetMonotonicTimeMs());
 			platform::mobile::PushTwoFingerCameraDelta(state->mobile_touch_router.ConsumeTwoFingerCameraDelta());
 			const int max_x = state->game_mouse_metrics.max_mouse_x > 0 ? state->game_mouse_metrics.max_mouse_x : 0;
@@ -7576,6 +7597,17 @@ void android_main(struct android_app* app)
 			if (source != NULL)
 			{
 				source->process(app, source);
+			}
+
+			if (platform::ConsumeAndroidQuitRequested())
+			{
+				LogInfo("Quit requested from game UI (e.g. ServerLost OK); finishing Android activity.");
+				DestroySurface(&state);
+				if (app != NULL && app->activity != NULL)
+				{
+					ANativeActivity_finish(app->activity);
+				}
+				std::exit(0);
 			}
 
 			if (app->destroyRequested != 0)
