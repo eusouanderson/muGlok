@@ -80,7 +80,7 @@ internal sealed class LegacyTreeResetPacketHandlerPlugIn : ISubPacketHandlerPlug
         player.RefreshLegacyTreePowerUps();
         try
         {
-            await player.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
+            await player.SaveProgressAsync().ConfigureAwait(false);
         }
         catch
         {

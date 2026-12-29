@@ -1,5 +1,25 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-29 — `TASK-245`..`TASK-249` (Persistência real PostgreSQL 17 + Save imediato + API `5081` + `Criar Conta` PC/Android) e Release `v0.1.0-alpha.46`
+- **Banco real e migration (`TASK-245`, `TASK-246`):**
+  - Migration `20261229150000_AddCharacterLegacyTreeState.{cs,Designer.cs}`, snapshot e 4 `CompiledModels/*/CharacterEntityType.cs` mapeando `LegacyTreeState` (`bytea`).
+  - Criado `tools/pg-muglok.sh` (cluster PostgreSQL 17 isolado em `~/.local/share/muglok-pgdata`, porta `5433`, credenciais em `~/.config/muglok/pg.env` fora do Git). `tools/run-openmu.sh` atualizado para PostgreSQL persistente por padrão (`--demo` opcional).
+- **Hardening de save imediato (`TASK-247`):**
+  - Save imediato (`player.SaveProgressAsync()`) em `MoveItemAction.cs` (Baú), `CloseNpcDialogAction.cs` (fechar Baú) e `ItemModifyConsumeHandlerPlugIn.cs` (upgrade com joias); handlers da Árvore do Legado e Provação da Sombra serializados pelo lock de `PlayerPersistence`.
+- **Cadastro público isolado (`TASK-248`):**
+  - `AccountWriteOperations.RegisterPublicAsync` + `PublicRegistrationEndpoints.cs`: `POST /api/public/register` e `GET /api/public/register/health` em porta isolada `5081`, middleware bloqueando todas as demais rotas (`404`) e rate-limit `5 req/min` por IP.
+- **UI `Criar Conta` PC & Android (`TASK-249`):**
+  - Novo `Platform/AccountRegistrationClient.{h,cpp}` (`WinHTTP` no PC, JNI `HttpURLConnection` em `MuNativeActivity.java` no Android, `usesCleartextTraffic=true`), `RegisterPort`/`RegisterUrl` em `GameClientRuntimeConfig.{h,cpp}` e tela de cadastro + auto-fill em `LoginWin.{h,cpp}` e `MobilePreGameLayout.{h,cpp}`.
+- **Verificação:**
+  - `CompiledModelTests` + `LegacyTree` + `ShadowClone`: **`49/49 PASS`**.
+  - `PersistenceHardeningTests`: **`4/4 PASS`**.
+  - `PublicAccountRegistrationTests`: **`18/18 PASS`**.
+  - `Startup.csproj` Release: **`0 Warning(s), 0 Error(s)`**.
+  - C++17 offline: `AccountRegistrationClientTests` **`16/16 PASS`**, `MobilePreGameLayoutTests` **`1430/1430 PASS`**, `MobileInventoryTouchPolicyTests` **`25/25 PASS`**, `InfiniteLevelStoreTests` **`4/4 PASS`**.
+  - E2E real PostgreSQL: schema + `LegacyTreeState|bytea` + `404` em `5081/login` + `201`/`409` em `POST /api/public/register` + restart completo do OpenMU com conta preservada (`SMOKE_E2E=PASS`).
+  - Windows PC (`Main.exe`): **`7.858.176` B**, SHA-256 `829c7b6d8ae40100c7b6dde466ef57ff5e690092876e3530fa49638a1615663b` (`run-pc-test\` + `releases\`).
+  - Android Full APK (`arm64-v8a`, `-WithClientData`, rota LAN): **`GRADLE_EXIT=0` (`272.5s`)**, **`1.335.430.851` B**, SHA-256 `ea716227a2491c8121c189ec1b1132723a896e5b76ce395e75025992b50b12a3` (rota LAN conferida via `zipfile`; Git preservado em `127.0.0.1`).
+
 ## 2026-12-29 — `TASK-244` (Fix toque/hold-to-pick Inventário, Equipamentos e Baú Android) e Release `v0.1.0-alpha.45`
 - **6 causas raiz corrigidas (`COMPILED_PENDING_LIVE_VALIDATION`):**
   1. `NewUIMyInventory.cpp`: com `pPickedItem != NULL` fora do inventário e painel secundário aberto (`INTERFACE_STORAGE`, Shop, Trade, Chaos Machine etc.), faz `return true;` sem engolir o clique via `ResetMouseLButton()`.

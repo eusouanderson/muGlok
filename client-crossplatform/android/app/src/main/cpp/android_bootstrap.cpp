@@ -26,6 +26,7 @@
 #include "Platform/GameClientConfig.h"
 #include "Platform/GameConnectServerBootstrap.h"
 #include "Platform/GameClientRuntimeConfig.h"
+#include "Platform/AccountRegistrationClient.h"
 #include "Platform/GameConfigBootstrap.h"
 #include "Platform/GameGlobalTextBootstrap.h"
 #include "Platform/GameLanguageAssetBootstrap.h"
@@ -1942,6 +1943,95 @@ namespace
 						ok = (res == JNI_TRUE);
 					}
 				}
+			}
+			else if (env->ExceptionCheck())
+			{
+				env->ExceptionClear();
+			}
+			env->DeleteLocalRef(clazz);
+		}
+		else if (env->ExceptionCheck())
+		{
+			env->ExceptionClear();
+		}
+
+		if (attached)
+		{
+			vm->DetachCurrentThread();
+		}
+		return ok;
+	}
+
+	bool AndroidHttpPostRegisterAccount(
+		const std::string& url,
+		const std::string& json_body,
+		int* out_http_status,
+		std::string* out_response_body)
+	{
+		if (out_http_status != NULL) *out_http_status = 0;
+		if (out_response_body != NULL) out_response_body->clear();
+
+		if (g_prefs_android_app == NULL ||
+			g_prefs_android_app->activity == NULL ||
+			g_prefs_android_app->activity->vm == NULL ||
+			g_prefs_android_app->activity->clazz == NULL)
+		{
+			return false;
+		}
+		JavaVM* vm = g_prefs_android_app->activity->vm;
+		JNIEnv* env = NULL;
+		bool attached = false;
+		const jint get_res = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+		if (get_res == JNI_EDETACHED)
+		{
+			if (vm->AttachCurrentThread(&env, NULL) != JNI_OK || env == NULL)
+			{
+				return false;
+			}
+			attached = true;
+		}
+		else if (get_res != JNI_OK || env == NULL)
+		{
+			return false;
+		}
+
+		bool ok = false;
+		jclass clazz = env->GetObjectClass(g_prefs_android_app->activity->clazz);
+		if (clazz != NULL)
+		{
+			jmethodID method = env->GetMethodID(clazz, "httpPostRegisterAccount", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;");
+			if (method != NULL)
+			{
+				jstring j_url = env->NewStringUTF(url.c_str());
+				jstring j_body = env->NewStringUTF(json_body.c_str());
+				if (j_url != NULL && j_body != NULL)
+				{
+					jstring j_resp = static_cast<jstring>(env->CallObjectMethod(g_prefs_android_app->activity->clazz, method, j_url, j_body));
+					if (env->ExceptionCheck())
+					{
+						env->ExceptionClear();
+					}
+					else if (j_resp != NULL)
+					{
+						const char* utf = env->GetStringUTFChars(j_resp, NULL);
+						if (utf != NULL)
+						{
+							const std::string raw(utf);
+							env->ReleaseStringUTFChars(j_resp, utf);
+							const size_t sep = raw.find('|');
+							if (sep != std::string::npos)
+							{
+								const int code = std::atoi(raw.substr(0, sep).c_str());
+								if (out_http_status != NULL) *out_http_status = code;
+								if (out_response_body != NULL) out_response_body->assign(raw.substr(sep + 1));
+								ok = (code > 0);
+							}
+						}
+						env->DeleteLocalRef(j_resp);
+					}
+				}
+				if (j_url != NULL) env->DeleteLocalRef(j_url);
+				if (j_body != NULL) env->DeleteLocalRef(j_body);
 			}
 			else if (env->ExceptionCheck())
 			{
@@ -7137,6 +7227,7 @@ log_preview_action:
 		platform::mobile::SetMobilePreferencesExternalStorage(
 			&AndroidLoadHudPrefsFromJava,
 			&AndroidSaveHudPrefsToJava);
+		platform::SetRegistrationHttpTransport(&AndroidHttpPostRegisterAccount);
 		if (app != NULL && app->activity != NULL && app->activity->internalDataPath != NULL)
 		{
 			const std::string prefs_path = JoinPath(app->activity->internalDataPath, "mobile_hud_prefs.ini");

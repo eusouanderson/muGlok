@@ -419,6 +419,9 @@
     <ClCompile Include="source\Platform\InfiniteLevelStore.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="source\Platform\AccountRegistrationClient.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="source\NewUILegacyTreeWindow.cpp" />
     <ClCompile Include="source\Platform\BmdLea256.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -902,6 +905,7 @@
     <ClInclude Include="source\Platform\LegacyTree\LegacyTreeStore.h" />
     <ClInclude Include="source\Platform\LegacyTree\LegacyTreeVisualFx.h" />
     <ClInclude Include="source\Platform\InfiniteLevelStore.h" />
+    <ClInclude Include="source\Platform\AccountRegistrationClient.h" />
     <ClInclude Include="source\NewUILegacyTreeWindow.h" />
     <ClInclude Include="source\Platform\MobileControls\MobileAutoLoot.h" />
     <ClInclude Include="source\Platform\BmdLea256.h" />

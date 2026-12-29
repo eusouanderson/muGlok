@@ -23,6 +23,7 @@ public class CloseNpcDialogAction
         var npc = player.OpenedNpc;
         if (npc != null && await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
         {
+            var wasVaultOpen = player.Vault is not null;
             player.Logger.LogDebug($"Player {player.SelectedCharacter?.Name} closes NPC {player.OpenedNpc}");
             player.OpenedNpc = null;
             player.Vault = null;
@@ -52,6 +53,17 @@ public class CloseNpcDialogAction
                 catch (Exception ex)
                 {
                     player.Logger.LogError(ex, "Couldn't save changes after closing the chaos goblin for player {player}", player);
+                }
+            }
+            else if (wasVaultOpen)
+            {
+                try
+                {
+                    await player.SaveProgressAsync().ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    player.Logger.LogError(ex, "Couldn't save changes after closing the vault for player {player}", player);
                 }
             }
         }

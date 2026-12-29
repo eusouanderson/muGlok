@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
 - **Última atualização:** `2026-12-29`
-- **Resumo:** **Pacote `v0.1.0-alpha.45` — `TASK-244` (Fix definitivo de toque/arrasto/hold-to-pick em Inventário, Equipamentos e Baú no Android + rota LAN)** — APK Full `arm64-v8a` (`1.335.415.134` B, SHA-256 `5b7b2cd19c38a4998abb3187bfbb93d21f46d36d0b215dff5abc5f62dff564c4`, `apksigner` v2 OK, `client_runtime.ini` com rota LAN local verificado) + `Main.exe` PC (`7.833.600` B, SHA-256 `abc5cacd3ad448fb2fbd2726bf9752706f79959e0d029dc77b64810c2860595a`).
-- **Tarefa ativa:** Validação ao vivo de `TASK-244` (segurar parado `>= 250ms`, arrastar para Baú, botões `DESEQUIP`/`GUARDAR`/`PEGAR`/`EQUIPAR`/`MOVER`/`CANCELAR`), `TASK-242` (*Provação da Sombra*), `TASK-243` (LAN celular), `TASK-240` (níveis infinitos) e `TASK-241` (fix janela `T`).
+- **Resumo:** **Pacote `v0.1.0-alpha.46` — `TASK-245`..`TASK-249` (Persistência real PostgreSQL 17 + Migration `LegacyTreeState` + Save imediato Baú/Joias/Árvore + API pública isolada `5081` + Botão `Criar Conta` PC & Android)** — `Main.exe` PC (`7.858.176` B, SHA-256 `829c7b6d8ae40100c7b6dde466ef57ff5e690092876e3530fa49638a1615663b`) + APK Android Full `arm64-v8a` LAN (`1.335.430.851` B, SHA-256 `ea716227a2491c8121c189ec1b1132723a896e5b76ce395e75025992b50b12a3`, rota LAN verificada via `zipfile`).
+- **Tarefa ativa:** Validação ao vivo de `TASK-245`..`TASK-249` (criar conta direto no login PC/Android, criar personagem, guardar item no baú, upar item, reiniciar OpenMU e confirmar persistência em PostgreSQL 17), além de `TASK-244`..`TASK-240`.
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`) já compilado com `TASK-213` (`0xF3 0xE2`).
   - `Main.exe` (`ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`, `7.535.104` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.

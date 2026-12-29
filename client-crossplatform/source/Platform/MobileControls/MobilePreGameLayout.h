@@ -44,8 +44,26 @@ namespace mobile
 		UiRect password_label;
 		UiRect password_input;
 		UiRect remember_toggle;
+		UiRect create_account_btn;
+		UiRect status_area;
 		UiRect connect_btn;
 		UiRect cancel_btn;
+	};
+
+	struct RegisterDialogLayout
+	{
+		UiRect card;
+		UiRect header_area;
+		UiRect divider;
+		UiRect account_label;
+		UiRect account_input;
+		UiRect password_label;
+		UiRect password_input;
+		UiRect confirm_label;
+		UiRect confirm_input;
+		UiRect status_area;
+		UiRect submit_btn;
+		UiRect back_btn;
 	};
 
 	struct LoginBottomBarLayout
@@ -97,6 +115,7 @@ namespace mobile
 
 	ServerSelectLayout ComputeServerSelectLayout(float screen_w, int group_count, int room_count);
 	LoginDialogLayout ComputeLoginDialogLayout(float screen_w);
+	RegisterDialogLayout ComputeRegisterDialogLayout(float screen_w);
 	LoginBottomBarLayout ComputeLoginBottomBarLayout(float screen_w);
 	CharSelBarLayout ComputeCharSelBarLayout(float screen_w);
 	CharMakeLayout ComputeCharMakeLayout(float screen_w, int class_count);

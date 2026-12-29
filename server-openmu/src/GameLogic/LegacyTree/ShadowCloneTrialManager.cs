@@ -141,7 +141,7 @@ public static class ShadowCloneTrialManager
             {
                 try
                 {
-                    await owner.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
+                    await owner.SaveProgressAsync().ConfigureAwait(false);
                 }
                 catch
                 {

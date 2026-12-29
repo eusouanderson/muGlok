@@ -49,6 +49,7 @@ public abstract class ItemModifyConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
         await this.ConsumeSourceItemAsync(player, item).ConfigureAwait(false);
 
         await player.InvokeViewPlugInAsync<IItemUpgradedPlugIn>(p => p.ItemUpgradedAsync(targetItem)).ConfigureAwait(false);
+        await player.SaveProgressAsync().ConfigureAwait(false);
         return true;
     }
 

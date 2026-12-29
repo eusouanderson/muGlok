@@ -36,6 +36,18 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
             _ => this.CreateAccountAsync(loginName, password, email, cancellationToken),
             cancellationToken);
 
+    /// <summary>
+    /// Creates a normal player account through the public registration endpoint without requiring an admin session.
+    /// Callers must enforce rate limiting and input validation.
+    /// </summary>
+    /// <param name="loginName">The new login name.</param>
+    /// <param name="password">The initial password; never logged.</param>
+    /// <param name="email">The optional email address.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether the account was created or already exists.</returns>
+    public ValueTask<JsonObject> RegisterPublicAsync(string loginName, string password, string? email, CancellationToken cancellationToken)
+        => this.CreateAccountAsync(loginName, password, email, cancellationToken);
+
     /// <summary>Changes an offline account's state with a mandatory audit reason.</summary>
     /// <param name="loginName">The exact login name.</param>
     /// <param name="state">The requested state.</param>

@@ -15,6 +15,7 @@ protected:
 	CSprite		m_asprInputBox[2];
 	CButton		m_aBtn[2];
 	CUITextInputBox*	m_pIDInputBox, * m_pPassInputBox;
+	CUITextInputBox*	m_pConfirmPassInputBox;
 
 public:
 	CLoginWin();
@@ -39,6 +40,11 @@ public:
 private:
 	int FirstLoad = 0;
 	bool m_bRememberLogin = false;
+	bool m_bRegisterMode = false;
+	bool m_bRegStatusOk = false;
+	bool m_bRegStatusPending = false;
+	char m_szRegStatus[160];
+	char m_szPendingRegPass[32];
 
 protected:
 	void PreRelease();
@@ -46,4 +52,9 @@ protected:
 	void UpdateWhileShow(double dDeltaTick);
 	void RenderControls();
 	void RequestLogin();
+	void EnterRegisterMode();
+	void ExitRegisterMode(bool clearStatus);
+	void SubmitRegister();
+	void PollRegisterResult();
+	void SetRegisterStatus(const char* message, bool ok, bool pending);
 };

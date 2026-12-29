@@ -78,3 +78,10 @@
 - **Contexto:** Chamar `IUpdateCharacterStatsPlugIn.UpdateCharacterStatsAsync()` ao distribuir ou resetar pontos da Árvore do Legado emitia `0xF3 0x03` (`ReceiveJoinMapServer`) no meio do mapa, fazendo o cliente clonar o herói e zerar a exibição do inventário/equipamentos até relogar.
 - **Decisão:** Usar exclusivamente `IUpdateStatsPlugIn` (`MaximumHealth`/`CurrentHealth`/`MaximumMana`/`CurrentMana`) + `SendInfiniteLevelSyncAsync()` em handlers mid-map da Árvore do Legado.
 - **Impacto:** `LegacyTreeUpgradeNodePacketHandlerPlugIn.cs`, `LegacyTreeResetPacketHandlerPlugIn.cs`.
+
+## DEC-010 — PostgreSQL 17 isolado na porta `5433` + Cadastro público isolado na porta `5081` (`TASK-245`..`TASK-249`)
+- **Data:** `2026-12-29`
+- **Status:** Aceita
+- **Contexto:** O OpenMU rodava em `-demo` (RAM apenas — todo progresso era perdido ao reiniciar), `Character.LegacyTreeState` não possuía migration EF Core, já existia um cluster PostgreSQL de outro projeto em `~/.local/share/postgresql/data`, e não havia cadastro de contas para jogadores.
+- **Decisão:** (1) Usar cluster PostgreSQL 17 dedicado em `~/.local/share/muglok-pgdata` na porta `5433` com credenciais locais em `~/.config/muglok/pg.env` (`chmod 600`) fora do Git; (2) manter `ConnectionSettings.xml` com senhas fora do Git, gerado em runtime por `tools/pg-muglok.sh`; (3) isolar o Admin Panel em `127.0.0.1:5080` e expor apenas `POST /api/public/register` e `GET /api/public/register/health` em `0.0.0.0:5081` com middleware de isolamento de porta e rate-limit de `5/min` por IP; (4) implementar cadastro direto no cliente via `WinHTTP` (Windows) e JNI `HttpURLConnection` (Android) sem novas dependências externas.
+- **Impacto:** `tools/pg-muglok.sh`, `tools/run-openmu.sh`, `Migrations/20261229150000_AddCharacterLegacyTreeState.*`, `CompiledModels/*/CharacterEntityType.cs`, `PublicRegistrationEndpoints.cs`, `AccountWriteOperations.cs`, `AccountRegistrationClient.{h,cpp}`, `LoginWin.{h,cpp}`, `MobilePreGameLayout.{h,cpp}`, `MuNativeActivity.java`, `AndroidManifest.xml`.

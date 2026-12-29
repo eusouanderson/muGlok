@@ -5,6 +5,41 @@
 ## P0 — Crítico
 Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e caches upstream já sanitizados em `af35d9f`).
 
+- [ ] `TASK-249` — Botão `"Criar Conta"` na tela de login do cliente PC (`Main.exe`) e Android (`APK`)
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P0
+  - **Descrição:** Novo cliente multiplataforma `Platform/AccountRegistrationClient.{h,cpp}` (`WinHTTP` no Windows, ponte JNI `HttpURLConnection` em `MuNativeActivity.java` no Android, `usesCleartextTraffic=true`), leitura de `RegisterPort`/`RegisterUrl` em `GameClientRuntimeConfig.{h,cpp}`, painel compacto de cadastro (`Usuario`, `Senha`, `Confirmar`, status, `Criar`/`Voltar`) e preenchimento automático ao criar conta em `LoginWin.{h,cpp}` e `MobilePreGameLayout.{h,cpp}`.
+  - **Critérios de aceite:** Jogador cria conta nova direto no login PC/Android, vê mensagem de sucesso, entra com 1 clique e consegue relogar após restart do servidor.
+
+- [x] `TASK-248` — Endpoint público isolado `POST /api/public/register` na porta `5081` com rate-limit por IP
+  - **Status:** DONE
+  - **Prioridade:** P0
+  - **Descrição:** `AccountWriteOperations.RegisterPublicAsync` + `PublicRegistrationEndpoints.cs` com middleware `UsePublicRegistrationPortIsolation` (bloqueia `/login`, `/accounts`, `/api/accounts` e qualquer rota não autorizada na porta `5081` com `404`), validação ASCII/BCrypt e rate-limit de `5 req/min` por IP.
+  - **Critérios de aceite:** `PublicAccountRegistrationTests` `18/18 PASS`; E2E `curl` confirmou `404` em `/login`, `200` em `/api/public/register/health`, `201` no cadastro e `409` em duplicado.
+
+- [x] `TASK-247` — Hardening de `SaveProgressAsync()` imediato (Baú, Joias e Árvore do Legado)
+  - **Status:** DONE
+  - **Prioridade:** P0
+  - **Descrição:** `MoveItemAction.cs` (save imediato em entradas/saídas do Baú), `CloseNpcDialogAction.cs` (save imediato ao fechar Baú), `ItemModifyConsumeHandlerPlugIn.cs` (save imediato após upgrade com joia) e `ShadowCloneTrialManager.cs`/`LegacyTreeUpgradeNodePacketHandlerPlugIn.cs`/`LegacyTreeResetPacketHandlerPlugIn.cs` serializados via `player.SaveProgressAsync()`.
+  - **Critérios de aceite:** `PersistenceHardeningTests` `4/4 PASS` (0 falhas).
+
+- [x] `TASK-246` — Cluster PostgreSQL 17 local isolado (`5433`) e modo persistente padrão em `tools/run-openmu.sh`
+  - **Status:** DONE
+  - **Prioridade:** P0
+  - **Descrição:** Criado `tools/pg-muglok.sh` (`~/.local/share/muglok-pgdata`, porta `5433`, credenciais locais fora do Git em `~/.config/muglok/pg.env` `chmod 600`, geração dinâmica de `ConnectionSettings.xml`) e atualizado `tools/run-openmu.sh` para subir em PostgreSQL persistente por padrão (mantendo `--demo` opcional).
+  - **Critérios de aceite:** E2E real com criação de schema, cadastro de `smokepg1`, restart completo do OpenMU sem re-init e conta preservada em disco (`SMOKE_E2E=PASS`).
+
+- [x] `TASK-245` — Migration EF Core e modelos compilados para `Character.LegacyTreeState`
+  - **Status:** DONE
+  - **Prioridade:** P0
+  - **Descrição:** Criada `20261229150000_AddCharacterLegacyTreeState.{cs,Designer.cs}`, atualizado `EntityDataContextModelSnapshot.cs` e os 4 `CompiledModels/*/CharacterEntityType.cs` (`LegacyTreeState` `bytea` nullable).
+  - **Critérios de aceite:** `CompiledModelTests` + `LegacyTree` + `ShadowClone` `49/49 PASS`; coluna `LegacyTreeState|bytea` confirmada via `psql` em `data."Character"`.
+
+- [ ] `TASK-250` — *(Opcional)* Botão `"Criar Conta"` no `launcher-pc` (Electron)
+  - **Status:** BACKLOG
+  - **Prioridade:** P2
+  - **Descrição:** Modal de cadastro no launcher reutilizando o mesmo endpoint `POST /api/public/register` na porta `5081`.
+
 - [ ] `TASK-244` — Corrigir toque/hold-to-pick/arrasto entre Inventário, Equipamentos e Baú no Android
   - **Status:** IN PROGRESS (Awaiting Live Validation)
   - **Prioridade:** P0

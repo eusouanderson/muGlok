@@ -84,28 +84,63 @@ namespace mobile
 	{
 		LoginDialogLayout out;
 		const float sw = SafeScreenW(screen_w);
-		const float card_w = (std::min)(348.0f, sw - 40.0f);
-		const float card_h = 278.0f;
+		const float card_w = (std::min)(360.0f, sw - 40.0f);
+		const float card_h = 280.0f;
 		const float card_x = (sw - card_w) * 0.5f;
-		const float card_y = 6.0f; // Bottom at 284 keeps fields & buttons above soft keyboard
+		const float card_y = 4.0f; // Bottom at 284 keeps fields & buttons above soft keyboard
 
-		const float pad_x = 26.0f;
+		const float pad_x = 22.0f;
 		const float inner_x = card_x + pad_x;
 		const float inner_w = card_w - pad_x * 2.0f;
 		const float btn_gap = 12.0f;
 		const float btn_w = (inner_w - btn_gap) * 0.5f;
-		const float btn_h = 38.0f;
+		const float btn_h = 36.0f;
+		const float rem_w = inner_w * 0.56f;
+		const float reg_gap = 8.0f;
+		const float reg_w = inner_w - rem_w - reg_gap;
 
 		out.card = UiRect{ card_x, card_y, card_w, card_h };
-		out.header_area = UiRect{ card_x, card_y + 6.0f, card_w, 40.0f };
-		out.divider = UiRect{ card_x + 28.0f, card_y + 50.0f, card_w - 56.0f, 1.5f };
-		out.account_label = UiRect{ inner_x, card_y + 56.0f, inner_w, 15.0f };
-		out.account_input = UiRect{ inner_x, card_y + 72.0f, inner_w, 36.0f };
-		out.password_label = UiRect{ inner_x, card_y + 114.0f, inner_w, 15.0f };
-		out.password_input = UiRect{ inner_x, card_y + 130.0f, inner_w, 36.0f };
-		out.remember_toggle = UiRect{ inner_x, card_y + 174.0f, inner_w, 26.0f };
-		out.connect_btn = UiRect{ inner_x, card_y + 214.0f, btn_w, btn_h };
-		out.cancel_btn = UiRect{ inner_x + btn_w + btn_gap, card_y + 214.0f, btn_w, btn_h };
+		out.header_area = UiRect{ card_x, card_y + 4.0f, card_w, 36.0f };
+		out.divider = UiRect{ card_x + 26.0f, card_y + 44.0f, card_w - 52.0f, 1.5f };
+		out.account_label = UiRect{ inner_x, card_y + 50.0f, inner_w, 14.0f };
+		out.account_input = UiRect{ inner_x, card_y + 65.0f, inner_w, 36.0f };
+		out.password_label = UiRect{ inner_x, card_y + 106.0f, inner_w, 14.0f };
+		out.password_input = UiRect{ inner_x, card_y + 121.0f, inner_w, 36.0f };
+		out.remember_toggle = UiRect{ inner_x, card_y + 166.0f, rem_w, 28.0f };
+		out.create_account_btn = UiRect{ inner_x + rem_w + reg_gap, card_y + 166.0f, reg_w, 28.0f };
+		out.status_area = UiRect{ inner_x, card_y + 200.0f, inner_w, 18.0f };
+		out.connect_btn = UiRect{ inner_x, card_y + 224.0f, btn_w, btn_h };
+		out.cancel_btn = UiRect{ inner_x + btn_w + btn_gap, card_y + 224.0f, btn_w, btn_h };
+		return out;
+	}
+
+	RegisterDialogLayout ComputeRegisterDialogLayout(float screen_w)
+	{
+		RegisterDialogLayout out;
+		const float sw = SafeScreenW(screen_w);
+		const float card_w = (std::min)(364.0f, sw - 40.0f);
+		const float card_h = 278.0f;
+		const float card_x = (sw - card_w) * 0.5f;
+		const float card_y = 4.0f; // Bottom at 282 keeps inputs above soft keyboard
+
+		const float pad_x = 22.0f;
+		const float inner_x = card_x + pad_x;
+		const float inner_w = card_w - pad_x * 2.0f;
+		const float btn_gap = 12.0f;
+		const float btn_w = (inner_w - btn_gap) * 0.5f;
+
+		out.card = UiRect{ card_x, card_y, card_w, card_h };
+		out.header_area = UiRect{ card_x, card_y + 4.0f, card_w, 36.0f };
+		out.divider = UiRect{ card_x + 26.0f, card_y + 42.0f, card_w - 52.0f, 1.5f };
+		out.account_label = UiRect{ inner_x, card_y + 48.0f, inner_w, 13.0f };
+		out.account_input = UiRect{ inner_x, card_y + 62.0f, inner_w, 31.0f };
+		out.password_label = UiRect{ inner_x, card_y + 98.0f, inner_w, 13.0f };
+		out.password_input = UiRect{ inner_x, card_y + 112.0f, inner_w, 31.0f };
+		out.confirm_label = UiRect{ inner_x, card_y + 148.0f, inner_w, 13.0f };
+		out.confirm_input = UiRect{ inner_x, card_y + 162.0f, inner_w, 31.0f };
+		out.status_area = UiRect{ inner_x, card_y + 199.0f, inner_w, 20.0f };
+		out.submit_btn = UiRect{ inner_x, card_y + 226.0f, btn_w, 36.0f };
+		out.back_btn = UiRect{ inner_x + btn_w + btn_gap, card_y + 226.0f, btn_w, 36.0f };
 		return out;
 	}
 

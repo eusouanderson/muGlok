@@ -1,4 +1,5 @@
 #include "Platform/GameClientRuntimeConfig.h"
+#include "Platform/AccountRegistrationClient.h"
 #include "Platform/ProtocolProfile.h"
 
 #include <cstdio>
@@ -42,6 +43,8 @@ namespace platform
 			state->connect_server_port = 0;
 			state->game_server_host.clear();
 			state->game_server_port = 0;
+			state->register_server_port = kDefaultRegisterPort;
+			state->register_url_override.clear();
 			state->protocol_profile = GetProtocolProfile(ProtocolProfileId::RoxGaming52).name;
 			state->window_width = 800;
 			state->window_height = 600;
@@ -269,6 +272,17 @@ namespace platform
 				state->game_server_port = static_cast<unsigned short>(parsed_game_port);
 			}
 
+			const int parsed_register_port = ParseInt(runtime_values["RegisterPort"], state->register_server_port);
+			if (parsed_register_port > 0 && parsed_register_port <= 65535)
+			{
+				state->register_server_port = static_cast<unsigned short>(parsed_register_port);
+			}
+
+			if (runtime_values.find("RegisterUrl") != runtime_values.end() && !runtime_values["RegisterUrl"].empty())
+			{
+				state->register_url_override = runtime_values["RegisterUrl"];
+			}
+
 			if (runtime_values.find("ProtocolProfile") != runtime_values.end() && !runtime_values["ProtocolProfile"].empty())
 			{
 				ProtocolProfileId parsed_profile = ProtocolProfileId::RoxGaming52;
@@ -452,6 +466,13 @@ namespace platform
 #endif
 
 		ApplyResolutionMetrics(out_state);
+		{
+			RegistrationEndpointConfig reg_cfg;
+			reg_cfg.host = out_state->connect_server_host;
+			reg_cfg.port = out_state->register_server_port > 0 ? out_state->register_server_port : kDefaultRegisterPort;
+			reg_cfg.url_override = out_state->register_url_override;
+			SetActiveRegistrationEndpoint(reg_cfg);
+		}
 		if (!loaded && out_state->source_description.empty())
 		{
 			out_state->source_description = config_path != NULL && config_path[0] != '\0' ? config_path : "defaults";

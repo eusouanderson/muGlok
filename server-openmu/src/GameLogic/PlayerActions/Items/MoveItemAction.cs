@@ -125,6 +125,12 @@ public class MoveItemAction
         {
             await itemStackedPlugIn.ItemStackedAsync(player, item, target).ConfigureAwait(false);
         }
+
+        if (movement is not Movement.None
+            && (fromStorage == Storages.Vault || toStorage == Storages.Vault))
+        {
+            await player.SaveProgressAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>

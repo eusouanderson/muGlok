@@ -147,6 +147,7 @@ public static class WebApplicationExtensions
             app.UseExceptionHandler("/Error", createScopeForErrors: true);
         }
 
+        app.UsePublicRegistrationPortIsolation();
         app.UseStaticFiles();
 
         app.UseRouting();
@@ -171,6 +172,7 @@ public static class WebApplicationExtensions
 
         app.MapControllers().RequireAuthorization();
         app.MapAdminPanelAuthEndpoints();
+        app.MapPublicRegistrationEndpoints();
 
         AdminPanelEnvironment.IsHostingEmbedded = true;
 

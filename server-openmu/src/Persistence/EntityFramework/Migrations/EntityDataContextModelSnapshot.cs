@@ -1110,6 +1110,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<byte[]>("KeyConfiguration")
                         .HasColumnType("bytea");
 
+                    b.Property<byte[]>("LegacyTreeState")
+                        .HasColumnType("bytea");
+
                     b.Property<int>("LevelUpPoints")
                         .HasColumnType("integer");
 

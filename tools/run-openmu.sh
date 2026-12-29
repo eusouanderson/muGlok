@@ -17,7 +17,11 @@ fi
 
 export PATH="$(dirname "$DOTNET_BIN"):$PATH"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
-export ASPNETCORE_URLS="${OPENMU_ADMIN_URL:-http://127.0.0.1:5080}"
+
+# Admin Panel stays restricted to localhost:5080; public account registration
+# listens on isolated port 5081 (port-isolation middleware blocks all other routes).
+export OPENMU_PUBLIC_REGISTER_PORT="${OPENMU_PUBLIC_REGISTER_PORT:-5081}"
+export ASPNETCORE_URLS="${OPENMU_ADMIN_URL:-http://127.0.0.1:5080;http://0.0.0.0:${OPENMU_PUBLIC_REGISTER_PORT}}"
 
 # Optional local secrets (Admin Panel bootstrap user): ~/.config/muglok/admin.env
 # may define OPENMU_ADMIN_USER / OPENMU_ADMIN_PASSWORD. Kept OUTSIDE the repo so
@@ -32,11 +36,28 @@ fi
 
 RESOLVE_IP="${OPENMU_RESOLVE_IP:-127.0.0.1}"
 EXTRA_ARGS="${OPENMU_EXTRA_ARGS:-}"
+USE_DEMO="${OPENMU_DEMO:-0}"
+for arg in "$@"; do
+  case "$arg" in
+    --demo|-demo) USE_DEMO=1 ;;
+    *) EXTRA_ARGS="$EXTRA_ARGS $arg" ;;
+  esac
+done
 
-echo "Iniciando OpenMU local (-demo -autostart -version:season6 -resolveIP:$RESOLVE_IP)..."
-echo "Admin Panel: $ASPNETCORE_URLS | ConnectServer: $RESOLVE_IP:44405 | GameServer: $RESOLVE_IP:45901"
+MODE_ARGS=()
+if [ "$USE_DEMO" = "1" ] || [ "${OPENMU_MODE:-postgres}" = "demo" ]; then
+  MODE_ARGS=(-demo)
+  MODE_LABEL="DEMO (RAM only)"
+else
+  "$ROOT_DIR/tools/pg-muglok.sh" start
+  "$ROOT_DIR/tools/pg-muglok.sh" write-connection-settings "$SERVER_DIR/bin/Release/ConnectionSettings.xml"
+  MODE_LABEL="PostgreSQL persistente (porta ${MUGLOK_PG_PORT:-5433})"
+fi
+
+echo "Iniciando OpenMU local [$MODE_LABEL] -version:season6 -resolveIP:$RESOLVE_IP..."
+echo "Admin Panel: http://127.0.0.1:5080 | Public Register: http://$RESOLVE_IP:$OPENMU_PUBLIC_REGISTER_PORT/api/public/register | ConnectServer: $RESOLVE_IP:44405 | GameServer: $RESOLVE_IP:45901"
 
 cd "$SERVER_DIR"
 # shellcheck disable=SC2086
 exec "$DOTNET_BIN" bin/Release/MUnique.OpenMU.Startup.dll \
-  -demo -autostart -version:season6 "-resolveIP:$RESOLVE_IP" $EXTRA_ARGS
+  "${MODE_ARGS[@]}" -autostart -version:season6 "-resolveIP:$RESOLVE_IP" $EXTRA_ARGS

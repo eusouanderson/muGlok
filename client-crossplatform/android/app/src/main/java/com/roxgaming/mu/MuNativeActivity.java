@@ -21,6 +21,13 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import android.widget.TextView;
 
 /**
@@ -323,6 +330,46 @@ public class MuNativeActivity extends NativeActivity {
         } catch (Throwable t) {
             Log.e(TAG, "loadMobileHudPrefs failed", t);
             return "";
+        }
+    }
+
+    public String httpPostRegisterAccount(final String urlStr, final String jsonBody) {
+        HttpURLConnection conn = null;
+        try {
+            final URL url = new URL(urlStr);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(8000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            conn.setRequestProperty("Accept", "application/json");
+
+            final byte[] payload = (jsonBody != null ? jsonBody : "{}").getBytes(StandardCharsets.UTF_8);
+            conn.setFixedLengthStreamingMode(payload.length);
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(payload);
+            }
+
+            final int code = conn.getResponseCode();
+            final InputStream stream = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            final StringBuilder sb = new StringBuilder();
+            if (stream != null) {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null && sb.length() < 8192) {
+                        sb.append(line);
+                    }
+                }
+            }
+            return code + "|" + sb.toString();
+        } catch (Throwable t) {
+            Log.e(TAG, "httpPostRegisterAccount failed", t);
+            return "0|";
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
         }
     }
 }
