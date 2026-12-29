@@ -5,6 +5,7 @@
 #include "NewUIMyInventory.h"
 #if defined(__ANDROID__)
 #include "CharacterManager.h"
+#include "NewUISystem.h"
 #include "UIControls.h"
 #include "ZzzOpenglUtil.h"
 #include "Platform/RenderBackend.h"
@@ -95,6 +96,31 @@ namespace
 			|| t == ITEM_POTION + 94
 			|| t == ITEM_POTION + 133;
 	}
+
+	void ResetAndroidLeftClickState()
+	{
+		MouseLButton = false;
+		MouseLButtonPush = false;
+		MouseLButtonPop = false;
+		if (SEASON3B::CNewKeyInput::GetInstance() != NULL)
+		{
+			SEASON3B::CNewKeyInput::GetInstance()->SetKeyState(VK_LBUTTON, SEASON3B::CNewKeyInput::KEY_NONE);
+		}
+	}
+
+	bool IsSecondaryItemPanelVisible()
+	{
+		return g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCSHOP)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADE)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MIXINVENTORY)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_CHAOSGENESIS)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE)
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MYSHOP_INVENTORY)
+#ifdef LEM_ADD_LUCKYITEM
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_LUCKYITEMWND)
+#endif
+			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_PURCHASESHOP_INVENTORY);
+	}
 } // namespace
 #endif
 #include "NewUISystem.h"
@@ -162,6 +188,9 @@ SEASON3B::CNewUIMyInventory::CNewUIMyInventory()
 
 	m_bRepairEnableLevel = false;
 	m_bMyShopOpen = false;
+#if defined(__ANDROID__)
+	m_iAndroidSelectedEquipSlot = -1;
+#endif
 	//
 	gVisualInventory.InventoryVisualOpen = 0;
 	gVisualInventory.InventoryVisualSlot = 12;
@@ -718,6 +747,21 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 			}
 		}
 	}
+	if (m_pNewInventoryCtrl && CNewUIInventoryCtrl::GetPickedItem() != NULL)
+	{
+		const bool storageOpen = g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE);
+		const int anchorX = (storageOpen && g_pStorageInventory) ? g_pStorageInventory->GetPos().x : m_Pos.x;
+		const int btnX = (anchorX - 102 < 6) ? 6 : (anchorX - 102);
+		const int btnW = 94;
+		const int btnH = 34;
+		const int btnY = m_Pos.y + 52;
+		if ((MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON)) && CheckMouseIn(btnX, btnY, btnW, btnH))
+		{
+			CNewUIInventoryCtrl::BackupPickedItem();
+			ResetAndroidLeftClickState();
+			return false;
+		}
+	}
 	if (m_pNewInventoryCtrl && CNewUIInventoryCtrl::GetPickedItem() == NULL)
 	{
 		const bool storageOpen = g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE);
@@ -730,12 +774,13 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 		ITEM* pSel = m_pNewInventoryCtrl->GetAndroidSelectedItem();
 		if (pSel != NULL)
 		{
+			m_iAndroidSelectedEquipSlot = -1;
 			const int equipSlot = storageOpen ? -1 : FindFreeEquipSlotForInvItem(this, pSel);
 			const bool isPotion = !storageOpen && (equipSlot < 0) && IsUsablePotionForQuickAction(pSel);
 			const bool hasPrimary = storageOpen || (equipSlot >= 0) || isPotion;
 
 			const int anchorX = (storageOpen && g_pStorageInventory) ? g_pStorageInventory->GetPos().x : m_Pos.x;
-			const int btnX = anchorX - 102;
+			const int btnX = (anchorX - 102 < 6) ? 6 : (anchorX - 102);
 			const int btnW = 94;
 			const int btnH = 34;
 			const int btn1Y = m_Pos.y + 52;
@@ -745,14 +790,18 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 			{
 				if (hasPrimary && CheckMouseIn(btnX, btn1Y, btnW, btnH))
 				{
-					MouseLButtonPush = false;
-					MouseLButtonPop = false;
 					const int srcIdx = pSel->y * m_pNewInventoryCtrl->GetNumberOfColumn() + pSel->x;
 					if (storageOpen && g_pStorageInventory)
 					{
 						const int dstIdx = g_pStorageInventory->FindEmptySlot(pSel);
 						if (dstIdx != -1)
 						{
+							if (CNewUIInventoryCtrl::CreatePickedItem(m_pNewInventoryCtrl, pSel))
+							{
+								m_pNewInventoryCtrl->RemoveItem(pSel);
+								CNewUIPickedItem* pPick = CNewUIInventoryCtrl::GetPickedItem();
+								if (pPick) pPick->HidePickedItem();
+							}
 							g_pStorageInventory->SendRequestItemToStorage(pSel, MAX_EQUIPMENT_INDEX + srcIdx, dstIdx);
 							PlayBuffer(SOUND_GET_ITEM01);
 						}
@@ -773,18 +822,89 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 						SendRequestUse(srcIdx, 0);
 					}
 					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					ResetAndroidLeftClickState();
 					return false;
 				}
 				if (CheckMouseIn(btnX, btn2Y, btnW, btnH))
 				{
-					MouseLButtonPush = false;
-					MouseLButtonPop = false;
 					if (CNewUIInventoryCtrl::CreatePickedItem(m_pNewInventoryCtrl, pSel))
 					{
 						m_pNewInventoryCtrl->RemoveItem(pSel);
 					}
 					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					ResetAndroidLeftClickState();
 					return false;
+				}
+			}
+		}
+		else if (m_iAndroidSelectedEquipSlot >= 0 && m_iAndroidSelectedEquipSlot < MAX_EQUIPMENT_INDEX)
+		{
+			ITEM* pEquip = &CharacterMachine->Equipment[m_iAndroidSelectedEquipSlot];
+			if (pEquip->Type < 0)
+			{
+				m_iAndroidSelectedEquipSlot = -1;
+			}
+			else
+			{
+				const int anchorX = (storageOpen && g_pStorageInventory) ? g_pStorageInventory->GetPos().x : m_Pos.x;
+				const int btnX = (anchorX - 102 < 6) ? 6 : (anchorX - 102);
+				const int btnW = 94;
+				const int btnH = 34;
+				const int btn1Y = m_Pos.y + 52;
+				const int btn2Y = btn1Y + btnH + 8;
+				const int btn3Y = storageOpen ? (btn2Y + btnH + 8) : btn2Y;
+
+				if (MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
+				{
+					if (CheckMouseIn(btnX, btn1Y, btnW, btnH))
+					{
+						const int dstIdx = FindEmptySlot(pEquip);
+						if (dstIdx != -1)
+						{
+							const int srcSlot = m_iAndroidSelectedEquipSlot;
+							if (CNewUIInventoryCtrl::CreatePickedItem(NULL, pEquip))
+							{
+								UnequipItem(srcSlot);
+								CNewUIPickedItem* pPick = CNewUIInventoryCtrl::GetPickedItem();
+								if (pPick) pPick->HidePickedItem();
+							}
+							SendRequestEquipmentItem(REQUEST_EQUIPMENT_INVENTORY, srcSlot, pEquip, REQUEST_EQUIPMENT_INVENTORY, MAX_EQUIPMENT_INDEX + dstIdx);
+							PlayBuffer(SOUND_GET_ITEM01);
+						}
+						m_iAndroidSelectedEquipSlot = -1;
+						ResetAndroidLeftClickState();
+						return false;
+					}
+					if (storageOpen && g_pStorageInventory && CheckMouseIn(btnX, btn2Y, btnW, btnH))
+					{
+						const int dstIdx = g_pStorageInventory->FindEmptySlot(pEquip);
+						if (dstIdx != -1)
+						{
+							const int srcSlot = m_iAndroidSelectedEquipSlot;
+							if (CNewUIInventoryCtrl::CreatePickedItem(NULL, pEquip))
+							{
+								UnequipItem(srcSlot);
+								CNewUIPickedItem* pPick = CNewUIInventoryCtrl::GetPickedItem();
+								if (pPick) pPick->HidePickedItem();
+							}
+							g_pStorageInventory->SendRequestItemToStorage(pEquip, srcSlot, dstIdx);
+							PlayBuffer(SOUND_GET_ITEM01);
+						}
+						m_iAndroidSelectedEquipSlot = -1;
+						ResetAndroidLeftClickState();
+						return false;
+					}
+					if (CheckMouseIn(btnX, btn3Y, btnW, btnH))
+					{
+						const int srcSlot = m_iAndroidSelectedEquipSlot;
+						if (CNewUIInventoryCtrl::CreatePickedItem(NULL, pEquip))
+						{
+							UnequipItem(srcSlot);
+						}
+						m_iAndroidSelectedEquipSlot = -1;
+						ResetAndroidLeftClickState();
+						return false;
+					}
 				}
 			}
 		}
@@ -803,12 +923,20 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 	
 	CNewUIPickedItem* pPickedItem = CNewUIInventoryCtrl::GetPickedItem();
 #if defined(__ANDROID__)
-	if(pPickedItem && SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(0, 0, GetScreenWidth(), 429)
-		&& !CheckMouseIn(m_Pos.x, m_Pos.y, INVENTORY_WIDTH, INVENTORY_HEIGHT))
+	if (pPickedItem && !CheckMouseIn(m_Pos.x, m_Pos.y, INVENTORY_WIDTH, INVENTORY_HEIGHT))
+	{
+		// Let secondary panels (Vault, Shop, Trade, Chaos Machine, etc.) below layer 4.2f
+		// receive the touch/release so dragged items can be dropped onto them!
+		if (IsSecondaryItemPanelVisible())
+		{
+			return true;
+		}
+		if (SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(0, 0, GetScreenWidth(), 429))
+		{
 #else
 	if(pPickedItem && SEASON3B::IsPress(VK_LBUTTON) && CheckMouseIn(0, 0, GetScreenWidth(), 429))
-#endif
 	{
+#endif
 		if(g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_NPCSHOP) == true
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADE) == true 
 			|| g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_DEVILSQUARE) == true
@@ -881,6 +1009,9 @@ bool SEASON3B::CNewUIMyInventory::UpdateMouseEvent()
 				return false;
 			}
 		}
+#if defined(__ANDROID__)
+		}
+#endif
 	}
 
 	g_csItemOption.SetViewOptionList(false);
@@ -1080,21 +1211,27 @@ bool SEASON3B::CNewUIMyInventory::Render()
 
 	RenderEquippedItem();
 #if defined(__ANDROID__)
+	if (m_pNewInventoryCtrl && CNewUIInventoryCtrl::GetPickedItem() != NULL)
+	{
+		const bool storageOpen = g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE);
+		const int anchorX = (storageOpen && g_pStorageInventory) ? g_pStorageInventory->GetPos().x : m_Pos.x;
+		const int btnX = (anchorX - 102 < 6) ? 6 : (anchorX - 102);
+		DrawInvActionButton(btnX, m_Pos.y + 52, 94, 34, "CANCELAR", 0.48f, 0.16f, 0.14f, 0.94f, 0.62f, 0.46f);
+	}
 	if (m_pNewInventoryCtrl && CNewUIInventoryCtrl::GetPickedItem() == NULL)
 	{
+		const bool storageOpen = g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE);
+		const int anchorX = (storageOpen && g_pStorageInventory) ? g_pStorageInventory->GetPos().x : m_Pos.x;
+		const int btnX = (anchorX - 102 < 6) ? 6 : (anchorX - 102);
+		const int btnW = 94;
+		const int btnH = 34;
+		const int btn1Y = m_Pos.y + 52;
 		ITEM* pSel = m_pNewInventoryCtrl->GetAndroidSelectedItem();
 		if (pSel != NULL)
 		{
-			const bool storageOpen = g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_STORAGE);
 			const int equipSlot = storageOpen ? -1 : FindFreeEquipSlotForInvItem(this, pSel);
 			const bool isPotion = !storageOpen && (equipSlot < 0) && IsUsablePotionForQuickAction(pSel);
 			const bool hasPrimary = storageOpen || (equipSlot >= 0) || isPotion;
-
-			const int anchorX = (storageOpen && g_pStorageInventory) ? g_pStorageInventory->GetPos().x : m_Pos.x;
-			const int btnX = anchorX - 102;
-			const int btnW = 94;
-			const int btnH = 34;
-			const int btn1Y = m_Pos.y + 52;
 			const int btn2Y = hasPrimary ? (btn1Y + btnH + 8) : btn1Y;
 
 			if (storageOpen)
@@ -1110,6 +1247,18 @@ bool SEASON3B::CNewUIMyInventory::Render()
 				DrawInvActionButton(btnX, btn1Y, btnW, btnH, "USAR", 0.14f, 0.48f, 0.24f, 0.66f, 0.94f, 0.68f);
 			}
 			DrawInvActionButton(btnX, btn2Y, btnW, btnH, "MOVER", 0.18f, 0.15f, 0.10f, 0.88f, 0.68f, 0.28f);
+		}
+		else if (m_iAndroidSelectedEquipSlot >= 0 && m_iAndroidSelectedEquipSlot < MAX_EQUIPMENT_INDEX
+			&& CharacterMachine->Equipment[m_iAndroidSelectedEquipSlot].Type >= 0)
+		{
+			const int btn2Y = btn1Y + btnH + 8;
+			const int btn3Y = storageOpen ? (btn2Y + btnH + 8) : btn2Y;
+			DrawInvActionButton(btnX, btn1Y, btnW, btnH, "DESEQUIP", 0.14f, 0.48f, 0.24f, 0.66f, 0.94f, 0.68f);
+			if (storageOpen)
+			{
+				DrawInvActionButton(btnX, btn2Y, btnW, btnH, "GUARDAR", 0.56f, 0.34f, 0.08f, 0.96f, 0.78f, 0.32f);
+			}
+			DrawInvActionButton(btnX, btn3Y, btnW, btnH, "MOVER", 0.18f, 0.15f, 0.10f, 0.88f, 0.68f, 0.28f);
 		}
 	}
 #endif
@@ -1348,6 +1497,13 @@ void SEASON3B::CNewUIMyInventory::OpenningProcess()
 void SEASON3B::CNewUIMyInventory::ClosingProcess()
 {
 	m_pNewInventoryCtrl->BackupPickedItem();
+#if defined(__ANDROID__)
+	m_iAndroidSelectedEquipSlot = -1;
+	if (m_pNewInventoryCtrl)
+	{
+		m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+	}
+#endif
 
 	RepairEnable = 0;
 
@@ -2173,8 +2329,11 @@ bool SEASON3B::CNewUIMyInventory::EquipmentWindowProcess()
 	}
 
 #if defined(__ANDROID__)
+	static int s_android_pressed_equip_slot = -1;
+	static int s_android_equip_press_x = 0;
+	static int s_android_equip_press_y = 0;
+	static DWORD s_android_equip_press_ms = 0;
 	{
-		static int s_android_pressed_equip_slot = -1;
 		CNewUIPickedItem* pPickedEquip = CNewUIInventoryCtrl::GetPickedItem();
 		if (pPickedEquip == NULL && GetRepairMode() != REPAIR_MODE_ON)
 		{
@@ -2184,25 +2343,40 @@ bool SEASON3B::CNewUIMyInventory::EquipmentWindowProcess()
 					&& CharacterMachine->Equipment[m_iPointedSlot].Type >= 0)
 				{
 					s_android_pressed_equip_slot = m_iPointedSlot;
+					s_android_equip_press_x = MouseX;
+					s_android_equip_press_y = MouseY;
+					s_android_equip_press_ms = GetTickCount();
+					m_iAndroidSelectedEquipSlot = m_iPointedSlot;
+					if (m_pNewInventoryCtrl) m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					if (g_pStorageInventory && g_pStorageInventory->GetInventoryCtrl())
+					{
+						g_pStorageInventory->GetInventoryCtrl()->ClearAndroidSelectedItem();
+					}
 				}
 				else
 				{
 					s_android_pressed_equip_slot = -1;
 				}
 			}
-			else if (SEASON3B::IsRepeat(VK_LBUTTON) && s_android_pressed_equip_slot >= 0
-				&& m_iPointedSlot != s_android_pressed_equip_slot)
+			else if (SEASON3B::IsRepeat(VK_LBUTTON) && s_android_pressed_equip_slot >= 0)
 			{
-				const int dragSlot = s_android_pressed_equip_slot;
-				s_android_pressed_equip_slot = -1;
-				ITEM* pEquippedItem = &CharacterMachine->Equipment[dragSlot];
-				if (pEquippedItem->Type >= 0 && CNewUIInventoryCtrl::CreatePickedItem(NULL, pEquippedItem))
+				const int dx = MouseX - s_android_equip_press_x;
+				const int dy = MouseY - s_android_equip_press_y;
+				const DWORD elapsed = GetTickCount() - s_android_equip_press_ms;
+				if (m_iPointedSlot != s_android_pressed_equip_slot || (dx * dx + dy * dy) >= 36 || elapsed >= 250)
 				{
-					UnequipItem(dragSlot);
-					return true;
+					const int dragSlot = s_android_pressed_equip_slot;
+					s_android_pressed_equip_slot = -1;
+					ITEM* pEquippedItem = &CharacterMachine->Equipment[dragSlot];
+					if (pEquippedItem->Type >= 0 && CNewUIInventoryCtrl::CreatePickedItem(NULL, pEquippedItem))
+					{
+						UnequipItem(dragSlot);
+						m_iAndroidSelectedEquipSlot = -1;
+						return true;
+					}
 				}
 			}
-			else if (SEASON3B::IsRelease(VK_LBUTTON) || SEASON3B::IsNone(VK_LBUTTON))
+			else if (SEASON3B::IsNone(VK_LBUTTON))
 			{
 				s_android_pressed_equip_slot = -1;
 			}
@@ -2418,6 +2592,16 @@ bool SEASON3B::CNewUIMyInventory::EquipmentWindowProcess()
 			}
 			else // pPickedItem == NULL
 			{
+#if defined(__ANDROID__)
+				// Single tap on an equipped item selects it so DESEQUIP/GUARDAR/MOVER buttons appear.
+				// Dragging or holding >= 250ms picks it up immediately; double-tap unequips to bag.
+				if (m_iPointedSlot == s_android_pressed_equip_slot && !MouseLButtonDBClick && GetRepairMode() != REPAIR_MODE_ON)
+				{
+					s_android_pressed_equip_slot = -1;
+					return true;
+				}
+				s_android_pressed_equip_slot = -1;
+#endif
 				if (GetRepairMode() == REPAIR_MODE_ON)
 				{
 					ITEM* pEquippedItem = &CharacterMachine->Equipment[m_iPointedSlot];

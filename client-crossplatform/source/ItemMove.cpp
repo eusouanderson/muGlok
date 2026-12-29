@@ -16,6 +16,7 @@ cItemMove gItemMove;
 cItemMove::cItemMove() // OK
 {
 	ItemMove = false;
+	m_dwItemMoveStartTick = 0;
 	SourceFlag = -1;
 	SourceSlot = -1;
 	TargetSlot = -1;
@@ -50,9 +51,18 @@ int cItemMove::GetFlag()
 
 void cItemMove::RightClickMoveItem()
 {
+	if (ItemMove && (GetTickCount() - m_dwItemMoveStartTick) > 1500)
+	{
+		ItemMove = false;
+	}
 #if defined(__ANDROID__)
 	const bool rightTrigger = SEASON3B::IsPress(VK_RBUTTON) || MouseLButtonDBClick;
 	if (!rightTrigger || g_pPickedItem || ItemMove)
+	{
+		return;
+	}
+	if (!g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_TRADE)
+		&& !g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MIXINVENTORY))
 	{
 		return;
 	}
@@ -105,6 +115,7 @@ void cItemMove::RightClickMoveItem()
 					ResetMouseRButton();
 
 					ItemMove = true;
+					m_dwItemMoveStartTick = GetTickCount();
 
 					SourceFlag = 2;
 				}
@@ -139,6 +150,7 @@ void cItemMove::RightClickMoveItem()
 						ResetMouseRButton();
 
 						ItemMove = true;
+					m_dwItemMoveStartTick = GetTickCount();
 
 						SourceFlag = 0;
 					}
@@ -168,6 +180,7 @@ void cItemMove::RightClickMoveItem()
 					ResetMouseRButton();
 
 					ItemMove = true;
+					m_dwItemMoveStartTick = GetTickCount();
 
 					SourceFlag = 1;
 				}
@@ -198,6 +211,7 @@ void cItemMove::RightClickMoveItem()
 						ResetMouseRButton();
 
 						ItemMove = true;
+					m_dwItemMoveStartTick = GetTickCount();
 
 						SourceFlag = 0;
 					}

@@ -94,6 +94,9 @@ namespace SEASON3B
 		
 		bool m_bRepairEnableLevel;
 		bool m_bMyShopOpen;
+#if defined(__ANDROID__)
+		int m_iAndroidSelectedEquipSlot;
+#endif
 
 	public:
 		CNewUIMyInventory();
@@ -144,6 +147,9 @@ namespace SEASON3B
 		float GetLayerDepth();	//. 4.2f
 
 		CNewUIInventoryCtrl* GetInventoryCtrl() const;
+#if defined(__ANDROID__)
+		void ClearAndroidSelectedEquipSlot() { m_iAndroidSelectedEquipSlot = -1; }
+#endif
 		
 		ITEM* FindItem(int iLinealPos);
 		ITEM* FindItemByKey(DWORD dwKey);

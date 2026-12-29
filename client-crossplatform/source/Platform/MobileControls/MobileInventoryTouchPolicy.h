@@ -31,16 +31,29 @@ namespace mobile
 		bool right_active = false;
 		int mouse_x = 0;
 		int mouse_y = 0;
+		int64_t now_ms = 0;
 	};
 
 	class MobileInventoryTouchPolicy
 	{
 	public:
 		static constexpr int kDefaultDragSlopPx = 6;
+		static constexpr int64_t kDefaultHoldPickMs = 250;
 
-		explicit MobileInventoryTouchPolicy(int drag_slop_px = kDefaultDragSlopPx)
-			: drag_slop_px_(drag_slop_px > 0 ? drag_slop_px : kDefaultDragSlopPx)
+		explicit MobileInventoryTouchPolicy(int drag_slop_px = kDefaultDragSlopPx, int64_t hold_pick_ms = kDefaultHoldPickMs)
+			: drag_slop_px_(drag_slop_px > 0 ? drag_slop_px : kDefaultDragSlopPx),
+			  hold_pick_ms_(hold_pick_ms > 0 ? hold_pick_ms : kDefaultHoldPickMs)
 		{
+		}
+
+		void SetHoldPickMs(int64_t hold_pick_ms)
+		{
+			hold_pick_ms_ = hold_pick_ms > 0 ? hold_pick_ms : kDefaultHoldPickMs;
+		}
+
+		int64_t GetHoldPickMs() const
+		{
+			return hold_pick_ms_;
 		}
 
 		void SetDragSlopPx(int drag_slop_px)
@@ -71,6 +84,7 @@ namespace mobile
 			last_pick_square_ = -1;
 			press_x_ = 0;
 			press_y_ = 0;
+			press_start_ms_ = 0;
 		}
 
 		void OnPointedSquareChanged(int new_square)
@@ -112,11 +126,13 @@ namespace mobile
 
 				if (in.left_repeat)
 				{
-					if (moved_beyond_slop || left_start_square)
+					const bool held_long_enough = (in.now_ms > 0 && press_start_ms_ > 0 && (in.now_ms - press_start_ms_) >= hold_pick_ms_);
+					if (moved_beyond_slop || left_start_square || held_long_enough)
 					{
 						last_pick_square_ = press_square_;
 						press_active_ = false;
 						just_hovered_ = false;
+						press_start_ms_ = 0;
 						return InventoryTouchAction::DragPick;
 					}
 					return InventoryTouchAction::None;
@@ -196,6 +212,7 @@ namespace mobile
 				press_square_ = in.pointed_square;
 				press_x_ = in.mouse_x;
 				press_y_ = in.mouse_y;
+				press_start_ms_ = in.now_ms;
 				if (!in.is_currently_hovered)
 				{
 					just_hovered_ = true;
@@ -214,12 +231,14 @@ namespace mobile
 
 	private:
 		int drag_slop_px_ = kDefaultDragSlopPx;
+		int64_t hold_pick_ms_ = kDefaultHoldPickMs;
 		bool just_hovered_ = false;
 		bool press_active_ = false;
 		int press_square_ = -1;
 		int last_pick_square_ = -1;
 		int press_x_ = 0;
 		int press_y_ = 0;
+		int64_t press_start_ms_ = 0;
 	};
 } // namespace mobile
 } // namespace platform

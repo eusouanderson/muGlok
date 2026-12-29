@@ -24,6 +24,8 @@ public:
 public:
 	bool ItemMove;
 
+	DWORD m_dwItemMoveStartTick;
+
 	int SourceFlag;
 
 	int SourceSlot;

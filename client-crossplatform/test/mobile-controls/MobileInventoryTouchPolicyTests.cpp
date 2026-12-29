@@ -202,6 +202,27 @@ namespace
 		empty.left_press = true;
 		Check(policy.Evaluate(empty) == InventoryTouchAction::None, "empty square ignored");
 	}
+	void TestHoldToPickTriggersAfterThreshold()
+	{
+		MobileInventoryTouchPolicy policy(6, 250);
+		auto press = BaseItemInput(12, 100, 200);
+		press.left_press = true;
+		press.now_ms = 1000;
+		Check(policy.Evaluate(press) == InventoryTouchAction::PreviewTooltip, "initial press previews");
+
+		auto shortHold = BaseItemInput(12, 100, 200);
+		shortHold.is_currently_hovered = true;
+		shortHold.left_repeat = true;
+		shortHold.now_ms = 1200;
+		Check(policy.Evaluate(shortHold) == InventoryTouchAction::None, "short hold (<250ms) does not drag-pick");
+
+		auto longHold = BaseItemInput(12, 100, 200);
+		longHold.is_currently_hovered = true;
+		longHold.left_repeat = true;
+		longHold.now_ms = 1250;
+		Check(policy.Evaluate(longHold) == InventoryTouchAction::DragPick, "stationary hold (>=250ms) triggers DragPick");
+		Check(policy.GetLastPickSquare() == 12, "hold pick square preserved");
+	}
 } // namespace
 
 int main()
@@ -211,6 +232,7 @@ int main()
 	TestDragPickOnFirstTouch();
 	TestLongPressAndDoubleTapGuards();
 	TestSquareChangeAndDisabledStates();
+	TestHoldToPickTriggersAfterThreshold();
 
 	if (g_failures == 0)
 	{

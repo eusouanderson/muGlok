@@ -5,6 +5,12 @@
 ## P0 — Crítico
 Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e caches upstream já sanitizados em `af35d9f`).
 
+- [ ] `TASK-244` — Corrigir toque/hold-to-pick/arrasto entre Inventário, Equipamentos e Baú no Android
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P0
+  - **Descrição:** Corrigidas 6 causas raiz reais: (1) `CNewUIMyInventory` (`4.2f`) engolia toques fora do inventário quando `pPickedItem != NULL` em vez de repassar ao Baú (`2.2f`)/painéis secundários; (2) adicionado *hold-to-pick* `>= 250ms` parado em `MobileInventoryTouchPolicy.h` e `EquipmentWindowProcess()`; (3) ciclo completo `CreatePickedItem`→`RemoveItem`/`UnequipItem`→`HidePickedItem`→`SendRequest...` + reset completo de `VK_LBUTTON` em `GUARDAR`/`PEGAR`/`EQUIPAR`; (4) seleção e botões `DESEQUIP`/`GUARDAR`/`MOVER` para itens equipados + `CANCELAR` para item pego; (5) `ItemMove.cpp` não rouba mais `MouseLButtonDBClick` fora de Trade/Mix e ganhou timeout `1500ms`; (6) `CNewUIStorageInventory::SetPos` reposiciona grade/botões, `NewUISystem::Show(INTERFACE_STORAGE)` ressincroniza `GWidescreen` e `btnX >= 6`.
+  - **Critérios de aceite:** No celular, segurar parado ou arrastar pega itens da bolsa/baú/equipamentos; arrastar da bolsa para o baú e vice-versa funciona sem engolir o clique; botões `DESEQUIP`/`GUARDAR`/`PEGAR`/`EQUIPAR`/`MOVER`/`CANCELAR` operam sem itens fantasma.
+
 - [ ] `TASK-243` — Restaurar conectividade LAN do APK Android físico (`-ServerHost` + `OPENMU_RESOLVE_IP`)
   - **Status:** IN PROGRESS (Awaiting Live Validation)
   - **Prioridade:** P0

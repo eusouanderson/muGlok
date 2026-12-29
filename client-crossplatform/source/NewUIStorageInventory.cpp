@@ -89,6 +89,17 @@ namespace
 		}
 		return g_pMyInventory->IsEquipable(dst, pItem) ? dst : -1;
 	}
+
+	void ResetVaultAndroidLeftClick()
+	{
+		MouseLButton = false;
+		MouseLButtonPush = false;
+		MouseLButtonPop = false;
+		if (SEASON3B::CNewKeyInput::GetInstance() != NULL)
+		{
+			SEASON3B::CNewKeyInput::GetInstance()->SetKeyState(VK_LBUTTON, SEASON3B::CNewKeyInput::KEY_NONE);
+		}
+	}
 } // namespace
 #endif
 #ifdef KJH_PBG_ADD_INGAMESHOP_SYSTEM
@@ -190,6 +201,21 @@ void CNewUIStorageInventory::SetPos(int x, int y)
 {
 	m_Pos.x = x;
 	m_Pos.y = y;
+
+	if (m_pNewInventoryCtrl)
+	{
+		m_pNewInventoryCtrl->SetPos(x + 15, y + 40);
+	}
+
+	int anBtnPosX[MAX_BTN] = { 83, 113, 143 };
+	for (int i = BTN_INSERT_ZEN; i < BTN_LEFT; ++i)
+	{
+		m_abtn[i].SetPos(x + anBtnPosX[i], y + 390);
+	}
+	m_abtn[BTN_LEFT].SetPos(x + 20, y + 10);
+	m_abtn[BTN_RIGHT].SetPos(x + 145, y + 10);
+	m_abtn[BTN_CHANGE].SetPos(x + 23, y + 390);
+	m_abtn[BTN_BUY].SetPos(x + 53, y + 390);
 }
 
 bool CNewUIStorageInventory::UpdateMouseEvent()
@@ -203,15 +229,19 @@ bool CNewUIStorageInventory::UpdateMouseEvent()
 	{
 		if ((MouseLButtonPush || SEASON3B::IsPress(VK_LBUTTON))
 			&& CheckMouseIn(m_Pos.x, m_Pos.y, STORAGE_WIDTH, STORAGE_HEIGHT)
-			&& g_pMyInventory && g_pMyInventory->GetInventoryCtrl())
+			&& g_pMyInventory)
 		{
-			g_pMyInventory->GetInventoryCtrl()->ClearAndroidSelectedItem();
+			g_pMyInventory->ClearAndroidSelectedEquipSlot();
+			if (g_pMyInventory->GetInventoryCtrl())
+			{
+				g_pMyInventory->GetInventoryCtrl()->ClearAndroidSelectedItem();
+			}
 		}
 		ITEM* pSel = m_pNewInventoryCtrl->GetAndroidSelectedItem();
 		if (pSel != NULL)
 		{
 			const int equipSlot = FindFreeEquipSlotForVaultItem(pSel);
-			const int btnX = m_Pos.x - 102;
+			const int btnX = (m_Pos.x - 102 < 6) ? 6 : (m_Pos.x - 102);
 			const int btnW = 94;
 			const int btnH = 34;
 			const int btn1Y = m_Pos.y + 52;
@@ -222,37 +252,46 @@ bool CNewUIStorageInventory::UpdateMouseEvent()
 			{
 				if (CheckMouseIn(btnX, btn1Y, btnW, btnH))
 				{
-					MouseLButtonPush = false;
-					MouseLButtonPop = false;
 					const int dstIdx = g_pMyInventory->FindEmptySlot(pSel);
 					if (dstIdx != -1)
 					{
 						const int srcIdx = pSel->y * m_pNewInventoryCtrl->GetNumberOfColumn() + pSel->x;
+						if (CNewUIInventoryCtrl::CreatePickedItem(m_pNewInventoryCtrl, pSel))
+						{
+							m_pNewInventoryCtrl->RemoveItem(pSel);
+							CNewUIPickedItem* pPick = CNewUIInventoryCtrl::GetPickedItem();
+							if (pPick) pPick->HidePickedItem();
+						}
 						SendRequestItemToMyInven(pSel, srcIdx, MAX_EQUIPMENT_INDEX + dstIdx);
 						PlayBuffer(SOUND_GET_ITEM01);
 					}
 					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					ResetVaultAndroidLeftClick();
 					return false;
 				}
 				if (equipSlot >= 0 && CheckMouseIn(btnX, btn2Y, btnW, btnH))
 				{
-					MouseLButtonPush = false;
-					MouseLButtonPop = false;
 					const int srcIdx = pSel->y * m_pNewInventoryCtrl->GetNumberOfColumn() + pSel->x;
+					if (CNewUIInventoryCtrl::CreatePickedItem(m_pNewInventoryCtrl, pSel))
+					{
+						m_pNewInventoryCtrl->RemoveItem(pSel);
+						CNewUIPickedItem* pPick = CNewUIInventoryCtrl::GetPickedItem();
+						if (pPick) pPick->HidePickedItem();
+					}
 					SendRequestItemToMyInven(pSel, srcIdx, equipSlot);
 					PlayBuffer(SOUND_GET_ITEM01);
 					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					ResetVaultAndroidLeftClick();
 					return false;
 				}
 				if (CheckMouseIn(btnX, btn3Y, btnW, btnH))
 				{
-					MouseLButtonPush = false;
-					MouseLButtonPop = false;
 					if (CNewUIInventoryCtrl::CreatePickedItem(m_pNewInventoryCtrl, pSel))
 					{
 						m_pNewInventoryCtrl->RemoveItem(pSel);
 					}
 					m_pNewInventoryCtrl->ClearAndroidSelectedItem();
+					ResetVaultAndroidLeftClick();
 					return false;
 				}
 			}
@@ -339,7 +378,7 @@ bool CNewUIStorageInventory::Render()
 		if (pSel != NULL)
 		{
 			const int equipSlot = FindFreeEquipSlotForVaultItem(pSel);
-			const int btnX = m_Pos.x - 102;
+			const int btnX = (m_Pos.x - 102 < 6) ? 6 : (m_Pos.x - 102);
 			const int btnW = 94;
 			const int btnH = 34;
 			const int btn1Y = m_Pos.y + 52;
@@ -573,7 +612,12 @@ void CNewUIStorageInventory::ProcessInventoryCtrl()
 				int nSrcIndex = pPickedItem->GetSourceLinealPos();
 				int nDstIndex = pPickedItem->GetTargetLinealPos(m_pNewInventoryCtrl);
 				if (nDstIndex != -1 && m_pNewInventoryCtrl->CanMove(nDstIndex, pItemObj))
+				{
 					SendRequestItemToStorage(pItemObj, MAX_EQUIPMENT_INDEX+nSrcIndex, nDstIndex);
+#if defined(__ANDROID__)
+					ResetVaultAndroidLeftClick();
+#endif
+				}
 			}
 			else if (pPickedItem->GetOwnerInventory() == m_pNewInventoryCtrl)
 			{
@@ -583,6 +627,9 @@ void CNewUIStorageInventory::ProcessInventoryCtrl()
 				{
 					SendRequestEquipmentItem(REQUEST_EQUIPMENT_STORAGE, nSrcIndex,
 						pItemObj, REQUEST_EQUIPMENT_STORAGE, nDstIndex);
+#if defined(__ANDROID__)
+					ResetVaultAndroidLeftClick();
+#endif
 				}
 			}
 			else if (pItemObj->ex_src_type == ITEM_EX_SRC_EQUIPMENT)
@@ -590,7 +637,12 @@ void CNewUIStorageInventory::ProcessInventoryCtrl()
 				int nSrcIndex = pPickedItem->GetSourceLinealPos();
 				int nDstIndex = pPickedItem->GetTargetLinealPos(m_pNewInventoryCtrl);
 				if (nDstIndex != -1 && m_pNewInventoryCtrl->CanMove(nDstIndex, pItemObj))
+				{
 					SendRequestItemToStorage(pItemObj, nSrcIndex, nDstIndex);
+#if defined(__ANDROID__)
+					ResetVaultAndroidLeftClick();
+#endif
+				}
 			}
 		}
 		else

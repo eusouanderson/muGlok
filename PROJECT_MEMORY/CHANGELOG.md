@@ -1,5 +1,18 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-29 — `TASK-244` (Fix toque/hold-to-pick Inventário, Equipamentos e Baú Android) e Release `v0.1.0-alpha.45`
+- **6 causas raiz corrigidas (`COMPILED_PENDING_LIVE_VALIDATION`):**
+  1. `NewUIMyInventory.cpp`: com `pPickedItem != NULL` fora do inventário e painel secundário aberto (`INTERFACE_STORAGE`, Shop, Trade, Chaos Machine etc.), faz `return true;` sem engolir o clique via `ResetMouseLButton()`.
+  2. `MobileInventoryTouchPolicy.h` + `NewUIInventoryCtrl.cpp` + `NewUIMyInventory.cpp`: adicionado *hold-to-pick* (`>= 250ms` parado) na bolsa, baú e equipamentos (mantendo arrasto `>= 6px` e duplo-toque).
+  3. `NewUIMyInventory.cpp` + `NewUIStorageInventory.cpp`: `GUARDAR`, `PEGAR` e `EQUIPAR` agora usam `CreatePickedItem` → `RemoveItem`/`UnequipItem` → `HidePickedItem` → `SendRequest...` + reset completo de `VK_LBUTTON`.
+  4. `NewUIMyInventory.{h,cpp}`: seleção e botões `DESEQUIP`/`GUARDAR`/`MOVER` ao tocar em itens equipados, mais botão `CANCELAR` enquanto houver item pego no cursor.
+  5. `ItemMove.{h,cpp}`: timeout `1500ms` contra `ItemMove` preso e `MouseLButtonDBClick` consumido apenas com Trade/Mix abertos.
+  6. `NewUIStorageInventory.cpp` + `NewUISystem.cpp`: `SetPos` reposiciona grade/botões, `Show(INTERFACE_STORAGE)` ressincroniza `GWidescreen` (compatível com `ZOOM UI`) e `btnX` limitado a `>= 6`.
+- **Verificação:**
+  - C++17 offline: `MobileInventoryTouchPolicyTests` **`25/25 PASS`**, `InfiniteLevelStoreTests` **`4/4 PASS` (`-std=c++14`)**.
+  - Windows PC (`Main.exe`): **`MSBUILD_EXIT=0` (`00:54`, `7.833.600` B, SHA-256 `abc5cacd3ad448fb2fbd2726bf9752706f79959e0d029dc77b64810c2860595a`)**.
+  - Android Full APK (`arm64-v8a`, LAN): **`GRADLE_EXIT=0` (`03:22`, `1.335.415.134` B, SHA-256 `5b7b2cd19c38a4998abb3187bfbb93d21f46d36d0b215dff5abc5f62dff564c4`, `apksigner` v2 OK, `assets/client_runtime.ini` LAN verificado via `zipfile`)**.
+
 ## 2026-12-28 — `TASK-242` (Duelo *Provação da Sombra*) + `TASK-243` (Fix LAN Android) e Release `v0.1.0-alpha.44`
 - **`TASK-242` (OpenMU Server — zero mudança de protocolo/cliente):**
   - Criados `ShadowClonePlayer.cs` (clone efêmero em memória com nome `S_<nome>` ≤ 10 chars, `HeroState.PlayerKiller2ndStage`, cópia de classe, slots equipados `0..11` com opções, skills aprendidas, `LegacyTreeState` e `100%` dos atributos base, IA tick `550ms` sem poções, leash `22` tiles, timeout `3 min`) e `ShadowCloneTrialManager.cs` (1 clone ativo por personagem, spawn fora de safezone em anéis `2..8`, exclusividade 1v1, concessão atômica em `TryGrantBossKill` apenas na vitória do dono, falha/timeout sem bloquear retry).

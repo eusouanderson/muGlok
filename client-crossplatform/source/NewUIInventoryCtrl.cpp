@@ -816,6 +816,7 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 		|| MouseRButtonPop;
 	touchInput.mouse_x = MouseX;
 	touchInput.mouse_y = MouseY;
+	touchInput.now_ms = static_cast<int64_t>(GetTickCount());
 
 	const platform::mobile::InventoryTouchAction touchAction = m_TouchPolicy.Evaluate(touchInput);
 	if (touchAction == platform::mobile::InventoryTouchAction::PreviewTooltip)
@@ -827,6 +828,10 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 			if (pItem)
 			{
 				m_dwAndroidSelectedKey = pItem->Key;
+				if (g_pMyInventory != NULL)
+				{
+					g_pMyInventory->ClearAndroidSelectedEquipSlot();
+				}
 				if (pItem != m_pToolTipItem)
 				{
 					CreateItemToolTip(pItem);
@@ -856,6 +861,11 @@ bool SEASON3B::CNewUIInventoryCtrl::UpdateMouseEvent()
 			{
 				m_EventState = EVENT_PICKING;
 				m_dwAndroidSelectedKey = 0;
+				if (g_pMyInventory != NULL)
+				{
+					g_pMyInventory->ClearAndroidSelectedEquipSlot();
+				}
+				MouseLButtonPush = false;
 				RemoveItem(pItem);
 				return false;
 			}

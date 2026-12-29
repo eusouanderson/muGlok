@@ -746,6 +746,14 @@ void SEASON3B::CNewUISystem::Show(DWORD dwKey)
 		else if(dwKey == SEASON3B::INTERFACE_STORAGE)
 		{
 			HideAllGroupA();
+			if (m_pNewStorageInventory)
+			{
+				m_pNewStorageInventory->SetPos(GWidescreen.WidescreenPosX2, 0);
+			}
+			if (m_pNewMyInventory)
+			{
+				m_pNewMyInventory->SetPos(GWidescreen.WidescreenPosX1, 0);
+			}
 			m_pNewUIMng->ShowInterface(SEASON3B::INTERFACE_INVENTORY);
 			g_pMainFrame->SetBtnState(MAINFRAME_BTN_MYINVEN, true);
 		}
