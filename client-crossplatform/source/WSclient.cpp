@@ -2,6 +2,7 @@
 #include "Platform/MonsterHealthBarStore.h"
 #include "Platform/LegacyTree/LegacyTreeStore.h"
 #include "Platform/InfiniteLevelStore.h"
+#include "Platform/PotionHotkeyPolicy.h"
 #if defined(__ANDROID__)
 #include "Platform/LegacyClientRuntime.h"
 #include "Platform/MobileControls/MobileControlsBridge.h"
@@ -9887,14 +9888,20 @@ void ReceiveOption(BYTE* ReceiveBuffer)
 	byELevel = (Data->QWERLevel & 0x0000FF00) >> 8;
 	byRLevel = Data->QWERLevel & 0x000000FF;
 
-	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_Q, Data->KeyQWE[0] + ITEM_POTION, byQLevel);
-	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_W, Data->KeyQWE[1] + ITEM_POTION, byWLevel);
-	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_E, Data->KeyQWE[2] + ITEM_POTION, byELevel);
+	const bool legacyZeroPotions = platform::IsAllZeroLegacyPotionConfig(
+		Data->KeyQWE[0],
+		Data->KeyQWE[1],
+		Data->KeyQWE[2],
+		Data->KeyR);
+
+	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_Q, platform::DecodePotionHotkeyByte(Data->KeyQWE[0], legacyZeroPotions), byQLevel);
+	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_W, platform::DecodePotionHotkeyByte(Data->KeyQWE[1], legacyZeroPotions), byWLevel);
+	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_E, platform::DecodePotionHotkeyByte(Data->KeyQWE[2], legacyZeroPotions), byELevel);
 
 	BYTE wChatListBoxSize = (Data->ChatLogBox >> 4) * 3;
 	BYTE wChatListBoxBackAlpha = Data->ChatLogBox & 0x0F;
 
-	//g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_R, Data->KeyR+ITEM_POTION, byRLevel);
+	g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_R, platform::DecodePotionHotkeyByte(Data->KeyR, legacyZeroPotions), byRLevel);
 }
 
 void ReceiveEventChipInfomation(BYTE* ReceiveBuffer)

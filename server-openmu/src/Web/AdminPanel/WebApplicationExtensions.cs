@@ -1,4 +1,4 @@
-﻿// <copyright file="WebApplicationExtensions.cs" company="MUnique">
+// <copyright file="WebApplicationExtensions.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -173,6 +173,7 @@ public static class WebApplicationExtensions
         app.MapControllers().RequireAuthorization();
         app.MapAdminPanelAuthEndpoints();
         app.MapPublicRegistrationEndpoints();
+        app.MapLocalNpcBuilderEndpoints();
 
         AdminPanelEnvironment.IsHostingEmbedded = true;
 

@@ -42,6 +42,52 @@
 
 namespace
 {
+	void RenderDiscreetCoordsBadge(float frame_cx, float frame_cy)
+	{
+		if (g_pRenderText == NULL)
+		{
+			return;
+		}
+		const int px = (Hero != NULL) ? Hero->PositionX : 0;
+		const int py = (Hero != NULL) ? Hero->PositionY : 0;
+		const char* mapName = gMapManager.GetMapName(gMapManager.WorldActive);
+		if (mapName == NULL || mapName[0] == '\0')
+		{
+			mapName = "Map";
+		}
+
+		char coordText[80] = { 0 };
+		snprintf(coordText, sizeof(coordText), "%s (%d, %d)", mapName, px, py);
+
+		const int len = static_cast<int>(strlen(coordText));
+		float pillW = static_cast<float>(len * 6 + 14);
+		if (pillW < 96.0f) pillW = 96.0f;
+		if (pillW > 200.0f) pillW = 200.0f;
+		const float pillH = 14.0f;
+		const float pillX = frame_cx + 4.0f;
+		const float pillY = frame_cy - 15.0f;
+
+		EnableAlphaTest(true);
+		platform::GetRenderBackend().SetCurrentColor(0.04f, 0.05f, 0.08f, 0.62f);
+		RenderColor(pillX, pillY, pillW, pillH);
+		platform::GetRenderBackend().SetCurrentColor(0.76f, 0.62f, 0.30f, 0.45f);
+		RenderColor(pillX, pillY, pillW, 1.0f);
+		RenderColor(pillX, pillY + pillH - 1.0f, pillW, 1.0f);
+		EndRenderColor();
+		glColor4f(1.f, 1.f, 1.f, 1.f);
+
+		g_pRenderText->SetBgColor(0);
+		g_pRenderText->SetFont(g_hFixFont);
+		g_pRenderText->SetTextColor(240, 232, 210, 255);
+		g_pRenderText->RenderText(
+			static_cast<int>(pillX + 6.0f),
+			static_cast<int>(pillY + 2.0f),
+			coordText,
+			static_cast<int>(pillW - 10.0f),
+			0,
+			RT3_SORT_LEFT);
+	}
+
 	bool FileExistsLocal(const char* path)
 	{
 		FILE* fp = fopen(path, "rb");
@@ -362,12 +408,10 @@ void SEASON3B::CNewUIMainFrameWindow::RenderFrame()
 
 		if (g_pRenderText != NULL)
 		{
-			char coordText[48] = { 0 };
-			sprintf_s(coordText, "%d, %d", Hero ? Hero->PositionX : 0, Hero ? Hero->PositionY : 0);
+			RenderDiscreetCoordsBadge(frame_cx, frame_cy);
 			g_pRenderText->SetBgColor(0);
 			g_pRenderText->SetFont(g_hFixFont);
 			g_pRenderText->SetTextColor(240, 232, 210, 255);
-			g_pRenderText->RenderText(static_cast<int>(frame_cx + 4.f), static_cast<int>(frame_cy - 13.f), coordText, 72, 0, RT3_SORT_LEFT);
 			g_pRenderText->RenderText(static_cast<int>(frame_cx + 572.f), static_cast<int>(frame_cy - 13.f), szText, 64, 0, RT3_SORT_RIGHT);
 		}
 		return;
@@ -380,6 +424,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderFrame()
 		RenderImage(IMAGE_MENU_2, frame_cx + 256.f, frame_cy, 128.f, 51.f);
 		RenderImage(IMAGE_MENU_3, frame_cx + 384.f, frame_cy, 256.f, 51.f);
 
+		RenderDiscreetCoordsBadge(frame_cx, frame_cy);
 		g_pRenderText->SetBgColor(0);
 		g_pRenderText->SetFont(g_hFixFont);
 		g_pRenderText->SetTextColor(CLRDW_WHITE);
@@ -401,6 +446,7 @@ void SEASON3B::CNewUIMainFrameWindow::RenderFrame()
 	EnableAlphaTest(0);
 	//--
 	frame_cx = GetCenterX(640);
+	RenderDiscreetCoordsBadge(frame_cx, frame_cy);
 	g_pRenderText->SetBgColor(0);
 	g_pRenderText->SetFont(g_hFixFont);
 	g_pRenderText->SetTextColor(CLRDW_WHITE);

@@ -905,6 +905,7 @@
     <ClInclude Include="source\Platform\LegacyTree\LegacyTreeStore.h" />
     <ClInclude Include="source\Platform\LegacyTree\LegacyTreeVisualFx.h" />
     <ClInclude Include="source\Platform\InfiniteLevelStore.h" />
+    <ClInclude Include="source\Platform\PotionHotkeyPolicy.h" />
     <ClInclude Include="source\Platform\AccountRegistrationClient.h" />
     <ClInclude Include="source\NewUILegacyTreeWindow.h" />
     <ClInclude Include="source\Platform\MobileControls\MobileAutoLoot.h" />

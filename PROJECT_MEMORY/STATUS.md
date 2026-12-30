@@ -1,8 +1,8 @@
 # Estado Atual do Projeto
 
-- **Última atualização:** `2026-12-29`
-- **Resumo:** **Pacote `v0.1.0-alpha.46` — `TASK-245`..`TASK-249` (Persistência real PostgreSQL 17 + Migration `LegacyTreeState` + Save imediato Baú/Joias/Árvore + API pública isolada `5081` + Botão `Criar Conta` PC & Android)** — `Main.exe` PC (`7.858.176` B, SHA-256 `829c7b6d8ae40100c7b6dde466ef57ff5e690092876e3530fa49638a1615663b`) + APK Android Full `arm64-v8a` LAN (`1.335.430.851` B, SHA-256 `ea716227a2491c8121c189ec1b1132723a896e5b76ce395e75025992b50b12a3`, rota LAN verificada via `zipfile`).
-- **Tarefa ativa:** Validação ao vivo de `TASK-245`..`TASK-249` (criar conta direto no login PC/Android, criar personagem, guardar item no baú, upar item, reiniciar OpenMU e confirmar persistência em PostgreSQL 17), além de `TASK-244`..`TASK-240`.
+- **Última atualização:** `2026-12-30`
+- **Resumo:** **Pacote `v0.1.0-alpha.47` — `TASK-251` (MCP de criação de NPCs em coordenadas ao vivo + PostgreSQL), `TASK-252` (Badge discreto `Mapa (X, Y)` nos 3 modos de HUD PC/Android) e `TASK-253` (Fix bug das poções `Q/W/E/R` mostrando só vida)** — `Main.exe` PC (`7.859.200` B, SHA-256 `0fcf7ee599b631f4258f47ed73b4487bb432166330505efb050542de674aa2cd`) + APK Android Full LAN `arm64-v8a` (`1.335.431.089` B, SHA-256 `9a5512950094ec058f9e8c300d211ff298a215e1dca70abff989ed26e8f60bc0`, `apksigner` v2 OK).
+- **Tarefa ativa:** Validação ao vivo de `TASK-252` (badge de mapa/coordenadas), `TASK-253` (atalhos Q=HP, W=MP, E=Antidote, R=SD), além de `TASK-249`..`TASK-240`. `TASK-251` (`muglok-npc-mcp`) já validado ao vivo E2E (`LIVE_MCP_E2E=PASS`).
 - **Último ponto de retomada:**
   - OpenMU (`44405`/`45901`/`5080`): **ativo** em background (`tools/run-openmu.sh`, log `/tmp/openmu-live.log`) já compilado com `TASK-213` (`0xF3 0xE2`).
   - `Main.exe` (`ed46580889668886489d0f7dda46c7cbfe8949a00df125498eb965622418fc06`, `7.535.104` bytes) implantado em `I:\MuGlok-Dev\run-pc-test\Main.exe` e `I:\MuGlok-Dev\releases\MuGlok-pc-Main.exe`.

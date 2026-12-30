@@ -5,6 +5,24 @@
 ## P0 — Crítico
 Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e caches upstream já sanitizados em `af35d9f`).
 
+- [x] `TASK-251` — Projeto MCP `tools/muglok-npc-mcp` para criar/mover/remover NPCs em coordenadas (live + PostgreSQL)
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** Criada API local loopback-only em `LocalNpcBuilderEndpoints.cs` (`http://127.0.0.1:5080/api/local/npcs/*`, bloqueada na porta pública `5081`) usando o pipeline nativo `EntityFrameworkContextBase` (salva no PostgreSQL e dispara hot-spawn imediato no OpenMU), mais servidor MCP stdio JSON-RPC 2.0 puro Python 3 em `tools/muglok-npc-mcp/` (`server.py`, `npc_service.py`, `cli.py`, `README.md`, `mcp_config.example.json`) com 6 tools e fallback offline para PostgreSQL.
+  - **Critérios de aceite:** `test_npc_mcp` `6/6 OK`, `LocalNpcBuilderTests` `39/39 PASS` (com `PublicAccountRegistrationTests`), `PORT5081_NPCS_CODE=404` e `LIVE_MCP_E2E=PASS` (criou e removeu Hanzo #251 em Lorencia 130,128 ao vivo).
+
+- [ ] `TASK-252` — Exibir mapa e coordenadas `(X, Y)` de forma discreta no HUD (PC & Android)
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P1
+  - **Descrição:** Adicionado `RenderDiscreetCoordsBadge()` em `NewUIMainFrameWindow.cpp` exibindo pill Obsidian & Gold discreta `Mapa (X, Y)` espelhada ao indicador de FPS nos 3 modos de HUD (Moderno, Clássico e Customizado).
+  - **Critérios de aceite:** Em PC e Android, mapa e coordenadas atualizam em tempo real ao andar sem obstruir chat, inventário ou botões touch.
+
+- [ ] `TASK-253` — Corrigir bug dos atalhos de poções `Q/W/E/R` exibindo só poção de vida
+  - **Status:** IN PROGRESS (Awaiting Live Validation)
+  - **Prioridade:** P0
+  - **Descrição:** Causa raiz: `AccountInitializerBase.cs` criava `KeyConfiguration = new byte[30]` zerado; `WSclient.cpp` decodificava `0x00 + ITEM_POTION` como Apple (grupo de vida) sobrescrevendo Q, W e E (e `R` estava comentado em `WSclient.cpp`/`ZzzOpenData.cpp`). Criado `Platform/PotionHotkeyPolicy.h`, ativado `HOTKEY_R` com sentinela `0xFF`, e atualizado `AccountInitializerBase.cs` para inicializar slots vazios com `0xFF`.
+  - **Critérios de aceite:** `PotionHotkeyPolicyTests` `7/7 PASS`; com poções no inventário, `Q=HP`, `W=MP`, `E=Antidote`, `R=SD` funcionam corretamente e salvam `0xFF`/customizações ao relogar.
+
 - [ ] `TASK-249` — Botão `"Criar Conta"` na tela de login do cliente PC (`Main.exe`) e Android (`APK`)
   - **Status:** IN PROGRESS (Awaiting Live Validation)
   - **Prioridade:** P0

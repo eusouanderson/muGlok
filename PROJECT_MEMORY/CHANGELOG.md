@@ -1,5 +1,20 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-30 — `TASK-251` (MCP de NPCs ao vivo), `TASK-252` (Badge `Mapa (X, Y)`), `TASK-253` (Fix poções `Q/W/E/R`) e Release `v0.1.0-alpha.47`
+- **`TASK-251` (MCP de NPCs):**
+  - Criado `LocalNpcBuilderEndpoints.cs` (loopback-only em `127.0.0.1:5080/api/local/npcs/*`, bloqueado em `5081`) usando o pipeline nativo EF/ChangeListener para persistir em PostgreSQL e spawnar/mover/remover NPCs ao vivo sem reiniciar o OpenMU.
+  - Criado servidor MCP stdio JSON-RPC 2.0 puro Python 3 em `tools/muglok-npc-mcp/` (`server.py`, `npc_service.py`, `cli.py`, `test/test_npc_mcp.py`, `README.md`, `mcp_config.example.json`) com 6 tools e fallback PostgreSQL offline.
+- **`TASK-252` (Coordenadas discretas):**
+  - Adicionado `RenderDiscreetCoordsBadge()` em `NewUIMainFrameWindow.cpp` (`Mapa (X, Y)` em pill Obsidian & Gold discreta nos 3 modos de HUD: Moderno, Clássico e Customizado).
+- **`TASK-253` (Poções `Q/W/E/R`):**
+  - Corrigida causa raiz onde `KeyConfiguration` todo-zero (`0x00`) mapeava `Q/W/E` para Apple (`ITEM_POTION+0`, grupo vida). Criado `Platform/PotionHotkeyPolicy.h`, reativado `HOTKEY_R` em `WSclient.cpp` e `ZzzOpenData.cpp`, e inicializado `KeyConfiguration` com `0xFF` em `AccountInitializerBase.cs`.
+- **Verificação:**
+  - Python MCP `test_npc_mcp`: **`6/6 OK`**; `LIVE_MCP_E2E=PASS` (Hanzo #251 criado/removido em Lorencia 130,128 ao vivo) e `PORT5081_NPCS_CODE=404`.
+  - OpenMU `LocalNpcBuilderTests` + `PublicAccountRegistrationTests`: **`39/39 PASS`**; `Startup.csproj` Release: **`0 Warning(s), 0 Error(s)`**.
+  - C++17: `PotionHotkeyPolicyTests` **`7/7 PASS`**, `AccountRegistrationClientTests` **`16/16 PASS`**, `MobilePreGameLayoutTests` **`1430/1430 PASS`**, `MobileInventoryTouchPolicyTests` **`25/25 PASS`**, `InfiniteLevelStoreTests` **`4/4 PASS`**.
+  - Windows PC (`Main.exe`): **`MSBUILD_EXIT=0` (`52s`, `7.859.200` B, SHA-256 `0fcf7ee599b631f4258f47ed73b4487bb432166330505efb050542de674aa2cd`)**.
+  - Android Full LAN APK (`arm64-v8a`, assinado v2): **`GRADLE_EXIT=0` (`370.6s`, `1.335.431.089` B, SHA-256 `9a5512950094ec058f9e8c300d211ff298a215e1dca70abff989ed26e8f60bc0`)**.
+
 ## 2026-12-29 — `TASK-245`..`TASK-249` (Persistência real PostgreSQL 17 + Save imediato + API `5081` + `Criar Conta` PC/Android) e Release `v0.1.0-alpha.46`
 - **Banco real e migration (`TASK-245`, `TASK-246`):**
   - Migration `20261229150000_AddCharacterLegacyTreeState.{cs,Designer.cs}`, snapshot e 4 `CompiledModels/*/CharacterEntityType.cs` mapeando `LegacyTreeState` (`bytea`).

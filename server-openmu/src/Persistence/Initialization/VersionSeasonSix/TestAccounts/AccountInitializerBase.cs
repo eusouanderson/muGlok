@@ -217,6 +217,16 @@ internal abstract class AccountInitializerBase : InitializerBase
         character.CharacterSlot = slot;
         character.CreateDate = DateTime.UtcNow;
         character.KeyConfiguration = new byte[30];
+        for (var keyIdx = 0; keyIdx < 20; keyIdx++)
+        {
+            character.KeyConfiguration[keyIdx] = 0xFF;
+        }
+
+        // Unassigned potion hotkeys (0xFF) let the client keep default Q=HP, W=MP, E=Antidote, R=SD.
+        character.KeyConfiguration[21] = 0xFF;
+        character.KeyConfiguration[22] = 0xFF;
+        character.KeyConfiguration[23] = 0xFF;
+        character.KeyConfiguration[25] = 0xFF;
         foreach (
             var attribute in
             character.CharacterClass.StatAttributes.Select(

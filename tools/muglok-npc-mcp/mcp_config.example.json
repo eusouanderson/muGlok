@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "muglok-npc-mcp": {
+      "command": "python3",
+      "args": ["/home/bob/MuGlok/tools/muglok-npc-mcp/server.py"],
+      "env": {
+        "OPENMU_LOCAL_API_URL": "http://127.0.0.1:5080/api/local/npcs"
+      }
+    }
+  }
+}
