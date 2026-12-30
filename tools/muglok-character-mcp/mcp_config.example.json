@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "muglok-character-mcp": {
+      "command": "python3",
+      "args": ["/home/bob/MuGlok/tools/muglok-character-mcp/server.py"],
+      "env": {
+        "OPENMU_LOCAL_CHARACTER_API_URL": "http://127.0.0.1:5080/api/local/characters"
+      }
+    }
+  }
+}

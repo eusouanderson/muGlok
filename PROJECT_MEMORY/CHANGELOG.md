@@ -1,5 +1,15 @@
 # Histórico de Mudanças Relevantes — MuGlok
 
+## 2026-12-30 — `TASK-261` (MCP `tools/muglok-character-mcp` para editar personagens em uma conta)
+- **API loopback-only:** criado `server-openmu/src/Web/AdminPanel/Auth/LocalCharacterEditorEndpoints.cs` (`/api/local/characters/*`, mapeado em `WebApplicationExtensions.cs`, bloqueado com `404` em `5081`, zero exposição de senhas/hashes) com reserva exclusiva `ILoginServer.TryReserveAccountAsync` e `kickIfOnline` opcional.
+- **MCP Python 3 stdlib:** criado `tools/muglok-character-mcp/` (`server.py`, `character_service.py`, `cli.py`, `README.md`, `mcp_config.example.json`, `test/test_character_mcp.py`) expondo 9 tools (`list_accounts`, `get_account_characters`, `get_character`, `list_character_classes`, `list_items`, `edit_character`, `add_item_to_character`, `remove_item_from_character`, `disconnect_account`) + fallback PostgreSQL somente-leitura.
+- **Verificação:** `test_character_mcp` **`5/5 OK`**, `Web.Tests` (`LocalCharacterEditorTests` + `LocalNpcBuilderTests` + `PublicAccountRegistrationTests`) **`52/52 PASS`**, `MUnique.OpenMU.Startup.csproj` Release **`0 Warning(s), 0 Error(s)`**, `LIVE_CHAR_MCP_E2E=PASS`, `PUBLIC_5081_CHARS=404`, `ANCIENT_SHOPS_ALIVE=6`.
+
+## 2026-12-30 — `TASK-260` (6 NPCs Ancient Full 1-Zen em Lorencia, live sem rebuild de cliente)
+- **Plugin 1-Zen:** criado `server-openmu/src/GameLogic/PlugIns/AncientTestShopPricePlugIn.cs` (`INpcItemPurchasePlugIn`, GUID `B7E1D944-5A23-4C81-9F60-2E31C8A41D90`, ativo por padrão), aplicando `Price = 1` apenas para mercadores cujo nome inicia com `"Ancient Full #"`.
+- **Builder + API local + MCP:** criado `server-openmu/src/Web/AdminPanel/Auth/AncientTestShopBuilder.cs` (empacota os 38 sets inteiros em lojas `8×15` com `+max lvl`, Luck, Skill, `+16` Option, todas as 6 opções Excellent e Ancient Bonus máximo, remoção idempotente), adicionados `POST`/`DELETE /api/local/npcs/ancient-test-shops` em `LocalNpcBuilderEndpoints.cs` (bloqueados com `404` em `5081`) e tools `create_ancient_test_shops` / `delete_ancient_test_shops` em `tools/muglok-npc-mcp/` (8 tools no total).
+- **Verificação:** `AncientTestShopPricePlugInTests` **`7/7 PASS`**, `LocalNpcBuilderTests` + `PublicAccountRegistrationTests` **`41/41 PASS`**, Python MCP **`6/6 OK`**, `MUnique.OpenMU.Startup.csproj` Release **`0 Warning(s), 0 Error(s)`**, deploy em Lorencia (`141,135`..`151,135`) com **`38 sets / 157 itens / 942 links Excellent`**, restart OpenMU limpo (`CLEAN_LOG=NO_MATCHES`), `LOCAL_5080_MAPS=200`, `PUBLIC_5081_HEALTH=200`, `PUBLIC_5081_ANCIENT_{POST,DELETE}=404`.
+
 ## 2026-12-30 — `TASK-251` (MCP de NPCs ao vivo), `TASK-252` (Badge `Mapa (X, Y)`), `TASK-253` (Fix poções `Q/W/E/R`) e Release `v0.1.0-alpha.47`
 - **`TASK-251` (MCP de NPCs):**
   - Criado `LocalNpcBuilderEndpoints.cs` (loopback-only em `127.0.0.1:5080/api/local/npcs/*`, bloqueado em `5081`) usando o pipeline nativo EF/ChangeListener para persistir em PostgreSQL e spawnar/mover/remover NPCs ao vivo sem reiniciar o OpenMU.

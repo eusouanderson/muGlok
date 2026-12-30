@@ -174,6 +174,7 @@ public static class WebApplicationExtensions
         app.MapAdminPanelAuthEndpoints();
         app.MapPublicRegistrationEndpoints();
         app.MapLocalNpcBuilderEndpoints();
+        app.MapLocalCharacterEditorEndpoints();
 
         AdminPanelEnvironment.IsHostingEmbedded = true;
 

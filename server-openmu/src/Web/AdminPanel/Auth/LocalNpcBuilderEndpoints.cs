@@ -419,6 +419,117 @@ public static class LocalNpcBuilderEndpoints
             return Results.Ok(new { deleted = true, spawnId = id });
         });
 
+        group.MapPost("/ancient-test-shops", async (
+            CreateAncientTestShopsRequest? request,
+            IPersistenceContextProvider persistence,
+            IDataSource<GameConfiguration> configurations,
+            ILoggerFactory loggerFactory,
+            CancellationToken cancellationToken) =>
+        {
+            var req = request ?? new CreateAncientTestShopsRequest();
+            var mapKey = string.IsNullOrWhiteSpace(req.Map) ? "Lorencia" : req.Map;
+            if (!TryParseDirection(req.Direction, out var direction))
+            {
+                return Results.BadRequest(new { error = $"Direcao invalida: '{req.Direction}'." });
+            }
+
+            if (req.Coordinates is not null)
+            {
+                foreach (var coord in req.Coordinates)
+                {
+                    if (!TryValidateSpawnBounds(coord.X, coord.Y, 1, out var boundsError))
+                    {
+                        return Results.BadRequest(new { error = boundsError });
+                    }
+                }
+            }
+
+            var ownerConfig = await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+            var configId = ownerConfig.GetId();
+
+            using var context = persistence.CreateNewContext();
+            if (context is IConfigurationEditContext editContext)
+            {
+                await editContext.BeginConfigurationEditAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            var config = await context.GetByIdAsync<GameConfiguration>(configId, cancellationToken).ConfigureAwait(false);
+            if (config is null)
+            {
+                return Results.Problem("Configuracao ativa nao encontrada.");
+            }
+
+            var targetMap = ResolveMap(config, mapKey);
+            if (targetMap is null)
+            {
+                return Results.NotFound(new { error = $"Mapa '{mapKey}' nao encontrado." });
+            }
+
+            var result = await AncientTestShopBuilder
+                .CreateAncientTestShopsAsync(context, config, targetMap, req.Coordinates, direction)
+                .ConfigureAwait(false);
+
+            if (!await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false))
+            {
+                return Results.Problem("Falha ao persistir lojas Ancient Full no banco.");
+            }
+
+            var mapName = CleanLocalizedName(targetMap.Name);
+            loggerFactory.CreateLogger(typeof(LocalNpcBuilderEndpoints))
+                .LogInformation(
+                    "Created {MerchantCount} Ancient Full 1-Zen test shops ({SetCount} sets, {ItemCount} items; removed {Removed}) on {MapName}.",
+                    result.Merchants.Count,
+                    result.TotalSets,
+                    result.TotalItems,
+                    result.RemovedPrevious,
+                    mapName);
+
+            return Results.Ok(new
+            {
+                mapNumber = targetMap.Number,
+                mapName,
+                priceZen = GameLogic.PlugIns.AncientTestShopPricePlugIn.TestItemPriceZen,
+                removedPrevious = result.RemovedPrevious,
+                totalSets = result.TotalSets,
+                totalItems = result.TotalItems,
+                merchantCount = result.Merchants.Count,
+                merchants = result.Merchants,
+            });
+        });
+
+        group.MapDelete("/ancient-test-shops", async (
+            IPersistenceContextProvider persistence,
+            IDataSource<GameConfiguration> configurations,
+            ILoggerFactory loggerFactory,
+            CancellationToken cancellationToken) =>
+        {
+            var ownerConfig = await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+            var configId = ownerConfig.GetId();
+
+            using var context = persistence.CreateNewContext();
+            if (context is IConfigurationEditContext editContext)
+            {
+                await editContext.BeginConfigurationEditAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            var config = await context.GetByIdAsync<GameConfiguration>(configId, cancellationToken).ConfigureAwait(false);
+            if (config is null)
+            {
+                return Results.Problem("Configuracao ativa nao encontrada.");
+            }
+
+            var removed = await AncientTestShopBuilder.RemoveExistingTestMerchantsAsync(context, config).ConfigureAwait(false);
+            if (removed > 0 && !await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false))
+            {
+                return Results.Problem("Falha ao remover lojas Ancient Full do banco.");
+            }
+
+            loggerFactory.CreateLogger(typeof(LocalNpcBuilderEndpoints))
+                .LogInformation("Removed {Removed} Ancient Full 1-Zen test shops.", removed);
+
+            return Results.Ok(new { deleted = true, removedCount = removed });
+        });
+
         return endpoints;
     }
 
@@ -487,5 +598,14 @@ public static class LocalNpcBuilderEndpoints
     public sealed record MoveNpcSpawnRequest(
         int X,
         int Y,
+        string? Direction = "South");
+
+    /// <summary>Request payload for creating all Ancient Full 1-Zen test merchant NPCs.</summary>
+    /// <param name="Map">Optional map name or number (default Lorencia).</param>
+    /// <param name="Coordinates">Optional starting tile coordinates; extended in X+2 when more shops are needed.</param>
+    /// <param name="Direction">Optional facing direction name or number (default South).</param>
+    public sealed record CreateAncientTestShopsRequest(
+        string? Map = "Lorencia",
+        IReadOnlyList<AncientTestShopBuilder.SpawnCoord>? Coordinates = null,
         string? Direction = "South");
 }

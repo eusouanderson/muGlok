@@ -70,3 +70,7 @@ auto_helper.ini
 
 # Local runtime Enhanced visual settings
 enhanced_config.ini
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]

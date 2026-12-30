@@ -96,7 +96,22 @@ class TestNpcMcp(unittest.TestCase):
         assert tools is not None
         names = [t["name"] for t in tools["result"]["tools"]]
         self.assertIn("create_npc_spawn", names)
-        self.assertEqual(len(names), 6)
+        self.assertIn("create_ancient_test_shops", names)
+        self.assertIn("delete_ancient_test_shops", names)
+        self.assertEqual(len(names), 8)
+
+        calls: list[tuple[str, str]] = []
+
+        def fake_ancient_http(method: str, path: str, body: dict | None):
+            calls.append((method, path))
+            return 200, {"ok": True, "path": path, "body": body}
+
+        ancient_svc = NpcBuilderService(http_caller=fake_ancient_http)
+        created_shops = ancient_svc.create_ancient_test_shops("Lorencia", [{"x": 141, "y": 135}], "South")
+        self.assertTrue(created_shops["ok"])
+        deleted_shops = ancient_svc.delete_ancient_test_shops()
+        self.assertTrue(deleted_shops["ok"])
+        self.assertEqual(calls, [("POST", "/ancient-test-shops"), ("DELETE", "/ancient-test-shops")])
 
         proc = subprocess.run(
             [sys.executable, os.path.join(MCP_DIR, "server.py")],

@@ -23,6 +23,43 @@ Nenhuma pendência P0 aberta fora das tarefas P1 listadas abaixo (segredos e cac
   - **Descrição:** Causa raiz: `AccountInitializerBase.cs` criava `KeyConfiguration = new byte[30]` zerado; `WSclient.cpp` decodificava `0x00 + ITEM_POTION` como Apple (grupo de vida) sobrescrevendo Q, W e E (e `R` estava comentado em `WSclient.cpp`/`ZzzOpenData.cpp`). Criado `Platform/PotionHotkeyPolicy.h`, ativado `HOTKEY_R` com sentinela `0xFF`, e atualizado `AccountInitializerBase.cs` para inicializar slots vazios com `0xFF`.
   - **Critérios de aceite:** `PotionHotkeyPolicyTests` `7/7 PASS`; com poções no inventário, `Q=HP`, `W=MP`, `E=Antidote`, `R=SD` funcionam corretamente e salvam `0xFF`/customizações ao relogar.
 
+- [ ] `TASK-254` — Criar `HudWidgetLayoutStore` (modelo de âncoras normalizadas + INI + testes C++17)
+  - **Status:** BACKLOG
+  - **Prioridade:** P2
+  - **Descrição:** Base para HUD arrastável e ativar/desativar por widget conforme auditoria `docs/HUD_BUTTONS_AND_DRAGGABLE_AUDIT.md`.
+- [ ] `TASK-255` — Modo "Editar Layout" arrastável + toggle ON/OFF por widget no Android
+  - **Status:** BACKLOG
+  - **Prioridade:** P2
+  - **Descrição:** Integrar arraste com 1 dedo, snap 8px, barra inspetora e proteção anti-softlock em `MobileHudLayout`/`MobileTouchRouter`.
+- [ ] `TASK-256` — Modo "Editar Layout" + arraste de badges e widgets leves no PC
+  - **Status:** BACKLOG
+  - **Prioridade:** P2
+  - **Descrição:** Tornar `CoordsBadge`, `FpsBadge`, `BuffWindow`, `PartyList`, `ItemEnduranceInfo`, `MiniMap` e `Win32AutoHelperUi` arrastáveis e opcionais via `hud_layout.ini`.
+- [ ] `TASK-257` — Camada `UiSkinRenderer` (Nine-Slice + atlas de ícones + design tokens unificados)
+  - **Status:** BACKLOG
+  - **Prioridade:** P2
+  - **Descrição:** Unificar pintura de botões entre `EnhancedUiStyle` e `MobileHudOverlay` sem alterar hitboxes.
+- [ ] `TASK-258` — Redesign visual dos botões Pré-Jogo, HUD Mobile e `MainFrame`
+  - **Status:** BACKLOG
+  - **Prioridade:** P2
+  - **Descrição:** Substituir textos puros (`GLD`, `INV`, `ATK`) por ícones medievais + moldura Nine-Slice Obsidian & Antique Gold.
+- [ ] `TASK-259` — Perfis de layout de HUD (`PvE/Farm`, `PvP`, `Compacto`) + reset seguro
+  - **Status:** BACKLOG
+  - **Prioridade:** P3
+  - **Descrição:** Permitir alternar e restaurar perfis salvos no PC e no Android.
+
+- [ ] `TASK-260` — NPCs de teste em Lorencia vendendo todos os 38 sets Ancient Full por 1 Zen
+  - **Status:** IMPLEMENTED_PENDING_LIVE_VALIDATION
+  - **Prioridade:** P1
+  - **Descrição:** Criado plugin `AncientTestShopPricePlugIn` (`B7E1D944-5A23-4C81-9F60-2E31C8A41D90`) que define preço fixo de `1` Zen exclusivamente para mercadores com prefixo `"Ancient Full #"`. Criado `AncientTestShopBuilder` (empacotamento 2D `8×15` mantendo sets inteiros, nível máximo, Luck, Skill, Option `+16`, todas as 6 opções Excellent e Ancient Bonus máximo) e endpoints loopback-only `POST`/`DELETE /api/local/npcs/ancient-test-shops` (bloqueados com `404` em `5081`), expostos também no MCP `tools/muglok-npc-mcp` (8 tools). Implantados 6 NPCs em Lorencia (`141,135`..`151,135`, direção `South`) com 38 sets / 157 itens / 942 links Excellent.
+  - **Critérios de aceite:** `AncientTestShopPricePlugInTests` `7/7 PASS`, `LocalNpcBuilderTests` + `PublicAccountRegistrationTests` `41/41 PASS`, Python MCP `6/6 OK`, `MUnique.OpenMU.Startup.csproj` Release `0 Warning(s), 0 Error(s)`, persistência verificada no PostgreSQL após restart do OpenMU (`157/157` itens carregados, zero `finds no place`, `5081=404`). Pendente validação de compra in-game pelo usuário.
+
+- [x] `TASK-261` — Projeto MCP `tools/muglok-character-mcp` para editar personagens em uma conta
+  - **Status:** DONE
+  - **Prioridade:** P1
+  - **Descrição:** Criada API loopback-only `LocalCharacterEditorEndpoints.cs` (`http://127.0.0.1:5080/api/local/characters/*`, bloqueada com `404` em `5081`, sem expor credenciais) usando reserva exclusiva `ILoginServer.TryReserveAccountAsync` (com `kickIfOnline` opcional) + servidor MCP stdio JSON-RPC 2.0 puro Python 3 em `tools/muglok-character-mcp/` (9 tools: `list_accounts`, `get_account_characters`, `get_character`, `list_character_classes`, `list_items`, `edit_character`, `add_item_to_character`, `remove_item_from_character`, `disconnect_account`) + fallback PostgreSQL somente-leitura + CLI e testes.
+  - **Critérios de aceite:** `test_character_mcp` `5/5 OK`, `LocalCharacterEditorTests` + `LocalNpcBuilderTests` + `PublicAccountRegistrationTests` `52/52 PASS`, `MUnique.OpenMU.Startup.csproj` Release `0 Warning(s), 0 Error(s)`, `LIVE_CHAR_MCP_E2E=PASS` (leitura, edição idempotente `+1`/restore e round-trip add/remove item em `test0Dk`), `PUBLIC_5081_CHARS=404`.
+
 - [ ] `TASK-249` — Botão `"Criar Conta"` na tela de login do cliente PC (`Main.exe`) e Android (`APK`)
   - **Status:** IN PROGRESS (Awaiting Live Validation)
   - **Prioridade:** P0

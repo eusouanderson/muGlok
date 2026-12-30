@@ -88,6 +88,36 @@ TOOLS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "create_ancient_test_shops",
+        "description": "Cria NPCs mercadores de teste vendendo todos os sets Ancient Full por 1 Zen (sets inteiros por NPC).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "map": {"type": "string", "description": "Mapa destino (padrao Lorencia).", "default": "Lorencia"},
+                "coordinates": {
+                    "type": "array",
+                    "description": "Coordenadas base [{x, y}]; estende em X+2 automaticamente quando precisar de mais lojas.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "x": {"type": "integer", "minimum": 0, "maximum": 255},
+                            "y": {"type": "integer", "minimum": 0, "maximum": 255},
+                        },
+                        "required": ["x", "y"],
+                        "additionalProperties": False,
+                    },
+                },
+                "direction": {"type": "string", "default": "South"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "delete_ancient_test_shops",
+        "description": "Remove todos os NPCs mercadores Ancient Full 1-Zen e suas lojas.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 
@@ -123,6 +153,15 @@ def _dispatch_tool(service: NpcBuilderService, name: str, args: dict[str, Any]) 
         )
     if name == "delete_npc_spawn":
         return service.delete_npc_spawn(spawn_id=str(args["spawn_id"]))
+    if name == "create_ancient_test_shops":
+        coords = args.get("coordinates")
+        return service.create_ancient_test_shops(
+            map_key=str(args.get("map", "Lorencia")),
+            coordinates=coords if isinstance(coords, list) else None,
+            direction=args.get("direction", "South"),
+        )
+    if name == "delete_ancient_test_shops":
+        return service.delete_ancient_test_shops()
     raise KeyError(f"Tool desconhecida: {name}")
 
 

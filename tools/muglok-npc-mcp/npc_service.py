@@ -318,6 +318,42 @@ class NpcBuilderService:
         self._psql_runner(f'DELETE FROM config."MonsterSpawnArea" WHERE "Id"={_sql_literal(spawn_id)};')
         return {"deleted": True, "spawnId": spawn_id, "source": "postgres_offline"}
 
+    def create_ancient_test_shops(
+        self,
+        map_key: str = "Lorencia",
+        coordinates: list[dict[str, int]] | None = None,
+        direction: str | int = "South",
+    ) -> dict[str, Any]:
+        _, dir_name = parse_direction(direction)
+        normalized_coords: list[dict[str, int]] | None = None
+        if coordinates:
+            normalized_coords = []
+            for coord in coordinates:
+                x = int(coord["x"])
+                y = int(coord["y"])
+                validate_bounds(x, y, 1)
+                normalized_coords.append({"x": x, "y": y})
+
+        payload: dict[str, Any] = {
+            "map": str(map_key),
+            "direction": dir_name,
+        }
+        if normalized_coords is not None:
+            payload["coordinates"] = normalized_coords
+
+        live = self._try_api("POST", "/ancient-test-shops", payload)
+        if live is None:
+            raise NpcServiceError("OpenMU precisa estar em execucao (porta local 5080) para criar as lojas Ancient Full.")
+        live["source"] = "live_api"
+        return live
+
+    def delete_ancient_test_shops(self) -> dict[str, Any]:
+        live = self._try_api("DELETE", "/ancient-test-shops")
+        if live is None:
+            raise NpcServiceError("OpenMU precisa estar em execucao (porta local 5080) para remover as lojas Ancient Full.")
+        live["source"] = "live_api"
+        return live
+
     def _resolve_map_pg(self, map_key: str) -> dict[str, Any]:
         k = map_key.strip()
         if k.isdigit():
